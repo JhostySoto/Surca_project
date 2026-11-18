@@ -1,15 +1,22 @@
-# Solo para desarrollo local. PostgreSQL con el esquema inicial cargado.
+# Solo para desarrollo local. MySQL con el esquema inicial cargado.
 services:
   db:
-    image: postgres:16
+    image: mysql:8.4
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_0900_ai_ci
     environment:
-      POSTGRES_USER: surca
-      POSTGRES_PASSWORD: surca_dev
-      POSTGRES_DB: surca
+      MYSQL_ROOT_PASSWORD: surca_root_dev
+      MYSQL_DATABASE: surca
+      MYSQL_USER: surca
+      MYSQL_PASSWORD: surca_dev
     ports:
-      - "5432:5432"
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-psurca_root_dev"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
     volumes:
-      - surca_datos:/var/lib/postgresql/data
+      - surca_datos:/var/lib/mysql
       - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
 
 volumes:

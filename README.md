@@ -2,7 +2,7 @@
 
 API REST de Surca: conecta a productores locales de Loja con compradores.
 
-**Tecnologías:** Node.js · TypeScript · Express 5 · PostgreSQL · JWT · pnpm
+**Tecnologías:** Node.js · TypeScript · Express 5 · MySQL 8 · JWT · pnpm
 
 ## Cómo correrlo
 
@@ -11,7 +11,7 @@ Necesitas Node 20 o más, pnpm y Docker.
 ```bash
 pnpm install
 cp .env.example .env        # y cambia JWT_SECRET
-docker compose up -d        # PostgreSQL con el esquema de db/schema.sql
+docker compose up -d        # MySQL con el esquema de db/schema.sql
 pnpm dev                    # http://localhost:3000/api/salud
 ```
 
@@ -31,7 +31,7 @@ src/
   app.ts          configura Express (sin abrir puerto, para poder probarla)
   server.ts       arranca el servidor
   config/env.ts   variables de entorno validadas con zod
-  db/pool.ts      conexión a PostgreSQL
+  db/pool.ts      conexión a MySQL
   routes/         una carpeta o archivo por recurso
 db/schema.sql     tablas: usuarios, productos, pedidos, estimaciones
 tests/            pruebas
