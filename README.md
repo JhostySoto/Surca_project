@@ -1,8 +1,8 @@
 # AI_Surca
 
-Modelo de estimación de demanda de Surca. Un script que corre una vez al día: lee los pedidos de PostgreSQL y guarda en la tabla `estimaciones` cuánto se espera vender de cada producto en las próximas 2 semanas.
+Modelo de estimación de demanda de Surca. Un script que corre una vez al día: lee los pedidos de MySQL y guarda en la tabla `estimaciones` cuánto se espera vender de cada producto en las próximas 2 semanas.
 
-**Tecnologías:** Python · pandas · scikit-learn · PostgreSQL (`psycopg`)
+**Tecnologías:** Python · pandas · scikit-learn · MySQL (SQLAlchemy + PyMySQL)
 
 > Los datos de entrenamiento son **simulados**. No son pedidos reales.
 
