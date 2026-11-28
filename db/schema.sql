@@ -18,12 +18,14 @@ CREATE TABLE productos (
   id                    CHAR(36)     NOT NULL DEFAULT (UUID()),
   productor_id          CHAR(36)     NOT NULL,
   nombre                VARCHAR(120) NOT NULL,
+  categoria             ENUM('hortalizas', 'tuberculos', 'cereales', 'frutas', 'lacteos', 'otros') NOT NULL,
   precio_centavos       INT          NOT NULL, -- dólares en centavos
   unidad                VARCHAR(40)  NOT NULL, -- libra, mazorca, etc.
   cantidad_disponible   INT          NOT NULL,
   activo                BOOLEAN      NOT NULL DEFAULT TRUE,
   creado_en             DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
   PRIMARY KEY (id),
+  KEY idx_productos_categoria (categoria, activo),
   CONSTRAINT ck_productos_precio CHECK (precio_centavos > 0),
   CONSTRAINT ck_productos_cantidad CHECK (cantidad_disponible >= 0),
   CONSTRAINT fk_productos_productor FOREIGN KEY (productor_id) REFERENCES usuarios (id)
