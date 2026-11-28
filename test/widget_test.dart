@@ -1,18 +1,217 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:surca/data/servicio_cuentas.dart';
 import 'package:surca/main.dart';
+import 'package:surca/screens/detalle_producto_screen.dart';
+
+import 'ayudas.dart';
+
+/// Lleva la app de la bienvenida hasta el catálogo, creando una cuenta.
+Future<void> abrirCatalogo(WidgetTester tester) async {
+  await abrirIngreso(tester);
+  await registrar(tester);
+}
 
 void main() {
-  testWidgets('splash pasa a bienvenida y los botones navegan', (tester) async {
+  setUp(ServicioCuentas.instancia.limpiar);
+
+  testWidgets('la bienvenida arma el logo y "Iniciar" lleva al ingreso', (tester) async {
     await tester.pumpWidget(const SurcaApp());
-    expect(find.text('Del surco a tu mesa'), findsOneWidget);
+    // El logo empieza separado en sus 14 piezas.
+    expect(find.byType(Image), findsNWidgets(14));
+    await tester.pumpAndSettle(); // termina la animación de entrada
+    expect(find.text('Iniciar'), findsOneWidget);
 
-    await tester.pump(const Duration(seconds: 3));
+    await tester.tap(find.text('Iniciar'));
     await tester.pumpAndSettle();
-    expect(find.text('Soy productor'), findsOneWidget);
-    expect(find.text('Quiero comprar'), findsOneWidget);
+    expect(find.text('Hola de nuevo'), findsOneWidget);
+    // Los íconos de la barra de estado se ven sobre el fondo crema.
+    expect(SystemChrome.latestStyle?.statusBarIconBrightness, Brightness.dark);
+  });
 
-    await tester.tap(find.text('Quiero comprar'));
+  testWidgets('un toque adelanta la animación de entrada', (tester) async {
+    await tester.pumpWidget(const SurcaApp());
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tapAt(const Offset(20, 20));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 800));
+    expect(tester.hasRunningAnimations, isFalse);
+    expect(find.text('Iniciar').hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('un comprador llega al catálogo con imágenes', (tester) async {
+    await abrirCatalogo(tester);
+    expect(find.text('Fresco de Loja'), findsOneWidget);
+    expect(find.text('Papa chola'), findsOneWidget);
+    expect(find.text('Datos de ejemplo (simulados)'), findsNothing);
+    expect(find.text('Tubérculos'), findsWidgets);
+    expect(find.text('por libra'), findsOneWidget);
+  });
+
+  testWidgets('el ingreso sale primero y el interruptor cambia al registro', (
+    tester,
+  ) async {
+    await abrirIngreso(tester);
+    expect(find.text('Entrar'), findsOneWidget);
+    expect(find.text('Registrarme'), findsNothing);
+    await tester.enterText(
+      find.byKey(const Key('campo_correo')),
+      'prueba@surca.test',
+    );
+
+    await tester.tap(find.text('Crear cuenta'));
     await tester.pumpAndSettle();
-    expect(find.text('Próximamente'), findsOneWidget);
+    expect(find.text('Únete a Surca'), findsOneWidget);
+    expect(find.text('Registrarme'), findsOneWidget);
+    expect(find.text('Entrar'), findsNothing);
+
+    // Al regresar se conserva lo que se había escrito.
+    await tester.tap(find.text('Iniciar sesión'));
+    await tester.pumpAndSettle();
+    expect(find.text('Entrar'), findsOneWidget);
+    expect(find.text('Registrarme'), findsNothing);
+    expect(find.text('prueba@surca.test'), findsOneWidget);
+  });
+
+  testWidgets('con letra grande los tipos de cuenta no se parten', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    await abrirIngreso(tester);
+    await tester.tap(find.text('Crear cuenta'));
+    await tester.pumpAndSettle();
+
+    // Una sola línea: las dos etiquetas miden lo mismo de alto.
+    expect(
+      tester.getSize(find.text('Comprador')).height,
+      tester.getSize(find.text('Productor')).height,
+    );
+    expect(tester.getSize(find.text('Comprador')).height, lessThan(40));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('el detalle recibe el producto elegido', (tester) async {
+    await abrirCatalogo(tester);
+    await tester.tap(find.text('Mango'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(DetalleProductoScreen), findsOneWidget);
+    expect(find.text(r'$0,50 por unidad'), findsOneWidget);
+    expect(find.text('Categoría: Frutas'), findsOneWidget);
+    expect(find.text('Marcar como favorito'), findsOneWidget);
+  });
+
+  testWidgets('el favorito vuelve a la lista con la flecha del AppBar', (tester) async {
+    await abrirCatalogo(tester);
+    expect(find.byIcon(Icons.favorite_rounded), findsNothing);
+
+    await tester.tap(find.text('Papa chola'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Marcar como favorito'));
+    await tester.pump();
+    expect(find.text('Quitar de favoritos'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(DetalleProductoScreen), findsNothing);
+    expect(find.byIcon(Icons.favorite_rounded), findsOneWidget);
+    expect(find.text('Papa chola agregado a tus favoritos'), findsOneWidget);
+  });
+
+  testWidgets('el favorito vuelve a la lista con el gesto atrás del sistema', (tester) async {
+    await abrirCatalogo(tester);
+
+    await tester.tap(find.text('Plátano verde'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Marcar como favorito'));
+    await tester.pump();
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(DetalleProductoScreen), findsNothing);
+    expect(find.byIcon(Icons.favorite_rounded), findsOneWidget);
+    expect(find.text('Plátano verde agregado a tus favoritos'), findsOneWidget);
+  });
+
+  testWidgets('volver sin cambios no muestra mensaje ni marca favoritos', (tester) async {
+    await abrirCatalogo(tester);
+
+    await tester.tap(find.text('Papa chola'));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SnackBar), findsNothing);
+    expect(find.byIcon(Icons.favorite_rounded), findsNothing);
+  });
+
+  testWidgets('quitar el favorito también se refleja en la lista', (tester) async {
+    await abrirCatalogo(tester);
+
+    await tester.tap(find.text('Papa chola'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Marcar como favorito'));
+    await tester.pump();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.favorite_rounded), findsOneWidget);
+
+    await tester.tap(find.text('Papa chola'));
+    await tester.pumpAndSettle();
+    expect(find.text('Quitar de favoritos'), findsOneWidget);
+    await tester.tap(find.text('Quitar de favoritos'));
+    await tester.pump();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(Icons.favorite_rounded), findsNothing);
+    expect(find.text('Papa chola quitado de tus favoritos'), findsOneWidget);
+  });
+
+  testWidgets('un doble toque abre un solo detalle', (tester) async {
+    await abrirCatalogo(tester);
+
+    // Dos toques seguidos, sin que se dibuje ningún cuadro entre ellos
+    // (como un doble toque muy rápido). Sin la protección se abrirían dos detalles.
+    final tarjeta = tester.widget<InkWell>(
+      find.ancestor(of: find.text('Papa chola'), matching: find.byType(InkWell)),
+    );
+    tarjeta.onTap!();
+    tarjeta.onTap!();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(DetalleProductoScreen), findsOneWidget);
+
+    // Con una sola ruta de detalle, un solo "atrás" vuelve al catálogo.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byType(DetalleProductoScreen), findsNothing);
+    expect(find.text('Fresco de Loja'), findsOneWidget);
+  });
+
+  testWidgets('el cambio se conserva al girar el teléfono en el detalle', (tester) async {
+    await abrirCatalogo(tester);
+
+    await tester.tap(find.text('Papa chola'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Marcar como favorito'));
+    await tester.pump();
+
+    // Simula girar el teléfono: la pantalla pasa de vertical a horizontal.
+    tester.view.physicalSize = const Size(800, 360);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Quitar de favoritos'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

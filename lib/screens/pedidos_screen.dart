@@ -1,0 +1,129 @@
+import 'package:flutter/material.dart';
+
+import '../data/api_simulada.dart';
+import '../models/demanda.dart';
+import '../models/pedido.dart';
+import '../theme/app_theme.dart';
+import '../widgets/carga_datos.dart';
+import '../widgets/imagen_producto.dart';
+import '../widgets/selector_modo.dart';
+
+/// Mis pedidos: historial del comprador (GET /api/pedidos).
+class PedidosScreen extends StatefulWidget {
+  const PedidosScreen({super.key, this.api, this.enPestana = false});
+
+  /// Dentro de la barra de abajo no lleva flecha para volver.
+  final bool enPestana;
+
+  static const ruta = '/pedidos';
+
+  /// Permite pasar otra API en las pruebas.
+  final ApiSimulada? api;
+
+  @override
+  State<PedidosScreen> createState() => _PedidosScreenState();
+}
+
+class _PedidosScreenState extends State<PedidosScreen> {
+  late final ApiSimulada _api = widget.api ?? ApiSimulada();
+
+  // Al cambiar este número se vuelve a pedir la información.
+  int _version = 0;
+
+  void _cambiarModo(ModoSimulado modo) {
+    setState(() {
+      _api.modo = modo;
+      _version++;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Mis pedidos'),
+        automaticallyImplyLeading: !widget.enPestana,
+        primary: !widget.enPestana,
+        actions: [SelectorModo(actual: _api.modo, alElegir: _cambiarModo)],
+      ),
+      body: CargaDatos<List<Pedido>>(
+        key: ValueKey(_version),
+        cargar: _api.obtenerPedidos,
+        estaVacio: (pedidos) => pedidos.isEmpty,
+        textoCarga: 'Cargando tus pedidos…',
+        tituloVacio: 'Aún no tienes pedidos',
+        textoVacio: 'Cuando hagas uno desde el catálogo, aparecerá aquí.',
+        conDatos: (context, pedidos) => ListView.separated(
+          padding: const EdgeInsets.all(24),
+          itemCount: pedidos.length,
+          separatorBuilder: (_, _) => const SizedBox(height: 12),
+          itemBuilder: (context, i) => _TarjetaPedido(pedido: pedidos[i]),
+        ),
+      ),
+    );
+  }
+}
+
+class _TarjetaPedido extends StatelessWidget {
+  const _TarjetaPedido({required this.pedido});
+
+  final Pedido pedido;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: SurcaColors.blanco,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: SurcaColors.borde, width: 1.5),
+      ),
+      child: Row(
+        children: [
+          ImagenProducto(ruta: pedido.imagen, nombre: pedido.producto),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  pedido.producto,
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600,
+                    color: SurcaColors.verdeOscuro,
+                  ),
+                ),
+                Text(
+                  'Cantidad: ${pedido.cantidad} (${pedido.unidad}) · '
+                  '${fechaCorta(pedido.creadoEn)}',
+                  style: const TextStyle(
+                    fontSize: 15,
+                    color: SurcaColors.marron,
+                  ),
+                ),
+                Text(
+                  'Total ${pedido.totalTexto}',
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                    color: SurcaColors.marron,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Chip(
+                  label: Text(pedido.estado.etiqueta),
+                  backgroundColor: SurcaColors.verdeSuave.withValues(
+                    alpha: 0.35,
+                  ),
+                  side: BorderSide.none,
+                  visualDensity: VisualDensity.compact,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

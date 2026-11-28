@@ -9,15 +9,24 @@ class BotonGrande extends StatelessWidget {
     required this.texto,
     required this.onPressed,
     this.principal = true,
+    this.claro = false,
   });
 
   final String texto;
   final VoidCallback onPressed;
   final bool principal;
 
+  /// Variante crema, para fondos verdes.
+  final bool claro;
+
   @override
   Widget build(BuildContext context) {
-    final estilo = principal
+    final estilo = claro
+        ? FilledButton.styleFrom(
+            backgroundColor: SurcaColors.crema,
+            foregroundColor: SurcaColors.verdeOscuro,
+          )
+        : principal
         ? FilledButton.styleFrom(
             backgroundColor: SurcaColors.verdeOscuro,
             foregroundColor: SurcaColors.crema,
@@ -36,7 +45,11 @@ class BotonGrande extends StatelessWidget {
           ),
         ),
         onPressed: onPressed,
-        child: Text(texto, style: Theme.of(context).textTheme.labelLarge),
+        // Sin color propio: el texto toma el color de primer plano del botón.
+        child: Text(
+          texto,
+          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+        ),
       ),
     );
   }

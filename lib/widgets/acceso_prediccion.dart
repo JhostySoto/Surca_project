@@ -1,0 +1,144 @@
+import 'package:flutter/material.dart';
+
+import '../theme/app_theme.dart';
+
+/// Tarjeta grande que lleva al productor a la predicción de la demanda.
+class AccesoPrediccion extends StatelessWidget {
+  const AccesoPrediccion({super.key, required this.alTocar});
+
+  final VoidCallback alTocar;
+
+  @override
+  Widget build(BuildContext context) {
+    final borde = BorderRadius.circular(22);
+    return Material(
+      color: SurcaColors.verdeOscuro,
+      borderRadius: borde,
+      clipBehavior: Clip.antiAlias,
+      elevation: 4,
+      shadowColor: const Color(0x66000000),
+      child: InkWell(
+        onTap: alTocar,
+        child: const CustomPaint(
+          painter: _PintorHojas(),
+          child: Padding(
+            padding: EdgeInsets.all(16),
+            child: Row(
+              children: [
+                CustomPaint(size: Size(84, 84), painter: _PintorGrafico()),
+                SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Predicción de demanda',
+                        style: TextStyle(
+                          fontSize: 21,
+                          height: 1.2,
+                          fontWeight: FontWeight.w700,
+                          color: SurcaColors.crema,
+                        ),
+                      ),
+                      SizedBox(height: 4),
+                      Text(
+                        'Mira si te alcanza el producto para vender más',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: SurcaColors.crema,
+                        ),
+                      ),
+                      SizedBox(height: 8),
+                      CircleAvatar(
+                        radius: 18,
+                        backgroundColor: SurcaColors.crema,
+                        child: Icon(
+                          Icons.chevron_right_rounded,
+                          color: SurcaColors.verdeOscuro,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Barras que crecen con una flecha hacia arriba.
+class _PintorGrafico extends CustomPainter {
+  const _PintorGrafico();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.scale(size.width / 84);
+    final claras = Paint()..color = SurcaColors.crema;
+    final verdes = Paint()..color = SurcaColors.verdeSuave;
+    const alturas = [18.0, 28.0, 24.0, 40.0];
+    for (var i = 0; i < alturas.length; i++) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(8 + i * 19, 74 - alturas[i], 12, alturas[i]),
+          const Radius.circular(2),
+        ),
+        i < 2 ? claras : verdes,
+      );
+    }
+    canvas.drawRect(const Rect.fromLTWH(2, 76, 80, 3), verdes);
+    final trazo = Paint()
+      ..color = SurcaColors.verdeSuave
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 5
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    canvas.drawPath(
+      Path()
+        ..moveTo(6, 44)
+        ..lineTo(30, 24)
+        ..lineTo(44, 32)
+        ..lineTo(72, 8)
+        ..moveTo(56, 7)
+        ..lineTo(73, 7)
+        ..lineTo(73, 24),
+      trazo,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_PintorGrafico anterior) => false;
+}
+
+/// Hojas tenues en las esquinas de la tarjeta.
+class _PintorHojas extends CustomPainter {
+  const _PintorHojas();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final pintura = Paint()..color = const Color(0x1AF6F0E4);
+    void hoja(Offset base, double giro, double largo) {
+      canvas.save();
+      canvas.translate(base.dx, base.dy);
+      canvas.rotate(giro);
+      canvas.drawPath(
+        Path()
+          ..quadraticBezierTo(largo * 0.5, -largo * 0.42, largo, 0)
+          ..quadraticBezierTo(largo * 0.5, largo * 0.42, 0, 0)
+          ..close(),
+        pintura,
+      );
+      canvas.restore();
+    }
+
+    hoja(Offset(-6, size.height * 0.35), -0.9, 70);
+    hoja(Offset(10, size.height * 0.2), -0.2, 56);
+    hoja(Offset(size.width - 62, size.height + 6), -0.6, 76);
+    hoja(Offset(size.width - 20, size.height * 0.7), -1.4, 56);
+  }
+
+  @override
+  bool shouldRepaint(_PintorHojas anterior) => false;
+}

@@ -1,0 +1,61 @@
+import '../models/producto.dart';
+
+/// Datos de muestra para trabajar sin la API: no son productos ni productores reales.
+/// Se reemplazarán por los que devuelva la API.
+const productosEjemplo = <Producto>[
+  Producto(
+    id: 'p1',
+    cantidadDisponible: 50,
+    imagen: 'assets/images/productos/papa.jpg',
+    nombre: 'Papa chola',
+    categoria: Categoria.tuberculos,
+    productor: 'Productor de Loja',
+    precioCentavos: 45,
+    unidad: 'libra',
+    descripcion: 'Papa fresca de la sierra de Loja.',
+  ),
+  Producto(
+    id: 'p2',
+    cantidadDisponible: 40,
+    imagen: 'assets/images/productos/mango.jpg',
+    nombre: 'Mango',
+    categoria: Categoria.frutas,
+    productor: 'Productor de Loja',
+    precioCentavos: 50,
+    unidad: 'unidad',
+    descripcion: 'Mango maduro y dulce.',
+  ),
+  Producto(
+    id: 'p3',
+    cantidadDisponible: 100,
+    imagen: 'assets/images/productos/platano.jpg',
+    nombre: 'Plátano verde',
+    categoria: Categoria.frutas,
+    productor: 'Productor de Loja',
+    precioCentavos: 15,
+    unidad: 'unidad',
+    descripcion: 'Plátano verde para patacones y bolones.',
+  ),
+  Producto(
+    id: 'p4',
+    cantidadDisponible: 12,
+    imagen: 'assets/images/productos/queso.jpg',
+    nombre: 'Queso fresco',
+    categoria: Categoria.lacteos,
+    productor: 'Productor de Loja',
+    precioCentavos: 350,
+    unidad: 'unidad',
+    descripcion: 'Queso fresco hecho con leche de la zona.',
+  ),
+  Producto(
+    id: 'p5',
+    cantidadDisponible: 8,
+    imagen: 'assets/images/productos/huevos.jpg',
+    nombre: 'Huevos de campo',
+    categoria: Categoria.otros,
+    productor: 'Productor de Loja',
+    precioCentavos: 450,
+    unidad: 'cubeta',
+    descripcion: 'Cubeta de huevos de gallinas de campo.',
+  ),
+];

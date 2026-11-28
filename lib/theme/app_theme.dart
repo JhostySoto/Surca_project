@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import 'transicion_suave.dart';
 
 /// Colores de Surca: tierra y campo, sin amarillos.
 class SurcaColors {
@@ -6,6 +9,8 @@ class SurcaColors {
   static const verdeSuave = Color(0xFF8DB580);
   static const marron = Color(0xFF7A5230);
   static const crema = Color(0xFFF6F0E4);
+  static const blanco = Color(0xFFFFFFFF);
+  static const borde = Color(0xFFE0D5C0);
 }
 
 class AppTheme {
@@ -21,6 +26,18 @@ class AppTheme {
       useMaterial3: true,
       colorScheme: scheme,
       scaffoldBackgroundColor: SurcaColors.crema,
+      // Sobre el fondo crema los íconos de la barra de estado van oscuros.
+      appBarTheme: AppBarTheme(
+        systemOverlayStyle: SystemUiOverlayStyle.dark.copyWith(
+          statusBarColor: Colors.transparent,
+        ),
+      ),
+      pageTransitionsTheme: PageTransitionsTheme(
+        builders: {
+          for (final plataforma in TargetPlatform.values)
+            plataforma: const TransicionSuave(),
+        },
+      ),
       textTheme: const TextTheme(
         displayLarge: TextStyle(
           fontSize: 52,

@@ -1,0 +1,46 @@
+import 'package:flutter/material.dart';
+
+/// En la computadora muestra la app dentro de un marco del tamaño del teléfono
+/// de pruebas, para ver los cambios como se verían en la mano. En pantallas
+/// angostas la app ocupa todo el espacio.
+class MarcoTelefono extends StatelessWidget {
+  const MarcoTelefono({super.key, required this.child});
+
+  /// Medidas lógicas del Android de pruebas.
+  static const tamano = Size(360, 804);
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final datos = MediaQuery.of(context);
+    if (datos.size.width < 500) return child;
+    const barra = EdgeInsets.only(top: 30);
+    return ColoredBox(
+      color: const Color(0xFF2B2B2B),
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(32),
+              child: SizedBox.fromSize(
+                size: tamano,
+                child: MediaQuery(
+                  data: datos.copyWith(
+                    size: tamano,
+                    padding: barra,
+                    viewPadding: barra,
+                    viewInsets: EdgeInsets.zero,
+                  ),
+                  child: child,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

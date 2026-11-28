@@ -1,0 +1,729 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
+
+import '../data/api_simulada.dart';
+import '../data/claves.dart';
+import '../data/fotos.dart';
+import '../data/productos_ejemplo.dart';
+import '../models/producto.dart';
+import '../theme/app_theme.dart';
+import '../widgets/formulario_cuenta.dart';
+import '../widgets/icono_alimento.dart';
+import '../widgets/imagen_producto.dart';
+
+const unidadesDeVenta = [
+  'libra',
+  'kilo',
+  'unidad',
+  'atado',
+  'cubeta',
+  'litro',
+  'quintal',
+];
+
+/// Convierte "1,50" o "1.50" a centavos. Devuelve null si no es un precio válido.
+int? precioEnCentavos(String texto) {
+  final limpio = texto.trim().replaceAll(',', '.');
+  if (!RegExp(r'^\d{1,5}(\.\d{1,2})?$').hasMatch(limpio)) return null;
+  return (double.parse(limpio) * 100).round();
+}
+
+/// Publica un producto en dos pasos: sus datos y luego precio y cantidad.
+/// Al terminar devuelve el producto creado.
+class PublicarProductoScreen extends StatefulWidget {
+  const PublicarProductoScreen({
+    super.key,
+    this.api,
+    this.elegirFoto = elegirFotoDelTelefono,
+  });
+
+  /// Permite usar una foto falsa en las pruebas.
+  final ElegirFoto elegirFoto;
+
+  /// Permite pasar otra API en las pruebas.
+  final ApiSimulada? api;
+
+  @override
+  State<PublicarProductoScreen> createState() => _PublicarProductoScreenState();
+}
+
+class _PublicarProductoScreenState extends State<PublicarProductoScreen>
+    with SingleTickerProviderStateMixin {
+  late final ApiSimulada _api = widget.api ?? ApiSimulada();
+
+  final _formularioDatos = GlobalKey<FormState>();
+  final _formularioPrecio = GlobalKey<FormState>();
+
+  /// Entrada del paso que se muestra.
+  late final AnimationController _entrada = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 320),
+    value: 1,
+  );
+
+  /// 0 son los datos y 1 es precio y cantidad.
+  int _paso = 0;
+  final _nombre = TextEditingController();
+  final _precio = TextEditingController();
+  final _cantidad = TextEditingController();
+  final _descripcion = TextEditingController();
+  Categoria? _categoria;
+  String _unidad = unidadesDeVenta.first;
+  String _imagen = '';
+
+  /// La foto que la persona tomó o subió, si hay una.
+  String? _fotoPropia;
+  bool _enviando = false;
+
+  /// Error del último intento. Se muestra sobre el botón para no taparlo.
+  String? _error;
+
+  /// La misma clave se reutiliza al reintentar, para no publicar dos veces.
+  final String _clave = nuevaClave();
+
+  @override
+  void dispose() {
+    _entrada.dispose();
+    _nombre.dispose();
+    _precio.dispose();
+    _cantidad.dispose();
+    _descripcion.dispose();
+    super.dispose();
+  }
+
+  void _irAlPaso(int paso) {
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _paso = paso;
+      _error = null;
+    });
+    if (!MediaQuery.disableAnimationsOf(context)) _entrada.forward(from: 0);
+  }
+
+  void _continuar() {
+    if (_formularioDatos.currentState!.validate()) _irAlPaso(1);
+  }
+
+  Future<void> _publicar() async {
+    if (_enviando || !_formularioPrecio.currentState!.validate()) return;
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _enviando = true;
+      _error = null;
+    });
+    try {
+      final producto = await _api.publicarProducto(
+        nombre: _nombre.text,
+        categoria: _categoria!,
+        precioCentavos: precioEnCentavos(_precio.text)!,
+        unidad: _unidad,
+        cantidad: int.parse(_cantidad.text),
+        descripcion: _descripcion.text,
+        imagen: _imagen,
+        claveIdempotencia: _clave,
+      );
+      if (!mounted) return;
+      Navigator.of(context).pop(producto);
+    } on ApiException catch (e) {
+      // Lo escrito se conserva para volver a intentar.
+      if (!mounted) return;
+      setState(() {
+        _enviando = false;
+        _error = e.mensaje;
+      });
+    }
+  }
+
+  /// Pregunta de dónde sacar la foto y la deja elegida.
+  Future<void> _tomarFoto() async {
+    FocusScope.of(context).unfocus();
+    final origen = await showModalBottomSheet<ImageSource>(
+      context: context,
+      backgroundColor: SurcaColors.crema,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final (origen, icono, texto) in const [
+              (
+                ImageSource.camera,
+                Icons.photo_camera_rounded,
+                'Tomar una foto',
+              ),
+              (
+                ImageSource.gallery,
+                Icons.photo_library_rounded,
+                'Subir desde mis fotos',
+              ),
+            ])
+              ListTile(
+                leading: Icon(icono, color: SurcaColors.verdeOscuro),
+                title: Text(texto, style: const TextStyle(fontSize: 18)),
+                onTap: () => Navigator.of(context).pop(origen),
+              ),
+            const SizedBox(height: 12),
+          ],
+        ),
+      ),
+    );
+    if (origen == null || !mounted) return;
+    try {
+      final bytes = await widget.elegirFoto(origen);
+      if (bytes == null || !mounted) return;
+      setState(() => _imagen = _fotoPropia = fotoComoTexto(bytes));
+    } on PlatformException {
+      // Pasa si no se dio permiso o el equipo no tiene cámara.
+      if (!mounted) return;
+      mostrarError(
+        context,
+        'No pudimos abrir la cámara o tus fotos. Revisa los permisos.',
+      );
+    }
+  }
+
+  void _quitarFotoPropia() {
+    setState(() {
+      if (_imagen == _fotoPropia) _imagen = '';
+      _fotoPropia = null;
+    });
+  }
+
+  /// Primero el botón para una foto propia y luego las que vienen en la app.
+  /// Tocar la foto elegida la deja sin elegir.
+  Widget _selectorDeFoto() {
+    final propia = _fotoPropia;
+    return SizedBox(
+      height: 90,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        children: [
+          _BotonFoto(key: const Key('tomar_foto'), alPulsar: _tomarFoto),
+          if (propia != null)
+            Stack(
+              children: [
+                _foto(const Key('foto_propia'), propia, 'Tu foto'),
+                Positioned(
+                  top: 0,
+                  right: 0,
+                  child: IconButton.filled(
+                    tooltip: 'Quitar tu foto',
+                    onPressed: _quitarFotoPropia,
+                    iconSize: 16,
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(
+                      minWidth: 28,
+                      minHeight: 28,
+                    ),
+                    style: IconButton.styleFrom(
+                      backgroundColor: const Color(0xCC3A3A33),
+                      foregroundColor: Colors.white,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    icon: const Icon(Icons.close_rounded),
+                  ),
+                ),
+              ],
+            ),
+          for (var i = 0; i < productosEjemplo.length; i++)
+            _foto(
+              Key('foto_${i + 1}'),
+              productosEjemplo[i].imagen,
+              'Foto de ${productosEjemplo[i].nombre}',
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _foto(Key clave, String ruta, String nombre) {
+    final elegida = ruta == _imagen;
+    return Padding(
+      padding: const EdgeInsets.only(left: 10),
+      child: Semantics(
+        button: true,
+        selected: elegida,
+        label: nombre,
+        child: InkWell(
+          key: clave,
+          borderRadius: BorderRadius.circular(18),
+          onTap: () => setState(() => _imagen = elegida ? '' : ruta),
+          child: Container(
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                width: 3,
+                color: elegida ? SurcaColors.verdeOscuro : Colors.transparent,
+              ),
+            ),
+            child: ImagenProducto(
+              ruta: ruta,
+              nombre: nombre,
+              ancho: 78,
+              alto: 78,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Cuadros grandes con el símbolo de cada categoría.
+  Widget _selectorDeCategoria() {
+    return FormField<Categoria>(
+      validator: (_) => _categoria == null ? 'Elige una categoría' : null,
+      builder: (campo) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (final c in Categoria.values)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 10),
+                    child: _Opcion(
+                      key: Key('categoria_${c.name}'),
+                      elegida: _categoria == c,
+                      alElegir: () {
+                        setState(() => _categoria = c);
+                        campo.didChange(c);
+                      },
+                      ancho: 96,
+                      child: Column(
+                        children: [
+                          IconoAlimento(
+                            iconoCategoria(c),
+                            color: SurcaColors.verdeOscuro,
+                            tamano: 40,
+                          ),
+                          const SizedBox(height: 4),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              c == Categoria.cereales ? 'Cereales' : c.etiqueta,
+                              style: const TextStyle(fontSize: 14),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          if (campo.hasError) ...[
+            const SizedBox(height: 6),
+            Text(
+              campo.errorText!,
+              style: TextStyle(
+                fontSize: 13,
+                color: Theme.of(context).colorScheme.error,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _titulo(String texto) => Padding(
+    padding: const EdgeInsets.only(bottom: 10),
+    child: Text(
+      texto,
+      style: const TextStyle(fontSize: 17, color: SurcaColors.marron),
+    ),
+  );
+
+  Widget _pasoDatos() {
+    const espacio = SizedBox(height: 20);
+    return Form(
+      key: _formularioDatos,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _titulo('Elige una foto de tu producto (opcional)'),
+          _selectorDeFoto(),
+          espacio,
+          TextFormField(
+            key: const Key('campo_producto'),
+            controller: _nombre,
+            textCapitalization: TextCapitalization.sentences,
+            textInputAction: TextInputAction.done,
+            maxLength: 120,
+            validator: (v) => (v?.trim() ?? '').isEmpty
+                ? 'Escribe el nombre del producto'
+                : null,
+            decoration: decoracionCampo('Nombre del producto')
+                .copyWith(counterText: ''),
+          ),
+          espacio,
+          _titulo('Categoría'),
+          _selectorDeCategoria(),
+          const SizedBox(height: 28),
+          _BotonPaso(
+            key: const Key('boton_continuar'),
+            texto: 'Continuar',
+            icono: Icons.chevron_right_rounded,
+            alPulsar: _continuar,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _pasoPrecio() {
+    const espacio = SizedBox(height: 18);
+    return Form(
+      key: _formularioPrecio,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextFormField(
+            key: const Key('campo_precio'),
+            controller: _precio,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            textInputAction: TextInputAction.next,
+            validator: (v) {
+              final centavos = precioEnCentavos(v ?? '');
+              return centavos == null || centavos <= 0
+                  ? 'Precio mayor que 0'
+                  : null;
+            },
+            decoration: decoracionCampo('Precio \$'),
+          ),
+          espacio,
+          _titulo('Por cada'),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              for (final u in unidadesDeVenta)
+                _Opcion(
+                  key: Key('unidad_$u'),
+                  elegida: _unidad == u,
+                  alElegir: () => setState(() => _unidad = u),
+                  child: Text(
+                    '${u[0].toUpperCase()}${u.substring(1)}',
+                    style: const TextStyle(fontSize: 16),
+                  ),
+                ),
+            ],
+          ),
+          espacio,
+          TextFormField(
+            key: const Key('campo_cantidad'),
+            controller: _cantidad,
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            maxLength: 6,
+            validator: (v) => int.tryParse(v ?? '') == null
+                ? 'Escribe la cantidad. Pon 0 si está agotado'
+                : null,
+            decoration: decoracionCampo('Cantidad disponible')
+                .copyWith(counterText: ''),
+          ),
+          espacio,
+          TextFormField(
+            controller: _descripcion,
+            textCapitalization: TextCapitalization.sentences,
+            maxLines: 4,
+            maxLength: 300,
+            decoration: decoracionCampo('Descripción (opcional)')
+                .copyWith(alignLabelWithHint: true),
+          ),
+          const SizedBox(height: 16),
+          if (_error != null) ...[
+            Text(
+              _error!,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 17,
+                color: Theme.of(context).colorScheme.error,
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
+          if (_enviando)
+            const SizedBox(
+              height: 60,
+              child: Center(child: CircularProgressIndicator()),
+            )
+          else
+            _BotonPaso(
+              key: const Key('boton_publicar'),
+              texto: 'Publicar producto',
+              icono: Icons.check_rounded,
+              alPulsar: _publicar,
+            ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final avance = CurvedAnimation(
+      parent: _entrada,
+      curve: Curves.easeOutCubic,
+    );
+    return PopScope(
+      // Desde el segundo paso, volver regresa al primero.
+      canPop: _paso == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && !_enviando) _irAlPaso(0);
+      },
+      child: Scaffold(
+        appBar: AppBar(title: const Text('Publicar producto')),
+        body: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 4, 24, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TweenAnimationBuilder<double>(
+                            tween: Tween(end: (_paso + 1) / 2),
+                            duration: const Duration(milliseconds: 450),
+                            curve: Curves.easeInOutCubic,
+                            builder: (context, valor, _) =>
+                                LinearProgressIndicator(
+                                  value: valor,
+                                  minHeight: 9,
+                                  borderRadius: BorderRadius.circular(5),
+                                  backgroundColor: SurcaColors.borde,
+                                  color: SurcaColors.verdeOscuro,
+                                ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Text(
+                          'Paso ${_paso + 1} de 2',
+                          style: const TextStyle(fontSize: 15),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      _paso == 0
+                          ? 'Paso 1: Datos del producto'
+                          : 'Paso 2: Precio y cantidad',
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  // Cada paso empieza arriba.
+                  key: ValueKey('scroll_$_paso'),
+                  padding: const EdgeInsets.all(24),
+                  child: FadeTransition(
+                    opacity: avance,
+                    child: SlideTransition(
+                      position: avance.drive(
+                        Tween(
+                          begin: Offset(_paso == 0 ? -0.15 : 0.15, 0),
+                          end: Offset.zero,
+                        ),
+                      ),
+                      // Los dos pasos siguen vivos para no borrar lo escrito.
+                      child: Column(
+                        children: [
+                          Offstage(offstage: _paso != 0, child: _pasoDatos()),
+                          Offstage(offstage: _paso != 1, child: _pasoPrecio()),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Botón con borde punteado para tomar o subir una foto.
+class _BotonFoto extends StatelessWidget {
+  const _BotonFoto({super.key, required this.alPulsar});
+
+  final VoidCallback alPulsar;
+
+  @override
+  Widget build(BuildContext context) {
+    final borde = BorderRadius.circular(14);
+    return Center(
+      child: CustomPaint(
+        foregroundPainter: const _BordePunteado(),
+        child: Material(
+          color: SurcaColors.verdeSuave.withValues(alpha: 0.3),
+          borderRadius: borde,
+          child: InkWell(
+            borderRadius: borde,
+            onTap: alPulsar,
+            child: const SizedBox(
+              width: 90,
+              height: 86,
+              child: Padding(
+                padding: EdgeInsets.all(6),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Column(
+                    children: [
+                      Icon(
+                        Icons.photo_camera_rounded,
+                        color: SurcaColors.verdeOscuro,
+                        size: 30,
+                      ),
+                      SizedBox(height: 2),
+                      Text(
+                        'Tomar o\nsubir foto',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 13,
+                          height: 1.2,
+                          color: SurcaColors.verdeOscuro,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BordePunteado extends CustomPainter {
+  const _BordePunteado();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final borde = Path()
+      ..addRRect(
+        RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(14)),
+      );
+    final trazo = Paint()
+      ..color = SurcaColors.verdeOscuro
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+    for (final parte in borde.computeMetrics()) {
+      for (var d = 0.0; d < parte.length; d += 10) {
+        canvas.drawPath(parte.extractPath(d, d + 5), trazo);
+      }
+    }
+  }
+
+  // Va encima del fondo para que los trazos se vean completos.
+  @override
+  bool shouldRepaint(_BordePunteado anterior) => false;
+}
+
+/// Opción que se puede tocar y queda resaltada en verde.
+class _Opcion extends StatelessWidget {
+  const _Opcion({
+    super.key,
+    required this.elegida,
+    required this.alElegir,
+    required this.child,
+    this.ancho,
+  });
+
+  final bool elegida;
+  final VoidCallback alElegir;
+  final Widget child;
+  final double? ancho;
+
+  @override
+  Widget build(BuildContext context) {
+    final borde = BorderRadius.circular(18);
+    return Semantics(
+      button: true,
+      selected: elegida,
+      child: Material(
+        color: elegida
+            ? SurcaColors.verdeSuave.withValues(alpha: 0.4)
+            : SurcaColors.blanco,
+        shape: RoundedRectangleBorder(
+          borderRadius: borde,
+          side: BorderSide(
+            color: elegida ? SurcaColors.verdeOscuro : SurcaColors.borde,
+            width: elegida ? 2.5 : 1.5,
+          ),
+        ),
+        child: InkWell(
+          borderRadius: borde,
+          onTap: alElegir,
+          child: Container(
+            width: ancho,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: child,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Botón ancho con un ícono a la derecha.
+class _BotonPaso extends StatelessWidget {
+  const _BotonPaso({
+    super.key,
+    required this.texto,
+    required this.icono,
+    required this.alPulsar,
+  });
+
+  final String texto;
+  final IconData icono;
+  final VoidCallback alPulsar;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 60,
+      child: FilledButton(
+        onPressed: alPulsar,
+        style: FilledButton.styleFrom(
+          backgroundColor: SurcaColors.verdeOscuro,
+          foregroundColor: SurcaColors.crema,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Flexible(
+              child: Text(
+                texto,
+                style: const TextStyle(
+                  fontSize: 19,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Icon(icono),
+          ],
+        ),
+      ),
+    );
+  }
+}

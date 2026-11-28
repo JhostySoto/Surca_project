@@ -1,0 +1,242 @@
+import 'package:flutter/material.dart';
+
+import '../data/api_simulada.dart';
+import '../data/carrito.dart';
+import '../theme/app_theme.dart';
+import '../models/pedido.dart';
+import '../widgets/boton_grande.dart';
+import '../widgets/dialogo_pedido.dart';
+import '../widgets/formulario_cuenta.dart';
+import '../widgets/imagen_producto.dart';
+import 'pedido_enviado_screen.dart';
+
+/// Carrito: se revisan las cantidades y se envía todo. Cada producto queda como
+/// un pedido. Después de enviar se cierra devolviendo true si la persona quiere
+/// ver sus pedidos y false si quiere seguir comprando.
+class CarritoScreen extends StatefulWidget {
+  const CarritoScreen({super.key, required this.carrito, required this.api});
+
+  final Carrito carrito;
+  final ApiSimulada api;
+
+  @override
+  State<CarritoScreen> createState() => _CarritoScreenState();
+}
+
+class _CarritoScreenState extends State<CarritoScreen> {
+  bool _enviando = false;
+
+  Future<void> _pedir() async {
+    if (_enviando) return;
+    final carrito = widget.carrito;
+    final lineas = carrito.lineas;
+    final confirma = await confirmarPedido(
+      context,
+      detalles: ['Productos: ${lineas.length}'],
+      totalCentavos: carrito.totalCentavos,
+    );
+    if (!confirma || !mounted) return;
+    setState(() => _enviando = true);
+    final enviados = <Pedido>[];
+    try {
+      // Lo que ya se envió sale del carrito; si algo falla, el resto se queda.
+      for (final linea in lineas) {
+        enviados.add(
+          await widget.api.crearPedido(
+            producto: linea.producto,
+            cantidad: linea.cantidad,
+            claveIdempotencia: linea.clave,
+          ),
+        );
+        carrito.quitar(linea.producto.id);
+      }
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => _enviando = false);
+      mostrarError(context, e.mensaje);
+      return;
+    }
+    if (!mounted) return;
+    final navegador = Navigator.of(context);
+    final verPedidos = await navegador.push<bool>(
+      MaterialPageRoute(builder: (_) => PedidoEnviadoScreen(pedidos: enviados)),
+    );
+    if (mounted) navegador.pop(verPedidos ?? false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final carrito = widget.carrito;
+    return PopScope(
+      // Mientras se envía no se puede salir.
+      canPop: !_enviando,
+      child: Scaffold(
+        appBar: AppBar(title: const Text('Mi carrito')),
+        body: SafeArea(
+          child: ListenableBuilder(
+            listenable: carrito,
+            builder: (context, _) => carrito.vacio
+                ? const Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(32),
+                      child: Text(
+                        'Tu carrito está vacío.\nAgrega productos con el botón +.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 19,
+                          height: 1.5,
+                          color: SurcaColors.marron,
+                        ),
+                      ),
+                    ),
+                  )
+                : Column(
+                    children: [
+                      Expanded(
+                        child: ListView.separated(
+                          padding: const EdgeInsets.all(16),
+                          itemCount: carrito.lineas.length,
+                          separatorBuilder: (_, _) =>
+                              const SizedBox(height: 12),
+                          itemBuilder: (context, i) =>
+                              _linea(carrito.lineas[i]),
+                        ),
+                      ),
+                      _resumen(),
+                    ],
+                  ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Panel de abajo con el total y el botón para pedir.
+  Widget _resumen() {
+    final carrito = widget.carrito;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
+      decoration: const BoxDecoration(
+        color: Color(0xFFEFE4D2),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      child: Column(
+        children: [
+          Text(
+            'Productos: ${carrito.lineas.length}',
+            style: const TextStyle(fontSize: 17),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Total: ${dinero(carrito.totalCentavos)}',
+            style: const TextStyle(
+              fontSize: 25,
+              fontWeight: FontWeight.w700,
+              color: SurcaColors.verdeOscuro,
+            ),
+          ),
+          const SizedBox(height: 14),
+          if (_enviando)
+            const SizedBox(
+              height: 64,
+              child: Center(child: CircularProgressIndicator()),
+            )
+          else
+            BotonGrande(texto: 'Hacer pedido', onPressed: _pedir),
+        ],
+      ),
+    );
+  }
+
+  Widget _linea(LineaCarrito linea) {
+    final producto = linea.producto;
+    final quedan = widget.api.disponibles(producto);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(10, 12, 4, 12),
+      decoration: BoxDecoration(
+        color: SurcaColors.blanco,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: SurcaColors.borde, width: 1.5),
+      ),
+      child: Row(
+        children: [
+          ImagenProducto(
+            ruta: producto.imagen,
+            nombre: producto.nombre,
+            ancho: 54,
+            alto: 54,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  producto.nombre,
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                    color: SurcaColors.verdeOscuro,
+                  ),
+                ),
+                Text(
+                  '${dinero(producto.precioCentavos)} · ${producto.unidad}',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: SurcaColors.marron,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          _boton(
+            'Quitar uno de ${producto.nombre}',
+            Icons.remove_circle_outline_rounded,
+            _enviando || linea.cantidad <= 1
+                ? null
+                : () => widget.carrito.restar(producto.id),
+          ),
+          SizedBox(
+            width: 22,
+            child: Text(
+              '${linea.cantidad}',
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+            ),
+          ),
+          _boton(
+            'Sumar uno de ${producto.nombre}',
+            Icons.add_circle_outline_rounded,
+            _enviando || linea.cantidad >= quedan
+                ? null
+                : () => widget.carrito.agregar(producto, disponibles: quedan),
+          ),
+          _boton(
+            'Eliminar ${producto.nombre}',
+            Icons.delete_outline_rounded,
+            _enviando ? null : () => widget.carrito.quitar(producto.id),
+            color: SurcaColors.marron,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _boton(
+    String ayuda,
+    IconData icono,
+    VoidCallback? alPulsar, {
+    Color? color,
+  }) {
+    return IconButton(
+      tooltip: ayuda,
+      onPressed: alPulsar,
+      color: color,
+      padding: EdgeInsets.zero,
+      constraints: const BoxConstraints(minWidth: 36, minHeight: 44),
+      style: const ButtonStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+      icon: Icon(icono),
+    );
+  }
+}
