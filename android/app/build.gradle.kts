@@ -1,7 +1,15 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// La llave de subida a Google Play se configura en android/key.properties (no se sube a Git).
+val archivoLlave = rootProject.file("key.properties")
+val llave = Properties().apply {
+    if (archivoLlave.exists()) archivoLlave.inputStream().use { load(it) }
 }
 
 android {
@@ -15,7 +23,7 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
+        // Queda fijo desde la primera subida a Google Play.
         applicationId = "ec.edu.uide.surca"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
@@ -29,11 +37,22 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (archivoLlave.exists()) {
+            create("release") {
+                storeFile = file(llave.getProperty("storeFile"))
+                storePassword = llave.getProperty("storePassword")
+                keyAlias = llave.getProperty("keyAlias")
+                keyPassword = llave.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Sin key.properties se firma con la llave de desarrollo: sirve para probar,
+            // pero Google Play no acepta esa versión.
+            signingConfig = signingConfigs.getByName(if (archivoLlave.exists()) "release" else "debug")
         }
     }
 }
