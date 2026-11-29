@@ -66,11 +66,15 @@ void main() {
     expect(find.byType(DetalleProductoScreen), findsNothing);
   });
 
-  testWidgets('sin conexión avisa y no guarda; al reintentar se guarda uno',
-      (tester) async {
+  testWidgets('sin conexión avisa y no guarda; al reintentar se guarda uno', (
+    tester,
+  ) async {
     final api = ApiSimulada(modo: ModoSimulado.error);
     await tester.pumpWidget(
-        MaterialApp(home: DetalleProductoScreen(producto: papa, api: api)));
+      MaterialApp(
+        home: DetalleProductoScreen(producto: papa, api: api),
+      ),
+    );
     await pedir(tester);
     expect(find.textContaining('No pudimos conectarnos'), findsOneWidget);
     expect(AlmacenPedidos.instancia.pedidas(papa.id), 0);
@@ -81,11 +85,21 @@ void main() {
     expect(AlmacenPedidos.instancia.pedidas(papa.id), 1);
   });
 
-  testWidgets('enviar dos veces el mismo pedido guarda uno solo', (tester) async {
+  testWidgets('enviar dos veces el mismo pedido guarda uno solo', (
+    tester,
+  ) async {
     final api = ApiSimulada(demora: Duration.zero);
     await tester.runAsync(() async {
-      final a = await api.crearPedido(producto: papa, cantidad: 2, claveIdempotencia: 'k1');
-      final b = await api.crearPedido(producto: papa, cantidad: 2, claveIdempotencia: 'k1');
+      final a = await api.crearPedido(
+        producto: papa,
+        cantidad: 2,
+        claveIdempotencia: 'k1',
+      );
+      final b = await api.crearPedido(
+        producto: papa,
+        cantidad: 2,
+        claveIdempotencia: 'k1',
+      );
       expect(b.id, a.id);
     });
     expect(AlmacenPedidos.instancia.pedidas(papa.id), 2);
@@ -96,9 +110,10 @@ void main() {
     await tester.runAsync(() async {
       await expectLater(
         api.crearPedido(
-            producto: papa,
-            cantidad: papa.cantidadDisponible + 1,
-            claveIdempotencia: 'k2'),
+          producto: papa,
+          cantidad: papa.cantidadDisponible + 1,
+          claveIdempotencia: 'k2',
+        ),
         throwsA(isA<ApiException>()),
       );
     });

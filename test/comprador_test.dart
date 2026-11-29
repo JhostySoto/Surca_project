@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:surca/data/almacen_pedidos.dart';
+import 'package:surca/data/compartir/compartidor.dart';
 import 'package:surca/data/productos_ejemplo.dart';
 import 'package:surca/data/servicio_cuentas.dart';
 
@@ -21,6 +23,26 @@ Future<void> tocar(WidgetTester tester, Finder donde) async {
   await tester.pumpAndSettle();
   await tester.tap(donde);
   await tester.pumpAndSettle();
+}
+
+class _CompartidorFalso extends Compartidor {
+  final enlaces = <Uri>[];
+  String? menu;
+
+  @override
+  bool get puedeAbrir => true;
+
+  @override
+  bool get hayMenu => true;
+
+  @override
+  void abrir(Uri enlace) => enlaces.add(enlace);
+
+  @override
+  Future<bool> abrirMenu(String texto) async {
+    menu = texto;
+    return true;
+  }
 }
 
 void main() {
@@ -82,7 +104,7 @@ void main() {
     expect(find.text('Fresco de Loja'), findsOneWidget);
     // El carrito quedó vacío.
     await tocar(tester, find.byTooltip('Mi carrito'));
-    expect(find.textContaining('Tu carrito está vacío'), findsOneWidget);
+    expect(find.text('Carrito vacío'), findsOneWidget);
   });
 
   testWidgets('el carrito suma, resta y elimina productos', (tester) async {
@@ -118,7 +140,7 @@ void main() {
     await tocar(tester, find.text('Ver todos'));
 
     await tocar(tester, find.text('Papa chola'));
-    await tocar(tester, find.text('Marcar como favorito'));
+    await tocar(tester, find.byTooltip('Marcar como favorito'));
     await tester.pageBack();
     await tester.pumpAndSettle();
     await tocar(tester, find.text('Perfil'));
@@ -134,6 +156,137 @@ void main() {
     await tocar(tester, find.text('Configuración'));
     await tocar(tester, find.text('Tus datos personales'));
     expect(find.text('Entendido'), findsOneWidget);
+  });
+
+  testWidgets('el corazón junto al carrito muestra los favoritos', (
+    tester,
+  ) async {
+    await entrar(tester);
+    await tocar(tester, find.byTooltip('Mis favoritos'));
+    expect(find.textContaining('Aún no tienes favoritos'), findsOneWidget);
+    await tocar(tester, find.byTooltip('Ver todos'));
+    expect(find.text('Papa chola'), findsOneWidget);
+  });
+
+  testWidgets('se puede pedir por libra o por unidad', (tester) async {
+    await entrar(tester);
+    await tocar(tester, find.text('Papa chola'));
+    expect(find.text(r'$0,45 por libra'), findsOneWidget);
+
+    await tocar(tester, find.text('Por unidad'));
+    expect(find.text(r'$0,10 por unidad'), findsOneWidget);
+    expect(find.text('Disponibles: 200'), findsOneWidget);
+    await tocar(tester, find.byTooltip('Agregar una unidad'));
+    expect(find.text(r'Total $0,20'), findsOneWidget);
+
+    await tocar(tester, find.text('Hacer pedido'));
+    await tocar(tester, find.text('Confirmar'));
+    expect(find.text('¡Pedido enviado!'), findsOneWidget);
+    // Las existencias de cada forma de venta van por separado.
+    final papa = productosEjemplo.first;
+    expect(AlmacenPedidos.instancia.pedidas(papa.id), 0);
+    expect(AlmacenPedidos.instancia.pedidas('${papa.id}#unidad'), 2);
+  });
+
+  testWidgets('compartir copia el texto del producto', (tester) async {
+    String? copiado;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (llamada) async {
+        if (llamada.method == 'Clipboard.setData') {
+          copiado = (llamada.arguments as Map)['text'] as String;
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    await entrar(tester);
+    await tocar(tester, find.text('Papa chola'));
+    await tocar(tester, find.byTooltip('Compartir'));
+    await tocar(tester, find.text('Copiar texto'));
+    expect(find.text('Texto copiado para compartir'), findsOneWidget);
+    expect(copiado, contains(r'$0,45 por libra'));
+  });
+
+  testWidgets('compartir ofrece otras aplicaciones con el mensaje', (
+    tester,
+  ) async {
+    final falso = _CompartidorFalso();
+    Compartidor.instancia = falso;
+    addTearDown(() => Compartidor.instancia = const Compartidor());
+    await entrar(tester);
+    await tocar(tester, find.text('Papa chola'));
+
+    for (final (opcion, destino) in [
+      ('WhatsApp', 'wa.me'),
+      ('Correo', 'mailto:'),
+      ('X', 'twitter.com/intent'),
+    ]) {
+      await tocar(tester, find.byTooltip('Compartir'));
+      await tocar(tester, find.text(opcion));
+      final enlace = falso.enlaces.last.toString();
+      expect(enlace, contains(destino));
+      expect(Uri.decodeComponent(enlace), contains(r'$0,45 por libra'));
+    }
+
+    await tocar(tester, find.byTooltip('Compartir'));
+    await tocar(tester, find.text('Más apps'));
+    expect(falso.menu, contains('Papa chola'));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('el lápiz del perfil permite cambiar los datos', (tester) async {
+    await entrar(tester);
+    await tocar(tester, find.text('Perfil'));
+    await tocar(tester, find.byTooltip('Editar perfil'));
+
+    // Un nombre vacío o un teléfono mal escrito no se guardan.
+    await tester.enterText(find.byKey(const Key('perfil_nombre')), ' ');
+    await tester.enterText(find.byKey(const Key('perfil_telefono')), '12');
+    await tocar(tester, find.text('Guardar cambios'));
+    expect(find.text('Escribe tu nombre'), findsOneWidget);
+    expect(find.text('Revisa tu teléfono'), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const Key('perfil_nombre')),
+      'Nombre Cambiado',
+    );
+    await tester.enterText(
+      find.byKey(const Key('perfil_telefono')),
+      '0900000000',
+    );
+    await tester.enterText(
+      find.byKey(const Key('perfil_sector')),
+      'Sector de ejemplo',
+    );
+    await tocar(tester, find.text('Guardar cambios'));
+    expect(find.text('Perfil actualizado'), findsOneWidget);
+    expect(find.text('Nombre Cambiado'), findsOneWidget);
+    expect(find.text('0900000000'), findsOneWidget);
+    expect(find.text('Sector de ejemplo'), findsOneWidget);
+
+    // Siguen ahí al salir y volver a entrar.
+    await cerrarSesion(tester);
+    await tocar(tester, find.text('Iniciar'));
+    await ingresar(tester);
+    await tocar(tester, find.text('Perfil'));
+    expect(find.text('Nombre Cambiado'), findsOneWidget);
+  });
+
+  testWidgets('cerrar sesión está en el perfil y no en configuración', (
+    tester,
+  ) async {
+    await entrar(tester);
+    await tocar(tester, find.text('Perfil'));
+    expect(find.text('Cerrar sesión'), findsOneWidget);
+    await tocar(tester, find.text('Configuración'));
+    expect(find.byTooltip('Cerrar sesión'), findsNothing);
+    expect(find.text('Salir de mi cuenta'), findsNothing);
   });
 
   testWidgets('con letra grande la cuadrícula no se desborda', (tester) async {

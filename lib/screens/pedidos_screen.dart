@@ -113,9 +113,16 @@ class _TarjetaPedido extends StatelessWidget {
                 const SizedBox(height: 4),
                 Chip(
                   label: Text(pedido.estado.etiqueta),
-                  backgroundColor: SurcaColors.verdeSuave.withValues(
-                    alpha: 0.35,
-                  ),
+                  // El rechazado va en tono tierra para que no parezca aprobado.
+                  backgroundColor:
+                      (pedido.estado == EstadoPedido.rechazado
+                              ? SurcaColors.marron
+                              : SurcaColors.verdeSuave)
+                          .withValues(
+                            alpha: pedido.estado == EstadoPedido.rechazado
+                                ? 0.15
+                                : 0.35,
+                          ),
                   side: BorderSide.none,
                   visualDensity: VisualDensity.compact,
                 ),

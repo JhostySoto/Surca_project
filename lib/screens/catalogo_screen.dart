@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../data/api_simulada.dart';
 import '../data/carrito.dart';
+import '../data/servicio_cuentas.dart';
 import '../models/producto.dart';
 import '../theme/app_theme.dart';
 import '../widgets/barra_liquida.dart';
@@ -14,6 +15,7 @@ import '../widgets/tarjeta_producto.dart';
 import 'carrito_screen.dart';
 import 'configuracion_screen.dart';
 import 'detalle_producto_screen.dart';
+import 'editar_perfil_screen.dart';
 import 'pedidos_screen.dart';
 
 /// Inicio del comprador: catálogo, categorías, pedidos y perfil, con la barra
@@ -86,6 +88,18 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
     _categoria = null;
     _busqueda.clear();
     _irA(_pestanaCatalogo);
+  }
+
+  Future<void> _editarPerfil() async {
+    final usuario = ServicioCuentas.instancia.usuarioActual;
+    if (usuario == null) return;
+    ScaffoldMessenger.of(context).removeCurrentSnackBar();
+    final guardado = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => EditarPerfilScreen(usuario: usuario)),
+    );
+    if (!mounted || guardado != true) return;
+    setState(() {}); // para mostrar los datos nuevos
+    _avisar('Perfil actualizado');
   }
 
   void _configurar() {
@@ -218,6 +232,7 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
                     alVerPedidos: () => _irA(_pestanaPedidos),
                     alVerFavoritos: _verFavoritos,
                     alConfigurar: _configurar,
+                    alEditar: _editarPerfil,
                   ),
               ],
             ),
@@ -251,6 +266,19 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
                     ),
                     TituloPestana('Catálogo'),
                   ],
+                ),
+              ),
+              IconButton(
+                tooltip: _soloFavoritos ? 'Ver todos' : 'Mis favoritos',
+                iconSize: 30,
+                color: SurcaColors.marron,
+                onPressed: _soloFavoritos
+                    ? () => setState(() => _soloFavoritos = false)
+                    : _verFavoritos,
+                icon: Icon(
+                  _soloFavoritos
+                      ? Icons.favorite_rounded
+                      : Icons.favorite_border_rounded,
                 ),
               ),
               ListenableBuilder(

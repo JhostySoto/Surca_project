@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:surca/data/servicio_cuentas.dart';
 import 'package:surca/main.dart';
 import 'package:surca/screens/detalle_producto_screen.dart';
+import 'package:surca/widgets/fondo_campo.dart';
 
 import 'ayudas.dart';
 
@@ -16,12 +17,19 @@ Future<void> abrirCatalogo(WidgetTester tester) async {
 void main() {
   setUp(ServicioCuentas.instancia.limpiar);
 
-  testWidgets('la bienvenida arma el logo y "Iniciar" lleva al ingreso', (tester) async {
+  testWidgets('la bienvenida arma el logo y "Iniciar" lleva al ingreso', (
+    tester,
+  ) async {
     await tester.pumpWidget(const SurcaApp());
     // El logo empieza separado en sus 14 piezas.
     expect(find.byType(Image), findsNWidgets(14));
-    await tester.pumpAndSettle(); // termina la animación de entrada
+    await pasarEntrada(tester);
     expect(find.text('Iniciar'), findsOneWidget);
+    // El botón queda centrado.
+    expect(
+      tester.getCenter(find.byType(FilledButton)).dx,
+      moreOrLessEquals(tester.getSize(find.byType(SurcaApp)).width / 2),
+    );
 
     await tester.tap(find.text('Iniciar'));
     await tester.pumpAndSettle();
@@ -30,13 +38,47 @@ void main() {
     expect(SystemChrome.latestStyle?.statusBarIconBrightness, Brightness.dark);
   });
 
+  testWidgets('el fondo no deja de moverse y se pausa al salir', (
+    tester,
+  ) async {
+    double fase() => tester
+        .widget<FondoCampo>(find.byType(FondoCampo, skipOffstage: false))
+        .vaiven
+        .value;
+    await tester.pumpWidget(const SurcaApp());
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 5));
+    final antes = fase();
+    await tester.pump(const Duration(seconds: 1));
+    expect(fase(), isNot(antes));
+
+    // Sigue moviéndose aunque pase el tiempo.
+    await tester.pump(const Duration(minutes: 1));
+    final despues = fase();
+    await tester.pump(const Duration(seconds: 1));
+    expect(fase(), isNot(despues));
+
+    // Fuera de la bienvenida queda en pausa.
+    await tester.tap(find.text('Iniciar'));
+    await tester.pumpAndSettle();
+    final pausado = fase();
+    await tester.pump(const Duration(seconds: 3));
+    expect(fase(), pausado);
+
+    // Al volver, continúa.
+    await tester.pageBack();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 2));
+    expect(fase(), isNot(pausado));
+  });
+
   testWidgets('un toque adelanta la animación de entrada', (tester) async {
     await tester.pumpWidget(const SurcaApp());
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tapAt(const Offset(20, 20));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 800));
-    expect(tester.hasRunningAnimations, isFalse);
+    // La entrada ya terminó (el fondo sigue en movimiento).
     expect(find.text('Iniciar').hitTestable(), findsOneWidget);
   });
 
@@ -47,6 +89,18 @@ void main() {
     expect(find.text('Datos de ejemplo (simulados)'), findsNothing);
     expect(find.text('Tubérculos'), findsWidgets);
     expect(find.text('por libra'), findsOneWidget);
+  });
+
+  testWidgets('la flecha del ingreso vuelve a la bienvenida', (tester) async {
+    await abrirIngreso(tester);
+    for (final lado in ['Crear cuenta', 'Iniciar sesión']) {
+      await tester.tap(find.text(lado));
+      await tester.pumpAndSettle();
+      expect(find.byType(BackButton).hitTestable(), findsOneWidget);
+    }
+    await tester.tap(find.byType(BackButton));
+    await pasarEntrada(tester);
+    expect(find.text('Iniciar').hitTestable(), findsOneWidget);
   });
 
   testWidgets('el ingreso sale primero y el interruptor cambia al registro', (
@@ -104,18 +158,20 @@ void main() {
     expect(find.byType(DetalleProductoScreen), findsOneWidget);
     expect(find.text(r'$0,50 por unidad'), findsOneWidget);
     expect(find.text('Categoría: Frutas'), findsOneWidget);
-    expect(find.text('Marcar como favorito'), findsOneWidget);
+    expect(find.byTooltip('Marcar como favorito'), findsOneWidget);
   });
 
-  testWidgets('el favorito vuelve a la lista con la flecha del AppBar', (tester) async {
+  testWidgets('el favorito vuelve a la lista con la flecha del AppBar', (
+    tester,
+  ) async {
     await abrirCatalogo(tester);
     expect(find.byIcon(Icons.favorite_rounded), findsNothing);
 
     await tester.tap(find.text('Papa chola'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Marcar como favorito'));
+    await tester.tap(find.byTooltip('Marcar como favorito'));
     await tester.pump();
-    expect(find.text('Quitar de favoritos'), findsOneWidget);
+    expect(find.byTooltip('Quitar de favoritos'), findsOneWidget);
 
     await tester.pageBack();
     await tester.pumpAndSettle();
@@ -125,12 +181,14 @@ void main() {
     expect(find.text('Papa chola agregado a tus favoritos'), findsOneWidget);
   });
 
-  testWidgets('el favorito vuelve a la lista con el gesto atrás del sistema', (tester) async {
+  testWidgets('el favorito vuelve a la lista con el gesto atrás del sistema', (
+    tester,
+  ) async {
     await abrirCatalogo(tester);
 
     await tester.tap(find.text('Plátano verde'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Marcar como favorito'));
+    await tester.tap(find.byTooltip('Marcar como favorito'));
     await tester.pump();
 
     await tester.binding.handlePopRoute();
@@ -141,7 +199,9 @@ void main() {
     expect(find.text('Plátano verde agregado a tus favoritos'), findsOneWidget);
   });
 
-  testWidgets('volver sin cambios no muestra mensaje ni marca favoritos', (tester) async {
+  testWidgets('volver sin cambios no muestra mensaje ni marca favoritos', (
+    tester,
+  ) async {
     await abrirCatalogo(tester);
 
     await tester.tap(find.text('Papa chola'));
@@ -153,12 +213,14 @@ void main() {
     expect(find.byIcon(Icons.favorite_rounded), findsNothing);
   });
 
-  testWidgets('quitar el favorito también se refleja en la lista', (tester) async {
+  testWidgets('quitar el favorito también se refleja en la lista', (
+    tester,
+  ) async {
     await abrirCatalogo(tester);
 
     await tester.tap(find.text('Papa chola'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Marcar como favorito'));
+    await tester.tap(find.byTooltip('Marcar como favorito'));
     await tester.pump();
     await tester.pageBack();
     await tester.pumpAndSettle();
@@ -166,8 +228,8 @@ void main() {
 
     await tester.tap(find.text('Papa chola'));
     await tester.pumpAndSettle();
-    expect(find.text('Quitar de favoritos'), findsOneWidget);
-    await tester.tap(find.text('Quitar de favoritos'));
+    expect(find.byTooltip('Quitar de favoritos'), findsOneWidget);
+    await tester.tap(find.byTooltip('Quitar de favoritos'));
     await tester.pump();
     await tester.pageBack();
     await tester.pumpAndSettle();
@@ -182,7 +244,10 @@ void main() {
     // Dos toques seguidos, sin que se dibuje ningún cuadro entre ellos
     // (como un doble toque muy rápido). Sin la protección se abrirían dos detalles.
     final tarjeta = tester.widget<InkWell>(
-      find.ancestor(of: find.text('Papa chola'), matching: find.byType(InkWell)),
+      find.ancestor(
+        of: find.text('Papa chola'),
+        matching: find.byType(InkWell),
+      ),
     );
     tarjeta.onTap!();
     tarjeta.onTap!();
@@ -197,12 +262,14 @@ void main() {
     expect(find.text('Fresco de Loja'), findsOneWidget);
   });
 
-  testWidgets('el cambio se conserva al girar el teléfono en el detalle', (tester) async {
+  testWidgets('el cambio se conserva al girar el teléfono en el detalle', (
+    tester,
+  ) async {
     await abrirCatalogo(tester);
 
     await tester.tap(find.text('Papa chola'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Marcar como favorito'));
+    await tester.tap(find.byTooltip('Marcar como favorito'));
     await tester.pump();
 
     // Simula girar el teléfono: la pantalla pasa de vertical a horizontal.
@@ -211,7 +278,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpAndSettle();
 
-    expect(find.text('Quitar de favoritos'), findsOneWidget);
+    expect(find.byTooltip('Quitar de favoritos'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

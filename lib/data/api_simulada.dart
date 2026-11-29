@@ -188,6 +188,7 @@ class ApiSimulada {
       imagen: producto.imagen,
       cantidad: cantidad,
       unidad: producto.unidad,
+      precioUnitarioCentavos: producto.precioCentavos,
       totalCentavos: producto.precioCentavos * cantidad,
       estado: EstadoPedido.enviado,
       creadoEn: DateTime.now(),
@@ -253,13 +254,13 @@ class ApiSimulada {
   static const _pedidosJson = '''
 [
   {"id": "s1", "producto": "Papa chola", "imagen": "assets/images/productos/papa.jpg",
-   "cantidad": 5, "unidad": "libra", "total_centavos": 225, "estado": "enviado",
+   "cantidad": 5, "unidad": "libra", "precio_unitario_centavos": 45, "total_centavos": 225, "estado": "enviado",
    "creado_en": "2026-11-25"},
   {"id": "s2", "producto": "Mango", "imagen": "assets/images/productos/mango.jpg",
-   "cantidad": 6, "unidad": "unidad", "total_centavos": 300, "estado": "confirmado",
+   "cantidad": 6, "unidad": "unidad", "precio_unitario_centavos": 50, "total_centavos": 300, "estado": "confirmado",
    "creado_en": "2026-11-23"},
   {"id": "s3", "producto": "Huevos de campo", "imagen": "assets/images/productos/huevos.jpg",
-   "cantidad": 1, "unidad": "cubeta", "total_centavos": 450, "estado": "entregado",
+   "cantidad": 1, "unidad": "cubeta", "precio_unitario_centavos": 450, "total_centavos": 450, "estado": "entregado",
    "creado_en": "2026-11-18"}
 ]
 ''';

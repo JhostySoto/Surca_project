@@ -2,6 +2,7 @@
 enum EstadoPedido {
   enviado('Enviado'),
   confirmado('Confirmado'),
+  rechazado('Rechazado'),
   entregado('Entregado');
 
   const EstadoPedido(this.etiqueta);
@@ -18,6 +19,7 @@ class Pedido {
     required this.imagen,
     required this.cantidad,
     required this.unidad,
+    required this.precioUnitarioCentavos,
     required this.totalCentavos,
     required this.estado,
     required this.creadoEn,
@@ -29,6 +31,7 @@ class Pedido {
     imagen: json['imagen'] as String,
     cantidad: json['cantidad'] as int,
     unidad: json['unidad'] as String,
+    precioUnitarioCentavos: json['precio_unitario_centavos'] as int,
     totalCentavos: json['total_centavos'] as int,
     estado: EstadoPedido.values.byName(json['estado'] as String),
     creadoEn: DateTime.parse(json['creado_en'] as String),
@@ -39,6 +42,9 @@ class Pedido {
   final String imagen;
   final int cantidad;
   final String unidad;
+
+  /// Precio de cada unidad al momento de pedir. No cambia con la publicación.
+  final int precioUnitarioCentavos;
   final int totalCentavos;
   final EstadoPedido estado;
   final DateTime creadoEn;

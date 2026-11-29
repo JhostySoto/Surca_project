@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../data/api_simulada.dart';
 import '../data/servicio_cuentas.dart';
+import '../theme/app_theme.dart';
+import 'adornos_bienvenida.dart';
 import 'escalonado.dart';
 import 'formulario_cuenta.dart';
+import 'recuperar_contrasena.dart';
 
 /// Campos para entrar con correo y contraseña.
 class FormularioIngreso extends StatefulWidget {
@@ -67,7 +70,10 @@ class _FormularioIngresoState extends State<FormularioIngreso> {
               keyboardType: TextInputType.emailAddress,
               textInputAction: TextInputAction.next,
               validator: validarCorreo,
-              decoration: decoracionCampo('Correo'),
+              decoration: decoracionCampo(
+                'Correo',
+                icono: Icons.mail_outline_rounded,
+              ),
             ),
           ),
           const SizedBox(height: 16),
@@ -80,13 +86,32 @@ class _FormularioIngresoState extends State<FormularioIngreso> {
                   (v ?? '').isEmpty ? 'Escribe tu contraseña' : null,
             ),
           ),
-          const SizedBox(height: 24),
           _entra(
             2,
-            BotonEnviar(
-              texto: 'Entrar',
-              enviando: _enviando,
-              alPulsar: _entrar,
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                style: TextButton.styleFrom(
+                  foregroundColor: SurcaColors.marron,
+                ),
+                onPressed: () =>
+                    recuperarContrasena(context, correo: _correo.text.trim()),
+                child: const Text(
+                  '¿Olvidaste tu contraseña?',
+                  style: TextStyle(fontSize: 15),
+                ),
+              ),
+            ),
+          ),
+          _entra(
+            3,
+            MarcoDeRamas(
+              child: BotonEnviar(
+                texto: 'Entrar',
+                icono: Icons.arrow_forward_rounded,
+                enviando: _enviando,
+                alPulsar: _entrar,
+              ),
             ),
           ),
         ],

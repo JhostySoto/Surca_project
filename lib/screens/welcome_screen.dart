@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../theme/app_theme.dart';
+import '../widgets/adornos_bienvenida.dart';
 import '../widgets/boton_grande.dart';
+import '../widgets/fondo_campo.dart';
 import '../widgets/fondo_gota.dart';
-import '../widgets/surca_logo.dart';
+import '../widgets/logo_en_circulo.dart';
 import 'login_screen.dart';
 
 /// Bienvenida animada: cae un punto verde al centro, se expande hasta llenar la
@@ -28,6 +30,22 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     duration: const Duration(milliseconds: 4400),
   );
 
+  // El movimiento del fondo. Se pausa cuando esta pantalla no se ve.
+  final _vaiven = MovimientoFondo();
+  late final AppLifecycleListener _ciclo;
+
+  @override
+  void initState() {
+    super.initState();
+    // Con la app en segundo plano no se gasta nada.
+    _ciclo = AppLifecycleListener(
+      onHide: _vaiven.pausar,
+      onShow: () {
+        if (ModalRoute.of(context)?.isCurrent ?? false) _vaiven.seguir();
+      },
+    );
+  }
+
   // La gota.
   late final Animation<double> _caida = _tramo(0.02, 0.15, Curves.easeInQuad);
   late final Animation<double> _rebote = _tramo(0.15, 0.22, Curves.linear);
@@ -44,6 +62,13 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     Curves.easeOutBack,
   );
   late final Animation<double> _armado = _tramo(0.39, 0.78, Curves.linear);
+
+  // Las hojas y los surcos del fondo, y la etiqueta que baja desde arriba.
+  late final Animation<double> _fondo = _tramo(0.40, 0.75, Curves.easeOut);
+  late final Animation<Offset> _etiqueta = Tween(
+    begin: const Offset(0, -1.1),
+    end: Offset.zero,
+  ).animate(_tramo(0.72, 0.94, Curves.easeOutBack));
 
   // El nombre, la frase y el botón.
   late final Animation<double> _espacioTexto = _tramo(
@@ -83,14 +108,18 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     // Si la persona desactivó las animaciones se muestra todo de una vez.
     if (MediaQuery.disableAnimationsOf(context)) {
       _controller.value = 1;
+      _vaiven.pausar();
     } else if (_controller.isDismissed) {
       _controller.forward();
+      _vaiven.seguir();
     }
   }
 
   @override
   void dispose() {
+    _ciclo.dispose();
     _controller.dispose();
+    _vaiven.dispose();
     super.dispose();
   }
 
@@ -101,16 +130,19 @@ class _WelcomeScreenState extends State<WelcomeScreen>
   }
 
   /// Abre el ingreso haciendo crecer la gota desde el centro del botón.
-  void _iniciar(BuildContext boton) {
+  Future<void> _iniciar(BuildContext boton) async {
     final caja = boton.findRenderObject()! as RenderBox;
     final navegador = Navigator.of(context);
-    navegador.pushNamed(
+    _vaiven.pausar();
+    await navegador.pushNamed(
       LoginScreen.ruta,
       arguments: caja.localToGlobal(
         caja.size.center(Offset.zero),
         ancestor: navegador.context.findRenderObject(),
       ),
     );
+    // Al regresar con la flecha, el fondo vuelve a moverse.
+    if (mounted) _vaiven.seguir();
   }
 
   @override
@@ -137,85 +169,97 @@ class _WelcomeScreenState extends State<WelcomeScreen>
             fit: StackFit.expand,
             children: [
               FondoGota(caida: _caida, rebote: _rebote, expansion: _expansion),
-              SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 32,
-                  ),
+              FadeTransition(
+                opacity: _fondo,
+                child: FondoCampo(vaiven: _vaiven),
+              ),
+              // En capa propia: el fondo se mueve sin volver a dibujar esto.
+              RepaintBoundary(
+                child: SafeArea(
+                  top: false,
                   child: LayoutBuilder(
-                    builder: (context, espacio) => Column(
-                      children: [
-                        // Con letra grande o pantalla chica se achica para
-                        // que todo entre.
-                        Expanded(
-                          child: Center(
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: SizedBox(
-                                width: espacio.maxWidth,
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    _logo(
-                                      math.min(
-                                        290,
-                                        math.min(
-                                          espacio.maxWidth,
-                                          espacio.maxHeight * 0.45,
-                                        ),
-                                      ),
-                                    ),
-                                    SizeTransition(
-                                      sizeFactor: _espacioTexto,
-                                      child: FadeTransition(
-                                        opacity: _textoOpacidad,
-                                        child: Column(
-                                          children: [
-                                            const SizedBox(height: 24),
-                                            Text(
-                                              'Surca',
-                                              style: tema.displayLarge
-                                                  ?.copyWith(
-                                                    color: SurcaColors.crema,
-                                                  ),
+                    builder: (context, espacio) {
+                      final ancho = espacio.maxWidth - 48;
+                      return Column(
+                        children: [
+                          SlideTransition(
+                            position: _etiqueta,
+                            child: const EtiquetaLocal(),
+                          ),
+                          // Con letra grande o pantalla chica se achica para
+                          // que todo entre.
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 24,
+                                vertical: 8,
+                              ),
+                              child: Center(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: SizedBox(
+                                    width: ancho,
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        _logo(
+                                          math.min(
+                                            214,
+                                            math.min(
+                                              ancho,
+                                              espacio.maxHeight * 0.30,
                                             ),
-                                            const SizedBox(height: 8),
-                                            Text(
-                                              'Del surco a tu mesa. Productores de Loja, directo contigo.',
-                                              textAlign: TextAlign.center,
-                                              style: tema.titleLarge?.copyWith(
-                                                color: SurcaColors.crema,
-                                              ),
-                                            ),
-                                          ],
+                                          ),
                                         ),
-                                      ),
+                                        SizeTransition(
+                                          sizeFactor: _espacioTexto,
+                                          child: FadeTransition(
+                                            opacity: _textoOpacidad,
+                                            child: _nombreYFrase(tema),
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                  ],
+                                  ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                        SizeTransition(
-                          sizeFactor: _espacioBoton,
-                          child: FadeTransition(
-                            opacity: _botonOpacidad,
-                            child: SlideTransition(
-                              position: _botonDesliza,
-                              child: Builder(
-                                builder: (boton) => BotonGrande(
-                                  texto: 'Iniciar',
-                                  claro: true,
-                                  onPressed: () => _iniciar(boton),
+                          SizeTransition(
+                            sizeFactor: _espacioBoton,
+                            child: FadeTransition(
+                              opacity: _botonOpacidad,
+                              child: SlideTransition(
+                                position: _botonDesliza,
+                                child: Padding(
+                                  // Se separa del borde para que el pulgar llegue sin esfuerzo.
+                                  padding: EdgeInsets.fromLTRB(
+                                    28,
+                                    0,
+                                    28,
+                                    espacio.maxHeight * 0.065,
+                                  ),
+                                  child: Center(
+                                    heightFactor: 1,
+                                    child: MarcoDeRamas(
+                                      child: Builder(
+                                        builder: (boton) => BotonGrande(
+                                          texto: 'Iniciar',
+                                          claro: true,
+                                          pildora: true,
+                                          icono: Icons.arrow_forward_rounded,
+                                          onPressed: () => _iniciar(boton),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
+                        ],
+                      );
+                    },
                   ),
                 ),
               ),
@@ -226,33 +270,60 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     );
   }
 
-  /// El logo se arma dentro de un círculo crema para que resalte sobre el verde.
-  Widget _logo(double diametro) {
-    return SizedBox.square(
-      dimension: diametro,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          ScaleTransition(
-            scale: _circulo,
-            child: const DecoratedBox(
-              decoration: BoxDecoration(
-                color: SurcaColors.crema,
-                shape: BoxShape.circle,
+  Widget _nombreYFrase(TextTheme tema) {
+    // Sombra suave para que las letras se lean sobre el paisaje.
+    const sombra = [
+      Shadow(color: Color(0x99102C1A), blurRadius: 12, offset: Offset(0, 2)),
+    ];
+    final frase = tema.titleLarge?.copyWith(
+      color: SurcaColors.crema,
+      shadows: sombra,
+    );
+    return Column(
+      children: [
+        const SizedBox(height: 14),
+        const FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Brotes(haciaIzquierda: true),
+              SizedBox(width: 6),
+              Text(
+                'Surca',
+                style: TextStyle(
+                  fontFamily: 'NotoSerif',
+                  fontSize: 72,
+                  height: 1.15,
+                  fontWeight: FontWeight.w700,
+                  color: SurcaColors.crema,
+                  shadows: sombra,
+                ),
               ),
-              child: SizedBox.expand(),
-            ),
+              SizedBox(width: 6),
+              Brotes(haciaIzquierda: false),
+            ],
           ),
-          // Las piezas solo se ven al entrar en el círculo.
-          ClipOval(
-            child: SizedBox.expand(
-              child: Center(
-                child: SurcaLogo(width: diametro * 0.76, armado: _armado),
-              ),
-            ),
-          ),
-        ],
-      ),
+        ),
+        const SizedBox(height: 4),
+        const SeparadorHojas(),
+        const SizedBox(height: 14),
+        Text(
+          'Del surco a tu mesa.',
+          textAlign: TextAlign.center,
+          style: frase?.copyWith(fontWeight: FontWeight.w700, fontSize: 24),
+        ),
+        Text(
+          'Productores de Loja, directo contigo.',
+          textAlign: TextAlign.center,
+          style: frase,
+        ),
+      ],
     );
   }
+
+  /// El logo se arma dentro de un círculo crema, para que resalte sobre el
+  /// verde.
+  Widget _logo(double diametro) =>
+      LogoEnCirculo(diametro: diametro, armado: _armado, circulo: _circulo);
 }

@@ -51,6 +51,36 @@ class ServicioCuentas {
     return usuarioActual = cuenta.usuario;
   }
 
+  /// PUT /api/usuarios/yo
+  Future<Usuario> actualizarPerfil({
+    required String nombre,
+    required String telefono,
+    required String sector,
+  }) async {
+    await Future<void>.delayed(demora);
+    final actual = usuarioActual;
+    final cuenta = actual == null ? null : _cuentas[actual.correo];
+    if (actual == null || cuenta == null) {
+      throw const ApiException('Inicia sesión otra vez.');
+    }
+    if (nombre.trim().isEmpty) {
+      throw const ApiException('Escribe tu nombre.');
+    }
+    final usuario = Usuario(
+      nombre: nombre.trim(),
+      correo: actual.correo,
+      rol: actual.rol,
+      telefono: telefono.trim(),
+      sector: sector.trim(),
+    );
+    _cuentas[actual.correo] = (usuario: usuario, contrasena: cuenta.contrasena);
+    return usuarioActual = usuario;
+  }
+
+  /// Pide recuperar la contraseña. SIMULADO: no envía ningún correo. Con
+  /// Firebase Authentication será `sendPasswordResetEmail`.
+  Future<void> pedirRecuperacion(String correo) => Future<void>.delayed(demora);
+
   void cerrarSesion() => usuarioActual = null;
 
   /// Deja el servicio como al abrir la app. Lo usan las pruebas.

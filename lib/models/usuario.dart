@@ -15,9 +15,15 @@ class Usuario {
     required this.nombre,
     required this.correo,
     required this.rol,
+    this.telefono = '',
+    this.sector = '',
   });
 
   final String nombre;
   final String correo;
   final Rol rol;
+
+  /// Datos opcionales; vacíos si la persona no los ha escrito.
+  final String telefono;
+  final String sector;
 }

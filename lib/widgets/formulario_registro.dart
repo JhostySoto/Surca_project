@@ -79,6 +79,14 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
           _entra(
             0,
             SegmentedButton<Rol>(
+              style: SegmentedButton.styleFrom(
+                backgroundColor: SurcaColors.crema,
+                foregroundColor: SurcaColors.marron,
+                selectedBackgroundColor: SurcaColors.verdeSuave,
+                selectedForegroundColor: SurcaColors.verdeOscuro,
+                side: const BorderSide(color: bordeCampo),
+                minimumSize: const Size(0, 48),
+              ),
               segments: [
                 for (final rol in Rol.values)
                   ButtonSegment(
@@ -100,7 +108,7 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
               onSelectionChanged: (s) => setState(() => _rol = s.first),
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 12),
           _entra(
             1,
             TextFormField(
@@ -110,10 +118,13 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
               textInputAction: TextInputAction.next,
               validator: (v) =>
                   (v?.trim() ?? '').isEmpty ? 'Escribe tu nombre' : null,
-              decoration: decoracionCampo('Nombre'),
+              decoration: decoracionCampo(
+                'Nombre',
+                icono: Icons.person_outline_rounded,
+              ),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 10),
           _entra(
             2,
             TextFormField(
@@ -122,10 +133,13 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
               keyboardType: TextInputType.emailAddress,
               textInputAction: TextInputAction.next,
               validator: validarCorreo,
-              decoration: decoracionCampo('Correo'),
+              decoration: decoracionCampo(
+                'Correo',
+                icono: Icons.mail_outline_rounded,
+              ),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 10),
           _entra(
             3,
             CampoContrasena(
@@ -137,7 +151,7 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
                   : null,
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 4),
           _entra(
             4,
             CheckboxListTile(
@@ -145,8 +159,13 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
               onChanged: (v) => setState(() => _acepta = v ?? false),
               controlAffinity: ListTileControlAffinity.leading,
               contentPadding: EdgeInsets.zero,
+              dense: true,
+              horizontalTitleGap: 6,
               activeColor: SurcaColors.verdeOscuro,
-              title: const Text('Acepto el aviso de datos personales'),
+              title: const Text(
+                'Acepto el aviso de datos personales',
+                style: TextStyle(fontSize: 14),
+              ),
             ),
           ),
           _entra(
@@ -159,7 +178,7 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
               ),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 6),
           _entra(
             6,
             BotonEnviar(

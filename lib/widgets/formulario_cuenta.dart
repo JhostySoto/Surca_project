@@ -15,19 +15,32 @@ void entrarSegunRol(BuildContext context, Rol rol) {
   );
 }
 
+/// Borde fino de los campos.
+const bordeCampo = Color(0xFF4E6A55);
+
 /// Campo de texto con el estilo de los formularios de la app.
 InputDecoration decoracionCampo(
   String etiqueta, {
   Widget? sufijo,
   String? ayuda,
+  IconData? icono,
 }) {
   return InputDecoration(
     labelText: etiqueta,
     helperText: ayuda,
+    prefixIcon: icono == null ? null : Icon(icono),
     suffixIcon: sufijo,
     filled: true,
     fillColor: SurcaColors.blanco,
+    // Con ícono (ingreso y registro) los campos van algo más bajos.
+    contentPadding: icono == null
+        ? null
+        : const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
     border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(16),
+      borderSide: const BorderSide(color: bordeCampo),
+    ),
   );
 }
 
@@ -59,6 +72,7 @@ class _CampoContrasenaState extends State<CampoContrasena> {
       validator: widget.validar,
       decoration: decoracionCampo(
         'Contraseña',
+        icono: Icons.lock_outline_rounded,
         ayuda: widget.ayuda,
         sufijo: IconButton(
           tooltip: _oculta ? 'Ver contraseña' : 'Ocultar contraseña',
@@ -89,8 +103,11 @@ class BotonEnviar extends StatelessWidget {
     required this.texto,
     required this.enviando,
     required this.alPulsar,
+    this.icono,
   });
 
+  /// Ícono a la derecha del texto.
+  final IconData? icono;
   final String texto;
   final bool enviando;
   final VoidCallback alPulsar;
@@ -103,6 +120,7 @@ class BotonEnviar extends StatelessWidget {
       child: FilledButton(
         onPressed: enviando ? null : alPulsar,
         style: FilledButton.styleFrom(
+          elevation: 4,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
           ),
@@ -112,7 +130,24 @@ class BotonEnviar extends StatelessWidget {
                 dimension: 24,
                 child: CircularProgressIndicator(strokeWidth: 3),
               )
-            : Text(texto, style: const TextStyle(fontSize: 19)),
+            : Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Flexible(
+                    child: Text(
+                      texto,
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  if (icono != null) ...[
+                    const SizedBox(width: 10),
+                    Icon(icono),
+                  ],
+                ],
+              ),
       ),
     );
   }
@@ -125,8 +160,8 @@ void verAvisoDatos(BuildContext context) {
     builder: (context) => AlertDialog(
       title: const Text('Tus datos personales'),
       content: const Text(
-        'Usaremos tu nombre y tu correo solo para manejar tu cuenta y tus '
-        'pedidos en Surca. Según la Ley de Protección de Datos Personales '
+        'Usaremos tu nombre, tu correo y, si los escribes, tu teléfono y tu '
+        'sector solo para manejar tu cuenta y tus pedidos en Surca. Según la Ley de Protección de Datos Personales '
         'puedes pedir verlos, corregirlos o eliminarlos.',
       ),
       actions: [

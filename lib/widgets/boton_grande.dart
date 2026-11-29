@@ -10,6 +10,8 @@ class BotonGrande extends StatelessWidget {
     required this.onPressed,
     this.principal = true,
     this.claro = false,
+    this.pildora = false,
+    this.icono,
   });
 
   final String texto;
@@ -18,6 +20,12 @@ class BotonGrande extends StatelessWidget {
 
   /// Variante crema, para fondos verdes.
   final bool claro;
+
+  /// Extremos redondos, sombra y ancho según el texto, para la bienvenida.
+  final bool pildora;
+
+  /// Ícono que acompaña al texto, a su derecha.
+  final IconData? icono;
 
   @override
   Widget build(BuildContext context) {
@@ -36,19 +44,46 @@ class BotonGrande extends StatelessWidget {
             foregroundColor: SurcaColors.crema,
           );
     return SizedBox(
-      width: double.infinity,
-      height: 64,
+      width: pildora ? null : double.infinity,
+      height: pildora ? null : 64,
       child: FilledButton(
         style: estilo.copyWith(
           shape: WidgetStatePropertyAll(
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+            RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(pildora ? 32 : 18),
+            ),
           ),
+          elevation: pildora ? const WidgetStatePropertyAll(5) : null,
+          minimumSize: pildora
+              ? const WidgetStatePropertyAll(Size(236, 62))
+              : null,
+          padding: pildora
+              ? const WidgetStatePropertyAll(
+                  EdgeInsets.symmetric(horizontal: 34, vertical: 10),
+                )
+              : null,
         ),
         onPressed: onPressed,
         // Sin color propio: el texto toma el color de primer plano del botón.
-        child: Text(
-          texto,
-          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+        child: Row(
+          mainAxisSize: pildora ? MainAxisSize.min : MainAxisSize.max,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Flexible(
+              child: Text(
+                texto,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: pildora ? 23 : 20,
+                  fontWeight: pildora ? FontWeight.w700 : FontWeight.w600,
+                ),
+              ),
+            ),
+            if (icono != null) ...[
+              const SizedBox(width: 10),
+              Icon(icono, size: 26),
+            ],
+          ],
         ),
       ),
     );

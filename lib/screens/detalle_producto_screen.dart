@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/api_simulada.dart';
+import '../data/carrito.dart' show dinero;
 import '../data/claves.dart';
 import '../models/pedido.dart';
 import '../models/producto.dart';
@@ -8,6 +9,7 @@ import '../theme/app_theme.dart';
 import '../widgets/boton_grande.dart';
 import '../widgets/dialogo_pedido.dart';
 import '../widgets/formulario_cuenta.dart';
+import '../widgets/hoja_compartir.dart';
 import '../widgets/imagen_producto.dart';
 import 'pedido_enviado_screen.dart';
 import 'pedidos_screen.dart';
@@ -31,6 +33,9 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
 
   // El estado que cambia vive aquí, en el widget más bajo que lo necesita.
   late Producto _producto;
+
+  /// Cómo se va a pedir: por libra, por unidad…
+  late Producto _opcion;
   int _cantidad = 1;
   bool _enviando = false;
 
@@ -42,6 +47,8 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
   void initState() {
     super.initState();
     _producto = widget.producto;
+    // Se abre con el mismo precio que mostraba la tarjeta.
+    _opcion = _producto.opciones.firstWhere((o) => o.id == _producto.id);
   }
 
   void _alternarFavorito() {
@@ -57,13 +64,25 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
     });
   }
 
-  String get _totalTexto =>
-      '\$${(_producto.precioCentavos * _cantidad / 100).toStringAsFixed(2).replaceAll('.', ',')}';
+  void _elegirOpcion(Producto opcion) {
+    if (opcion.id == _opcion.id || _enviando) return;
+    setState(() {
+      _opcion = opcion;
+      _cantidad = 1;
+      _clave = nuevaClave();
+    });
+  }
+
+  void _compartir() => mostrarHojaCompartir(
+    context,
+    'Mira ${_producto.nombre} en Surca: ${_opcion.precioTexto}. '
+    '(Datos de demostración)',
+  );
 
   Future<bool> _confirmar() => confirmarPedido(
     context,
-    detalles: [_producto.nombre, 'Cantidad: $_cantidad (${_producto.unidad})'],
-    totalCentavos: _producto.precioCentavos * _cantidad,
+    detalles: [_opcion.nombre, 'Cantidad: $_cantidad (${_opcion.unidad})'],
+    totalCentavos: _opcion.precioCentavos * _cantidad,
   );
 
   Future<void> _hacerPedido() async {
@@ -74,7 +93,7 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
     final Pedido pedido;
     try {
       pedido = await _api.crearPedido(
-        producto: _producto,
+        producto: _opcion,
         cantidad: _cantidad,
         claveIdempotencia: _clave,
       );
@@ -104,7 +123,7 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context).textTheme;
-    final disponibles = _api.disponibles(_producto);
+    final disponibles = _api.disponibles(_opcion);
     final agotado = disponibles <= 0;
 
     // canPop: false para que la flecha del AppBar y el gesto atrás pasen por aquí
@@ -126,38 +145,54 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
               // Con scroll para que no se desborde al girar el teléfono.
               Expanded(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+                  padding: const EdgeInsets.fromLTRB(24, 4, 24, 8),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Stack(
+                      ImagenProducto(
+                        ruta: _producto.imagen,
+                        nombre: _producto.nombre,
+                        ancho: double.infinity,
+                        alto: 180,
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
                         children: [
-                          ImagenProducto(
-                            ruta: _producto.imagen,
-                            nombre: _producto.nombre,
-                            ancho: double.infinity,
-                            alto: 220,
-                          ),
-                          if (_producto.esFavorito)
-                            const Positioned(
-                              top: 12,
-                              right: 12,
-                              child: Icon(
-                                Icons.favorite_rounded,
-                                color: SurcaColors.marron,
-                                size: 28,
+                          Expanded(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                _opcion.precioTexto,
+                                style: const TextStyle(
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.w700,
+                                  color: SurcaColors.marron,
+                                ),
                               ),
                             ),
+                          ),
+                          IconButton(
+                            tooltip: _producto.esFavorito
+                                ? 'Quitar de favoritos'
+                                : 'Marcar como favorito',
+                            iconSize: 28,
+                            color: SurcaColors.marron,
+                            onPressed: _alternarFavorito,
+                            icon: Icon(
+                              _producto.esFavorito
+                                  ? Icons.favorite_rounded
+                                  : Icons.favorite_border_rounded,
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: 'Compartir',
+                            iconSize: 28,
+                            color: SurcaColors.marron,
+                            onPressed: _compartir,
+                            icon: const Icon(Icons.share_rounded),
+                          ),
                         ],
-                      ),
-                      const SizedBox(height: 14),
-                      Text(
-                        _producto.precioTexto,
-                        style: const TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.w700,
-                          color: SurcaColors.marron,
-                        ),
                       ),
                       const SizedBox(height: 6),
                       Text(_producto.productor, style: tema.titleLarge),
@@ -178,7 +213,28 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
                           color: SurcaColors.marron,
                         ),
                       ),
-                      const SizedBox(height: 20),
+                      if (_producto.opciones.length > 1) ...[
+                        const SizedBox(height: 18),
+                        const Text(
+                          'Pedir por',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                            color: SurcaColors.verdeOscuro,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            for (final (i, opcion)
+                                in _producto.opciones.indexed) ...[
+                              if (i > 0) const SizedBox(width: 12),
+                              Expanded(child: _tarjetaOpcion(opcion)),
+                            ],
+                          ],
+                        ),
+                      ],
+                      const SizedBox(height: 16),
                       Text(
                         agotado ? 'Agotado' : 'Disponibles: $disponibles',
                         style: const TextStyle(
@@ -221,7 +277,7 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
                                 fit: BoxFit.scaleDown,
                                 alignment: Alignment.centerRight,
                                 child: Text(
-                                  'Total $_totalTexto',
+                                  'Total ${dinero(_opcion.precioCentavos * _cantidad)}',
                                   style: const TextStyle(
                                     fontSize: 20,
                                     fontWeight: FontWeight.w700,
@@ -238,37 +294,64 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
-                child: Column(
-                  children: [
-                    if (_enviando)
-                      const SizedBox(
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 60),
+                child: _enviando
+                    ? const SizedBox(
                         height: 64,
                         child: Center(child: CircularProgressIndicator()),
                       )
-                    else if (!agotado)
-                      BotonGrande(
+                    : agotado
+                    ? const SizedBox.shrink()
+                    : BotonGrande(
                         texto: 'Hacer pedido',
                         onPressed: _hacerPedido,
                       ),
-                    TextButton.icon(
-                      onPressed: _alternarFavorito,
-                      icon: Icon(
-                        _producto.esFavorito
-                            ? Icons.favorite_rounded
-                            : Icons.favorite_border_rounded,
-                      ),
-                      label: Text(
-                        _producto.esFavorito
-                            ? 'Quitar de favoritos'
-                            : 'Marcar como favorito',
-                        style: const TextStyle(fontSize: 17),
-                      ),
-                    ),
-                  ],
-                ),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Botón para elegir cómo pedir, con su precio.
+  Widget _tarjetaOpcion(Producto opcion) {
+    final elegida = opcion.id == _opcion.id;
+    final color = elegida ? SurcaColors.crema : SurcaColors.verdeOscuro;
+    return Semantics(
+      button: true,
+      selected: elegida,
+      child: Material(
+        color: elegida ? SurcaColors.verdeOscuro : SurcaColors.blanco,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: BorderSide(
+            color: elegida ? SurcaColors.verdeOscuro : SurcaColors.borde,
+            width: 1.5,
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => _elegirOpcion(opcion),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+            child: Column(
+              children: [
+                Text(
+                  'Por ${opcion.unidad}',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    color: color,
+                  ),
+                ),
+                Text(
+                  dinero(opcion.precioCentavos),
+                  style: TextStyle(fontSize: 15, color: color),
+                ),
+              ],
+            ),
           ),
         ),
       ),

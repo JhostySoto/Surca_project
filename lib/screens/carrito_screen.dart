@@ -8,7 +8,36 @@ import '../widgets/boton_grande.dart';
 import '../widgets/dialogo_pedido.dart';
 import '../widgets/formulario_cuenta.dart';
 import '../widgets/imagen_producto.dart';
+import '../widgets/silueta_cesta.dart';
 import 'pedido_enviado_screen.dart';
+
+/// Lo que se ve cuando no hay nada: la silueta de una cesta.
+class _CarritoVacio extends StatelessWidget {
+  const _CarritoVacio();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Center(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.all(32),
+        child: Column(
+          children: [
+            SiluetaCesta(ancho: 170),
+            SizedBox(height: 20),
+            Text(
+              'Carrito vacío',
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.w600,
+                color: SurcaColors.marron,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 /// Carrito: se revisan las cantidades y se envía todo. Cada producto queda como
 /// un pedido. Después de enviar se cierra devolviendo true si la persona quiere
@@ -76,20 +105,7 @@ class _CarritoScreenState extends State<CarritoScreen> {
           child: ListenableBuilder(
             listenable: carrito,
             builder: (context, _) => carrito.vacio
-                ? const Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(32),
-                      child: Text(
-                        'Tu carrito está vacío.\nAgrega productos con el botón +.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 19,
-                          height: 1.5,
-                          color: SurcaColors.marron,
-                        ),
-                      ),
-                    ),
-                  )
+                ? const _CarritoVacio()
                 : Column(
                     children: [
                       Expanded(

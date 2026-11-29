@@ -3,10 +3,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:surca/main.dart';
 import 'package:surca/models/usuario.dart';
 
+/// Espera a que termine la entrada. El fondo sigue en movimiento, así que
+/// aquí no sirve pumpAndSettle.
+Future<void> pasarEntrada(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump(const Duration(seconds: 5));
+}
+
 /// Abre la app y pasa de la bienvenida al inicio de sesión.
 Future<void> abrirIngreso(WidgetTester tester) async {
   await tester.pumpWidget(const SurcaApp());
-  await tester.pumpAndSettle(); // termina la animación de entrada
+  await pasarEntrada(tester);
   await tester.tap(find.text('Iniciar'));
   await tester.pumpAndSettle();
 }
@@ -27,8 +34,14 @@ Future<void> registrar(
 }) async {
   await _tocar(tester, find.text('Crear cuenta'));
   await _tocar(tester, find.text(rol.etiqueta));
-  await tester.enterText(find.byKey(const Key('campo_nombre')), 'Persona de Prueba');
-  await tester.enterText(find.byKey(const Key('campo_correo')), 'prueba@surca.test');
+  await tester.enterText(
+    find.byKey(const Key('campo_nombre')),
+    'Persona de Prueba',
+  );
+  await tester.enterText(
+    find.byKey(const Key('campo_correo')),
+    'prueba@surca.test',
+  );
   await tester.enterText(find.byKey(const Key('campo_contrasena')), contrasena);
   if (aceptar) await _tocar(tester, find.byType(CheckboxListTile));
   await _tocar(tester, find.text('Registrarme'));
@@ -37,13 +50,22 @@ Future<void> registrar(
 /// Desde el inicio del comprador, sale de la cuenta en la sección Perfil.
 Future<void> cerrarSesion(WidgetTester tester) async {
   await _tocar(tester, find.text('Perfil'));
-  await _tocar(tester, find.text('Configuración'));
-  await _tocar(tester, find.byTooltip('Cerrar sesión'));
+  final salir = find.text('Cerrar sesión');
+  await tester.ensureVisible(salir);
+  await tester.pumpAndSettle();
+  await tester.tap(salir);
+  await pasarEntrada(tester); // se vuelve a la bienvenida
 }
 
 /// Llena el inicio de sesión.
-Future<void> ingresar(WidgetTester tester, {String contrasena = 'claveprueba1'}) async {
-  await tester.enterText(find.byKey(const Key('campo_correo')), 'prueba@surca.test');
+Future<void> ingresar(
+  WidgetTester tester, {
+  String contrasena = 'claveprueba1',
+}) async {
+  await tester.enterText(
+    find.byKey(const Key('campo_correo')),
+    'prueba@surca.test',
+  );
   await tester.enterText(find.byKey(const Key('campo_contrasena')), contrasena);
   await _tocar(tester, find.text('Entrar'));
 }

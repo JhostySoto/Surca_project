@@ -13,6 +13,11 @@ const productosEjemplo = <Producto>[
     precioCentavos: 45,
     unidad: 'libra',
     descripcion: 'Papa fresca de la sierra de Loja.',
+    otraPresentacion: (
+      unidad: 'unidad',
+      precioCentavos: 10,
+      cantidadDisponible: 200,
+    ),
   ),
   Producto(
     id: 'p2',
@@ -24,6 +29,11 @@ const productosEjemplo = <Producto>[
     precioCentavos: 50,
     unidad: 'unidad',
     descripcion: 'Mango maduro y dulce.',
+    otraPresentacion: (
+      unidad: 'libra',
+      precioCentavos: 60,
+      cantidadDisponible: 30,
+    ),
   ),
   Producto(
     id: 'p3',
@@ -35,6 +45,11 @@ const productosEjemplo = <Producto>[
     precioCentavos: 15,
     unidad: 'unidad',
     descripcion: 'Plátano verde para patacones y bolones.',
+    otraPresentacion: (
+      unidad: 'libra',
+      precioCentavos: 25,
+      cantidadDisponible: 80,
+    ),
   ),
   Producto(
     id: 'p4',
@@ -46,6 +61,11 @@ const productosEjemplo = <Producto>[
     precioCentavos: 350,
     unidad: 'unidad',
     descripcion: 'Queso fresco hecho con leche de la zona.',
+    otraPresentacion: (
+      unidad: 'libra',
+      precioCentavos: 320,
+      cantidadDisponible: 15,
+    ),
   ),
   Producto(
     id: 'p5',
@@ -57,5 +77,10 @@ const productosEjemplo = <Producto>[
     precioCentavos: 450,
     unidad: 'cubeta',
     descripcion: 'Cubeta de huevos de gallinas de campo.',
+    otraPresentacion: (
+      unidad: 'unidad',
+      precioCentavos: 18,
+      cantidadDisponible: 240,
+    ),
   ),
 ];

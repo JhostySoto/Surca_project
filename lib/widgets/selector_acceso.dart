@@ -25,9 +25,15 @@ class SelectorAcceso extends StatelessWidget {
       height: 58,
       padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
-        color: SurcaColors.blanco,
+        color: SurcaColors.marron,
         borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: SurcaColors.borde),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x33000000),
+            blurRadius: 10,
+            offset: Offset(0, 4),
+          ),
+        ],
       ),
       child: AnimatedBuilder(
         animation: avance,
@@ -80,9 +86,10 @@ class SelectorAcceso extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w600,
+                    // Sobre marrón o sobre verde, el texto va claro.
                     color: Color.lerp(
-                      SurcaColors.marron,
-                      SurcaColors.crema,
+                      SurcaColors.crema.withValues(alpha: 0.9),
+                      SurcaColors.blanco,
                       activo,
                     ),
                   ),

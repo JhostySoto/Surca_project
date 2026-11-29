@@ -13,6 +13,13 @@ enum Categoria {
   final String etiqueta;
 }
 
+/// Otra forma de vender el mismo producto, con su precio y lo que hay.
+typedef Presentacion = ({
+  String unidad,
+  int precioCentavos,
+  int cantidadDisponible,
+});
+
 /// Producto del catálogo. Es inmutable: para cambiarlo se crea una copia con [copyWith].
 class Producto {
   const Producto({
@@ -26,6 +33,7 @@ class Producto {
     required this.imagen,
     required this.cantidadDisponible,
     this.esFavorito = false,
+    this.otraPresentacion,
   });
 
   factory Producto.fromJson(Map<String, dynamic> json) => Producto(
@@ -38,6 +46,14 @@ class Producto {
     descripcion: json['descripcion'] as String,
     imagen: json['imagen'] as String,
     cantidadDisponible: json['cantidad_disponible'] as int,
+    otraPresentacion: switch (json['otra_presentacion']) {
+      final Map<String, dynamic> otra => (
+        unidad: otra['unidad'] as String,
+        precioCentavos: otra['precio_centavos'] as int,
+        cantidadDisponible: otra['cantidad_disponible'] as int,
+      ),
+      _ => null,
+    },
   );
 
   Map<String, dynamic> toJson() => {
@@ -50,6 +66,12 @@ class Producto {
     'descripcion': descripcion,
     'imagen': imagen,
     'cantidad_disponible': cantidadDisponible,
+    if (otraPresentacion case final otra?)
+      'otra_presentacion': {
+        'unidad': otra.unidad,
+        'precio_centavos': otra.precioCentavos,
+        'cantidad_disponible': otra.cantidadDisponible,
+      },
   };
 
   final String id;
@@ -68,6 +90,26 @@ class Producto {
   /// Unidades que el productor tiene para vender.
   final int cantidadDisponible;
   final bool esFavorito;
+  final Presentacion? otraPresentacion;
+
+  /// Las formas en que se puede pedir (por libra primero). La segunda lleva su
+  /// propio id para que el carrito y las existencias no se mezclen.
+  List<Producto> get opciones {
+    final otra = otraPresentacion;
+    if (otra == null) return [this];
+    final segunda = Producto(
+      id: '$id#${otra.unidad}',
+      nombre: nombre,
+      categoria: categoria,
+      productor: productor,
+      precioCentavos: otra.precioCentavos,
+      unidad: otra.unidad,
+      descripcion: descripcion,
+      imagen: imagen,
+      cantidadDisponible: otra.cantidadDisponible,
+    );
+    return otra.unidad == 'libra' ? [segunda, this] : [this, segunda];
+  }
 
   /// Ejemplo: "$0,45 por libra".
   String get precioTexto {
@@ -89,6 +131,7 @@ class Producto {
       imagen: imagen,
       cantidadDisponible: cantidadDisponible,
       esFavorito: esFavorito ?? this.esFavorito,
+      otraPresentacion: otraPresentacion,
     );
   }
 }

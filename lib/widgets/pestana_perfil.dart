@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/servicio_cuentas.dart';
 import '../theme/app_theme.dart';
+import 'boton_salir.dart';
 
 /// Datos de la cuenta y accesos a lo propio de la persona.
 class PestanaPerfil extends StatelessWidget {
@@ -11,12 +12,14 @@ class PestanaPerfil extends StatelessWidget {
     required this.alVerPedidos,
     required this.alVerFavoritos,
     required this.alConfigurar,
+    required this.alEditar,
   });
 
   final VoidCallback alVolver;
   final VoidCallback alVerPedidos;
   final VoidCallback alVerFavoritos;
   final VoidCallback alConfigurar;
+  final VoidCallback alEditar;
 
   @override
   Widget build(BuildContext context) {
@@ -60,17 +63,51 @@ class PestanaPerfil extends StatelessWidget {
           ),
           child: Row(
             children: [
-              CircleAvatar(
-                radius: 36,
-                backgroundColor: SurcaColors.verdeSuave,
-                child: Text(
-                  nombre.isEmpty ? '?' : nombre.characters.first.toUpperCase(),
-                  style: const TextStyle(
-                    fontSize: 30,
-                    fontWeight: FontWeight.w700,
-                    color: SurcaColors.verdeOscuro,
+              Stack(
+                children: [
+                  Padding(
+                    // Lugar para que el lápiz sobresalga del círculo.
+                    padding: const EdgeInsets.only(right: 8, bottom: 8),
+                    child: CircleAvatar(
+                      radius: 36,
+                      backgroundColor: SurcaColors.verdeSuave,
+                      child: Text(
+                        nombre.isEmpty
+                            ? '?'
+                            : nombre.characters.first.toUpperCase(),
+                        style: const TextStyle(
+                          fontSize: 30,
+                          fontWeight: FontWeight.w700,
+                          color: SurcaColors.verdeOscuro,
+                        ),
+                      ),
+                    ),
                   ),
-                ),
+                  if (usuario != null)
+                    Positioned(
+                      right: 0,
+                      bottom: 0,
+                      child: IconButton.filled(
+                        tooltip: 'Editar perfil',
+                        onPressed: alEditar,
+                        iconSize: 18,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints.tightFor(
+                          width: 36,
+                          height: 36,
+                        ),
+                        style: IconButton.styleFrom(
+                          backgroundColor: SurcaColors.verdeOscuro,
+                          foregroundColor: SurcaColors.crema,
+                          side: const BorderSide(
+                            color: SurcaColors.blanco,
+                            width: 2,
+                          ),
+                        ),
+                        icon: const Icon(Icons.edit_rounded),
+                      ),
+                    ),
+                ],
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -93,15 +130,21 @@ class PestanaPerfil extends StatelessWidget {
                           color: SurcaColors.marron,
                         ),
                       ),
-                      Text(
+                      for (final dato in [
                         usuario.correo,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          color: SurcaColors.marron,
-                        ),
-                      ),
+                        usuario.telefono,
+                        usuario.sector,
+                      ])
+                        if (dato.isNotEmpty)
+                          Text(
+                            dato,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              color: SurcaColors.marron,
+                            ),
+                          ),
                     ],
                   ],
                 ),
@@ -125,6 +168,26 @@ class PestanaPerfil extends StatelessWidget {
           texto: 'Configuración',
           alPulsar: alConfigurar,
         ),
+        if (usuario != null) ...[
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: () => salirDeLaCuenta(context),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: SurcaColors.marron,
+              backgroundColor: SurcaColors.blanco,
+              side: const BorderSide(color: SurcaColors.marron, width: 1.5),
+              minimumSize: const Size.fromHeight(56),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(18),
+              ),
+            ),
+            icon: const Icon(Icons.logout_rounded),
+            label: const Text(
+              'Cerrar sesión',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
       ],
     );
   }

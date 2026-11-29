@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:surca/data/cuentas_prueba.dart';
 import 'package:surca/models/usuario.dart';
@@ -18,14 +19,22 @@ void main() {
   testWidgets('una contraseña corta se rechaza', (tester) async {
     await abrirIngreso(tester);
     await registrar(tester, contrasena: '1234567');
-    expect(find.text('La contraseña necesita al menos 8 caracteres'), findsOneWidget);
+    expect(
+      find.text('La contraseña necesita al menos 8 caracteres'),
+      findsOneWidget,
+    );
     expect(ServicioCuentas.instancia.usuarioActual, isNull);
   });
 
-  testWidgets('sin aceptar el aviso de datos no se crea la cuenta', (tester) async {
+  testWidgets('sin aceptar el aviso de datos no se crea la cuenta', (
+    tester,
+  ) async {
     await abrirIngreso(tester);
     await registrar(tester, aceptar: false);
-    expect(find.text('Acepta el aviso de datos personales para continuar.'), findsOneWidget);
+    expect(
+      find.text('Acepta el aviso de datos personales para continuar.'),
+      findsOneWidget,
+    );
     expect(ServicioCuentas.instancia.usuarioActual, isNull);
   });
 
@@ -36,10 +45,15 @@ void main() {
     await tester.tap(find.text('Iniciar'));
     await tester.pumpAndSettle();
     await registrar(tester);
-    expect(find.text('Ese correo ya está registrado. Inicia sesión.'), findsOneWidget);
+    expect(
+      find.text('Ese correo ya está registrado. Inicia sesión.'),
+      findsOneWidget,
+    );
   });
 
-  testWidgets('iniciar sesión funciona y una clave mala no entra', (tester) async {
+  testWidgets('iniciar sesión funciona y una clave mala no entra', (
+    tester,
+  ) async {
     await abrirIngreso(tester);
     await registrar(tester);
     await cerrarSesion(tester);
@@ -55,15 +69,52 @@ void main() {
 
   testWidgets('las cuentas de prueba entran según su tipo', (tester) async {
     for (final cuenta in cuentasPrueba) {
-      final usuario = await tester.runAsync(() => ServicioCuentas.instancia
-          .iniciarSesion(cuenta.usuario.correo, cuenta.contrasena));
+      final usuario = await tester.runAsync(
+        () => ServicioCuentas.instancia.iniciarSesion(
+          cuenta.usuario.correo,
+          cuenta.contrasena,
+        ),
+      );
       expect(usuario?.rol, cuenta.usuario.rol);
     }
   });
 
+  testWidgets(
+    'olvidaste tu contraseña pide el correo y avisa que es demostración',
+    (tester) async {
+      await abrirIngreso(tester);
+      await tester.enterText(find.byKey(const Key('campo_correo')), 'prueba');
+      await tester.tap(find.text('¿Olvidaste tu contraseña?'));
+      await tester.pumpAndSettle();
+      expect(find.text('Recuperar contraseña'), findsOneWidget);
+
+      // Lo que ya estaba escrito pasa a la ventana y se revisa.
+      await tester.tap(find.text('Enviar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Solicitud recibida'), findsNothing);
+
+      await tester.enterText(
+        find.byKey(const Key('campo_recuperar')),
+        'nadie@surca.test',
+      );
+      await tester.tap(find.text('Enviar'));
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+      expect(find.text('Solicitud recibida'), findsOneWidget);
+      expect(
+        find.textContaining('todavía no se envían correos'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text('Entendido'));
+      await tester.pumpAndSettle();
+      expect(find.text('Entrar'), findsOneWidget);
+    },
+  );
+
   testWidgets('la app sigue abriendo en la bienvenida', (tester) async {
     await tester.pumpWidget(const SurcaApp());
-    await tester.pumpAndSettle();
+    await pasarEntrada(tester);
     expect(find.text('Iniciar'), findsOneWidget);
   });
 }

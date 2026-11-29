@@ -1,0 +1,308 @@
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+
+import '../theme/app_theme.dart';
+import 'adornos_bienvenida.dart';
+import 'logo_en_circulo.dart';
+
+/// Parte de arriba del ingreso: título, frase y el logo sobre un paisaje de
+/// campo.
+class CabeceraAcceso extends StatelessWidget {
+  const CabeceraAcceso({
+    super.key,
+    required this.avance,
+    required this.registro,
+  });
+
+  /// 0 es iniciar sesión y 1 es crear cuenta.
+  final Animation<double> avance;
+  final bool registro;
+
+  @override
+  Widget build(BuildContext context) {
+    final arriba = MediaQuery.paddingOf(context).top;
+    // La flecha va sobre toda la cabecera para que siempre se pueda tocar.
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        _contenido(arriba),
+        Positioned(
+          left: 4,
+          top: arriba,
+          child: const BackButton(color: SurcaColors.verdeOscuro),
+        ),
+      ],
+    );
+  }
+
+  Widget _contenido(double arriba) {
+    return Column(
+      children: [
+        // Se deja libre la zona de la flecha.
+        SizedBox(height: arriba + 40),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 300),
+            // El título anterior se va antes de que llegue el nuevo.
+            switchInCurve: const Interval(0.4, 1, curve: Curves.easeOut),
+            switchOutCurve: const Interval(0.5, 1),
+            transitionBuilder: (child, animacion) => FadeTransition(
+              opacity: animacion,
+              child: SlideTransition(
+                position: Tween(
+                  begin: const Offset(0, 0.3),
+                  end: Offset.zero,
+                ).animate(animacion),
+                child: child,
+              ),
+            ),
+            child: _Titulo(
+              key: ValueKey(registro),
+              titulo: registro ? 'Únete a Surca' : 'Hola de nuevo',
+              frase: registro
+                  ? 'Sé parte de nuestra comunidad'
+                  : '¡Qué bueno tenerte de vuelta!',
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        // En el registro el logo se achica para dar espacio.
+        AnimatedBuilder(
+          animation: avance,
+          builder: (context, _) {
+            final diametro =
+                136 - 44 * Curves.easeInOut.transform(avance.value);
+            return CustomPaint(
+              painter: const _PintorPaisaje(),
+              child: SizedBox(
+                width: double.infinity,
+                height: diametro + 14,
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: LogoEnCirculo(diametro: diametro),
+                ),
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class _Titulo extends StatelessWidget {
+  const _Titulo({super.key, required this.titulo, required this.frase});
+
+  final String titulo;
+  final String frase;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const HojaSuelta(angulo: 3.9, tamano: 22),
+            const SizedBox(width: 10),
+            Text(
+              titulo,
+              style: const TextStyle(
+                fontFamily: 'NotoSerif',
+                fontSize: 30,
+                height: 1.2,
+                fontWeight: FontWeight.w700,
+                color: SurcaColors.verdeOscuro,
+              ),
+            ),
+            const SizedBox(width: 10),
+            const HojaSuelta(angulo: -0.75, tamano: 22),
+          ],
+        ),
+      ),
+      const SizedBox(height: 2),
+      Text(
+        frase,
+        textAlign: TextAlign.center,
+        style: const TextStyle(fontSize: 16, color: SurcaColors.marron),
+      ),
+    ],
+  );
+}
+
+/// Montañas de acuarela y sembríos detrás del logo, con ramitas en los bordes.
+/// Sobresale por abajo para quedar detrás del interruptor.
+class _PintorPaisaje extends CustomPainter {
+  const _PintorPaisaje();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final base = h + 34;
+    final azar = math.Random(3);
+
+    /// Una cordillera: relleno que se aclara o se oscurece hacia abajo, con
+    /// manchas suaves como de acuarela.
+    void cordillera(List<(double, double)> cimas, Color arriba, Color abajo) {
+      final forma = Path()..moveTo(-4, h * cimas.first.$2);
+      for (final (x, y) in cimas.skip(1)) {
+        forma.lineTo(w * x, h * y);
+      }
+      forma
+        ..lineTo(w + 4, base - 14)
+        ..lineTo(-4, base - 14)
+        ..close();
+      canvas
+        ..drawPath(
+          forma,
+          Paint()
+            ..shader = ui.Gradient.linear(Offset(0, h * .1), Offset(0, h), [
+              arriba,
+              abajo,
+            ]),
+        )
+        ..save()
+        ..clipPath(forma);
+      // Manchas difuminadas, sin borde marcado.
+      for (var i = 0; i < 30; i++) {
+        final centro = Offset(azar.nextDouble() * w, azar.nextDouble() * h);
+        final radio = 14 + azar.nextDouble() * 30;
+        final color = azar.nextBool()
+            ? const Color(0x26FFFFF0)
+            : const Color(0x1F1F4D2E);
+        canvas.drawCircle(
+          centro,
+          radio,
+          Paint()
+            ..shader = ui.Gradient.radial(centro, radio, [
+              color,
+              color.withValues(alpha: 0),
+            ]),
+        );
+      }
+      canvas.restore();
+    }
+
+    // Las lejanas, claras por la neblina.
+    cordillera(
+      const [
+        (0, .50),
+        (.13, .22),
+        (.23, .40),
+        (.33, .30),
+        (.45, .58),
+        (.58, .42),
+        (.70, .20),
+        (.79, .36),
+        (.87, .26),
+        (1.0, .46),
+      ],
+      const Color(0xFFA8C3A2),
+      const Color(0xFF8CAD8C),
+    );
+    // Las cercanas.
+    cordillera(
+      const [
+        (0, .66),
+        (.09, .46),
+        (.20, .60),
+        (.30, .50),
+        (.44, .74),
+        (.62, .62),
+        (.74, .44),
+        (.84, .62),
+        (.93, .52),
+        (1.0, .60),
+      ],
+      const Color(0xFF6F9772),
+      const Color(0xFF3F6E4C),
+    );
+
+    // El sembrío de adelante, con el borde de abajo ondulado.
+    final campo = Path()
+      ..moveTo(0, h * .72)
+      ..quadraticBezierTo(w * .22, h * .56, w * .48, h * .76)
+      ..quadraticBezierTo(w * .76, h * .94, w, h * .68)
+      ..lineTo(w, base - 6)
+      ..quadraticBezierTo(w * .68, base + 10, w * .45, base - 4)
+      ..quadraticBezierTo(w * .22, base - 18, 0, base)
+      ..close();
+    canvas
+      ..drawPath(
+        campo,
+        Paint()
+          ..shader = ui.Gradient.linear(
+            Offset(0, h * .6),
+            Offset(0, base),
+            const [Color(0xFF3A6B47), SurcaColors.verdeOscuro],
+          ),
+      )
+      ..save()
+      ..clipPath(campo);
+    final surco = Paint()
+      ..color = SurcaColors.verdeSuave.withValues(alpha: 0.38)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    // Surcos finos que se abren desde el horizonte.
+    for (var i = 0; i < 12; i++) {
+      canvas
+        ..drawPath(
+          Path()
+            ..moveTo(w * .58, h * .66)
+            ..quadraticBezierTo(
+              w * .28,
+              h * (.68 + i * .030),
+              -10,
+              h * .66 + i * 9,
+            ),
+          surco,
+        )
+        ..drawPath(
+          Path()
+            ..moveTo(w * .58, h * .66)
+            ..quadraticBezierTo(
+              w * .84,
+              h * (.74 + i * .045),
+              w + 10,
+              h * .62 + i * 11,
+            ),
+          surco,
+        );
+    }
+    canvas.restore();
+
+    // Ramitas delgadas a los lados.
+    for (final lado in const [-1.0, 1.0]) {
+      Offset punto(double dentro, double y) =>
+          Offset(lado < 0 ? dentro : w - dentro, y);
+      dibujarRama(
+        canvas,
+        desde: punto(8, h * .62),
+        control: punto(12, h * .22),
+        hasta: punto(36, -h * .14),
+        hoja: 15,
+        hojas: 9,
+        grosor: 1.2,
+        color: const Color(0xFF6F9A6C),
+      );
+      dibujarRama(
+        canvas,
+        desde: punto(6, base + 56),
+        control: punto(10, base + 24),
+        hasta: punto(18, base - 22),
+        hoja: 13,
+        hojas: 7,
+        grosor: 1,
+        color: SurcaColors.verdeSuave,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PintorPaisaje anterior) => false;
+}

@@ -36,7 +36,9 @@ void main() {
   for (final MapEntry(key: nombre, value: caso) in casos.entries) {
     final (crear, textoCarga, textoDatos, textoVacio) = caso;
 
-    testWidgets('$nombre: muestra la carga y después los datos', (tester) async {
+    testWidgets('$nombre: muestra la carga y después los datos', (
+      tester,
+    ) async {
       await tester.pumpWidget(enApp(crear(ApiSimulada())));
       await tester.pump();
       expect(find.text(textoCarga), findsOneWidget);
@@ -54,8 +56,9 @@ void main() {
       expect(find.text(textoVacio), findsOneWidget);
     });
 
-    testWidgets('$nombre: muestra el error y se recupera al reintentar',
-        (tester) async {
+    testWidgets('$nombre: muestra el error y se recupera al reintentar', (
+      tester,
+    ) async {
       final api = ApiSimulada(modo: ModoSimulado.error);
       await tester.pumpWidget(enApp(crear(api)));
       await tester.pumpAndSettle();
@@ -68,8 +71,9 @@ void main() {
     });
   }
 
-  testWidgets('el menú de simulación cambia el estado en pantalla',
-      (tester) async {
+  testWidgets('el menú de simulación cambia el estado en pantalla', (
+    tester,
+  ) async {
     await tester.pumpWidget(enApp(PedidosScreen(api: ApiSimulada())));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Probar estados'));
