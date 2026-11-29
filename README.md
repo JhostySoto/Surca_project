@@ -33,9 +33,21 @@ src/
   config/env.ts   variables de entorno validadas con zod
   db/pool.ts      conexión a MySQL
   routes/         una carpeta o archivo por recurso
+  services/       reglas del negocio (pedidos e inventario)
 db/schema.sql     tablas: usuarios, productos, pedidos, estimaciones
+db/permisos.sql   cuentas de MySQL con permisos limitados
 tests/            pruebas
-docs/             documentación de la API
+docs/openapi.yaml contrato de la API
 ```
 
-Para reiniciar la base de datos desde cero: `docker compose down -v && docker compose up -d`.
+## Estado
+
+Ya funciona `GET /api/salud` y la lógica de pedidos e inventario (`src/services/pedidos.ts`), todavía sin rutas ni autenticación. El contrato de lo que falta está en `docs/openapi.yaml`.
+
+Las pruebas de la base se saltan si no se indica un MySQL de prueba. Usa uno desechable, porque las pruebas crean y borran sus propias bases y una cuenta temporal:
+
+```bash
+SURCA_TEST_DB_URL=mysql://root:surca_root_dev@127.0.0.1:3307 pnpm test
+```
+
+Si ya tenías el contenedor creado con el esquema anterior, hay que reiniciarlo. Para reiniciar la base de datos desde cero: `docker compose down -v && docker compose up -d`.

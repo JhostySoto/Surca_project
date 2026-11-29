@@ -1,0 +1,290 @@
+openapi: 3.1.0
+info:
+  title: API de Surca
+  version: 0.1.0
+  description: >
+    Contrato de la API. Hoy solo responde GET /salud; las demás rutas están por implementar.
+    Los importes van en centavos de dólar y las cantidades en unidades enteras.
+servers:
+  - url: http://localhost:3000/api
+    description: Desarrollo local
+security:
+  - firebase: []
+paths:
+  /salud:
+    get:
+      summary: Comprobar que la API está viva (implementada)
+      security: []
+      responses:
+        '200': { description: La API responde }
+  /usuarios/perfil:
+    post:
+      summary: Crear el perfil después del registro en Firebase
+      description: El identificador y el correo salen del token verificado. Repetirlo devuelve el perfil guardado.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nombre, rol]
+              properties:
+                nombre: { type: string, minLength: 1, maxLength: 120 }
+                rol: { $ref: '#/components/schemas/Rol' }
+      responses:
+        '201': { $ref: '#/components/responses/Perfil' }
+        '200': { $ref: '#/components/responses/Perfil' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /usuarios/yo:
+    get:
+      summary: Perfil de quien inició sesión
+      responses:
+        '200': { $ref: '#/components/responses/Perfil' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /productos:
+    get:
+      summary: Catálogo de productos activos
+      responses:
+        '200': { $ref: '#/components/responses/Productos' }
+        '401': { $ref: '#/components/responses/Error' }
+    post:
+      summary: Publicar un producto (productor)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nombre, categoria, precio_centavos, unidad, cantidad, clave_idempotencia]
+              properties:
+                nombre: { type: string, minLength: 1, maxLength: 120 }
+                categoria: { $ref: '#/components/schemas/Categoria' }
+                precio_centavos: { type: integer, minimum: 1 }
+                unidad: { type: string, minLength: 1, maxLength: 40 }
+                cantidad: { type: integer, minimum: 0 }
+                descripcion: { type: string, maxLength: 500 }
+                imagen_clave: { type: string, maxLength: 255, description: Archivo ya subido y validado }
+                clave_idempotencia: { $ref: '#/components/schemas/Clave' }
+      responses:
+        '201': { $ref: '#/components/responses/Producto' }
+        '200': { $ref: '#/components/responses/Producto' }
+        '400': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+  /mis-productos:
+    get:
+      summary: Publicaciones propias (productor)
+      responses:
+        '200': { $ref: '#/components/responses/Productos' }
+        '403': { $ref: '#/components/responses/Error' }
+  /productos/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    patch:
+      summary: Editar o desactivar una publicación propia
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nombre: { type: string, minLength: 1, maxLength: 120 }
+                categoria: { $ref: '#/components/schemas/Categoria' }
+                precio_centavos: { type: integer, minimum: 1 }
+                unidad: { type: string, minLength: 1, maxLength: 40 }
+                descripcion: { type: string, maxLength: 500 }
+                activo: { type: boolean }
+      responses:
+        '200': { $ref: '#/components/responses/Producto' }
+        '404': { $ref: '#/components/responses/Error' }
+  /productos/{id}/disponibilidad:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    post:
+      summary: Sumar o restar unidades disponibles
+      description: Se envía la diferencia, no el total, para no pisar un pedido simultáneo.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [diferencia, clave_idempotencia]
+              properties:
+                diferencia: { type: integer }
+                clave_idempotencia: { $ref: '#/components/schemas/Clave' }
+      responses:
+        '200': { $ref: '#/components/responses/Producto' }
+        '409': { $ref: '#/components/responses/Error' }
+  /pedidos:
+    get:
+      summary: Pedidos hechos por quien inició sesión (comprador)
+      responses:
+        '200': { $ref: '#/components/responses/Pedidos' }
+        '403': { $ref: '#/components/responses/Error' }
+    post:
+      summary: Hacer un pedido de un producto (comprador)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [producto_id, cantidad, precio_unitario_centavos, clave_idempotencia]
+              properties:
+                producto_id: { type: string, format: uuid }
+                cantidad: { type: integer, minimum: 1 }
+                precio_unitario_centavos: { type: integer, minimum: 1, description: El precio que vio la persona }
+                clave_idempotencia: { $ref: '#/components/schemas/Clave' }
+      responses:
+        '201': { $ref: '#/components/responses/Pedido' }
+        '200': { $ref: '#/components/responses/Pedido' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409':
+          description: Cambió el precio o ya no hay suficientes unidades
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /pedidos/recibidos:
+    get:
+      summary: Pedidos de los productos propios (productor)
+      responses:
+        '200': { $ref: '#/components/responses/Pedidos' }
+        '403': { $ref: '#/components/responses/Error' }
+  /pedidos/{id}/estado:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    patch:
+      summary: Confirmar, rechazar o entregar (productor dueño)
+      description: De enviado pasa a confirmado o rechazado, y de confirmado a entregado.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [estado]
+              properties:
+                estado: { type: string, enum: [confirmado, rechazado, entregado] }
+      responses:
+        '200': { $ref: '#/components/responses/Pedido' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /demanda:
+    get:
+      summary: Estimación de demanda de un producto propio
+      parameters:
+        - { name: producto, in: query, required: true, schema: { type: string, format: uuid } }
+        - { name: semanas, in: query, schema: { type: integer, const: 2, default: 2 } }
+      responses:
+        '200':
+          description: La última estimación, o null si todavía no hay
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - { $ref: '#/components/schemas/Demanda' }
+                  - { type: 'null' }
+        '404': { $ref: '#/components/responses/Error' }
+components:
+  securitySchemes:
+    firebase:
+      type: http
+      scheme: bearer
+      bearerFormat: ID token de Firebase Authentication
+  parameters:
+    Id: { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+  responses:
+    Perfil:
+      description: Perfil de la persona
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [nombre, correo, rol]
+            properties:
+              nombre: { type: string }
+              correo: { type: string, format: email }
+              rol: { $ref: '#/components/schemas/Rol' }
+    Producto:
+      description: Un producto
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Producto' }
+    Productos:
+      description: Lista de productos
+      content:
+        application/json:
+          schema: { type: array, items: { $ref: '#/components/schemas/Producto' } }
+    Pedido:
+      description: Un pedido
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Pedido' }
+    Pedidos:
+      description: Lista de pedidos, del más reciente al más antiguo
+      content:
+        application/json:
+          schema: { type: array, items: { $ref: '#/components/schemas/Pedido' } }
+    Error:
+      description: Error explicado en español
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+  schemas:
+    Rol: { type: string, enum: [productor, comprador] }
+    Categoria: { type: string, enum: [hortalizas, tuberculos, cereales, frutas, lacteos, otros] }
+    Clave: { type: string, minLength: 8, maxLength: 100, description: Única por cada intento de la persona }
+    Error:
+      type: object
+      required: [mensaje]
+      properties:
+        mensaje: { type: string }
+        disponible: { type: integer }
+        precio_centavos: { type: integer }
+    Producto:
+      type: object
+      required: [id, nombre, categoria, productor, precio_centavos, unidad, descripcion, imagen, cantidad_disponible]
+      properties:
+        id: { type: string, format: uuid }
+        nombre: { type: string }
+        categoria: { $ref: '#/components/schemas/Categoria' }
+        productor: { type: string }
+        precio_centavos: { type: integer }
+        unidad: { type: string }
+        descripcion: { type: string }
+        imagen: { type: string, description: Dirección de la foto o cadena vacía }
+        cantidad_disponible: { type: integer }
+        activo: { type: boolean }
+    Pedido:
+      type: object
+      required: [id, producto, imagen, cantidad, unidad, precio_unitario_centavos, total_centavos, estado, creado_en]
+      properties:
+        id: { type: string, format: uuid }
+        producto_id: { type: string, format: uuid }
+        producto: { type: string }
+        imagen: { type: string }
+        cantidad: { type: integer }
+        unidad: { type: string }
+        precio_unitario_centavos: { type: integer }
+        total_centavos: { type: integer }
+        estado: { type: string, enum: [enviado, confirmado, rechazado, entregado] }
+        creado_en: { type: string, format: date-time }
+    Semana:
+      type: object
+      required: [semana_inicio, cantidad_estimada]
+      properties:
+        semana_inicio: { type: string, format: date }
+        cantidad_estimada: { type: number }
+    Demanda:
+      type: object
+      required: [producto, imagen, unidad, generado_en, semanas, es_simulado, origen_datos]
+      properties:
+        producto: { type: string }
+        imagen: { type: string }
+        unidad: { type: string }
+        generado_en: { type: string, format: date-time }
+        es_simulado: { type: boolean }
+        origen_datos: { type: string }
+        semanas_anteriores: { type: array, items: { $ref: '#/components/schemas/Semana' } }
+        semanas: { type: array, items: { $ref: '#/components/schemas/Semana' } }
