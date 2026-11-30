@@ -5,6 +5,7 @@ import '../data/api_simulada.dart';
 import '../data/servicio_cuentas.dart';
 import '../models/usuario.dart';
 import '../theme/app_theme.dart';
+import '../widgets/confirmar_salida.dart';
 import '../widgets/formulario_cuenta.dart';
 
 /// Cambia los datos de la cuenta. Se cierra devolviendo true si se guardaron.
@@ -31,6 +32,12 @@ class _EditarPerfilScreenState extends State<EditarPerfilScreen> {
     _sector.dispose();
     super.dispose();
   }
+
+  /// Algún campo es distinto de lo que ya está guardado.
+  bool _hayCambios() =>
+      _nombre.text.trim() != widget.usuario.nombre ||
+      _telefono.text.trim() != widget.usuario.telefono ||
+      _sector.text.trim() != widget.usuario.sector;
 
   Future<void> _guardar() async {
     if (_guardando || !_formulario.currentState!.validate()) return;
@@ -60,9 +67,10 @@ class _EditarPerfilScreenState extends State<EditarPerfilScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return PopScope(
-      // Mientras se guarda no se puede salir.
-      canPop: !_guardando,
+    return ConfirmarSalida(
+      escuchar: [_nombre, _telefono, _sector],
+      hayCambios: _hayCambios,
+      ocupado: _guardando,
       child: Scaffold(
         appBar: AppBar(title: const Text('Editar perfil')),
         body: SafeArea(

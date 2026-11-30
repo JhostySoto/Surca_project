@@ -8,6 +8,7 @@ import '../data/fotos.dart';
 import '../data/productos_ejemplo.dart';
 import '../models/producto.dart';
 import '../theme/app_theme.dart';
+import '../widgets/confirmar_salida.dart';
 import '../widgets/formulario_cuenta.dart';
 import '../widgets/icono_alimento.dart';
 import '../widgets/imagen_producto.dart';
@@ -91,6 +92,19 @@ class _PublicarProductoScreenState extends State<PublicarProductoScreen>
     _descripcion.dispose();
     super.dispose();
   }
+
+  /// Hay algo escrito o elegido que se perdería al salir.
+  bool _hayCambios() =>
+      _categoria != null ||
+      _imagen.isNotEmpty ||
+      _fotoPropia != null ||
+      _unidad != unidadesDeVenta.first ||
+      [
+        _nombre,
+        _precio,
+        _cantidad,
+        _descripcion,
+      ].any((campo) => campo.text.trim().isNotEmpty);
 
   void _irAlPaso(int paso) {
     FocusScope.of(context).unfocus();
@@ -469,12 +483,12 @@ class _PublicarProductoScreenState extends State<PublicarProductoScreen>
       parent: _entrada,
       curve: Curves.easeOutCubic,
     );
-    return PopScope(
+    return ConfirmarSalida(
+      escuchar: [_nombre, _precio, _cantidad, _descripcion],
+      hayCambios: _hayCambios,
+      ocupado: _enviando,
       // Desde el segundo paso, volver regresa al primero.
-      canPop: _paso == 0,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && !_enviando) _irAlPaso(0);
-      },
+      alRetroceder: _paso == 0 ? null : () => _irAlPaso(0),
       child: Scaffold(
         appBar: AppBar(title: const Text('Publicar producto')),
         body: SafeArea(
