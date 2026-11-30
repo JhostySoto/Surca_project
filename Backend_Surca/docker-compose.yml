@@ -1,0 +1,24 @@
+# Solo para desarrollo local. MySQL con el esquema inicial cargado.
+services:
+  db:
+    image: mysql:8.4
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_0900_ai_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: surca_root_dev
+      MYSQL_DATABASE: surca
+      MYSQL_USER: surca
+      MYSQL_PASSWORD: surca_dev
+    ports:
+      # 3307 para no chocar con un MySQL instalado en la computadora (usa el 3306).
+      - "127.0.0.1:${SURCA_DB_PORT:-3307}:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-psurca_root_dev"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - surca_datos:/var/lib/mysql
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+
+volumes:
+  surca_datos:
