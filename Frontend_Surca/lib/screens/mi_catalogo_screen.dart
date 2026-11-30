@@ -54,7 +54,7 @@ class _MiCatalogoScreenState extends State<MiCatalogoScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Mi catálogo'),
-        actionsIconTheme: const IconThemeData(color: SurcaColors.marron),
+        actionsIconTheme: IconThemeData(color: SurcaColors.marron),
         actions: [
           SelectorModo(actual: _api.modo, alElegir: _cambiarModo),
           const BotonSalir(),
@@ -109,7 +109,7 @@ class _CatalogoVacio extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
+    return Center(
       child: SingleChildScrollView(
         // El espacio de abajo evita que el botón tape el texto.
         padding: EdgeInsets.fromLTRB(32, 20, 32, 100),
@@ -175,7 +175,7 @@ class _TarjetaPropia extends StatelessWidget {
               children: [
                 Text(
                   producto.nombre,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w600,
                     color: SurcaColors.verdeOscuro,
@@ -183,17 +183,11 @@ class _TarjetaPropia extends StatelessWidget {
                 ),
                 Text(
                   producto.precioTexto,
-                  style: const TextStyle(
-                    fontSize: 17,
-                    color: SurcaColors.marron,
-                  ),
+                  style: TextStyle(fontSize: 17, color: SurcaColors.marron),
                 ),
                 Text(
                   disponibles > 0 ? 'Disponibles: $disponibles' : 'Agotado',
-                  style: const TextStyle(
-                    fontSize: 15,
-                    color: SurcaColors.marron,
-                  ),
+                  style: TextStyle(fontSize: 15, color: SurcaColors.marron),
                 ),
               ],
             ),

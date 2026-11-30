@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../theme/app_theme.dart';
 import '../widgets/cabecera_acceso.dart';
 import '../widgets/formulario_ingreso.dart';
 import '../widgets/formulario_registro.dart';
@@ -63,9 +64,7 @@ class _LoginScreenState extends State<LoginScreen>
   Widget build(BuildContext context) {
     // Sin barra arriba: los íconos del sistema van oscuros sobre el crema.
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark.copyWith(
-        statusBarColor: Colors.transparent,
-      ),
+      value: SurcaColors.barraEstado,
       child: Scaffold(
         body: SingleChildScrollView(
           padding: EdgeInsets.only(

@@ -84,7 +84,7 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
                 foregroundColor: SurcaColors.marron,
                 selectedBackgroundColor: SurcaColors.verdeSuave,
                 selectedForegroundColor: SurcaColors.verdeOscuro,
-                side: const BorderSide(color: bordeCampo),
+                side: BorderSide(color: bordeCampo),
                 minimumSize: const Size(0, 48),
               ),
               segments: [

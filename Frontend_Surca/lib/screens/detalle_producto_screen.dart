@@ -164,7 +164,7 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
                               alignment: Alignment.centerLeft,
                               child: Text(
                                 _opcion.precioTexto,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 24,
                                   fontWeight: FontWeight.w700,
                                   color: SurcaColors.marron,
@@ -199,7 +199,7 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
                       const SizedBox(height: 4),
                       Text(
                         'Categoría: ${_producto.categoria.etiqueta}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           color: SurcaColors.marron,
                         ),
@@ -207,7 +207,7 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
                       const SizedBox(height: 14),
                       Text(
                         _producto.descripcion,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           height: 1.4,
                           color: SurcaColors.marron,
@@ -215,7 +215,7 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
                       ),
                       if (_producto.opciones.length > 1) ...[
                         const SizedBox(height: 18),
-                        const Text(
+                        Text(
                           'Pedir por',
                           style: TextStyle(
                             fontSize: 18,
@@ -237,7 +237,7 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
                       const SizedBox(height: 16),
                       Text(
                         agotado ? 'Agotado' : 'Disponibles: $disponibles',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           color: SurcaColors.marron,
                         ),
@@ -278,7 +278,7 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
                                 alignment: Alignment.centerRight,
                                 child: Text(
                                   'Total ${dinero(_opcion.precioCentavos * _cantidad)}',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 20,
                                     fontWeight: FontWeight.w700,
                                     color: SurcaColors.verdeOscuro,

@@ -62,7 +62,7 @@ class RutaGota<T> extends PageRoute<T> {
           children: [
             ClipPath(
               clipper: _Circulo(origen, onda.transform(t)),
-              child: const ColoredBox(color: SurcaColors.verdeSuave),
+              child: ColoredBox(color: SurcaColors.verdeSuave),
             ),
             ClipPath(
               clipper: _Circulo(origen, pantalla.transform(t)),

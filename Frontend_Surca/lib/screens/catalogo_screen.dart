@@ -201,9 +201,7 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
         if (!didPop) _irA(_pestanaCatalogo);
       },
       child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle.dark.copyWith(
-          statusBarColor: Colors.transparent,
-        ),
+        value: SurcaColors.barraEstado,
         child: Scaffold(
           body: SafeArea(
             bottom: false,
@@ -256,7 +254,7 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -460,7 +458,7 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
         selectedColor: SurcaColors.verdeOscuro,
         labelStyle: TextStyle(
           fontSize: 15,
-          color: elegido ? SurcaColors.crema : const Color(0xFF1B1B18),
+          color: elegido ? SurcaColors.crema : SurcaColors.tinta,
         ),
         shape: const StadiumBorder(),
         side: BorderSide(
@@ -477,7 +475,7 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
         padding: const EdgeInsets.all(32),
         child: Column(
           children: [
-            const Icon(
+            Icon(
               Icons.search_off_rounded,
               size: 56,
               color: SurcaColors.verdeSuave,
@@ -488,7 +486,7 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
                   ? 'Aún no tienes favoritos.\nAbre un producto y toca el corazón.'
                   : 'No encontramos productos',
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 19, color: SurcaColors.marron),
+              style: TextStyle(fontSize: 19, color: SurcaColors.marron),
             ),
             const SizedBox(height: 12),
             TextButton(

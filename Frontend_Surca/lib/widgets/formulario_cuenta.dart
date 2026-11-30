@@ -16,7 +16,8 @@ void entrarSegunRol(BuildContext context, Rol rol) {
 }
 
 /// Borde fino de los campos.
-const bordeCampo = Color(0xFF4E6A55);
+Color get bordeCampo =>
+    SurcaColors.oscuro ? const Color(0xFF7E9A83) : const Color(0xFF4E6A55);
 
 /// Campo de texto con el estilo de los formularios de la app.
 InputDecoration decoracionCampo(
@@ -39,7 +40,7 @@ InputDecoration decoracionCampo(
     border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
     enabledBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(16),
-      borderSide: const BorderSide(color: bordeCampo),
+      borderSide: BorderSide(color: bordeCampo),
     ),
   );
 }

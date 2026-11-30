@@ -55,7 +55,7 @@ class _CargaDatosState<T> extends State<CargaDatos<T>> {
         if (respuesta.hasError) {
           final error = respuesta.error;
           return _Aviso(
-            icono: const Icon(
+            icono: Icon(
               Icons.wifi_off_rounded,
               size: 64,
               color: SurcaColors.marron,
@@ -73,7 +73,7 @@ class _CargaDatosState<T> extends State<CargaDatos<T>> {
           final propio = widget.vacio;
           if (propio != null) return propio(context);
           return _Aviso(
-            icono: const Icon(
+            icono: Icon(
               Icons.inbox_rounded,
               size: 64,
               color: SurcaColors.verdeSuave,
@@ -118,7 +118,7 @@ class _Aviso extends StatelessWidget {
             Text(
               titulo,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.w600,
                 color: SurcaColors.verdeOscuro,
@@ -129,7 +129,7 @@ class _Aviso extends StatelessWidget {
               Text(
                 texto!,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 17, color: SurcaColors.marron),
+                style: TextStyle(fontSize: 17, color: SurcaColors.marron),
               ),
             ],
             if (textoBoton != null) ...[

@@ -17,7 +17,7 @@ class _CarritoVacio extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
+    return Center(
       child: SingleChildScrollView(
         padding: EdgeInsets.all(32),
         child: Column(
@@ -133,8 +133,8 @@ class _CarritoScreenState extends State<CarritoScreen> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
-      decoration: const BoxDecoration(
-        color: Color(0xFFEFE4D2),
+      decoration: BoxDecoration(
+        color: SurcaColors.arena,
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: Column(
@@ -146,7 +146,7 @@ class _CarritoScreenState extends State<CarritoScreen> {
           const SizedBox(height: 4),
           Text(
             'Total: ${dinero(carrito.totalCentavos)}',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 25,
               fontWeight: FontWeight.w700,
               color: SurcaColors.verdeOscuro,
@@ -190,7 +190,7 @@ class _CarritoScreenState extends State<CarritoScreen> {
               children: [
                 Text(
                   producto.nombre,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w600,
                     color: SurcaColors.verdeOscuro,
@@ -198,10 +198,7 @@ class _CarritoScreenState extends State<CarritoScreen> {
                 ),
                 Text(
                   '${dinero(producto.precioCentavos)} · ${producto.unidad}',
-                  style: const TextStyle(
-                    fontSize: 14,
-                    color: SurcaColors.marron,
-                  ),
+                  style: TextStyle(fontSize: 14, color: SurcaColors.marron),
                 ),
               ],
             ),

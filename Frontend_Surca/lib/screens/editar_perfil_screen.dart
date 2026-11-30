@@ -130,7 +130,7 @@ class _EditarPerfilScreenState extends State<EditarPerfilScreen> {
                   ),
                   TextButton(
                     onPressed: () => verAvisoDatos(context),
-                    child: const Text(
+                    child: Text(
                       'Cómo usamos tus datos',
                       style: TextStyle(color: SurcaColors.marron),
                     ),

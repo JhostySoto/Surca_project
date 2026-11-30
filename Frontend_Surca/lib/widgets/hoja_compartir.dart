@@ -36,7 +36,7 @@ Future<void> mostrarHojaCompartir(BuildContext context, String texto) {
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
           child: Column(
             children: [
-              const Text(
+              Text(
                 'Compartir producto',
                 style: TextStyle(
                   fontSize: 20,

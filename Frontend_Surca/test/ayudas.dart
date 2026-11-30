@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:surca/main.dart';
 import 'package:surca/models/usuario.dart';
+import 'package:surca/widgets/pestana_perfil.dart';
 
 /// Espera a que termine la entrada. El fondo sigue en movimiento, así que
 /// aquí no sirve pumpAndSettle.
@@ -51,6 +52,15 @@ Future<void> registrar(
 Future<void> cerrarSesion(WidgetTester tester) async {
   await _tocar(tester, find.text('Perfil'));
   final salir = find.text('Cerrar sesión');
+  // El botón queda al final de la lista, hay que bajar hasta él.
+  await tester.scrollUntilVisible(
+    salir,
+    200,
+    scrollable: find.descendant(
+      of: find.byType(PestanaPerfil),
+      matching: find.byType(Scrollable),
+    ),
+  );
   await tester.ensureVisible(salir);
   await tester.pumpAndSettle();
   await tester.tap(salir);

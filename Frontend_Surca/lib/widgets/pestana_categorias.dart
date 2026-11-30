@@ -31,10 +31,7 @@ class PestanaCategorias extends StatelessWidget {
                   color: SurcaColors.blanco,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(20),
-                    side: const BorderSide(
-                      color: SurcaColors.borde,
-                      width: 1.5,
-                    ),
+                    side: BorderSide(color: SurcaColors.borde, width: 1.5),
                   ),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(20),
@@ -60,7 +57,7 @@ class PestanaCategorias extends StatelessWidget {
                             categoria.etiqueta,
                             textAlign: TextAlign.center,
                             maxLines: 2,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w600,
                               color: SurcaColors.marron,
@@ -88,7 +85,7 @@ class TituloPestana extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     texto,
-    style: const TextStyle(
+    style: TextStyle(
       fontSize: 38,
       height: 1.1,
       fontWeight: FontWeight.w700,

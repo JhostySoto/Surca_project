@@ -12,7 +12,7 @@ class AccesoPrediccion extends StatelessWidget {
   Widget build(BuildContext context) {
     final borde = BorderRadius.circular(22);
     return Material(
-      color: SurcaColors.verdeOscuro,
+      color: SurcaFijos.verdeOscuro,
       borderRadius: borde,
       clipBehavior: Clip.antiAlias,
       elevation: 4,
@@ -37,24 +37,21 @@ class AccesoPrediccion extends StatelessWidget {
                           fontSize: 21,
                           height: 1.2,
                           fontWeight: FontWeight.w700,
-                          color: SurcaColors.crema,
+                          color: SurcaFijos.crema,
                         ),
                       ),
                       SizedBox(height: 4),
                       Text(
                         'Mira si te alcanza el producto para vender más',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: SurcaColors.crema,
-                        ),
+                        style: TextStyle(fontSize: 14, color: SurcaFijos.crema),
                       ),
                       SizedBox(height: 8),
                       CircleAvatar(
                         radius: 18,
-                        backgroundColor: SurcaColors.crema,
+                        backgroundColor: SurcaFijos.crema,
                         child: Icon(
                           Icons.chevron_right_rounded,
-                          color: SurcaColors.verdeOscuro,
+                          color: SurcaFijos.verdeOscuro,
                         ),
                       ),
                     ],
@@ -76,8 +73,8 @@ class _PintorGrafico extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     canvas.scale(size.width / 84);
-    final claras = Paint()..color = SurcaColors.crema;
-    final verdes = Paint()..color = SurcaColors.verdeSuave;
+    final claras = Paint()..color = SurcaFijos.crema;
+    final verdes = Paint()..color = SurcaFijos.verdeSuave;
     const alturas = [18.0, 28.0, 24.0, 40.0];
     for (var i = 0; i < alturas.length; i++) {
       canvas.drawRRect(
@@ -90,7 +87,7 @@ class _PintorGrafico extends CustomPainter {
     }
     canvas.drawRect(const Rect.fromLTWH(2, 76, 80, 3), verdes);
     final trazo = Paint()
-      ..color = SurcaColors.verdeSuave
+      ..color = SurcaFijos.verdeSuave
       ..style = PaintingStyle.stroke
       ..strokeWidth = 5
       ..strokeCap = StrokeCap.round

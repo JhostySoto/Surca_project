@@ -38,7 +38,7 @@ class ResultadoDemanda extends StatelessWidget {
           'Es una guía para planificar, no una venta segura. Una semana es alta '
           'o baja cuando cambia 15 % o más frente a tu promedio.\n'
           'Calculado el ${fechaCorta(demanda.generadoEn)}',
-          style: const TextStyle(fontSize: 14, color: SurcaColors.marron),
+          style: TextStyle(fontSize: 14, color: SurcaColors.marron),
         ),
       ],
     );
@@ -93,11 +93,11 @@ class _Resumen extends StatelessWidget {
         children: [
           Text(
             'En 2 semanas podrían pedirte',
-            style: const TextStyle(fontSize: 17, color: SurcaColors.marron),
+            style: TextStyle(fontSize: 17, color: SurcaColors.marron),
           ),
           Text(
             '${demanda.total}',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 52,
               height: 1.2,
               fontWeight: FontWeight.w700,
@@ -106,7 +106,7 @@ class _Resumen extends StatelessWidget {
           ),
           Text(
             'Unidad de venta: ${demanda.unidad}. Hoy tienes $disponibles.',
-            style: const TextStyle(fontSize: 15, color: SurcaColors.marron),
+            style: TextStyle(fontSize: 15, color: SurcaColors.marron),
           ),
           const SizedBox(height: 12),
           Container(
@@ -170,7 +170,7 @@ class _Semana extends StatelessWidget {
               children: [
                 Text(
                   'Semana del ${fechaCorta(semana.inicio)}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w600,
                     color: SurcaColors.verdeOscuro,
@@ -183,27 +183,21 @@ class _Semana extends StatelessWidget {
                     const SizedBox(width: 6),
                     Text(
                       nivel.etiqueta,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        color: SurcaColors.marron,
-                      ),
+                      style: TextStyle(fontSize: 16, color: SurcaColors.marron),
                     ),
                   ],
                 ),
                 if (demanda.anteriores.isNotEmpty)
                   Text(
                     comparacion,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      color: SurcaColors.marron,
-                    ),
+                    style: TextStyle(fontSize: 14, color: SurcaColors.marron),
                   ),
               ],
             ),
           ),
           Text(
             '${semana.cantidad.round()}',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 40,
               fontWeight: FontWeight.w700,
               color: SurcaColors.verdeOscuro,
@@ -227,12 +221,12 @@ class _Grafica extends StatelessWidget {
   Widget build(BuildContext context) {
     final todas = [...demanda.anteriores, ...demanda.semanas];
     final mayor = todas.map((s) => s.cantidad).reduce(max);
-    const texto = TextStyle(fontSize: 12, color: SurcaColors.marron);
+    final texto = TextStyle(fontSize: 12, color: SurcaColors.marron);
     return _Tarjeta(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Antes y lo que viene',
             style: TextStyle(
               fontSize: 17,
@@ -275,8 +269,11 @@ class _Grafica extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          const Text(
-            'Claro: pedidos anteriores. Oscuro: estimación.',
+          Text(
+            // En el modo oscuro los tonos de las barras se invierten.
+            SurcaColors.oscuro
+                ? 'Oscuro: pedidos anteriores. Claro: estimación.'
+                : 'Claro: pedidos anteriores. Oscuro: estimación.',
             style: texto,
           ),
         ],

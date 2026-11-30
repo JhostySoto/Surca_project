@@ -31,8 +31,8 @@ class BotonGrande extends StatelessWidget {
   Widget build(BuildContext context) {
     final estilo = claro
         ? FilledButton.styleFrom(
-            backgroundColor: SurcaColors.crema,
-            foregroundColor: SurcaColors.verdeOscuro,
+            backgroundColor: SurcaFijos.crema,
+            foregroundColor: SurcaFijos.verdeOscuro,
           )
         : principal
         ? FilledButton.styleFrom(

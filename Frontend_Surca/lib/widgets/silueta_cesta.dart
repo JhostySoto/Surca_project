@@ -7,7 +7,7 @@ class SiluetaCesta extends StatelessWidget {
   const SiluetaCesta({
     super.key,
     this.ancho = 160,
-    this.color = SurcaColors.verdeSuave,
+    this.color = SurcaFijos.verdeSuave,
   });
 
   final double ancho;

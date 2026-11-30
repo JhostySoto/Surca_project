@@ -8,7 +8,7 @@ import 'package:surca/theme/app_theme.dart';
 
 /// Muestra una pantalla sola, con el tema de la app.
 Widget enApp(Widget pantalla) =>
-    MaterialApp(theme: AppTheme.light, home: pantalla);
+    MaterialApp(theme: AppTheme.actual, home: pantalla);
 
 /// Una fila por pantalla: cómo crearla y qué texto aparece en cada estado.
 final casos = <String, (Widget Function(ApiSimulada), String, String, String)>{

@@ -27,11 +27,7 @@ class ImagenProducto extends StatelessWidget {
         height: alto,
         color: SurcaColors.verdeSuave.withValues(alpha: 0.3),
         child: ruta.isEmpty
-            ? const Icon(
-                Icons.eco_rounded,
-                color: SurcaColors.verdeOscuro,
-                size: 36,
-              )
+            ? Icon(Icons.eco_rounded, color: SurcaColors.verdeOscuro, size: 36)
             : Image(
                 image: imagenDeProducto(ruta),
                 width: ancho,
@@ -39,7 +35,7 @@ class ImagenProducto extends StatelessWidget {
                 fit: BoxFit.cover,
                 semanticLabel: nombre,
                 // Si faltara la imagen se muestra un brote en su lugar.
-                errorBuilder: (_, _, _) => const Icon(
+                errorBuilder: (_, _, _) => Icon(
                   Icons.eco_rounded,
                   color: SurcaColors.verdeOscuro,
                   size: 36,

@@ -130,26 +130,20 @@ class _PedidoEnviadoScreenState extends State<PedidoEnviadoScreen>
                   Expanded(
                     child: Text(
                       '${p.producto} · ${p.cantidad} (${p.unidad})',
-                      style: const TextStyle(
-                        fontSize: 16,
-                        color: SurcaColors.marron,
-                      ),
+                      style: TextStyle(fontSize: 16, color: SurcaColors.marron),
                     ),
                   ),
                   Text(
                     dinero(p.totalCentavos),
-                    style: const TextStyle(
-                      fontSize: 16,
-                      color: SurcaColors.marron,
-                    ),
+                    style: TextStyle(fontSize: 16, color: SurcaColors.marron),
                   ),
                 ],
               ),
             ),
-          const Divider(color: SurcaColors.borde),
+          Divider(color: SurcaColors.borde),
           Text(
             'Total ${dinero(total)}',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.w700,
               color: SurcaColors.verdeOscuro,

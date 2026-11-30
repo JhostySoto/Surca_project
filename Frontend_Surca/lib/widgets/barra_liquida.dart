@@ -76,7 +76,7 @@ class _BarraLiquidaState extends State<BarraLiquida>
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: SurcaColors.verdeOscuro,
+      color: SurcaFijos.verdeOscuro,
       child: SafeArea(
         top: false,
         child: SizedBox(
@@ -135,8 +135,8 @@ class _BarraLiquidaState extends State<BarraLiquida>
                 child: Icon(
                   seccion.icono,
                   color: Color.lerp(
-                    SurcaColors.verdeSuave,
-                    SurcaColors.verdeOscuro,
+                    SurcaFijos.verdeSuave,
+                    SurcaFijos.verdeOscuro,
                     cubierto,
                   ),
                 ),
@@ -150,7 +150,7 @@ class _BarraLiquidaState extends State<BarraLiquida>
                 style: TextStyle(
                   fontSize: 13,
                   height: 1.1,
-                  color: elegida ? SurcaColors.crema : SurcaColors.verdeSuave,
+                  color: elegida ? SurcaFijos.crema : SurcaFijos.verdeSuave,
                 ),
               ),
             ],
@@ -190,7 +190,7 @@ class _PintorGotaBarra extends CustomPainter {
     final cuello = radio * (1 - 0.45 * estirado);
     final medio = (x1 + x2) / 2;
 
-    final pintura = Paint()..color = SurcaColors.verdeSuave;
+    final pintura = Paint()..color = SurcaFijos.verdeSuave;
     canvas.drawPath(
       Path()
         ..moveTo(x1, centroY - r1)

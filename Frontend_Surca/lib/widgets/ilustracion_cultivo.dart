@@ -62,9 +62,9 @@ class _PintorCultivo extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     canvas.scale(size.width / 240);
     const claro = Color(0xFFD3E2C8);
-    const suave = SurcaColors.verdeSuave;
+    const suave = SurcaFijos.verdeSuave;
     const medio = Color(0xFF5F8F5C);
-    const tierra = SurcaColors.marron;
+    const tierra = SurcaFijos.marron;
     const oscura = Color(0xFF5E3D22);
 
     // Fondo suave.

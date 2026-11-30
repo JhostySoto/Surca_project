@@ -154,11 +154,11 @@ class _WelcomeScreenState extends State<WelcomeScreen>
       builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
         // La barra de estado va transparente para que el verde llegue hasta
         // arriba.
-        value:
-            (_expansion.value > 0.7
-                    ? SystemUiOverlayStyle.light
-                    : SystemUiOverlayStyle.dark)
-                .copyWith(statusBarColor: Colors.transparent),
+        value: (_expansion.value > 0.7
+            ? SystemUiOverlayStyle.light.copyWith(
+                statusBarColor: Colors.transparent,
+              )
+            : SurcaColors.barraEstado),
         child: child!,
       ),
       child: Scaffold(
@@ -276,7 +276,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
       Shadow(color: Color(0x99102C1A), blurRadius: 12, offset: Offset(0, 2)),
     ];
     final frase = tema.titleLarge?.copyWith(
-      color: SurcaColors.crema,
+      color: SurcaFijos.crema,
       shadows: sombra,
     );
     return Column(
@@ -296,7 +296,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                   fontSize: 72,
                   height: 1.15,
                   fontWeight: FontWeight.w700,
-                  color: SurcaColors.crema,
+                  color: SurcaFijos.crema,
                   shadows: sombra,
                 ),
               ),

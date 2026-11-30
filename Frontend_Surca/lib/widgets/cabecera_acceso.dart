@@ -31,7 +31,7 @@ class CabeceraAcceso extends StatelessWidget {
         Positioned(
           left: 4,
           top: arriba,
-          child: const BackButton(color: SurcaColors.verdeOscuro),
+          child: BackButton(color: SurcaColors.verdeOscuro),
         ),
       ],
     );
@@ -107,11 +107,11 @@ class _Titulo extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const HojaSuelta(angulo: 3.9, tamano: 22),
+            HojaSuelta(angulo: 3.9, tamano: 22, color: SurcaColors.verdeOscuro),
             const SizedBox(width: 10),
             Text(
               titulo,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'NotoSerif',
                 fontSize: 30,
                 height: 1.2,
@@ -120,7 +120,11 @@ class _Titulo extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 10),
-            const HojaSuelta(angulo: -0.75, tamano: 22),
+            HojaSuelta(
+              angulo: -0.75,
+              tamano: 22,
+              color: SurcaColors.verdeOscuro,
+            ),
           ],
         ),
       ),
@@ -128,7 +132,7 @@ class _Titulo extends StatelessWidget {
       Text(
         frase,
         textAlign: TextAlign.center,
-        style: const TextStyle(fontSize: 16, color: SurcaColors.marron),
+        style: TextStyle(fontSize: 16, color: SurcaColors.marron),
       ),
     ],
   );
@@ -239,13 +243,13 @@ class _PintorPaisaje extends CustomPainter {
           ..shader = ui.Gradient.linear(
             Offset(0, h * .6),
             Offset(0, base),
-            const [Color(0xFF3A6B47), SurcaColors.verdeOscuro],
+            const [Color(0xFF3A6B47), SurcaFijos.verdeOscuro],
           ),
       )
       ..save()
       ..clipPath(campo);
     final surco = Paint()
-      ..color = SurcaColors.verdeSuave.withValues(alpha: 0.38)
+      ..color = SurcaFijos.verdeSuave.withValues(alpha: 0.38)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1;
     // Surcos finos que se abren desde el horizonte.
@@ -298,7 +302,7 @@ class _PintorPaisaje extends CustomPainter {
         hoja: 13,
         hojas: 7,
         grosor: 1,
-        color: SurcaColors.verdeSuave,
+        color: SurcaFijos.verdeSuave,
       );
     }
   }

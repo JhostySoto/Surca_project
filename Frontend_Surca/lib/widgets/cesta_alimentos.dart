@@ -238,7 +238,7 @@ class _PintorCesta extends CustomPainter {
       }
     }
 
-    canvas.drawCircle(centro, 30 * circulo, Paint()..color = SurcaColors.crema);
+    canvas.drawCircle(centro, 30 * circulo, Paint()..color = SurcaFijos.crema);
     canvas.drawCircle(centro, 25 * circulo, _color(0xFF2E8B4F));
 
     // El visto se dibuja de un extremo al otro.

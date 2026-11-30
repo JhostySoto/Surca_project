@@ -76,7 +76,7 @@ class EtiquetaLocal extends StatelessWidget {
       fontSize: 18,
       height: 1.15,
       fontWeight: FontWeight.w800,
-      color: SurcaColors.verdeOscuro,
+      color: SurcaFijos.verdeOscuro,
     );
     Widget conHojas(String texto) => Row(
       mainAxisSize: MainAxisSize.min,
@@ -105,7 +105,7 @@ class EtiquetaLocal extends StatelessWidget {
               const SizedBox(height: 4),
               const Text(
                 'LOJA, ECUADOR',
-                style: TextStyle(fontSize: 12, color: SurcaColors.verdeOscuro),
+                style: TextStyle(fontSize: 12, color: SurcaFijos.verdeOscuro),
               ),
             ],
           ),
@@ -135,7 +135,7 @@ class _PintorPapel extends CustomPainter {
     papel.close();
     canvas
       ..drawShadow(papel, Colors.black, 4, false)
-      ..drawPath(papel, Paint()..color = SurcaColors.crema);
+      ..drawPath(papel, Paint()..color = SurcaFijos.crema);
   }
 
   @override
@@ -143,17 +143,23 @@ class _PintorPapel extends CustomPainter {
 }
 
 class HojaSuelta extends StatelessWidget {
-  const HojaSuelta({super.key, required this.angulo, this.tamano = 14});
+  const HojaSuelta({
+    super.key,
+    required this.angulo,
+    this.tamano = 14,
+    this.color = SurcaFijos.verdeOscuro,
+  });
 
   final double angulo;
   final double tamano;
+  final Color color;
 
   @override
   Widget build(BuildContext context) => CustomPaint(
     size: Size.square(tamano),
     painter: _PintorHojas([
       (Offset(tamano / 2, tamano / 2), angulo, tamano + 1),
-    ]),
+    ], color: color),
   );
 }
 
@@ -173,13 +179,13 @@ class Brotes extends StatelessWidget {
         (Offset(x, 14), base - (haciaIzquierda ? -0.65 : 0.65), 19.0),
         (Offset(x, 21), base, 22.0),
         (Offset(x, 28), base + (haciaIzquierda ? -0.65 : 0.65), 17.0),
-      ], color: SurcaColors.crema),
+      ], color: SurcaFijos.crema),
     );
   }
 }
 
 class _PintorHojas extends CustomPainter {
-  const _PintorHojas(this.hojas, {this.color = SurcaColors.verdeOscuro});
+  const _PintorHojas(this.hojas, {this.color = SurcaFijos.verdeOscuro});
 
   /// Cada hoja: desde dónde nace, hacia dónde apunta y cuánto mide.
   final List<(Offset, double, double)> hojas;
@@ -215,7 +221,7 @@ class _PintorSeparador extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const color = SurcaColors.verdeSuave;
+    const color = SurcaFijos.verdeSuave;
     final centro = size.center(Offset.zero);
     final punto = Paint()..color = color;
     canvas.drawCircle(centro, 2.6, punto);
@@ -265,7 +271,7 @@ class _PintorMarco extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final color = SurcaColors.verdeSuave.withValues(alpha: 0.65);
+    final color = SurcaFijos.verdeSuave.withValues(alpha: 0.65);
     final medio = size.width / 2;
     for (final lado in const [-1.0, 1.0]) {
       // Arriba nacen del botón y suben; abajo, al revés.

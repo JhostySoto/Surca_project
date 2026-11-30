@@ -333,7 +333,7 @@ class _PublicarProductoScreenState extends State<PublicarProductoScreen>
     padding: const EdgeInsets.only(bottom: 10),
     child: Text(
       texto,
-      style: const TextStyle(fontSize: 17, color: SurcaColors.marron),
+      style: TextStyle(fontSize: 17, color: SurcaColors.marron),
     ),
   );
 
@@ -574,7 +574,7 @@ class _BotonFoto extends StatelessWidget {
           child: InkWell(
             borderRadius: borde,
             onTap: alPulsar,
-            child: const SizedBox(
+            child: SizedBox(
               width: 90,
               height: 86,
               child: Padding(

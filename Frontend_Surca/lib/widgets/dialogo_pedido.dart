@@ -23,13 +23,13 @@ Future<bool> confirmarPedido(
           children: [
             const CestaAlimentos(ancho: 150),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               '¿Confirmas tu pedido?',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF1B1B18),
+                color: SurcaColors.tinta,
               ),
             ),
             const SizedBox(height: 12),
@@ -51,7 +51,7 @@ Future<bool> confirmarPedido(
                   const SizedBox(height: 4),
                   Text(
                     'Total: ${dinero(totalCentavos)}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w700,
                       color: SurcaColors.verdeOscuro,

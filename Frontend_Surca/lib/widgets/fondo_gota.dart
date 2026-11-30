@@ -39,7 +39,7 @@ class _PintorGota extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final pintura = Paint()..color = SurcaColors.verdeOscuro;
+    final pintura = Paint()..color = SurcaFijos.verdeOscuro;
     final centro = size.center(Offset.zero);
 
     if (expansion.value > 0) {

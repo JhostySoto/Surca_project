@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/servicio_cuentas.dart';
 import '../theme/app_theme.dart';
 import 'boton_salir.dart';
+import 'opcion_modo_oscuro.dart';
 
 /// Datos de la cuenta y accesos a lo propio de la persona.
 class PestanaPerfil extends StatelessWidget {
@@ -38,12 +39,12 @@ class PestanaPerfil extends StatelessWidget {
                 onPressed: alVolver,
                 style: IconButton.styleFrom(
                   foregroundColor: SurcaColors.marron,
-                  side: const BorderSide(color: SurcaColors.borde, width: 1.5),
+                  side: BorderSide(color: SurcaColors.borde, width: 1.5),
                 ),
                 icon: const Icon(Icons.arrow_back_rounded),
               ),
             ),
-            const Text(
+            Text(
               'Mi Perfil',
               style: TextStyle(
                 fontSize: 26,
@@ -75,7 +76,7 @@ class PestanaPerfil extends StatelessWidget {
                         nombre.isEmpty
                             ? '?'
                             : nombre.characters.first.toUpperCase(),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 30,
                           fontWeight: FontWeight.w700,
                           color: SurcaColors.verdeOscuro,
@@ -99,10 +100,7 @@ class PestanaPerfil extends StatelessWidget {
                         style: IconButton.styleFrom(
                           backgroundColor: SurcaColors.verdeOscuro,
                           foregroundColor: SurcaColors.crema,
-                          side: const BorderSide(
-                            color: SurcaColors.blanco,
-                            width: 2,
-                          ),
+                          side: BorderSide(color: SurcaColors.blanco, width: 2),
                         ),
                         icon: const Icon(Icons.edit_rounded),
                       ),
@@ -116,7 +114,7 @@ class PestanaPerfil extends StatelessWidget {
                   children: [
                     Text(
                       nombre,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 21,
                         fontWeight: FontWeight.w600,
                         color: SurcaColors.verdeOscuro,
@@ -125,7 +123,7 @@ class PestanaPerfil extends StatelessWidget {
                     if (usuario != null) ...[
                       Text(
                         'Cuenta de ${usuario.rol.etiqueta.toLowerCase()}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 15,
                           color: SurcaColors.marron,
                         ),
@@ -140,7 +138,7 @@ class PestanaPerfil extends StatelessWidget {
                             dato,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 14,
                               color: SurcaColors.marron,
                             ),
@@ -168,6 +166,7 @@ class PestanaPerfil extends StatelessWidget {
           texto: 'Configuración',
           alPulsar: alConfigurar,
         ),
+        const OpcionModoOscuro(),
         if (usuario != null) ...[
           const SizedBox(height: 8),
           OutlinedButton.icon(
@@ -175,7 +174,7 @@ class PestanaPerfil extends StatelessWidget {
             style: OutlinedButton.styleFrom(
               foregroundColor: SurcaColors.marron,
               backgroundColor: SurcaColors.blanco,
-              side: const BorderSide(color: SurcaColors.marron, width: 1.5),
+              side: BorderSide(color: SurcaColors.marron, width: 1.5),
               minimumSize: const Size.fromHeight(56),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(18),
@@ -215,7 +214,7 @@ class OpcionMenu extends StatelessWidget {
         color: SurcaColors.blanco,
         shape: RoundedRectangleBorder(
           borderRadius: borde,
-          side: const BorderSide(color: SurcaColors.borde, width: 1.5),
+          side: BorderSide(color: SurcaColors.borde, width: 1.5),
         ),
         child: InkWell(
           borderRadius: borde,
@@ -237,17 +236,14 @@ class OpcionMenu extends StatelessWidget {
                 Expanded(
                   child: Text(
                     texto,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF1B1B18),
+                      color: SurcaColors.tinta,
                     ),
                   ),
                 ),
-                const Icon(
-                  Icons.chevron_right_rounded,
-                  color: SurcaColors.marron,
-                ),
+                Icon(Icons.chevron_right_rounded, color: SurcaColors.marron),
               ],
             ),
           ),

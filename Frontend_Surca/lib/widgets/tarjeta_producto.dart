@@ -28,7 +28,7 @@ class TarjetaProducto extends StatelessWidget {
       color: SurcaColors.blanco,
       shape: RoundedRectangleBorder(
         borderRadius: borde,
-        side: const BorderSide(color: SurcaColors.borde, width: 1.5),
+        side: BorderSide(color: SurcaColors.borde, width: 1.5),
       ),
       child: InkWell(
         borderRadius: borde,
@@ -50,7 +50,7 @@ class TarjetaProducto extends StatelessWidget {
                     ),
                     // El corazón aparece cuando se marcó como favorito.
                     if (producto.esFavorito)
-                      const Positioned(
+                      Positioned(
                         top: 6,
                         right: 6,
                         child: CircleAvatar(
@@ -71,7 +71,7 @@ class TarjetaProducto extends StatelessWidget {
                 producto.nombre,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
                   color: SurcaColors.verdeOscuro,
@@ -88,7 +88,7 @@ class TarjetaProducto extends StatelessWidget {
                       children: [
                         Text(
                           dinero(producto.precioCentavos),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 19,
                             height: 1.2,
                             fontWeight: FontWeight.w700,
@@ -99,7 +99,7 @@ class TarjetaProducto extends StatelessWidget {
                           'por ${producto.unidad}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             height: 1.2,
                             color: SurcaColors.marron,
@@ -147,7 +147,7 @@ class _Etiqueta extends StatelessWidget {
         texto,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontSize: 12, color: SurcaColors.verdeOscuro),
+        style: TextStyle(fontSize: 12, color: SurcaColors.verdeOscuro),
       ),
     );
   }

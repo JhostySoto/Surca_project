@@ -73,7 +73,7 @@ class _DemandaScreenState extends State<DemandaScreen> {
             padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
             child: DropdownButtonFormField<String>(
               initialValue: _productoId,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: 'Producto',
                 border: OutlineInputBorder(),
                 filled: true,

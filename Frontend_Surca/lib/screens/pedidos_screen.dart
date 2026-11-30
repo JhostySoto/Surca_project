@@ -88,7 +88,7 @@ class _TarjetaPedido extends StatelessWidget {
               children: [
                 Text(
                   pedido.producto,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w600,
                     color: SurcaColors.verdeOscuro,
@@ -97,14 +97,11 @@ class _TarjetaPedido extends StatelessWidget {
                 Text(
                   'Cantidad: ${pedido.cantidad} (${pedido.unidad}) · '
                   '${fechaCorta(pedido.creadoEn)}',
-                  style: const TextStyle(
-                    fontSize: 15,
-                    color: SurcaColors.marron,
-                  ),
+                  style: TextStyle(fontSize: 15, color: SurcaColors.marron),
                 ),
                 Text(
                   'Total ${pedido.totalTexto}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w600,
                     color: SurcaColors.marron,

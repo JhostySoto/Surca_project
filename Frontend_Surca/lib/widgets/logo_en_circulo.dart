@@ -28,7 +28,7 @@ class LogoEnCirculo extends StatelessWidget {
             scale: circulo,
             child: const DecoratedBox(
               decoration: BoxDecoration(
-                color: SurcaColors.crema,
+                color: SurcaFijos.crema,
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
