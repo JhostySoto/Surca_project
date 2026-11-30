@@ -1,0 +1,10 @@
+# Cada carpeta tiene además su propio .gitignore
+.env
+*.jks
+*.keystore
+key.properties
+.DS_Store
+
+# Archivos de asistente de IA (locales)
+CLAUDE.md
+.claude/
