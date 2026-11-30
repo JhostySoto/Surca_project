@@ -1,0 +1,8 @@
+numpy
+pandas
+scikit-learn
+SQLAlchemy
+PyMySQL
+cryptography
+python-dotenv
+pytest
