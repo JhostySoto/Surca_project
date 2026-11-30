@@ -15,9 +15,12 @@ void entrarSegunRol(BuildContext context, Rol rol) {
   );
 }
 
-/// Borde fino de los campos.
+/// Borde fino de los campos en las pantallas de entrada, siempre claras.
+const bordeCampoClaro = Color(0xFF4E6A55);
+
+/// Borde de los campos según el modo.
 Color get bordeCampo =>
-    SurcaColors.oscuro ? const Color(0xFF7E9A83) : const Color(0xFF4E6A55);
+    SurcaColors.oscuro ? const Color(0xFF7E9A83) : bordeCampoClaro;
 
 /// Campo de texto con el estilo de los formularios de la app.
 InputDecoration decoracionCampo(
@@ -25,6 +28,7 @@ InputDecoration decoracionCampo(
   Widget? sufijo,
   String? ayuda,
   IconData? icono,
+  bool siempreClaro = false,
 }) {
   return InputDecoration(
     labelText: etiqueta,
@@ -32,7 +36,7 @@ InputDecoration decoracionCampo(
     prefixIcon: icono == null ? null : Icon(icono),
     suffixIcon: sufijo,
     filled: true,
-    fillColor: SurcaColors.blanco,
+    fillColor: siempreClaro ? SurcaFijos.blanco : SurcaColors.blanco,
     // Con ícono (ingreso y registro) los campos van algo más bajos.
     contentPadding: icono == null
         ? null
@@ -40,7 +44,9 @@ InputDecoration decoracionCampo(
     border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
     enabledBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(16),
-      borderSide: BorderSide(color: bordeCampo),
+      borderSide: BorderSide(
+        color: siempreClaro ? bordeCampoClaro : bordeCampo,
+      ),
     ),
   );
 }
@@ -72,6 +78,7 @@ class _CampoContrasenaState extends State<CampoContrasena> {
       obscureText: _oculta,
       validator: widget.validar,
       decoration: decoracionCampo(
+        siempreClaro: true,
         'Contraseña',
         icono: Icons.lock_outline_rounded,
         ayuda: widget.ayuda,

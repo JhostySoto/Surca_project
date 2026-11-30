@@ -71,6 +71,7 @@ class _FormularioIngresoState extends State<FormularioIngreso> {
               textInputAction: TextInputAction.next,
               validator: validarCorreo,
               decoration: decoracionCampo(
+                siempreClaro: true,
                 'Correo',
                 icono: Icons.mail_outline_rounded,
               ),
@@ -91,9 +92,7 @@ class _FormularioIngresoState extends State<FormularioIngreso> {
             Align(
               alignment: Alignment.centerRight,
               child: TextButton(
-                style: TextButton.styleFrom(
-                  foregroundColor: SurcaColors.marron,
-                ),
+                style: TextButton.styleFrom(foregroundColor: SurcaFijos.marron),
                 onPressed: () =>
                     recuperarContrasena(context, correo: _correo.text.trim()),
                 child: const Text(

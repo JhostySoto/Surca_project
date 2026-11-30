@@ -31,7 +31,7 @@ class CabeceraAcceso extends StatelessWidget {
         Positioned(
           left: 4,
           top: arriba,
-          child: BackButton(color: SurcaColors.verdeOscuro),
+          child: BackButton(color: SurcaFijos.verdeOscuro),
         ),
       ],
     );
@@ -107,7 +107,7 @@ class _Titulo extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            HojaSuelta(angulo: 3.9, tamano: 22, color: SurcaColors.verdeOscuro),
+            HojaSuelta(angulo: 3.9, tamano: 22, color: SurcaFijos.verdeOscuro),
             const SizedBox(width: 10),
             Text(
               titulo,
@@ -116,14 +116,14 @@ class _Titulo extends StatelessWidget {
                 fontSize: 30,
                 height: 1.2,
                 fontWeight: FontWeight.w700,
-                color: SurcaColors.verdeOscuro,
+                color: SurcaFijos.verdeOscuro,
               ),
             ),
             const SizedBox(width: 10),
             HojaSuelta(
               angulo: -0.75,
               tamano: 22,
-              color: SurcaColors.verdeOscuro,
+              color: SurcaFijos.verdeOscuro,
             ),
           ],
         ),
@@ -132,7 +132,7 @@ class _Titulo extends StatelessWidget {
       Text(
         frase,
         textAlign: TextAlign.center,
-        style: TextStyle(fontSize: 16, color: SurcaColors.marron),
+        style: TextStyle(fontSize: 16, color: SurcaFijos.marron),
       ),
     ],
   );

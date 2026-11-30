@@ -62,12 +62,12 @@ class RutaGota<T> extends PageRoute<T> {
           children: [
             ClipPath(
               clipper: _Circulo(origen, onda.transform(t)),
-              child: ColoredBox(color: SurcaColors.verdeSuave),
+              child: ColoredBox(color: SurcaFijos.verdeSuave),
             ),
             ClipPath(
               clipper: _Circulo(origen, pantalla.transform(t)),
               child: ColoredBox(
-                color: SurcaColors.crema,
+                color: SurcaFijos.crema,
                 // Los campos aparecen subiendo un poco.
                 child: Opacity(
                   opacity: aparece,

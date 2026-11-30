@@ -1,22 +1,36 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:surca/data/servicio_cuentas.dart';
+import 'package:surca/main.dart';
 import 'package:surca/theme/app_theme.dart';
 import 'package:surca/theme/control_tema.dart';
 
 import 'ayudas.dart';
 
 void main() {
+  setUp(ServicioCuentas.instancia.limpiar);
   tearDown(() {
     ControlTema.instancia.value = ThemeMode.system;
     SurcaColors.oscuro = false;
   });
 
-  testWidgets('sin elegir, la app sigue el modo del teléfono', (tester) async {
+  testWidgets('con el teléfono en oscuro, la bienvenida y el ingreso siguen '
+      'claros y la cuenta se ve oscura', (tester) async {
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
     addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
-    await abrirIngreso(tester);
-    final contexto = tester.element(find.byType(Scaffold).last);
-    expect(Theme.of(contexto).brightness, Brightness.dark);
+    Brightness brillo(Finder donde) =>
+        Theme.of(tester.element(donde)).brightness;
+
+    await tester.pumpWidget(const SurcaApp());
+    await pasarEntrada(tester);
+    expect(brillo(find.text('Iniciar')), Brightness.light);
+
+    await tester.tap(find.text('Iniciar'));
+    await tester.pumpAndSettle();
+    expect(brillo(find.text('Entrar')), Brightness.light);
+
+    await registrar(tester);
+    expect(brillo(find.text('Catálogo').first), Brightness.dark);
   });
 
   testWidgets('el interruptor del perfil cambia toda la app sin sacar de la '

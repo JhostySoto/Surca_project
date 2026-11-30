@@ -12,6 +12,7 @@ import 'theme/app_theme.dart';
 import 'theme/control_tema.dart';
 import 'theme/ruta_gota.dart';
 import 'widgets/marco_telefono.dart';
+import 'widgets/siempre_claro.dart';
 import 'widgets/surca_logo.dart';
 
 Future<void> main() async {
@@ -79,11 +80,11 @@ class _SurcaAppState extends State<SurcaApp> with WidgetsBindingObserver {
           ? RutaGota<void>(
               settings: ajustes,
               origen: ajustes.arguments as Offset?,
-              constructor: (_) => const LoginScreen(),
+              constructor: (_) => const SiempreClaro(child: LoginScreen()),
             )
           : null,
       routes: {
-        WelcomeScreen.ruta: (_) => const WelcomeScreen(),
+        WelcomeScreen.ruta: (_) => const SiempreClaro(child: WelcomeScreen()),
         CatalogoScreen.ruta: (_) => const CatalogoScreen(),
         PedidosScreen.ruta: (_) => const PedidosScreen(),
         DemandaScreen.ruta: (_) => const DemandaScreen(),

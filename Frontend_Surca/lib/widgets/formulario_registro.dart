@@ -80,11 +80,11 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
             0,
             SegmentedButton<Rol>(
               style: SegmentedButton.styleFrom(
-                backgroundColor: SurcaColors.crema,
-                foregroundColor: SurcaColors.marron,
-                selectedBackgroundColor: SurcaColors.verdeSuave,
-                selectedForegroundColor: SurcaColors.verdeOscuro,
-                side: BorderSide(color: bordeCampo),
+                backgroundColor: SurcaFijos.crema,
+                foregroundColor: SurcaFijos.marron,
+                selectedBackgroundColor: SurcaFijos.verdeSuave,
+                selectedForegroundColor: SurcaFijos.verdeOscuro,
+                side: BorderSide(color: bordeCampoClaro),
                 minimumSize: const Size(0, 48),
               ),
               segments: [
@@ -119,6 +119,7 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
               validator: (v) =>
                   (v?.trim() ?? '').isEmpty ? 'Escribe tu nombre' : null,
               decoration: decoracionCampo(
+                siempreClaro: true,
                 'Nombre',
                 icono: Icons.person_outline_rounded,
               ),
@@ -134,6 +135,7 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
               textInputAction: TextInputAction.next,
               validator: validarCorreo,
               decoration: decoracionCampo(
+                siempreClaro: true,
                 'Correo',
                 icono: Icons.mail_outline_rounded,
               ),
@@ -161,7 +163,7 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
               contentPadding: EdgeInsets.zero,
               dense: true,
               horizontalTitleGap: 6,
-              activeColor: SurcaColors.verdeOscuro,
+              activeColor: SurcaFijos.verdeOscuro,
               title: const Text(
                 'Acepto el aviso de datos personales',
                 style: TextStyle(fontSize: 14),

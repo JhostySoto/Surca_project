@@ -158,7 +158,9 @@ class _WelcomeScreenState extends State<WelcomeScreen>
             ? SystemUiOverlayStyle.light.copyWith(
                 statusBarColor: Colors.transparent,
               )
-            : SurcaColors.barraEstado),
+            : SystemUiOverlayStyle.dark.copyWith(
+                statusBarColor: Colors.transparent,
+              )),
         child: child!,
       ),
       child: Scaffold(

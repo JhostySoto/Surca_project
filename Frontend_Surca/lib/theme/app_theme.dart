@@ -59,6 +59,15 @@ class SurcaColors {
 }
 
 class AppTheme {
+  /// Tema claro, sin importar el modo elegido.
+  static ThemeData get claro {
+    final antes = SurcaColors.oscuro;
+    SurcaColors.oscuro = false;
+    final tema = actual;
+    SurcaColors.oscuro = antes;
+    return tema;
+  }
+
   /// Tema del modo que esté activo en [SurcaColors.oscuro].
   static ThemeData get actual {
     final scheme = ColorScheme.fromSeed(

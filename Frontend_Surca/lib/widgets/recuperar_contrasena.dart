@@ -45,7 +45,7 @@ class _DialogoRecuperarState extends State<_DialogoRecuperar> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      backgroundColor: SurcaColors.crema,
+      backgroundColor: SurcaFijos.crema,
       scrollable: true,
       title: Text(_enviado ? 'Solicitud recibida' : 'Recuperar contraseña'),
       content: _enviado
@@ -72,6 +72,7 @@ class _DialogoRecuperarState extends State<_DialogoRecuperar> {
                     onFieldSubmitted: (_) => _enviar(),
                     validator: validarCorreo,
                     decoration: decoracionCampo(
+                      siempreClaro: true,
                       'Correo',
                       icono: Icons.mail_outline_rounded,
                     ),
