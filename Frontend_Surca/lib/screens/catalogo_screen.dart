@@ -4,14 +4,13 @@ import 'package:flutter/services.dart';
 import '../data/api_simulada.dart';
 import '../data/carrito.dart';
 import '../data/servicio_cuentas.dart';
+import '../models/filtro_catalogo.dart';
 import '../models/producto.dart';
 import '../theme/app_theme.dart';
 import '../widgets/barra_liquida.dart';
-import '../widgets/carga_datos.dart';
-import '../widgets/icono_alimento.dart';
+import '../widgets/catalogo/vista_catalogo.dart';
 import '../widgets/pestana_categorias.dart';
 import '../widgets/pestana_perfil.dart';
-import '../widgets/tarjeta_producto.dart';
 import 'carrito_screen.dart';
 import 'configuracion_screen.dart';
 import 'detalle_producto_screen.dart';
@@ -46,18 +45,13 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
 
   late final ApiSimulada _api = widget.api ?? ApiSimulada();
   final _carrito = Carrito();
-  final _busqueda = TextEditingController();
 
-  // Los favoritos viven aquí: es la pantalla que se queda viva al volver.
-  final Set<String> _favoritos = {};
+  // Filtro y favoritos avisan solo a quien los escucha, sin redibujar toda la
+  // pantalla. Viven aquí porque los usan varias secciones.
+  final _filtro = FiltroCatalogo();
+  final _favoritos = ValueNotifier<Set<String>>({});
 
   int _pestana = _pestanaCatalogo;
-
-  /// Categoría elegida; null muestra todas.
-  Categoria? _categoria;
-
-  /// Muestra solo los productos marcados con el corazón.
-  bool _soloFavoritos = false;
 
   // Al cambiar este número se vuelve a pedir el catálogo.
   int _version = 0;
@@ -65,7 +59,8 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
   @override
   void dispose() {
     _carrito.dispose();
-    _busqueda.dispose();
+    _filtro.dispose();
+    _favoritos.dispose();
     super.dispose();
   }
 
@@ -78,15 +73,14 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
   }
 
   void _irA(int pestana) {
-    FocusScope.of(context).unfocus();
+    FocusManager.instance.primaryFocus?.unfocus();
     ScaffoldMessenger.of(context).removeCurrentSnackBar();
+    if (pestana == _pestana) return;
     setState(() => _pestana = pestana);
   }
 
   void _verFavoritos() {
-    _soloFavoritos = true;
-    _categoria = null;
-    _busqueda.clear();
+    _filtro.verFavoritos();
     _irA(_pestanaCatalogo);
   }
 
@@ -159,7 +153,7 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
 
     // Se quita el aviso anterior para que no tape los botones del detalle.
     ScaffoldMessenger.of(context).removeCurrentSnackBar();
-    FocusScope.of(context).unfocus();
+    FocusManager.instance.primaryFocus?.unfocus();
 
     final actualizado = await Navigator.of(context).push<Producto>(
       MaterialPageRoute(
@@ -174,13 +168,14 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
 
     final cambioFavorito = producto.esFavorito != actualizado.esFavorito;
 
-    setState(() {
-      if (actualizado.esFavorito) {
-        _favoritos.add(actualizado.id);
-      } else {
-        _favoritos.remove(actualizado.id);
-      }
-    });
+    // Un conjunto nuevo avisa a la lista, que también actualiza lo disponible.
+    final favoritos = {..._favoritos.value};
+    if (actualizado.esFavorito) {
+      favoritos.add(actualizado.id);
+    } else {
+      favoritos.remove(actualizado.id);
+    }
+    _favoritos.value = favoritos;
 
     // El mensaje se muestra aquí, en la pantalla que sigue viva (no en el detalle).
     if (cambioFavorito) {
@@ -211,14 +206,22 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
                 // El catálogo se queda vivo para no volver a cargarlo.
                 Offstage(
                   offstage: _pestana != _pestanaCatalogo,
-                  child: _catalogo(),
+                  child: VistaCatalogo(
+                    api: _api,
+                    version: _version,
+                    filtro: _filtro,
+                    favoritos: _favoritos,
+                    carrito: _carrito,
+                    alVerFavoritos: _verFavoritos,
+                    alVerCarrito: _verCarrito,
+                    alAbrir: _abrirDetalle,
+                    alAgregar: _agregar,
+                  ),
                 ),
                 if (_pestana == 1)
                   PestanaCategorias(
                     alElegir: (categoria) {
-                      _categoria = categoria;
-                      _soloFavoritos = false;
-                      _busqueda.clear();
+                      _filtro.reiniciar(categoria);
                       _irA(_pestanaCatalogo);
                     },
                   ),
@@ -243,276 +246,5 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
         ),
       ),
     );
-  }
-
-  Widget _catalogo() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(24, 12, 12, 12),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Fresco de Loja',
-                      style: TextStyle(fontSize: 17, color: SurcaColors.marron),
-                    ),
-                    TituloPestana('Catálogo'),
-                  ],
-                ),
-              ),
-              IconButton(
-                tooltip: _soloFavoritos ? 'Ver todos' : 'Mis favoritos',
-                iconSize: 30,
-                color: SurcaColors.marron,
-                onPressed: _soloFavoritos
-                    ? () => setState(() => _soloFavoritos = false)
-                    : _verFavoritos,
-                icon: Icon(
-                  _soloFavoritos
-                      ? Icons.favorite_rounded
-                      : Icons.favorite_border_rounded,
-                ),
-              ),
-              ListenableBuilder(
-                listenable: _carrito,
-                builder: (context, _) => IconButton(
-                  tooltip: 'Mi carrito',
-                  iconSize: 30,
-                  color: SurcaColors.marron,
-                  onPressed: _verCarrito,
-                  icon: Badge(
-                    isLabelVisible: !_carrito.vacio,
-                    label: Text('${_carrito.unidades}'),
-                    backgroundColor: SurcaColors.verdeOscuro,
-                    child: const Icon(Icons.shopping_cart_outlined),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: TextField(
-            key: const Key('campo_busqueda'),
-            controller: _busqueda,
-            textInputAction: TextInputAction.search,
-            onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(
-              hintText: 'Buscar papa, queso, frutas…',
-              prefixIcon: const Icon(Icons.search_rounded),
-              suffixIcon: _busqueda.text.isEmpty
-                  ? null
-                  : IconButton(
-                      tooltip: 'Borrar búsqueda',
-                      icon: const Icon(Icons.close_rounded),
-                      onPressed: () => setState(_busqueda.clear),
-                    ),
-              filled: true,
-              fillColor: SurcaColors.blanco,
-              contentPadding: const EdgeInsets.symmetric(vertical: 14),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(30),
-                borderSide: BorderSide.none,
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        Expanded(
-          child: CargaDatos<List<Producto>>(
-            key: ValueKey(_version),
-            cargar: _api.obtenerProductos,
-            estaVacio: (productos) => productos.isEmpty,
-            textoCarga: 'Cargando el catálogo…',
-            tituloVacio: 'No hay productos todavía',
-            textoVacio: 'Vuelve pronto: los productores están publicando.',
-            conDatos: (context, productos) => _lista(productos),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _lista(List<Producto> productos) {
-    final texto = _sinTildes(_busqueda.text.trim());
-    final visibles = [
-      for (final p in productos)
-        if ((_categoria == null || p.categoria == _categoria) &&
-            (!_soloFavoritos || _favoritos.contains(p.id)) &&
-            _sinTildes('${p.nombre} ${p.categoria.etiqueta}').contains(texto))
-          p,
-    ];
-    // Solo se ofrecen las categorías que tienen productos, más la elegida.
-    final categorias = [
-      for (final c in Categoria.values)
-        if (c == _categoria || productos.any((p) => p.categoria == c)) c,
-    ];
-    return Column(
-      children: [
-        SizedBox(
-          height: 48,
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: Row(
-              children: [
-                _filtro(Alimento.carrito, 'Todos', null),
-                if (_soloFavoritos)
-                  _pastilla(null, 'Favoritos', elegido: true, alElegir: () {}),
-                for (final c in categorias)
-                  _filtro(iconoCategoria(c), c.etiqueta, c),
-              ],
-            ),
-          ),
-        ),
-        Expanded(
-          child: visibles.isEmpty ? _sinResultados() : _cuadricula(visibles),
-        ),
-      ],
-    );
-  }
-
-  /// Dos columnas en el teléfono; más si la pantalla es ancha.
-  Widget _cuadricula(List<Producto> productos) {
-    return LayoutBuilder(
-      builder: (context, espacio) {
-        const margen = 20.0;
-        const hueco = 12.0;
-        final ancho = espacio.maxWidth - margen * 2;
-        final columnas = (ancho / 190).ceil().clamp(2, 4);
-        final anchoTarjeta = (ancho - hueco * (columnas - 1)) / columnas;
-        // Foto casi cuadrada más los textos, que crecen con la letra grande.
-        final textos = MediaQuery.textScalerOf(context).scale(104);
-        return GridView.builder(
-          padding: const EdgeInsets.fromLTRB(margen, 8, margen, 20),
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: columnas,
-            mainAxisSpacing: hueco,
-            crossAxisSpacing: hueco,
-            mainAxisExtent: anchoTarjeta + textos,
-          ),
-          itemCount: productos.length,
-          itemBuilder: (context, i) {
-            final base = productos[i];
-            final producto = base.copyWith(
-              esFavorito: _favoritos.contains(base.id),
-            );
-            return TarjetaProducto(
-              producto: producto,
-              onTap: () => _abrirDetalle(producto),
-              alAgregar: _api.disponibles(producto) > 0
-                  ? () => _agregar(producto)
-                  : null,
-            );
-          },
-        );
-      },
-    );
-  }
-
-  Widget _filtro(Alimento icono, String texto, Categoria? categoria) {
-    return _pastilla(
-      icono,
-      texto,
-      elegido: !_soloFavoritos && _categoria == categoria,
-      alElegir: () => setState(() {
-        _categoria = categoria;
-        _soloFavoritos = false;
-      }),
-    );
-  }
-
-  Widget _pastilla(
-    // Sin ícono de alimento es la pastilla de favoritos.
-    Alimento? icono,
-    String texto, {
-    required bool elegido,
-    required VoidCallback alElegir,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(right: 8),
-      child: ChoiceChip(
-        avatar: FittedBox(
-          child: icono == null
-              ? Icon(
-                  Icons.favorite_rounded,
-                  color: elegido ? SurcaColors.crema : SurcaColors.marron,
-                )
-              : IconoAlimento(
-                  icono,
-                  color: elegido ? SurcaColors.crema : SurcaColors.verdeOscuro,
-                ),
-        ),
-        label: Text(texto),
-        selected: elegido,
-        showCheckmark: false,
-        onSelected: (_) => alElegir(),
-        backgroundColor: SurcaColors.crema,
-        selectedColor: SurcaColors.verdeOscuro,
-        labelStyle: TextStyle(
-          fontSize: 15,
-          color: elegido ? SurcaColors.crema : SurcaColors.tinta,
-        ),
-        shape: const StadiumBorder(),
-        side: BorderSide(
-          color: elegido ? SurcaColors.verdeOscuro : SurcaColors.borde,
-          width: 1.5,
-        ),
-      ),
-    );
-  }
-
-  Widget _sinResultados() {
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          children: [
-            Icon(
-              Icons.search_off_rounded,
-              size: 56,
-              color: SurcaColors.verdeSuave,
-            ),
-            const SizedBox(height: 12),
-            Text(
-              _soloFavoritos && _favoritos.isEmpty
-                  ? 'Aún no tienes favoritos.\nAbre un producto y toca el corazón.'
-                  : 'No encontramos productos',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 19, color: SurcaColors.marron),
-            ),
-            const SizedBox(height: 12),
-            TextButton(
-              onPressed: () => setState(() {
-                _busqueda.clear();
-                _categoria = null;
-                _soloFavoritos = false;
-              }),
-              child: const Text('Ver todos', style: TextStyle(fontSize: 17)),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  /// Para que "platano" encuentre "Plátano".
-  static String _sinTildes(String texto) {
-    const cambios = {
-      'á': 'a',
-      'é': 'e',
-      'í': 'i',
-      'ó': 'o',
-      'ú': 'u',
-      'ü': 'u',
-    };
-    return texto.toLowerCase().split('').map((c) => cambios[c] ?? c).join();
   }
 }
