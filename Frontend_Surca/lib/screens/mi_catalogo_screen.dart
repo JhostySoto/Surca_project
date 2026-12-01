@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../data/api_simulada.dart';
 import '../models/producto.dart';
-import '../theme/app_theme.dart';
 import '../widgets/acceso_prediccion.dart';
 import '../widgets/boton_salir.dart';
 import '../widgets/carga_datos.dart';
@@ -54,7 +53,9 @@ class _MiCatalogoScreenState extends State<MiCatalogoScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Mi catálogo'),
-        actionsIconTheme: IconThemeData(color: SurcaColors.marron),
+        actionsIconTheme: IconThemeData(
+          color: Theme.of(context).colorScheme.secondary,
+        ),
         actions: [
           SelectorModo(actual: _api.modo, alElegir: _cambiarModo),
           const BotonSalir(),
@@ -62,22 +63,41 @@ class _MiCatalogoScreenState extends State<MiCatalogoScreen> {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _publicar,
-        backgroundColor: SurcaColors.verdeOscuro,
-        foregroundColor: SurcaColors.crema,
+        backgroundColor: Theme.of(context).colorScheme.primary,
+        foregroundColor: Theme.of(context).colorScheme.onPrimary,
         icon: const Icon(Icons.add_rounded),
         label: const Text('Publicar producto', style: TextStyle(fontSize: 17)),
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
-            child: AccesoPrediccion(
-              alTocar: () =>
-                  Navigator.of(context).pushNamed(DemandaScreen.ruta),
-            ),
-          ),
-          Expanded(child: _lista()),
-        ],
+      body: SafeArea(
+        // Se mide el alto que le queda al cuerpo con LayoutBuilder, no la
+        // pantalla: así cuenta la barra de arriba, el teléfono acostado y la
+        // letra grande. Con menos de 420 de alto la tarjeta de predicción y la
+        // lista no caben juntas fijas, así que la tarjeta sube al desplazar.
+        child: LayoutBuilder(
+          builder: (context, espacio) {
+            final prediccion = Padding(
+              padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+              child: AccesoPrediccion(
+                alTocar: () =>
+                    Navigator.of(context).pushNamed(DemandaScreen.ruta),
+              ),
+            );
+            if (espacio.maxHeight < 420) {
+              return NestedScrollView(
+                headerSliverBuilder: (context, _) => [
+                  SliverToBoxAdapter(child: prediccion),
+                ],
+                body: _lista(),
+              );
+            }
+            return Column(
+              children: [
+                prediccion,
+                Expanded(child: _lista()),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -120,11 +140,11 @@ class _CatalogoVacio extends StatelessWidget {
             Text(
               '¡Tu catálogo está listo para crecer!',
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: Theme.of(context).textTheme.bodyMedium!.copyWith(
                 fontSize: 25,
                 height: 1.2,
                 fontWeight: FontWeight.w700,
-                color: SurcaColors.verdeOscuro,
+                color: Theme.of(context).colorScheme.primary,
               ),
             ),
             SizedBox(height: 12),
@@ -132,10 +152,10 @@ class _CatalogoVacio extends StatelessWidget {
               'Aún no publicas productos. Toca «Publicar producto» para que '
               'los compradores de Loja te vean.',
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: Theme.of(context).textTheme.bodyMedium!.copyWith(
                 fontSize: 17,
                 height: 1.4,
-                color: SurcaColors.marron,
+                color: Theme.of(context).colorScheme.secondary,
               ),
             ),
           ],
@@ -156,9 +176,12 @@ class _TarjetaPropia extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: SurcaColors.blanco,
+        color: Theme.of(context).colorScheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: SurcaColors.borde, width: 1.5),
+        border: Border.all(
+          color: Theme.of(context).colorScheme.outlineVariant,
+          width: 1.5,
+        ),
       ),
       child: Row(
         children: [
@@ -175,19 +198,25 @@ class _TarjetaPropia extends StatelessWidget {
               children: [
                 Text(
                   producto.nombre,
-                  style: TextStyle(
+                  style: Theme.of(context).textTheme.bodyMedium!.copyWith(
                     fontSize: 20,
                     fontWeight: FontWeight.w600,
-                    color: SurcaColors.verdeOscuro,
+                    color: Theme.of(context).colorScheme.primary,
                   ),
                 ),
                 Text(
                   producto.precioTexto,
-                  style: TextStyle(fontSize: 17, color: SurcaColors.marron),
+                  style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                    fontSize: 17,
+                    color: Theme.of(context).colorScheme.secondary,
+                  ),
                 ),
                 Text(
                   disponibles > 0 ? 'Disponibles: $disponibles' : 'Agotado',
-                  style: TextStyle(fontSize: 15, color: SurcaColors.marron),
+                  style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                    fontSize: 15,
+                    color: Theme.of(context).colorScheme.secondary,
+                  ),
                 ),
               ],
             ),

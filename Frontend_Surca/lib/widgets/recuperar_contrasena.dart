@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../tema/tema_app.dart';
 import '../data/servicio_cuentas.dart';
-import '../theme/app_theme.dart';
 import 'formulario_cuenta.dart';
 
 /// Pide el correo para recuperar la contraseña. Mientras no esté conectado
@@ -45,7 +45,7 @@ class _DialogoRecuperarState extends State<_DialogoRecuperar> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      backgroundColor: SurcaFijos.crema,
+      backgroundColor: ColoresMarca.crema,
       scrollable: true,
       title: Text(_enviado ? 'Solicitud recibida' : 'Recuperar contraseña'),
       content: _enviado
@@ -72,6 +72,7 @@ class _DialogoRecuperarState extends State<_DialogoRecuperar> {
                     onFieldSubmitted: (_) => _enviar(),
                     validator: validarCorreo,
                     decoration: decoracionCampo(
+                      context,
                       siempreClaro: true,
                       'Correo',
                       icono: Icons.mail_outline_rounded,

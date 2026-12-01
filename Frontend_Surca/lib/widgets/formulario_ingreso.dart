@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../tema/tema_app.dart';
 import '../data/api_simulada.dart';
 import '../data/servicio_cuentas.dart';
-import '../theme/app_theme.dart';
 import 'adornos_bienvenida.dart';
 import 'escalonado.dart';
 import 'formulario_cuenta.dart';
@@ -71,6 +71,7 @@ class _FormularioIngresoState extends State<FormularioIngreso> {
               textInputAction: TextInputAction.next,
               validator: validarCorreo,
               decoration: decoracionCampo(
+                context,
                 siempreClaro: true,
                 'Correo',
                 icono: Icons.mail_outline_rounded,
@@ -92,7 +93,9 @@ class _FormularioIngresoState extends State<FormularioIngreso> {
             Align(
               alignment: Alignment.centerRight,
               child: TextButton(
-                style: TextButton.styleFrom(foregroundColor: SurcaFijos.marron),
+                style: TextButton.styleFrom(
+                  foregroundColor: ColoresMarca.marron,
+                ),
                 onPressed: () =>
                     recuperarContrasena(context, correo: _correo.text.trim()),
                 child: const Text(

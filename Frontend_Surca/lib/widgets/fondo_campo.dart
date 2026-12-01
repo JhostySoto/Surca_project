@@ -5,6 +5,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../tema/tema_app.dart';
+
 import 'plantas.dart';
 
 /// Marca el ritmo del fondo. Pensado para teléfonos modestos: avanza 30 veces
@@ -297,9 +299,9 @@ class _Escena {
   static const margen = 18.0;
   final List<(Offset, ui.Picture)> ramas = [];
 
-  static const _fondo = Color(0xFF1F4D2E);
-  static const _tinta = Color(0xFF133820);
-  static const _luz = Color(0xFF316242);
+  static const _fondo = ColoresMarca.verdeOscuro;
+  static const _tinta = ColoresMarca.campoTinta;
+  static const _luz = ColoresMarca.campoLuz;
 
   static ui.Picture _grabar(void Function(Canvas) dibujar) {
     final grabadora = ui.PictureRecorder();
@@ -333,8 +335,8 @@ class _Escena {
         1,
         Paint()
           ..shader = ui.Gradient.radial(const Offset(1, 0), 1, const [
-            Color(0x3DCFE0C3),
-            Color(0x00CFE0C3),
+            ColoresMarca.brumaClara,
+            ColoresMarca.brumaTransparente,
           ]),
       )
       ..restore();
@@ -430,7 +432,11 @@ class _Escena {
           ..shader = ui.Gradient.radial(
             Offset(w * .5, h * .38),
             h * .62,
-            const [Color(0x22487D58), Color(0x00487D58), Color(0x400C2815)],
+            const [
+              ColoresMarca.veloCampoArriba,
+              ColoresMarca.veloCampoMedio,
+              ColoresMarca.veloCampoAbajo,
+            ],
             const [0, .55, 1],
           ),
       );
@@ -442,8 +448,8 @@ class _Escena {
         .4 + azar.nextDouble() * .7,
         Paint()
           ..color = azar.nextBool()
-              ? const Color(0x14CFE0C3)
-              : const Color(0x2208200F),
+              ? ColoresMarca.manchaCampoClara
+              : ColoresMarca.manchaCampoOscura,
       );
     }
   }
@@ -562,7 +568,7 @@ class _Escena {
     }
     canvas
       ..restore()
-      ..drawPath(filo(), _trazo(const Color(0xFF568C62), 2.6));
+      ..drawPath(filo(), _trazo(ColoresMarca.filoCampo, 2.6));
   }
 
   /// Arboledas hechas de trazos cortos.

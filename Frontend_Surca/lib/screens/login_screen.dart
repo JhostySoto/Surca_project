@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../tema/tema_app.dart';
 import '../widgets/cabecera_acceso.dart';
 import '../widgets/formulario_ingreso.dart';
 import '../widgets/formulario_registro.dart';
@@ -64,53 +65,53 @@ class _LoginScreenState extends State<LoginScreen>
     // Sin barra arriba: los íconos del sistema van oscuros sobre el crema.
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark.copyWith(
-        statusBarColor: Colors.transparent,
+        statusBarColor: ColoresMarca.transparente,
       ),
       child: Scaffold(
-        body: SingleChildScrollView(
-          padding: EdgeInsets.only(
-            bottom: 24 + MediaQuery.paddingOf(context).bottom,
-          ),
-          child: Column(
-            children: [
-              CabeceraAcceso(avance: _cambio, registro: _enRegistro),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: Column(
-                  children: [
-                    SelectorAcceso(
-                      avance: _cambio,
-                      registro: _enRegistro,
-                      alCambiar: _cambiar,
-                    ),
-                    const SizedBox(height: 14),
-                    AnimatedSize(
-                      duration: const Duration(milliseconds: 260),
-                      curve: Curves.easeOutCubic,
-                      alignment: Alignment.topCenter,
-                      // Sin recorte, para que los campos no se corten al
-                      // deslizarse.
-                      clipBehavior: Clip.none,
-                      // Los dos formularios siguen vivos para no borrar lo
-                      // escrito. Solo se reconstruyen al cambiar de lado, no en
-                      // cada cuadro.
-                      child: Stack(
-                        children: [
-                          Offstage(
-                            offstage: _enRegistro,
-                            child: FormularioIngreso(presencia: _entrada),
-                          ),
-                          Offstage(
-                            offstage: !_enRegistro,
-                            child: FormularioRegistro(presencia: _entrada),
-                          ),
-                        ],
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.only(bottom: 24),
+            child: Column(
+              children: [
+                CabeceraAcceso(avance: _cambio, registro: _enRegistro),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Column(
+                    children: [
+                      SelectorAcceso(
+                        avance: _cambio,
+                        registro: _enRegistro,
+                        alCambiar: _cambiar,
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 14),
+                      AnimatedSize(
+                        duration: const Duration(milliseconds: 260),
+                        curve: Curves.easeOutCubic,
+                        alignment: Alignment.topCenter,
+                        // Sin recorte, para que los campos no se corten al
+                        // deslizarse.
+                        clipBehavior: Clip.none,
+                        // Los dos formularios siguen vivos para no borrar lo
+                        // escrito. Solo se reconstruyen al cambiar de lado, no en
+                        // cada cuadro.
+                        child: Stack(
+                          children: [
+                            Offstage(
+                              offstage: _enRegistro,
+                              child: FormularioIngreso(presencia: _entrada),
+                            ),
+                            Offstage(
+                              offstage: !_enRegistro,
+                              child: FormularioRegistro(presencia: _entrada),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

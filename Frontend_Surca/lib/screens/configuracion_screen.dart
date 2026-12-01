@@ -21,20 +21,22 @@ class ConfiguracionScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Configuración')),
-      body: ListView(
-        padding: const EdgeInsets.all(24),
-        children: [
-          OpcionMenu(
-            icono: Icons.shield_outlined,
-            texto: 'Tus datos personales',
-            alPulsar: () => verAvisoDatos(context),
-          ),
-          ListTile(
-            title: const Text('Probar estados del catálogo'),
-            subtitle: Text(modo.etiqueta),
-            trailing: SelectorModo(actual: modo, alElegir: alElegirModo),
-          ),
-        ],
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(24),
+          children: [
+            OpcionMenu(
+              icono: Icons.shield_outlined,
+              texto: 'Tus datos personales',
+              alPulsar: () => verAvisoDatos(context),
+            ),
+            ListTile(
+              title: const Text('Probar estados del catálogo'),
+              subtitle: Text(modo.etiqueta),
+              trailing: SelectorModo(actual: modo, alElegir: alElegirModo),
+            ),
+          ],
+        ),
       ),
     );
   }

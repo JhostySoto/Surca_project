@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../data/servicio_cuentas.dart';
-import '../theme/app_theme.dart';
 import 'boton_salir.dart';
 import 'opcion_modo_oscuro.dart';
 
@@ -38,18 +37,21 @@ class PestanaPerfil extends StatelessWidget {
                 tooltip: 'Volver al catálogo',
                 onPressed: alVolver,
                 style: IconButton.styleFrom(
-                  foregroundColor: SurcaColors.marron,
-                  side: BorderSide(color: SurcaColors.borde, width: 1.5),
+                  foregroundColor: Theme.of(context).colorScheme.secondary,
+                  side: BorderSide(
+                    color: Theme.of(context).colorScheme.outlineVariant,
+                    width: 1.5,
+                  ),
                 ),
                 icon: const Icon(Icons.arrow_back_rounded),
               ),
             ),
             Text(
               'Mi Perfil',
-              style: TextStyle(
+              style: Theme.of(context).textTheme.bodyMedium!.copyWith(
                 fontSize: 26,
                 fontWeight: FontWeight.w600,
-                color: SurcaColors.verdeOscuro,
+                color: Theme.of(context).colorScheme.primary,
               ),
             ),
           ],
@@ -58,9 +60,12 @@ class PestanaPerfil extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: SurcaColors.blanco,
+            color: Theme.of(context).colorScheme.surfaceContainerLow,
             borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: SurcaColors.borde, width: 1.5),
+            border: Border.all(
+              color: Theme.of(context).colorScheme.outlineVariant,
+              width: 1.5,
+            ),
           ),
           child: Row(
             children: [
@@ -71,15 +76,17 @@ class PestanaPerfil extends StatelessWidget {
                     padding: const EdgeInsets.only(right: 8, bottom: 8),
                     child: CircleAvatar(
                       radius: 36,
-                      backgroundColor: SurcaColors.verdeSuave,
+                      backgroundColor: Theme.of(context)
+                          .colorScheme
+                          .primaryContainer,
                       child: Text(
                         nombre.isEmpty
                             ? '?'
                             : nombre.characters.first.toUpperCase(),
-                        style: TextStyle(
+                        style: Theme.of(context).textTheme.bodyMedium!.copyWith(
                           fontSize: 30,
                           fontWeight: FontWeight.w700,
-                          color: SurcaColors.verdeOscuro,
+                          color: Theme.of(context).colorScheme.primary,
                         ),
                       ),
                     ),
@@ -98,9 +105,18 @@ class PestanaPerfil extends StatelessWidget {
                           height: 36,
                         ),
                         style: IconButton.styleFrom(
-                          backgroundColor: SurcaColors.verdeOscuro,
-                          foregroundColor: SurcaColors.crema,
-                          side: BorderSide(color: SurcaColors.blanco, width: 2),
+                          backgroundColor: Theme.of(context)
+                              .colorScheme
+                              .primary,
+                          foregroundColor: Theme.of(context)
+                              .colorScheme
+                              .onPrimary,
+                          side: BorderSide(
+                            color: Theme.of(context)
+                                .colorScheme
+                                .surfaceContainerLow,
+                            width: 2,
+                          ),
                         ),
                         icon: const Icon(Icons.edit_rounded),
                       ),
@@ -114,18 +130,18 @@ class PestanaPerfil extends StatelessWidget {
                   children: [
                     Text(
                       nombre,
-                      style: TextStyle(
+                      style: Theme.of(context).textTheme.bodyMedium!.copyWith(
                         fontSize: 21,
                         fontWeight: FontWeight.w600,
-                        color: SurcaColors.verdeOscuro,
+                        color: Theme.of(context).colorScheme.primary,
                       ),
                     ),
                     if (usuario != null) ...[
                       Text(
                         'Cuenta de ${usuario.rol.etiqueta.toLowerCase()}',
-                        style: TextStyle(
+                        style: Theme.of(context).textTheme.bodyMedium!.copyWith(
                           fontSize: 15,
-                          color: SurcaColors.marron,
+                          color: Theme.of(context).colorScheme.secondary,
                         ),
                       ),
                       for (final dato in [
@@ -138,10 +154,13 @@ class PestanaPerfil extends StatelessWidget {
                             dato,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: SurcaColors.marron,
-                            ),
+                            style: Theme.of(context).textTheme.bodyMedium!
+                                .copyWith(
+                                  fontSize: 14,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .secondary,
+                                ),
                           ),
                     ],
                   ],
@@ -172,9 +191,14 @@ class PestanaPerfil extends StatelessWidget {
           OutlinedButton.icon(
             onPressed: () => salirDeLaCuenta(context),
             style: OutlinedButton.styleFrom(
-              foregroundColor: SurcaColors.marron,
-              backgroundColor: SurcaColors.blanco,
-              side: BorderSide(color: SurcaColors.marron, width: 1.5),
+              foregroundColor: Theme.of(context).colorScheme.secondary,
+              backgroundColor: Theme.of(context)
+                  .colorScheme
+                  .surfaceContainerLow,
+              side: BorderSide(
+                color: Theme.of(context).colorScheme.secondary,
+                width: 1.5,
+              ),
               minimumSize: const Size.fromHeight(56),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(18),
@@ -211,10 +235,13 @@ class OpcionMenu extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: Material(
-        color: SurcaColors.blanco,
+        color: Theme.of(context).colorScheme.surfaceContainerLow,
         shape: RoundedRectangleBorder(
           borderRadius: borde,
-          side: BorderSide(color: SurcaColors.borde, width: 1.5),
+          side: BorderSide(
+            color: Theme.of(context).colorScheme.outlineVariant,
+            width: 1.5,
+          ),
         ),
         child: InkWell(
           borderRadius: borde,
@@ -227,23 +254,31 @@ class OpcionMenu extends StatelessWidget {
                   width: 52,
                   height: 52,
                   decoration: BoxDecoration(
-                    color: SurcaColors.verdeSuave.withValues(alpha: 0.65),
+                    color: Theme.of(context).colorScheme.primaryContainer
+                        .withValues(alpha: 0.65),
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: Icon(icono, size: 30, color: SurcaColors.verdeOscuro),
+                  child: Icon(
+                    icono,
+                    size: 30,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     texto,
-                    style: TextStyle(
+                    style: Theme.of(context).textTheme.bodyMedium!.copyWith(
                       fontSize: 18,
                       fontWeight: FontWeight.w600,
-                      color: SurcaColors.tinta,
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                 ),
-                Icon(Icons.chevron_right_rounded, color: SurcaColors.marron),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  color: Theme.of(context).colorScheme.secondary,
+                ),
               ],
             ),
           ),

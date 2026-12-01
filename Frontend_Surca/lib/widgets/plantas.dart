@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../tema/tema_app.dart';
+
 // Montes del primer plano de la bienvenida, dibujados para Surca. Todas las
 // plantas nacen en (0, 0) y crecen hacia arriba.
 
@@ -18,11 +20,11 @@ class Monte {
   final void Function(Canvas) dibujar;
 }
 
-const _hondo = Color(0xFF2C6139);
-const _medio = Color(0xFF447C48);
-const _claro = Color(0xFF649A5A);
-const _palido = Color(0xFF8DB478);
-const _paja = Color(0xFFB6BF86);
+const _hondo = ColoresMarca.plantaHonda;
+const _medio = ColoresMarca.plantaMedia;
+const _claro = ColoresMarca.plantaClara;
+const _palido = ColoresMarca.plantaPalida;
+const _paja = ColoresMarca.plantaPaja;
 
 Paint _relleno(Color color) => Paint()..color = color;
 
@@ -73,7 +75,7 @@ void _hoja(
       0,
     )
     ..close();
-  final vena = _linea(const Color(0x66CDE0B0), math.max(.7, largo * .018));
+  final vena = _linea(ColoresMarca.venaHoja, math.max(.7, largo * .018));
   canvas
     ..save()
     ..translate(base.dx, base.dy)

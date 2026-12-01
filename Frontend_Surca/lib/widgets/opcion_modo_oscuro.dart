@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_theme.dart';
 import '../theme/control_tema.dart';
 
 /// Fila del perfil para pasar entre el tema claro y el oscuro.
@@ -13,15 +12,18 @@ class OpcionModoOscuro extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: Material(
-        color: SurcaColors.blanco,
+        color: Theme.of(context).colorScheme.surfaceContainerLow,
         shape: RoundedRectangleBorder(
           borderRadius: borde,
-          side: BorderSide(color: SurcaColors.borde, width: 1.5),
+          side: BorderSide(
+            color: Theme.of(context).colorScheme.outlineVariant,
+            width: 1.5,
+          ),
         ),
         child: SwitchListTile(
           shape: RoundedRectangleBorder(borderRadius: borde),
           contentPadding: const EdgeInsets.all(12),
-          value: SurcaColors.oscuro,
+          value: (Theme.of(context).brightness == Brightness.dark),
           onChanged: (oscuro) => ControlTema.instancia.value = oscuro
               ? ThemeMode.dark
               : ThemeMode.light,
@@ -29,21 +31,22 @@ class OpcionModoOscuro extends StatelessWidget {
             width: 52,
             height: 52,
             decoration: BoxDecoration(
-              color: SurcaColors.verdeSuave.withValues(alpha: 0.65),
+              color: Theme.of(context).colorScheme.primaryContainer
+                  .withValues(alpha: 0.65),
               borderRadius: BorderRadius.circular(14),
             ),
             child: Icon(
               Icons.dark_mode_rounded,
               size: 30,
-              color: SurcaColors.verdeOscuro,
+              color: Theme.of(context).colorScheme.primary,
             ),
           ),
           title: Text(
             'Modo oscuro',
-            style: TextStyle(
+            style: Theme.of(context).textTheme.bodyMedium!.copyWith(
               fontSize: 18,
               fontWeight: FontWeight.w600,
-              color: SurcaColors.tinta,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
         ),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_theme.dart';
+import '../tema/tema_app.dart';
 
 /// Carretilla junto a un surco con brotes, dibujada para Surca.
 class IlustracionCultivo extends StatelessWidget {
@@ -61,11 +61,11 @@ class _PintorCultivo extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     canvas.scale(size.width / 240);
-    const claro = Color(0xFFD3E2C8);
-    const suave = SurcaFijos.verdeSuave;
-    const medio = Color(0xFF5F8F5C);
-    const tierra = SurcaFijos.marron;
-    const oscura = Color(0xFF5E3D22);
+    const claro = ColoresMarca.cultivoClaro;
+    const suave = ColoresMarca.verdeSuave;
+    const medio = ColoresMarca.cultivoMedio;
+    const tierra = ColoresMarca.marron;
+    const oscura = ColoresMarca.tierraOscura;
 
     // Fondo suave.
     canvas.drawOval(

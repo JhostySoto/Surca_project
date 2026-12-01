@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import '../data/api_simulada.dart';
 import '../data/servicio_cuentas.dart';
 import '../models/usuario.dart';
-import '../theme/app_theme.dart';
 import '../widgets/confirmar_salida.dart';
 import '../widgets/formulario_cuenta.dart';
 
@@ -89,6 +88,7 @@ class _EditarPerfilScreenState extends State<EditarPerfilScreen> {
                     validator: (v) =>
                         (v?.trim() ?? '').isEmpty ? 'Escribe tu nombre' : null,
                     decoration: decoracionCampo(
+                      context,
                       'Nombre completo',
                       icono: Icons.person_outline_rounded,
                     ),
@@ -105,6 +105,7 @@ class _EditarPerfilScreenState extends State<EditarPerfilScreen> {
                     ],
                     validator: _validarTelefono,
                     decoration: decoracionCampo(
+                      context,
                       'Teléfono (opcional)',
                       icono: Icons.phone_outlined,
                     ),
@@ -116,6 +117,7 @@ class _EditarPerfilScreenState extends State<EditarPerfilScreen> {
                     textCapitalization: TextCapitalization.sentences,
                     inputFormatters: [LengthLimitingTextInputFormatter(60)],
                     decoration: decoracionCampo(
+                      context,
                       'Sector o barrio (opcional)',
                       icono: Icons.location_on_outlined,
                     ),
@@ -125,6 +127,7 @@ class _EditarPerfilScreenState extends State<EditarPerfilScreen> {
                     initialValue: widget.usuario.correo,
                     enabled: false,
                     decoration: decoracionCampo(
+                      context,
                       'Correo',
                       icono: Icons.mail_outline_rounded,
                       ayuda: 'El correo no se puede cambiar',
@@ -140,7 +143,9 @@ class _EditarPerfilScreenState extends State<EditarPerfilScreen> {
                     onPressed: () => verAvisoDatos(context),
                     child: Text(
                       'Cómo usamos tus datos',
-                      style: TextStyle(color: SurcaColors.marron),
+                      style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                        color: Theme.of(context).colorScheme.secondary,
+                      ),
                     ),
                   ),
                 ],

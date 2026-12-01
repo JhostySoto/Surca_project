@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../theme/app_theme.dart';
+import '../tema/tema_app.dart';
 
 /// Interruptor entre iniciar sesión y crear cuenta. La pastilla verde se desliza
 /// de un lado a otro y se estira un poco en el camino.
@@ -25,11 +25,11 @@ class SelectorAcceso extends StatelessWidget {
       height: 58,
       padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
-        color: SurcaFijos.marron,
+        color: ColoresMarca.marron,
         borderRadius: BorderRadius.circular(30),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x33000000),
+            color: ColoresMarca.sombraSuave,
             blurRadius: 10,
             offset: Offset(0, 4),
           ),
@@ -48,7 +48,7 @@ class SelectorAcceso extends StatelessWidget {
                   heightFactor: 1,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: SurcaFijos.verdeOscuro,
+                      color: ColoresMarca.verdeOscuro,
                       borderRadius: BorderRadius.circular(25),
                     ),
                   ),
@@ -88,8 +88,8 @@ class SelectorAcceso extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                     // Sobre marrón o sobre verde, el texto va claro.
                     color: Color.lerp(
-                      SurcaFijos.crema.withValues(alpha: 0.9),
-                      SurcaFijos.blanco,
+                      ColoresMarca.crema.withValues(alpha: 0.9),
+                      ColoresMarca.blanco,
                       activo,
                     ),
                   ),
