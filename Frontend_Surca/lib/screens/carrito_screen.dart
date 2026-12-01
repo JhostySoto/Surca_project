@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../data/api_simulada.dart';
 import '../data/carrito.dart';
-import '../theme/app_theme.dart';
 import '../models/pedido.dart';
 import '../widgets/boton_grande.dart';
 import '../widgets/dialogo_pedido.dart';
@@ -26,10 +25,10 @@ class _CarritoVacio extends StatelessWidget {
             SizedBox(height: 20),
             Text(
               'Carrito vacío',
-              style: TextStyle(
+              style: Theme.of(context).textTheme.titleLarge!.copyWith(
                 fontSize: 22,
                 fontWeight: FontWeight.w600,
-                color: SurcaColors.marron,
+                color: Theme.of(context).colorScheme.secondary,
               ),
             ),
           ],
@@ -106,20 +105,38 @@ class _CarritoScreenState extends State<CarritoScreen> {
             listenable: carrito,
             builder: (context, _) => carrito.vacio
                 ? const _CarritoVacio()
-                : Column(
-                    children: [
-                      Expanded(
-                        child: ListView.separated(
+                : LayoutBuilder(
+                    builder: (context, medidas) {
+                      // Acostado (poco alto) el resumen fijo abajo tapaba la
+                      // lista y se desbordaba: ahí todo se desplaza junto.
+                      if (medidas.maxHeight < 450) {
+                        return ListView(
                           padding: const EdgeInsets.all(16),
-                          itemCount: carrito.lineas.length,
-                          separatorBuilder: (_, _) =>
+                          children: [
+                            for (final linea in carrito.lineas) ...[
+                              _linea(linea),
                               const SizedBox(height: 12),
-                          itemBuilder: (context, i) =>
-                              _linea(carrito.lineas[i]),
-                        ),
-                      ),
-                      _resumen(),
-                    ],
+                            ],
+                            _resumen(),
+                          ],
+                        );
+                      }
+                      return Column(
+                        children: [
+                          Expanded(
+                            child: ListView.separated(
+                              padding: const EdgeInsets.all(16),
+                              itemCount: carrito.lineas.length,
+                              separatorBuilder: (_, _) =>
+                                  const SizedBox(height: 12),
+                              itemBuilder: (context, i) =>
+                                  _linea(carrito.lineas[i]),
+                            ),
+                          ),
+                          _resumen(),
+                        ],
+                      );
+                    },
                   ),
           ),
         ),
@@ -130,26 +147,34 @@ class _CarritoScreenState extends State<CarritoScreen> {
   /// Panel de abajo con el total y el botón para pedir.
   Widget _resumen() {
     final carrito = widget.carrito;
+    final tema = Theme.of(context).textTheme;
+    final colores = Theme.of(context).colorScheme;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
       decoration: BoxDecoration(
-        color: SurcaColors.arena,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        color: colores.surfaceContainerLow,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        border: Border(
+          top: BorderSide(color: colores.outlineVariant, width: 1.5),
+        ),
       ),
       child: Column(
         children: [
           Text(
             'Productos: ${carrito.lineas.length}',
-            style: const TextStyle(fontSize: 17),
+            style: tema.bodyLarge!.copyWith(
+              fontSize: 17,
+              color: colores.onSurface,
+            ),
           ),
           const SizedBox(height: 4),
           Text(
             'Total: ${dinero(carrito.totalCentavos)}',
-            style: TextStyle(
+            style: tema.headlineSmall!.copyWith(
               fontSize: 25,
               fontWeight: FontWeight.w700,
-              color: SurcaColors.verdeOscuro,
+              color: colores.primary,
             ),
           ),
           const SizedBox(height: 14),
@@ -168,12 +193,14 @@ class _CarritoScreenState extends State<CarritoScreen> {
   Widget _linea(LineaCarrito linea) {
     final producto = linea.producto;
     final quedan = widget.api.disponibles(producto);
+    final tema = Theme.of(context).textTheme;
+    final colores = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.fromLTRB(10, 12, 4, 12),
       decoration: BoxDecoration(
-        color: SurcaColors.blanco,
+        color: colores.surfaceContainerLow,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: SurcaColors.borde, width: 1.5),
+        border: Border.all(color: colores.outlineVariant, width: 1.5),
       ),
       child: Row(
         children: [
@@ -190,15 +217,18 @@ class _CarritoScreenState extends State<CarritoScreen> {
               children: [
                 Text(
                   producto.nombre,
-                  style: TextStyle(
+                  style: tema.titleMedium!.copyWith(
                     fontSize: 17,
                     fontWeight: FontWeight.w600,
-                    color: SurcaColors.verdeOscuro,
+                    color: colores.primary,
                   ),
                 ),
                 Text(
                   '${dinero(producto.precioCentavos)} · ${producto.unidad}',
-                  style: TextStyle(fontSize: 14, color: SurcaColors.marron),
+                  style: tema.bodyMedium!.copyWith(
+                    fontSize: 14,
+                    color: colores.secondary,
+                  ),
                 ),
               ],
             ),
@@ -215,7 +245,10 @@ class _CarritoScreenState extends State<CarritoScreen> {
             child: Text(
               '${linea.cantidad}',
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+              style: tema.titleMedium!.copyWith(
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
           _boton(
@@ -229,7 +262,7 @@ class _CarritoScreenState extends State<CarritoScreen> {
             'Eliminar ${producto.nombre}',
             Icons.delete_outline_rounded,
             _enviando ? null : () => widget.carrito.quitar(producto.id),
-            color: SurcaColors.marron,
+            color: colores.secondary,
           ),
         ],
       ),

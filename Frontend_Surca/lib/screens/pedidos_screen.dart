@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../data/api_simulada.dart';
 import '../models/demanda.dart';
 import '../models/pedido.dart';
-import '../theme/app_theme.dart';
 import '../widgets/carga_datos.dart';
 import '../widgets/imagen_producto.dart';
 import '../widgets/selector_modo.dart';
@@ -46,18 +45,22 @@ class _PedidosScreenState extends State<PedidosScreen> {
         primary: !widget.enPestana,
         actions: [SelectorModo(actual: _api.modo, alElegir: _cambiarModo)],
       ),
-      body: CargaDatos<List<Pedido>>(
-        key: ValueKey(_version),
-        cargar: _api.obtenerPedidos,
-        estaVacio: (pedidos) => pedidos.isEmpty,
-        textoCarga: 'Cargando tus pedidos…',
-        tituloVacio: 'Aún no tienes pedidos',
-        textoVacio: 'Cuando hagas uno desde el catálogo, aparecerá aquí.',
-        conDatos: (context, pedidos) => ListView.separated(
-          padding: const EdgeInsets.all(24),
-          itemCount: pedidos.length,
-          separatorBuilder: (_, _) => const SizedBox(height: 12),
-          itemBuilder: (context, i) => _TarjetaPedido(pedido: pedidos[i]),
+      // SafeArea para que la lista no quede debajo de la muesca ni de la
+      // barra de gestos, sobre todo con el teléfono acostado.
+      body: SafeArea(
+        child: CargaDatos<List<Pedido>>(
+          key: ValueKey(_version),
+          cargar: _api.obtenerPedidos,
+          estaVacio: (pedidos) => pedidos.isEmpty,
+          textoCarga: 'Cargando tus pedidos…',
+          tituloVacio: 'Aún no tienes pedidos',
+          textoVacio: 'Cuando hagas uno desde el catálogo, aparecerá aquí.',
+          conDatos: (context, pedidos) => ListView.separated(
+            padding: const EdgeInsets.all(24),
+            itemCount: pedidos.length,
+            separatorBuilder: (_, _) => const SizedBox(height: 12),
+            itemBuilder: (context, i) => _TarjetaPedido(pedido: pedidos[i]),
+          ),
         ),
       ),
     );
@@ -71,12 +74,15 @@ class _TarjetaPedido extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tema = Theme.of(context).textTheme;
+    final colores = Theme.of(context).colorScheme;
+    final rechazado = pedido.estado == EstadoPedido.rechazado;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: SurcaColors.blanco,
+        color: colores.surfaceContainerLow,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: SurcaColors.borde, width: 1.5),
+        border: Border.all(color: colores.outlineVariant, width: 1.5),
       ),
       child: Row(
         children: [
@@ -88,23 +94,26 @@ class _TarjetaPedido extends StatelessWidget {
               children: [
                 Text(
                   pedido.producto,
-                  style: TextStyle(
+                  style: tema.titleLarge!.copyWith(
                     fontSize: 20,
                     fontWeight: FontWeight.w600,
-                    color: SurcaColors.verdeOscuro,
+                    color: colores.primary,
                   ),
                 ),
                 Text(
                   'Cantidad: ${pedido.cantidad} (${pedido.unidad}) · '
                   '${fechaCorta(pedido.creadoEn)}',
-                  style: TextStyle(fontSize: 15, color: SurcaColors.marron),
+                  style: tema.bodyMedium!.copyWith(
+                    fontSize: 15,
+                    color: colores.secondary,
+                  ),
                 ),
                 Text(
                   'Total ${pedido.totalTexto}',
-                  style: TextStyle(
+                  style: tema.titleMedium!.copyWith(
                     fontSize: 17,
                     fontWeight: FontWeight.w600,
-                    color: SurcaColors.marron,
+                    color: colores.secondary,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -112,14 +121,8 @@ class _TarjetaPedido extends StatelessWidget {
                   label: Text(pedido.estado.etiqueta),
                   // El rechazado va en tono tierra para que no parezca aprobado.
                   backgroundColor:
-                      (pedido.estado == EstadoPedido.rechazado
-                              ? SurcaColors.marron
-                              : SurcaColors.verdeSuave)
-                          .withValues(
-                            alpha: pedido.estado == EstadoPedido.rechazado
-                                ? 0.15
-                                : 0.35,
-                          ),
+                      (rechazado ? colores.secondary : colores.primaryContainer)
+                          .withValues(alpha: rechazado ? 0.15 : 0.6),
                   side: BorderSide.none,
                   visualDensity: VisualDensity.compact,
                 ),

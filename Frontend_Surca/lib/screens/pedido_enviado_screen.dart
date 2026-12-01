@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../data/carrito.dart';
 import '../models/pedido.dart';
-import '../theme/app_theme.dart';
 import '../widgets/boton_grande.dart';
 import '../widgets/cesta_alimentos.dart';
 
@@ -112,13 +111,19 @@ class _PedidoEnviadoScreenState extends State<PedidoEnviadoScreen>
   }
 
   Widget _resumen(int total) {
+    final tema = Theme.of(context).textTheme;
+    final colores = Theme.of(context).colorScheme;
+    final linea = tema.bodyLarge!.copyWith(
+      fontSize: 16,
+      color: colores.secondary,
+    );
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: SurcaColors.blanco,
+        color: colores.surfaceContainerLow,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: SurcaColors.borde, width: 1.5),
+        border: Border.all(color: colores.outlineVariant, width: 1.5),
       ),
       child: Column(
         children: [
@@ -130,23 +135,20 @@ class _PedidoEnviadoScreenState extends State<PedidoEnviadoScreen>
                   Expanded(
                     child: Text(
                       '${p.producto} · ${p.cantidad} (${p.unidad})',
-                      style: TextStyle(fontSize: 16, color: SurcaColors.marron),
+                      style: linea,
                     ),
                   ),
-                  Text(
-                    dinero(p.totalCentavos),
-                    style: TextStyle(fontSize: 16, color: SurcaColors.marron),
-                  ),
+                  Text(dinero(p.totalCentavos), style: linea),
                 ],
               ),
             ),
-          Divider(color: SurcaColors.borde),
+          Divider(color: colores.outlineVariant),
           Text(
             'Total ${dinero(total)}',
-            style: TextStyle(
+            style: tema.headlineSmall!.copyWith(
               fontSize: 24,
               fontWeight: FontWeight.w700,
-              color: SurcaColors.verdeOscuro,
+              color: colores.primary,
             ),
           ),
         ],
