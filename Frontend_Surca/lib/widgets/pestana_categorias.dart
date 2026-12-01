@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../models/producto.dart';
-import '../theme/app_theme.dart';
 import 'icono_alimento.dart';
 
 /// Todas las categorías en cuadros grandes. Al elegir una se ve en el catálogo.
@@ -28,10 +27,13 @@ class PestanaCategorias extends StatelessWidget {
             children: [
               for (final categoria in Categoria.values)
                 Material(
-                  color: SurcaColors.blanco,
+                  color: Theme.of(context).colorScheme.surfaceContainerLow,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(20),
-                    side: BorderSide(color: SurcaColors.borde, width: 1.5),
+                    side: BorderSide(
+                      color: Theme.of(context).colorScheme.outlineVariant,
+                      width: 1.5,
+                    ),
                   ),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(20),
@@ -47,7 +49,7 @@ class PestanaCategorias extends StatelessWidget {
                               fit: BoxFit.scaleDown,
                               child: IconoAlimento(
                                 iconoCategoria(categoria),
-                                color: SurcaColors.verdeOscuro,
+                                color: Theme.of(context).colorScheme.primary,
                                 tamano: 52,
                               ),
                             ),
@@ -57,11 +59,14 @@ class PestanaCategorias extends StatelessWidget {
                             categoria.etiqueta,
                             textAlign: TextAlign.center,
                             maxLines: 2,
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: SurcaColors.marron,
-                            ),
+                            style: Theme.of(context).textTheme.bodyLarge!
+                                .copyWith(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .secondary,
+                                ),
                           ),
                         ],
                       ),
@@ -85,11 +90,11 @@ class TituloPestana extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     texto,
-    style: TextStyle(
+    style: Theme.of(context).textTheme.headlineLarge!.copyWith(
       fontSize: 38,
       height: 1.1,
       fontWeight: FontWeight.w700,
-      color: SurcaColors.marron,
+      color: Theme.of(context).colorScheme.secondary,
     ),
   );
 }

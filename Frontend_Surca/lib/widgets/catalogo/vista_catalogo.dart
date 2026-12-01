@@ -38,6 +38,19 @@ class VistaCatalogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // LayoutBuilder mide el alto que queda para esta sección. Con menos de 520
+    // (teléfono acostado o teclado abierto) no caben la cabecera, el buscador y
+    // los productos, así que todo se puede desplazar.
+    return LayoutBuilder(
+      builder: (context, espacio) => espacio.maxHeight >= 520
+          ? _contenido()
+          : SingleChildScrollView(
+              child: SizedBox(height: 520, child: _contenido()),
+            ),
+    );
+  }
+
+  Widget _contenido() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

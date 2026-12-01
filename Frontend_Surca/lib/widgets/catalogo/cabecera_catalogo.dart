@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../data/carrito.dart';
 import '../../models/filtro_catalogo.dart';
-import '../../theme/app_theme.dart';
 import '../pestana_categorias.dart';
 
 /// Título del catálogo con los accesos a favoritos y al carrito.
@@ -33,7 +32,10 @@ class CabeceraCatalogo extends StatelessWidget {
               children: [
                 Text(
                   'Fresco de Loja',
-                  style: TextStyle(fontSize: 17, color: SurcaColors.marron),
+                  style: Theme.of(context).textTheme.bodyLarge!.copyWith(
+                    fontSize: 17,
+                    color: Theme.of(context).colorScheme.secondary,
+                  ),
                 ),
                 TituloPestana('Catálogo'),
               ],
@@ -65,7 +67,7 @@ class BotonFavoritos extends StatelessWidget {
       builder: (context, _) => IconButton(
         tooltip: filtro.soloFavoritos ? 'Ver todos' : 'Mis favoritos',
         iconSize: 30,
-        color: SurcaColors.marron,
+        color: Theme.of(context).colorScheme.secondary,
         onPressed: filtro.soloFavoritos
             ? filtro.quitarFavoritos
             : alVerFavoritos,
@@ -97,12 +99,12 @@ class BotonCarrito extends StatelessWidget {
       builder: (context, _) => IconButton(
         tooltip: 'Mi carrito',
         iconSize: 30,
-        color: SurcaColors.marron,
+        color: Theme.of(context).colorScheme.secondary,
         onPressed: alPulsar,
         icon: Badge(
           isLabelVisible: !carrito.vacio,
           label: Text('${carrito.unidades}'),
-          backgroundColor: SurcaColors.verdeOscuro,
+          backgroundColor: Theme.of(context).colorScheme.primary,
           child: const Icon(Icons.shopping_cart_outlined),
         ),
       ),

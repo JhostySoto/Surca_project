@@ -6,8 +6,9 @@ import '../data/carrito.dart';
 import '../data/servicio_cuentas.dart';
 import '../models/filtro_catalogo.dart';
 import '../models/producto.dart';
-import '../theme/app_theme.dart';
+import '../tema/tema_app.dart';
 import '../widgets/barra_liquida.dart';
+import '../widgets/catalogo/riel_catalogo.dart';
 import '../widgets/catalogo/vista_catalogo.dart';
 import '../widgets/pestana_categorias.dart';
 import '../widgets/pestana_perfil.dart';
@@ -144,6 +145,9 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
     });
   }
 
+  // Conserva el estado de las secciones al pasar de barra a riel.
+  final _claveCuerpo = GlobalKey();
+
   // Evita abrir dos detalles con un doble toque.
   bool _abriendo = false;
 
@@ -189,6 +193,10 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Se mide el ancho de la ventana con MediaQuery.sizeOf, no el tipo de
+    // equipo. Desde 600 (ventana mediana en Material) hay espacio para un riel
+    // a un lado y se libera alto, que falta cuando el teléfono está acostado.
+    final conRiel = MediaQuery.sizeOf(context).width >= 600;
     return PopScope(
       // El gesto atrás desde otra sección regresa primero al catálogo.
       canPop: _pestana == _pestanaCatalogo,
@@ -196,53 +204,70 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
         if (!didPop) _irA(_pestanaCatalogo);
       },
       child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SurcaColors.barraEstado,
+        value: estiloBarra(Theme.of(context).brightness),
         child: Scaffold(
           body: SafeArea(
-            bottom: false,
-            child: Stack(
-              fit: StackFit.expand,
+            bottom: conRiel,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // El catálogo se queda vivo para no volver a cargarlo.
-                Offstage(
-                  offstage: _pestana != _pestanaCatalogo,
-                  child: VistaCatalogo(
-                    api: _api,
-                    version: _version,
-                    filtro: _filtro,
-                    favoritos: _favoritos,
-                    carrito: _carrito,
-                    alVerFavoritos: _verFavoritos,
-                    alVerCarrito: _verCarrito,
-                    alAbrir: _abrirDetalle,
-                    alAgregar: _agregar,
+                if (conRiel)
+                  RielCatalogo(
+                    secciones: _secciones,
+                    actual: _pestana,
+                    alElegir: _irA,
+                  ),
+                Expanded(
+                  key: const ValueKey('cuerpo'),
+                  child: Stack(
+                    key: _claveCuerpo,
+                    fit: StackFit.expand,
+                    children: [
+                      // El catálogo se queda vivo para no volver a cargarlo.
+                      Offstage(
+                        offstage: _pestana != _pestanaCatalogo,
+                        child: VistaCatalogo(
+                          api: _api,
+                          version: _version,
+                          filtro: _filtro,
+                          favoritos: _favoritos,
+                          carrito: _carrito,
+                          alVerFavoritos: _verFavoritos,
+                          alVerCarrito: _verCarrito,
+                          alAbrir: _abrirDetalle,
+                          alAgregar: _agregar,
+                        ),
+                      ),
+                      if (_pestana == 1)
+                        PestanaCategorias(
+                          alElegir: (categoria) {
+                            _filtro.reiniciar(categoria);
+                            _irA(_pestanaCatalogo);
+                          },
+                        ),
+                      if (_pestana == _pestanaPedidos)
+                        PedidosScreen(api: widget.api, enPestana: true),
+                      if (_pestana == 3)
+                        PestanaPerfil(
+                          alVolver: () => _irA(_pestanaCatalogo),
+                          alVerPedidos: () => _irA(_pestanaPedidos),
+                          alVerFavoritos: _verFavoritos,
+                          alConfigurar: _configurar,
+                          alEditar: _editarPerfil,
+                        ),
+                    ],
                   ),
                 ),
-                if (_pestana == 1)
-                  PestanaCategorias(
-                    alElegir: (categoria) {
-                      _filtro.reiniciar(categoria);
-                      _irA(_pestanaCatalogo);
-                    },
-                  ),
-                if (_pestana == _pestanaPedidos)
-                  PedidosScreen(api: widget.api, enPestana: true),
-                if (_pestana == 3)
-                  PestanaPerfil(
-                    alVolver: () => _irA(_pestanaCatalogo),
-                    alVerPedidos: () => _irA(_pestanaPedidos),
-                    alVerFavoritos: _verFavoritos,
-                    alConfigurar: _configurar,
-                    alEditar: _editarPerfil,
-                  ),
               ],
             ),
           ),
-          bottomNavigationBar: BarraLiquida(
-            secciones: _secciones,
-            actual: _pestana,
-            alElegir: _irA,
-          ),
+          bottomNavigationBar: conRiel
+              ? null
+              : BarraLiquida(
+                  secciones: _secciones,
+                  actual: _pestana,
+                  alElegir: _irA,
+                ),
         ),
       ),
     );

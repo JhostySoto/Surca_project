@@ -13,3 +13,25 @@ App móvil que conecta a productores locales de Loja con compradores, sin interm
 Los comandos de cada README se ejecutan dentro de su carpeta.
 
 Todos los datos de ejemplo son **simulados**.
+
+## GPE S6: tema y diseño adaptable
+
+El tema del grupo está en `Frontend_Surca/lib/tema/tema_app.dart`.
+
+| Integrante | Pantallas | Estado |
+|---|---|---|
+| Jhosty Soto | Catálogo y categorías | Listo en código, faltan capturas |
+| Deyvi Masache | Detalle, carrito, pedido enviado y pedidos | Pendiente |
+| Félix Rodas | Pantallas del productor, perfil, ingreso y bienvenida | Pendiente |
+
+### Contraste
+
+Calculado con la fórmula de WCAG. El mínimo para texto normal es 4.5.
+
+| Pantalla y texto | Claro | Oscuro |
+|---|---|---|
+| Catálogo, título | 6.01 | 9.50 |
+| Catálogo, nombre del producto | 9.73 | 8.84 |
+| Catálogo, precio | 6.82 | 8.42 |
+| Catálogo, categoría de la tarjeta | 7.40 | 5.71 |
+| Barra de abajo, sección sin elegir | 5.33 | 5.33 |

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../data/fotos.dart';
-import '../theme/app_theme.dart';
 
 /// Foto de un producto con las esquinas redondeadas.
 class ImagenProducto extends StatelessWidget {
@@ -25,9 +24,14 @@ class ImagenProducto extends StatelessWidget {
       child: Container(
         width: ancho,
         height: alto,
-        color: SurcaColors.verdeSuave.withValues(alpha: 0.3),
+        color: Theme.of(context).colorScheme.primaryContainer
+            .withValues(alpha: 0.3),
         child: ruta.isEmpty
-            ? Icon(Icons.eco_rounded, color: SurcaColors.verdeOscuro, size: 36)
+            ? Icon(
+                Icons.eco_rounded,
+                color: Theme.of(context).colorScheme.primary,
+                size: 36,
+              )
             : Image(
                 image: imagenDeProducto(ruta),
                 width: ancho,
@@ -37,7 +41,7 @@ class ImagenProducto extends StatelessWidget {
                 // Si faltara la imagen se muestra un brote en su lugar.
                 errorBuilder: (_, _, _) => Icon(
                   Icons.eco_rounded,
-                  color: SurcaColors.verdeOscuro,
+                  color: Theme.of(context).colorScheme.primary,
                   size: 36,
                 ),
               ),

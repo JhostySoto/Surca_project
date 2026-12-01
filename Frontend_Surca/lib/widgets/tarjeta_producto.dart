@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../data/carrito.dart';
 import '../models/producto.dart';
-import '../theme/app_theme.dart';
 import 'imagen_producto.dart';
 
 /// Cuadro de un producto en el catálogo. Avisa con [onTap] cuando lo tocan y,
@@ -25,10 +24,13 @@ class TarjetaProducto extends StatelessWidget {
   Widget build(BuildContext context) {
     final borde = BorderRadius.circular(20);
     return Material(
-      color: SurcaColors.blanco,
+      color: Theme.of(context).colorScheme.surfaceContainerLow,
       shape: RoundedRectangleBorder(
         borderRadius: borde,
-        side: BorderSide(color: SurcaColors.borde, width: 1.5),
+        side: BorderSide(
+          color: Theme.of(context).colorScheme.outlineVariant,
+          width: 1.5,
+        ),
       ),
       child: InkWell(
         borderRadius: borde,
@@ -55,11 +57,13 @@ class TarjetaProducto extends StatelessWidget {
                         right: 6,
                         child: CircleAvatar(
                           radius: 13,
-                          backgroundColor: SurcaColors.crema,
+                          backgroundColor: Theme.of(context)
+                              .colorScheme
+                              .surface,
                           child: Icon(
                             Icons.favorite_rounded,
                             size: 17,
-                            color: SurcaColors.marron,
+                            color: Theme.of(context).colorScheme.secondary,
                           ),
                         ),
                       ),
@@ -71,10 +75,10 @@ class TarjetaProducto extends StatelessWidget {
                 producto.nombre,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
+                style: Theme.of(context).textTheme.titleMedium!.copyWith(
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
-                  color: SurcaColors.verdeOscuro,
+                  color: Theme.of(context).colorScheme.primary,
                 ),
               ),
               const SizedBox(height: 2),
@@ -88,22 +92,24 @@ class TarjetaProducto extends StatelessWidget {
                       children: [
                         Text(
                           dinero(producto.precioCentavos),
-                          style: TextStyle(
-                            fontSize: 19,
-                            height: 1.2,
-                            fontWeight: FontWeight.w700,
-                            color: SurcaColors.marron,
-                          ),
+                          style: Theme.of(context).textTheme.titleMedium!
+                              .copyWith(
+                                fontSize: 19,
+                                height: 1.2,
+                                fontWeight: FontWeight.w700,
+                                color: Theme.of(context).colorScheme.secondary,
+                              ),
                         ),
                         Text(
                           'por ${producto.unidad}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 12,
-                            height: 1.2,
-                            color: SurcaColors.marron,
-                          ),
+                          style: Theme.of(context).textTheme.bodySmall!
+                              .copyWith(
+                                fontSize: 12,
+                                height: 1.2,
+                                color: Theme.of(context).colorScheme.secondary,
+                              ),
                         ),
                       ],
                     ),
@@ -114,8 +120,10 @@ class TarjetaProducto extends StatelessWidget {
                       onPressed: alAgregar,
                       visualDensity: VisualDensity.compact,
                       style: IconButton.styleFrom(
-                        backgroundColor: SurcaColors.verdeOscuro,
-                        foregroundColor: SurcaColors.crema,
+                        backgroundColor: Theme.of(context).colorScheme.primary,
+                        foregroundColor: Theme.of(context)
+                            .colorScheme
+                            .onPrimary,
                       ),
                       icon: const Icon(Icons.add_rounded),
                     ),
@@ -140,14 +148,18 @@ class _Etiqueta extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
-        color: SurcaColors.verdeSuave.withValues(alpha: 0.6),
+        color: Theme.of(context).colorScheme.primaryContainer
+            .withValues(alpha: 0.6),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
         texto,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: TextStyle(fontSize: 12, color: SurcaColors.verdeOscuro),
+        style: Theme.of(context).textTheme.bodySmall!.copyWith(
+          fontSize: 12,
+          color: Theme.of(context).colorScheme.primary,
+        ),
       ),
     );
   }

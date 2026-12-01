@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../models/filtro_catalogo.dart';
 import '../../models/producto.dart';
-import '../../theme/app_theme.dart';
 import '../icono_alimento.dart';
 
 /// Fila de pastillas para filtrar por categoría.
@@ -82,26 +81,34 @@ class PastillaFiltro extends StatelessWidget {
           child: icono == null
               ? Icon(
                   Icons.favorite_rounded,
-                  color: elegido ? SurcaColors.crema : SurcaColors.marron,
+                  color: elegido
+                      ? Theme.of(context).colorScheme.onPrimary
+                      : Theme.of(context).colorScheme.secondary,
                 )
               : IconoAlimento(
                   icono,
-                  color: elegido ? SurcaColors.crema : SurcaColors.verdeOscuro,
+                  color: elegido
+                      ? Theme.of(context).colorScheme.onPrimary
+                      : Theme.of(context).colorScheme.primary,
                 ),
         ),
         label: Text(texto),
         selected: elegido,
         showCheckmark: false,
         onSelected: (_) => alElegir(),
-        backgroundColor: SurcaColors.crema,
-        selectedColor: SurcaColors.verdeOscuro,
-        labelStyle: TextStyle(
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        selectedColor: Theme.of(context).colorScheme.primary,
+        labelStyle: Theme.of(context).textTheme.bodyMedium!.copyWith(
           fontSize: 15,
-          color: elegido ? SurcaColors.crema : SurcaColors.tinta,
+          color: elegido
+              ? Theme.of(context).colorScheme.onPrimary
+              : Theme.of(context).colorScheme.onSurface,
         ),
         shape: const StadiumBorder(),
         side: BorderSide(
-          color: elegido ? SurcaColors.verdeOscuro : SurcaColors.borde,
+          color: elegido
+              ? Theme.of(context).colorScheme.primary
+              : Theme.of(context).colorScheme.outlineVariant,
           width: 1.5,
         ),
       ),

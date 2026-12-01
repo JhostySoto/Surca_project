@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../theme/app_theme.dart';
-
 /// Buscador del catálogo. El controlador llega desde quien lo crea y lo libera.
 class CampoBusqueda extends StatelessWidget {
   const CampoBusqueda({super.key, required this.controlador});
@@ -30,7 +28,7 @@ class CampoBusqueda extends StatelessWidget {
                     onPressed: controlador.clear,
                   ),
             filled: true,
-            fillColor: SurcaColors.blanco,
+            fillColor: Theme.of(context).colorScheme.surfaceContainerLow,
             contentPadding: const EdgeInsets.symmetric(vertical: 14),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(30),

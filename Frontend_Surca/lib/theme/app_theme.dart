@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import 'transicion_suave.dart';
+import '../tema/tema_app.dart';
 
 /// Colores originales de Surca. No cambian con el modo: se usan en las escenas
 /// dibujadas (bienvenida, paisajes y barra de abajo).
@@ -58,50 +58,10 @@ class SurcaColors {
           .copyWith(statusBarColor: Colors.transparent);
 }
 
+/// El tema vive en `lib/tema/tema_app.dart`. [SurcaColors] queda solo para las
+/// pantallas que faltan por pasar a `Theme.of(context).colorScheme`.
 class AppTheme {
-  /// Tema claro, sin importar el modo elegido.
-  static ThemeData get claro {
-    final antes = SurcaColors.oscuro;
-    SurcaColors.oscuro = false;
-    final tema = actual;
-    SurcaColors.oscuro = antes;
-    return tema;
-  }
+  static ThemeData get claro => temaClaro;
 
-  /// Tema del modo que esté activo en [SurcaColors.oscuro].
-  static ThemeData get actual {
-    final scheme = ColorScheme.fromSeed(
-      seedColor: SurcaColors.verdeOscuro,
-      primary: SurcaColors.verdeOscuro,
-      secondary: SurcaColors.marron,
-      surface: SurcaColors.crema,
-      brightness: SurcaColors.oscuro ? Brightness.dark : Brightness.light,
-    );
-    return ThemeData(
-      useMaterial3: true,
-      colorScheme: scheme,
-      scaffoldBackgroundColor: SurcaColors.crema,
-      appBarTheme: AppBarTheme(systemOverlayStyle: SurcaColors.barraEstado),
-      pageTransitionsTheme: PageTransitionsTheme(
-        builders: {
-          for (final plataforma in TargetPlatform.values)
-            plataforma: const TransicionSuave(),
-        },
-      ),
-      textTheme: TextTheme(
-        displayLarge: TextStyle(
-          fontSize: 52,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 2,
-          color: SurcaColors.verdeOscuro,
-        ),
-        titleLarge: TextStyle(
-          fontSize: 22,
-          height: 1.4,
-          color: SurcaColors.marron,
-        ),
-        labelLarge: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
-      ),
-    );
-  }
+  static ThemeData get actual => SurcaColors.oscuro ? temaOscuro : temaClaro;
 }

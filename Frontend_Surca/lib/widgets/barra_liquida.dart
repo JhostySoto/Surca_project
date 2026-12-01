@@ -3,6 +3,7 @@ import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
 
+import '../tema/tema_app.dart';
 import '../theme/app_theme.dart';
 
 /// Una sección de la barra de abajo.
@@ -126,8 +127,8 @@ class _BarraLiquidaState extends State<BarraLiquida>
           onTap: () => widget.alElegir(i),
           radius: 44,
           // Un brillo leve para que no tape el efecto líquido.
-          splashColor: const Color(0x1FF6F0E4),
-          highlightColor: Colors.transparent,
+          splashColor: ColoresMarca.brilloBarra,
+          highlightColor: ColoresMarca.transparente,
           child: Column(
             children: [
               SizedBox(
@@ -150,7 +151,7 @@ class _BarraLiquidaState extends State<BarraLiquida>
                 style: TextStyle(
                   fontSize: 13,
                   height: 1.1,
-                  color: elegida ? SurcaFijos.crema : SurcaFijos.verdeSuave,
+                  color: elegida ? SurcaFijos.crema : ColoresMarca.textoBarra,
                 ),
               ),
             ],

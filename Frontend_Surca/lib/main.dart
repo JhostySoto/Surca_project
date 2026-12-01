@@ -8,6 +8,7 @@ import 'screens/mi_catalogo_screen.dart';
 import 'screens/pedidos_screen.dart';
 import 'screens/placeholder_screen.dart';
 import 'screens/welcome_screen.dart';
+import 'tema/tema_app.dart';
 import 'theme/app_theme.dart';
 import 'theme/control_tema.dart';
 import 'theme/ruta_gota.dart';
@@ -71,7 +72,9 @@ class _SurcaAppState extends State<SurcaApp> with WidgetsBindingObserver {
     return MaterialApp(
       title: 'Surca',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.actual,
+      theme: temaClaro,
+      darkTheme: temaOscuro,
+      themeMode: ControlTema.instancia.value,
       initialRoute: WelcomeScreen.ruta,
       // En el navegador se ve dentro de un marco de teléfono.
       builder: kIsWeb ? (context, child) => MarcoTelefono(child: child!) : null,
