@@ -1,0 +1,156 @@
+[
+  {
+    "horizonte_semanas": 1,
+    "filas_entrenamiento": 414,
+    "filas_validacion": 84,
+    "filas_prueba": 110,
+    "mae_validacion": {
+      "Regresión lineal (Ridge)": 416.5679857416909,
+      "Bosque aleatorio": 400.1530836752379,
+      "Gradient boosting": 348.523247351159
+    },
+    "modelo_elegido": "Gradient boosting",
+    "resultados_prueba": {
+      "Última semana": {
+        "mae": 382.8291181818181,
+        "rmse": 610.0255005824458,
+        "error_porcentual": 8.49605922457834
+      },
+      "Promedio de semanas anteriores (línea base)": {
+        "mae": 280.5317227272727,
+        "rmse": 440.9041999702623,
+        "error_porcentual": 6.850748936061982
+      },
+      "Regresión lineal (Ridge)": {
+        "mae": 267.57420229225835,
+        "rmse": 418.86407315821526,
+        "error_porcentual": 7.240067555961051
+      },
+      "Bosque aleatorio": {
+        "mae": 260.7877184891694,
+        "rmse": 424.37784742710767,
+        "error_porcentual": 6.109675845550553
+      },
+      "Gradient boosting": {
+        "mae": 254.01248241733722,
+        "rmse": 416.3801755196243,
+        "error_porcentual": 6.062542011641272
+      }
+    },
+    "por_familia": {
+      "DAIRY": {
+        "Línea base": {
+          "mae": 400.52403846153845,
+          "rmse": 513.6836965528171,
+          "error_porcentual": 6.344571499687243
+        },
+        "Gradient boosting": {
+          "mae": 315.59527919370726,
+          "rmse": 432.0841253196869,
+          "error_porcentual": 5.048020596704942
+        }
+      },
+      "EGGS": {
+        "Línea base": {
+          "mae": 63.005208333333336,
+          "rmse": 83.90415694161602,
+          "error_porcentual": 8.868286782938956
+        },
+        "Gradient boosting": {
+          "mae": 54.61659844010854,
+          "rmse": 66.06425291363408,
+          "error_porcentual": 8.015102553074081
+        }
+      },
+      "PRODUCE": {
+        "Línea base": {
+          "mae": 531.0348695652173,
+          "rmse": 683.8107500742461,
+          "error_porcentual": 3.4985360390411073
+        },
+        "Gradient boosting": {
+          "mae": 565.7200196620568,
+          "rmse": 709.5713125551723,
+          "error_porcentual": 3.7079084983257156
+        }
+      }
+    }
+  },
+  {
+    "horizonte_semanas": 2,
+    "filas_entrenamiento": 411,
+    "filas_validacion": 83,
+    "filas_prueba": 110,
+    "mae_validacion": {
+      "Regresión lineal (Ridge)": 452.679363503674,
+      "Bosque aleatorio": 487.44085905939625,
+      "Gradient boosting": 469.4116025724785
+    },
+    "modelo_elegido": "Regresión lineal (Ridge)",
+    "resultados_prueba": {
+      "Última semana": {
+        "mae": 353.2171272727274,
+        "rmse": 571.9787029479173,
+        "error_porcentual": 8.871291993709493
+      },
+      "Promedio de semanas anteriores (línea base)": {
+        "mae": 286.7523340909091,
+        "rmse": 436.33607364331215,
+        "error_porcentual": 7.077076065839598
+      },
+      "Regresión lineal (Ridge)": {
+        "mae": 261.90406786903515,
+        "rmse": 401.4706860714234,
+        "error_porcentual": 7.528206669143464
+      },
+      "Bosque aleatorio": {
+        "mae": 258.4012981893279,
+        "rmse": 394.8563913132173,
+        "error_porcentual": 6.88534232846876
+      },
+      "Gradient boosting": {
+        "mae": 252.85594879655955,
+        "rmse": 395.3593899745966,
+        "error_porcentual": 6.813982290718794
+      }
+    },
+    "por_familia": {
+      "DAIRY": {
+        "Línea base": {
+          "mae": 420.10737179487177,
+          "rmse": 506.2927041580333,
+          "error_porcentual": 6.691347690413996
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 380.7141008889078,
+          "rmse": 471.4284783474378,
+          "error_porcentual": 6.065584482016124
+        }
+      },
+      "EGGS": {
+        "Línea base": {
+          "mae": 64.625,
+          "rmse": 83.70813630306992,
+          "error_porcentual": 9.114756422576242
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 74.2784111341687,
+          "rmse": 87.90882394250475,
+          "error_porcentual": 10.89686490776716
+        }
+      },
+      "PRODUCE": {
+        "Línea base": {
+          "mae": 524.1986630434782,
+          "rmse": 679.1782220739207,
+          "error_porcentual": 3.4785869144587043
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 452.01016506462435,
+          "rmse": 614.7169215541937,
+          "error_porcentual": 2.978061879753402
+        }
+      }
+    }
+  }
+]
