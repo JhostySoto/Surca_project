@@ -1,0 +1,80 @@
+rules_version = '2';
+
+// Reglas de seguridad de Surca. Se pegan en la consola de Firebase:
+// Firestore Database > Reglas > Publicar.
+//
+// - usuarios: cada persona lee y escribe solo su propio perfil.
+// - productores: los ve cualquiera con sesión; solo escribe su dueño productor,
+//   con el correo activado.
+// - productos: los ve cualquiera con sesión; solo los publica y edita su dueño,
+//   con el correo activado.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function conSesion() {
+      return request.auth != null;
+    }
+
+    // El correo ya se activó con el enlace (las cuentas de Google ya vienen
+    // activadas).
+    function verificado() {
+      return request.auth.token.email_verified == true;
+    }
+
+    function esElDueno(uid) {
+      return conSesion() && request.auth.uid == uid;
+    }
+
+    function esProductor(uid) {
+      return get(/databases/$(database)/documents/usuarios/$(uid)).data.rol == 'productor';
+    }
+
+    function texto(valor, maximo) {
+      return valor is string && valor.size() <= maximo;
+    }
+
+    match /usuarios/{uid} {
+      allow read: if esElDueno(uid);
+      allow create: if esElDueno(uid)
+        && request.resource.data.rol in ['productor', 'comprador']
+        && texto(request.resource.data.nombre, 80)
+        && texto(request.resource.data.correo, 120);
+      // El tipo de cuenta no se puede cambiar después.
+      allow update: if esElDueno(uid)
+        && request.resource.data.rol == resource.data.rol
+        && texto(request.resource.data.nombre, 80);
+      allow delete: if false;
+    }
+
+    match /productores/{uid} {
+      allow read: if conSesion();
+      allow create, update: if esElDueno(uid)
+        && verificado()
+        && esProductor(uid)
+        && texto(request.resource.data.nombre_local, 50)
+        && texto(request.resource.data.origen, 60)
+        && texto(request.resource.data.historia, 240)
+        && texto(request.resource.data.telefono, 16);
+      allow delete: if false;
+    }
+
+    match /productos/{id} {
+      allow read: if conSesion();
+      allow create: if conSesion()
+        && verificado()
+        && request.resource.data.uid == request.auth.uid
+        && esProductor(request.auth.uid)
+        && texto(request.resource.data.nombre, 80)
+        && request.resource.data.precio_centavos is int
+        && request.resource.data.precio_centavos > 0
+        && request.resource.data.cantidad_disponible is int
+        && request.resource.data.cantidad_disponible >= 0;
+      // Reintentar un envío vuelve a escribir el mismo documento.
+      allow update: if conSesion()
+        && verificado()
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == request.auth.uid;
+      allow delete: if conSesion() && verificado() && resource.data.uid == request.auth.uid;
+    }
+  }
+}
