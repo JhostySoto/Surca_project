@@ -141,6 +141,7 @@ class _DatosProductorScreenState extends State<DatosProductorScreen> {
                           ? 'Escribe el nombre de tu local'
                           : null,
                       decoration: decoracionCampo(
+                        context,
                         'Nombre de tu local',
                         icono: Icons.storefront_outlined,
                         ayuda: 'Es el nombre que verán en el catálogo',
@@ -172,6 +173,7 @@ class _DatosProductorScreenState extends State<DatosProductorScreen> {
                           ? 'Escribe de dónde vienen tus productos'
                           : null,
                       decoration: decoracionCampo(
+                        context,
                         '¿De dónde vienen tus productos?',
                         icono: Icons.location_on_outlined,
                         ayuda: 'Parroquia o sector, por ejemplo San Lucas',
@@ -186,6 +188,7 @@ class _DatosProductorScreenState extends State<DatosProductorScreen> {
                       maxLines: 5,
                       inputFormatters: [LengthLimitingTextInputFormatter(240)],
                       decoration: decoracionCampo(
+                        context,
                         'Cuéntales tu historia (opcional)',
                         ayuda: 'Qué cultivas o produces y cómo lo haces',
                       ),
@@ -202,6 +205,7 @@ class _DatosProductorScreenState extends State<DatosProductorScreen> {
                       ],
                       validator: _validarTelefono,
                       decoration: decoracionCampo(
+                        context,
                         'Teléfono de contacto (opcional)',
                         icono: Icons.phone_outlined,
                         ayuda: 'Los compradores lo verán en tu perfil',

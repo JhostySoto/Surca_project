@@ -3,7 +3,6 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../models/demanda.dart';
-import '../theme/app_theme.dart';
 
 /// Resultado de la predicción: si alcanza el producto, cómo viene cada semana
 /// y la comparación con las semanas anteriores.
@@ -38,7 +37,10 @@ class ResultadoDemanda extends StatelessWidget {
           'Es una guía para planificar, no una venta segura. Una semana es alta '
           'o baja cuando cambia 15 % o más frente a tu promedio.\n'
           'Calculado el ${fechaCorta(demanda.generadoEn)}',
-          style: TextStyle(fontSize: 14, color: SurcaColors.marron),
+          style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+            fontSize: 14,
+            color: Theme.of(context).colorScheme.secondary,
+          ),
         ),
       ],
     );
@@ -56,9 +58,12 @@ class _Tarjeta extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: SurcaColors.blanco,
+        color: Theme.of(context).colorScheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: SurcaColors.borde, width: 1.5),
+        border: Border.all(
+          color: Theme.of(context).colorScheme.outlineVariant,
+          width: 1.5,
+        ),
       ),
       child: child,
     );
@@ -86,27 +91,35 @@ class _Resumen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final alcanza = demanda.total <= disponibles;
-    final color = alcanza ? SurcaColors.verdeOscuro : SurcaColors.marron;
+    final color = alcanza
+        ? Theme.of(context).colorScheme.primary
+        : Theme.of(context).colorScheme.secondary;
     return _Tarjeta(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             'En 2 semanas podrían pedirte',
-            style: TextStyle(fontSize: 17, color: SurcaColors.marron),
+            style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+              fontSize: 17,
+              color: Theme.of(context).colorScheme.secondary,
+            ),
           ),
           Text(
             '${demanda.total}',
-            style: TextStyle(
+            style: Theme.of(context).textTheme.bodyMedium!.copyWith(
               fontSize: 52,
               height: 1.2,
               fontWeight: FontWeight.w700,
-              color: SurcaColors.verdeOscuro,
+              color: Theme.of(context).colorScheme.primary,
             ),
           ),
           Text(
             'Unidad de venta: ${demanda.unidad}. Hoy tienes $disponibles.',
-            style: TextStyle(fontSize: 15, color: SurcaColors.marron),
+            style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+              fontSize: 15,
+              color: Theme.of(context).colorScheme.secondary,
+            ),
           ),
           const SizedBox(height: 12),
           Container(
@@ -170,37 +183,47 @@ class _Semana extends StatelessWidget {
               children: [
                 Text(
                   'Semana del ${fechaCorta(semana.inicio)}',
-                  style: TextStyle(
+                  style: Theme.of(context).textTheme.bodyMedium!.copyWith(
                     fontSize: 17,
                     fontWeight: FontWeight.w600,
-                    color: SurcaColors.verdeOscuro,
+                    color: Theme.of(context).colorScheme.primary,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Row(
                   children: [
-                    Icon(icono, size: 20, color: SurcaColors.marron),
+                    Icon(
+                      icono,
+                      size: 20,
+                      color: Theme.of(context).colorScheme.secondary,
+                    ),
                     const SizedBox(width: 6),
                     Text(
                       nivel.etiqueta,
-                      style: TextStyle(fontSize: 16, color: SurcaColors.marron),
+                      style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                        fontSize: 16,
+                        color: Theme.of(context).colorScheme.secondary,
+                      ),
                     ),
                   ],
                 ),
                 if (demanda.anteriores.isNotEmpty)
                   Text(
                     comparacion,
-                    style: TextStyle(fontSize: 14, color: SurcaColors.marron),
+                    style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                      fontSize: 14,
+                      color: Theme.of(context).colorScheme.secondary,
+                    ),
                   ),
               ],
             ),
           ),
           Text(
             '${semana.cantidad.round()}',
-            style: TextStyle(
+            style: Theme.of(context).textTheme.bodyMedium!.copyWith(
               fontSize: 40,
               fontWeight: FontWeight.w700,
-              color: SurcaColors.verdeOscuro,
+              color: Theme.of(context).colorScheme.primary,
             ),
           ),
         ],
@@ -221,17 +244,18 @@ class _Grafica extends StatelessWidget {
   Widget build(BuildContext context) {
     final todas = [...demanda.anteriores, ...demanda.semanas];
     final mayor = todas.map((s) => s.cantidad).reduce(max);
-    final texto = TextStyle(fontSize: 12, color: SurcaColors.marron);
+    final texto = Theme.of(context).textTheme.bodyMedium!
+        .copyWith(fontSize: 12, color: Theme.of(context).colorScheme.secondary);
     return _Tarjeta(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             'Antes y lo que viene',
-            style: TextStyle(
+            style: Theme.of(context).textTheme.bodyMedium!.copyWith(
               fontSize: 17,
               fontWeight: FontWeight.w600,
-              color: SurcaColors.verdeOscuro,
+              color: Theme.of(context).colorScheme.primary,
             ),
           ),
           const SizedBox(height: 12),
@@ -251,8 +275,8 @@ class _Grafica extends StatelessWidget {
                         margin: const EdgeInsets.symmetric(horizontal: 5),
                         decoration: BoxDecoration(
                           color: i < demanda.anteriores.length
-                              ? SurcaColors.verdeSuave
-                              : SurcaColors.verdeOscuro,
+                              ? Theme.of(context).colorScheme.primaryContainer
+                              : Theme.of(context).colorScheme.primary,
                           borderRadius: const BorderRadius.vertical(
                             top: Radius.circular(6),
                           ),
@@ -271,7 +295,7 @@ class _Grafica extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             // En el modo oscuro los tonos de las barras se invierten.
-            SurcaColors.oscuro
+            (Theme.of(context).brightness == Brightness.dark)
                 ? 'Oscuro: pedidos anteriores. Claro: estimación.'
                 : 'Claro: pedidos anteriores. Oscuro: estimación.',
             style: texto,

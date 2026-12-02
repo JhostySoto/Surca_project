@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../data/carrito.dart';
 import '../models/pedido.dart';
 import '../widgets/boton_grande.dart';
-import '../widgets/comprobante_pedido.dart';
-import '../widgets/ancho_maximo.dart';
 import '../widgets/cesta_alimentos.dart';
 
 /// Confirmación después de pedir: la cesta salta, se llena de alimentos y
@@ -49,83 +48,110 @@ class _PedidoEnviadoScreenState extends State<PedidoEnviadoScreen>
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context).textTheme;
+    final total = widget.pedidos.fold(0, (s, p) => s + p.totalCentavos);
     return Scaffold(
-      body: AnchoMaximo(
-        child: SafeArea(
-          // Se mide el alto libre. Con menos de 500 (teléfono acostado) los
-          // botones se desplazan junto con el resto para no taparlo.
-          child: LayoutBuilder(
-            builder: (context, espacio) {
-              final contenido = Column(
-                children: [
-                  CestaAlimentos(avance: _controller),
-                  FadeTransition(
-                    opacity: _texto,
-                    child: Column(
-                      children: [
-                        const SizedBox(height: 12),
-                        Text('¡Pedido enviado!', style: tema.headlineMedium),
-                        const SizedBox(height: 8),
-                        Text(
-                          'El productor lo revisará y lo confirmará.',
-                          textAlign: TextAlign.center,
-                          style: tema.titleMedium,
-                        ),
-                        const SizedBox(height: 20),
-                        ComprobantePedido(pedidos: widget.pedidos),
-                      ],
-                    ),
-                  ),
-                ],
-              );
-              final botones = Padding(
-                padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-                child: Column(
-                  children: [
-                    BotonGrande(
-                      texto: 'Ver mis pedidos',
-                      onPressed: () => Navigator.of(context).pop(true),
-                    ),
-                    const SizedBox(height: 8),
-                    TextButton(
-                      onPressed: () => Navigator.of(context).pop(false),
-                      child: const Text(
-                        'Seguir comprando',
-                        style: TextStyle(fontSize: 18),
-                      ),
-                    ),
-                  ],
-                ),
-              );
-              if (espacio.maxHeight < 500) {
-                return SingleChildScrollView(
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(24),
                   child: Column(
                     children: [
-                      Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: contenido,
+                      CestaAlimentos(avance: _controller),
+                      FadeTransition(
+                        opacity: _texto,
+                        child: Column(
+                          children: [
+                            const SizedBox(height: 12),
+                            Text(
+                              '¡Pedido enviado!',
+                              style: tema.headlineMedium,
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              'El productor lo revisará y lo confirmará.',
+                              textAlign: TextAlign.center,
+                              style: tema.titleMedium,
+                            ),
+                            const SizedBox(height: 20),
+                            _resumen(total),
+                          ],
+                        ),
                       ),
-                      botones,
                     ],
                   ),
-                );
-              }
-              return Column(
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+              child: Column(
                 children: [
-                  Expanded(
-                    child: Center(
-                      child: SingleChildScrollView(
-                        padding: const EdgeInsets.all(24),
-                        child: contenido,
-                      ),
+                  BotonGrande(
+                    texto: 'Ver mis pedidos',
+                    onPressed: () => Navigator.of(context).pop(true),
+                  ),
+                  const SizedBox(height: 8),
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(false),
+                    child: const Text(
+                      'Seguir comprando',
+                      style: TextStyle(fontSize: 18),
                     ),
                   ),
-                  botones,
                 ],
-              );
-            },
-          ),
+              ),
+            ),
+          ],
         ),
+      ),
+    );
+  }
+
+  Widget _resumen(int total) {
+    final tema = Theme.of(context).textTheme;
+    final colores = Theme.of(context).colorScheme;
+    final linea = tema.bodyLarge!.copyWith(
+      fontSize: 16,
+      color: colores.secondary,
+    );
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: colores.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: colores.outlineVariant, width: 1.5),
+      ),
+      child: Column(
+        children: [
+          for (final p in widget.pedidos)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '${p.producto} · ${p.cantidad} (${p.unidad})',
+                      style: linea,
+                    ),
+                  ),
+                  Text(dinero(p.totalCentavos), style: linea),
+                ],
+              ),
+            ),
+          Divider(color: colores.outlineVariant),
+          Text(
+            'Total ${dinero(total)}',
+            style: tema.headlineSmall!.copyWith(
+              fontSize: 24,
+              fontWeight: FontWeight.w700,
+              color: colores.primary,
+            ),
+          ),
+        ],
       ),
     );
   }

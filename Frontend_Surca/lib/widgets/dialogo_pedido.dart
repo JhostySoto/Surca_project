@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../data/carrito.dart';
-import '../theme/app_theme.dart';
 import 'cesta_alimentos.dart';
 
 /// Pregunta antes de enviar un pedido. Devuelve true si la persona confirma.
@@ -13,7 +12,7 @@ Future<bool> confirmarPedido(
   final respuesta = await showDialog<bool>(
     context: context,
     builder: (context) => Dialog(
-      backgroundColor: SurcaColors.crema,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       insetPadding: const EdgeInsets.all(28),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
       child: SingleChildScrollView(
@@ -26,10 +25,10 @@ Future<bool> confirmarPedido(
             Text(
               '¿Confirmas tu pedido?',
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: Theme.of(context).textTheme.titleLarge!.copyWith(
                 fontSize: 22,
                 fontWeight: FontWeight.w600,
-                color: SurcaColors.tinta,
+                color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
             const SizedBox(height: 12),
@@ -37,7 +36,7 @@ Future<bool> confirmarPedido(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
               decoration: BoxDecoration(
-                color: SurcaColors.blanco,
+                color: Theme.of(context).colorScheme.surfaceContainerLow,
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Column(
@@ -46,15 +45,19 @@ Future<bool> confirmarPedido(
                   for (final detalle in detalles)
                     Text(
                       detalle,
-                      style: const TextStyle(fontSize: 17, height: 1.5),
+                      style: Theme.of(context).textTheme.bodyLarge!.copyWith(
+                        fontSize: 17,
+                        height: 1.5,
+                        color: Theme.of(context).colorScheme.onSurface,
+                      ),
                     ),
                   const SizedBox(height: 4),
                   Text(
                     'Total: ${dinero(totalCentavos)}',
-                    style: TextStyle(
+                    style: Theme.of(context).textTheme.titleLarge!.copyWith(
                       fontSize: 22,
                       fontWeight: FontWeight.w700,
-                      color: SurcaColors.verdeOscuro,
+                      color: Theme.of(context).colorScheme.primary,
                     ),
                   ),
                 ],
@@ -79,8 +82,8 @@ Future<bool> confirmarPedido(
                 FilledButton(
                   onPressed: () => Navigator.of(context).pop(true),
                   style: FilledButton.styleFrom(
-                    backgroundColor: SurcaColors.verdeOscuro,
-                    foregroundColor: SurcaColors.crema,
+                    backgroundColor: Theme.of(context).colorScheme.primary,
+                    foregroundColor: Theme.of(context).colorScheme.onPrimary,
                     minimumSize: const Size(140, 50),
                   ),
                   child: const Text(

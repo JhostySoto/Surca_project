@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../theme/app_theme.dart';
+import '../tema/tema_app.dart';
 import '../widgets/adornos_bienvenida.dart';
 import '../widgets/boton_grande.dart';
 import '../widgets/fondo_campo.dart';
@@ -156,10 +156,10 @@ class _WelcomeScreenState extends State<WelcomeScreen>
         // arriba.
         value: (_expansion.value > 0.7
             ? SystemUiOverlayStyle.light.copyWith(
-                statusBarColor: Colors.transparent,
+                statusBarColor: ColoresMarca.transparente,
               )
             : SystemUiOverlayStyle.dark.copyWith(
-                statusBarColor: Colors.transparent,
+                statusBarColor: ColoresMarca.transparente,
               )),
         child: child!,
       ),
@@ -325,10 +325,14 @@ class _WelcomeScreenState extends State<WelcomeScreen>
   Widget _nombreYFrase(TextTheme tema) {
     // Sombra suave para que las letras se lean sobre el paisaje.
     const sombra = [
-      Shadow(color: Color(0x99102C1A), blurRadius: 12, offset: Offset(0, 2)),
+      Shadow(
+        color: ColoresMarca.sombraTitulo,
+        blurRadius: 12,
+        offset: Offset(0, 2),
+      ),
     ];
     final frase = tema.titleLarge?.copyWith(
-      color: SurcaFijos.crema,
+      color: ColoresMarca.crema,
       shadows: sombra,
     );
     return Column(
@@ -348,7 +352,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                   fontSize: 72,
                   height: 1.15,
                   fontWeight: FontWeight.w700,
-                  color: SurcaFijos.crema,
+                  color: ColoresMarca.crema,
                   shadows: sombra,
                 ),
               ),

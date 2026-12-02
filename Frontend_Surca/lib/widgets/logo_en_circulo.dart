@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_theme.dart';
+import '../tema/tema_app.dart';
 import 'surca_logo.dart';
 
 /// El logo dentro de su círculo crema, con las mismas medidas en toda la app.
@@ -28,11 +28,11 @@ class LogoEnCirculo extends StatelessWidget {
             scale: circulo,
             child: const DecoratedBox(
               decoration: BoxDecoration(
-                color: SurcaFijos.crema,
+                color: ColoresMarca.crema,
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: Color(0x40000000),
+                    color: ColoresMarca.sombraLogo,
                     blurRadius: 18,
                     offset: Offset(0, 8),
                   ),

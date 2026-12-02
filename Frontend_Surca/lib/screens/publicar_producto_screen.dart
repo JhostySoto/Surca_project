@@ -2,14 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../tema/tema_app.dart';
 import '../data/api_simulada.dart';
 import '../data/claves.dart';
 import '../data/fotos.dart';
 import '../data/productos_ejemplo.dart';
 import '../models/producto.dart';
-import '../theme/app_theme.dart';
 import '../widgets/confirmar_salida.dart';
-import '../widgets/ancho_maximo.dart';
 import '../widgets/formulario_cuenta.dart';
 import '../widgets/icono_alimento.dart';
 import '../widgets/imagen_producto.dart';
@@ -155,7 +154,7 @@ class _PublicarProductoScreenState extends State<PublicarProductoScreen>
     FocusScope.of(context).unfocus();
     final origen = await showModalBottomSheet<ImageSource>(
       context: context,
-      backgroundColor: SurcaColors.crema,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       showDragHandle: true,
       builder: (context) => SafeArea(
         child: Column(
@@ -174,7 +173,10 @@ class _PublicarProductoScreenState extends State<PublicarProductoScreen>
               ),
             ])
               ListTile(
-                leading: Icon(icono, color: SurcaColors.verdeOscuro),
+                leading: Icon(
+                  icono,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
                 title: Text(texto, style: const TextStyle(fontSize: 18)),
                 onTap: () => Navigator.of(context).pop(origen),
               ),
@@ -232,8 +234,8 @@ class _PublicarProductoScreenState extends State<PublicarProductoScreen>
                       minHeight: 28,
                     ),
                     style: IconButton.styleFrom(
-                      backgroundColor: const Color(0xCC3A3A33),
-                      foregroundColor: Colors.white,
+                      backgroundColor: ColoresMarca.fondoBotonFoto,
+                      foregroundColor: ColoresMarca.blanco,
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
                     icon: const Icon(Icons.close_rounded),
@@ -270,7 +272,9 @@ class _PublicarProductoScreenState extends State<PublicarProductoScreen>
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
                 width: 3,
-                color: elegida ? SurcaColors.verdeOscuro : Colors.transparent,
+                color: elegida
+                    ? Theme.of(context).colorScheme.primary
+                    : ColoresMarca.transparente,
               ),
             ),
             child: ImagenProducto(
@@ -311,7 +315,7 @@ class _PublicarProductoScreenState extends State<PublicarProductoScreen>
                         children: [
                           IconoAlimento(
                             iconoCategoria(c),
-                            color: SurcaColors.verdeOscuro,
+                            color: Theme.of(context).colorScheme.primary,
                             tamano: 40,
                           ),
                           const SizedBox(height: 4),
@@ -333,7 +337,7 @@ class _PublicarProductoScreenState extends State<PublicarProductoScreen>
             const SizedBox(height: 6),
             Text(
               campo.errorText!,
-              style: TextStyle(
+              style: Theme.of(context).textTheme.bodyMedium!.copyWith(
                 fontSize: 13,
                 color: Theme.of(context).colorScheme.error,
               ),
@@ -348,7 +352,10 @@ class _PublicarProductoScreenState extends State<PublicarProductoScreen>
     padding: const EdgeInsets.only(bottom: 10),
     child: Text(
       texto,
-      style: TextStyle(fontSize: 17, color: SurcaColors.marron),
+      style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+        fontSize: 17,
+        color: Theme.of(context).colorScheme.secondary,
+      ),
     ),
   );
 
@@ -371,8 +378,10 @@ class _PublicarProductoScreenState extends State<PublicarProductoScreen>
             validator: (v) => (v?.trim() ?? '').isEmpty
                 ? 'Escribe el nombre del producto'
                 : null,
-            decoration: decoracionCampo('Nombre del producto')
-                .copyWith(counterText: ''),
+            decoration: decoracionCampo(
+              context,
+              'Nombre del producto',
+            ).copyWith(counterText: ''),
           ),
           espacio,
           _titulo('Categoría'),
@@ -407,7 +416,7 @@ class _PublicarProductoScreenState extends State<PublicarProductoScreen>
                   ? 'Precio mayor que 0'
                   : null;
             },
-            decoration: decoracionCampo('Precio \$'),
+            decoration: decoracionCampo(context, 'Precio \$'),
           ),
           espacio,
           _titulo('Por cada'),
@@ -437,8 +446,10 @@ class _PublicarProductoScreenState extends State<PublicarProductoScreen>
             validator: (v) => int.tryParse(v ?? '') == null
                 ? 'Escribe la cantidad. Pon 0 si está agotado'
                 : null,
-            decoration: decoracionCampo('Cantidad disponible')
-                .copyWith(counterText: ''),
+            decoration: decoracionCampo(
+              context,
+              'Cantidad disponible',
+            ).copyWith(counterText: ''),
           ),
           espacio,
           TextFormField(
@@ -446,15 +457,17 @@ class _PublicarProductoScreenState extends State<PublicarProductoScreen>
             textCapitalization: TextCapitalization.sentences,
             maxLines: 4,
             maxLength: 300,
-            decoration: decoracionCampo('Descripción (opcional)')
-                .copyWith(alignLabelWithHint: true),
+            decoration: decoracionCampo(
+              context,
+              'Descripción (opcional)',
+            ).copyWith(alignLabelWithHint: true),
           ),
           const SizedBox(height: 16),
           if (_error != null) ...[
             Text(
               _error!,
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: Theme.of(context).textTheme.bodyMedium!.copyWith(
                 fontSize: 17,
                 color: Theme.of(context).colorScheme.error,
               ),
@@ -492,83 +505,80 @@ class _PublicarProductoScreenState extends State<PublicarProductoScreen>
       alRetroceder: _paso == 0 ? null : () => _irAlPaso(0),
       child: Scaffold(
         appBar: AppBar(title: const Text('Publicar producto')),
-        body: AnchoMaximo(
-          child: SafeArea(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 4, 24, 0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: TweenAnimationBuilder<double>(
-                              tween: Tween(end: (_paso + 1) / 2),
-                              duration: const Duration(milliseconds: 450),
-                              curve: Curves.easeInOutCubic,
-                              builder: (context, valor, _) =>
-                                  LinearProgressIndicator(
-                                    value: valor,
-                                    minHeight: 9,
-                                    borderRadius: BorderRadius.circular(5),
-                                    backgroundColor: SurcaColors.borde,
-                                    color: SurcaColors.verdeOscuro,
-                                  ),
-                            ),
+        body: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 4, 24, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TweenAnimationBuilder<double>(
+                            tween: Tween(end: (_paso + 1) / 2),
+                            duration: const Duration(milliseconds: 450),
+                            curve: Curves.easeInOutCubic,
+                            builder: (context, valor, _) =>
+                                LinearProgressIndicator(
+                                  value: valor,
+                                  minHeight: 9,
+                                  borderRadius: BorderRadius.circular(5),
+                                  backgroundColor: Theme.of(context)
+                                      .colorScheme
+                                      .outlineVariant,
+                                  color: Theme.of(context).colorScheme.primary,
+                                ),
                           ),
-                          const SizedBox(width: 12),
-                          Text(
-                            'Paso ${_paso + 1} de 2',
-                            style: const TextStyle(fontSize: 15),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 14),
-                      Text(
-                        _paso == 0
-                            ? 'Paso 1: Datos del producto'
-                            : 'Paso 2: Precio y cantidad',
-                        style: const TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w500,
                         ),
+                        const SizedBox(width: 12),
+                        Text(
+                          'Paso ${_paso + 1} de 2',
+                          style: const TextStyle(fontSize: 15),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      _paso == 0
+                          ? 'Paso 1: Datos del producto'
+                          : 'Paso 2: Precio y cantidad',
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w500,
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-                Expanded(
-                  child: SingleChildScrollView(
-                    // Cada paso empieza arriba.
-                    key: ValueKey('scroll_$_paso'),
-                    padding: const EdgeInsets.all(24),
-                    child: FadeTransition(
-                      opacity: avance,
-                      child: SlideTransition(
-                        position: avance.drive(
-                          Tween(
-                            begin: Offset(_paso == 0 ? -0.15 : 0.15, 0),
-                            end: Offset.zero,
-                          ),
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  // Cada paso empieza arriba.
+                  key: ValueKey('scroll_$_paso'),
+                  padding: const EdgeInsets.all(24),
+                  child: FadeTransition(
+                    opacity: avance,
+                    child: SlideTransition(
+                      position: avance.drive(
+                        Tween(
+                          begin: Offset(_paso == 0 ? -0.15 : 0.15, 0),
+                          end: Offset.zero,
                         ),
-                        // Los dos pasos siguen vivos para no borrar lo escrito.
-                        child: Column(
-                          children: [
-                            Offstage(offstage: _paso != 0, child: _pasoDatos()),
-                            Offstage(
-                              offstage: _paso != 1,
-                              child: _pasoPrecio(),
-                            ),
-                          ],
-                        ),
+                      ),
+                      // Los dos pasos siguen vivos para no borrar lo escrito.
+                      child: Column(
+                        children: [
+                          Offstage(offstage: _paso != 0, child: _pasoDatos()),
+                          Offstage(offstage: _paso != 1, child: _pasoPrecio()),
+                        ],
                       ),
                     ),
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -587,9 +597,12 @@ class _BotonFoto extends StatelessWidget {
     final borde = BorderRadius.circular(14);
     return Center(
       child: CustomPaint(
-        foregroundPainter: const _BordePunteado(),
+        foregroundPainter: _BordePunteado(
+          Theme.of(context).colorScheme.primary,
+        ),
         child: Material(
-          color: SurcaColors.verdeSuave.withValues(alpha: 0.3),
+          color: Theme.of(context).colorScheme.primaryContainer
+              .withValues(alpha: 0.3),
           borderRadius: borde,
           child: InkWell(
             borderRadius: borde,
@@ -605,17 +618,17 @@ class _BotonFoto extends StatelessWidget {
                     children: [
                       Icon(
                         Icons.photo_camera_rounded,
-                        color: SurcaColors.verdeOscuro,
+                        color: Theme.of(context).colorScheme.primary,
                         size: 30,
                       ),
                       SizedBox(height: 2),
                       Text(
                         'Tomar o\nsubir foto',
                         textAlign: TextAlign.center,
-                        style: TextStyle(
+                        style: Theme.of(context).textTheme.bodyMedium!.copyWith(
                           fontSize: 13,
                           height: 1.2,
-                          color: SurcaColors.verdeOscuro,
+                          color: Theme.of(context).colorScheme.primary,
                         ),
                       ),
                     ],
@@ -631,7 +644,9 @@ class _BotonFoto extends StatelessWidget {
 }
 
 class _BordePunteado extends CustomPainter {
-  const _BordePunteado();
+  const _BordePunteado(this.color);
+
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -640,7 +655,7 @@ class _BordePunteado extends CustomPainter {
         RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(14)),
       );
     final trazo = Paint()
-      ..color = SurcaColors.verdeOscuro
+      ..color = color
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5;
     for (final parte in borde.computeMetrics()) {
@@ -652,7 +667,7 @@ class _BordePunteado extends CustomPainter {
 
   // Va encima del fondo para que los trazos se vean completos.
   @override
-  bool shouldRepaint(_BordePunteado anterior) => false;
+  bool shouldRepaint(_BordePunteado anterior) => anterior.color != color;
 }
 
 /// Opción que se puede tocar y queda resaltada en verde.
@@ -678,12 +693,15 @@ class _Opcion extends StatelessWidget {
       selected: elegida,
       child: Material(
         color: elegida
-            ? SurcaColors.verdeSuave.withValues(alpha: 0.4)
-            : SurcaColors.blanco,
+            ? Theme.of(context).colorScheme.primaryContainer
+                  .withValues(alpha: 0.4)
+            : Theme.of(context).colorScheme.surfaceContainerLow,
         shape: RoundedRectangleBorder(
           borderRadius: borde,
           side: BorderSide(
-            color: elegida ? SurcaColors.verdeOscuro : SurcaColors.borde,
+            color: elegida
+                ? Theme.of(context).colorScheme.primary
+                : Theme.of(context).colorScheme.outlineVariant,
             width: elegida ? 2.5 : 1.5,
           ),
         ),
@@ -721,8 +739,8 @@ class _BotonPaso extends StatelessWidget {
       child: FilledButton(
         onPressed: alPulsar,
         style: FilledButton.styleFrom(
-          backgroundColor: SurcaColors.verdeOscuro,
-          foregroundColor: SurcaColors.crema,
+          backgroundColor: Theme.of(context).colorScheme.primary,
+          foregroundColor: Theme.of(context).colorScheme.onPrimary,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
           ),

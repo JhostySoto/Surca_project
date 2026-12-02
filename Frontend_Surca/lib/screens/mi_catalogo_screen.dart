@@ -3,11 +3,8 @@ import 'package:flutter/material.dart';
 import '../data/api_simulada.dart';
 import '../data/servicio_cuentas.dart';
 import '../models/producto.dart';
-import '../theme/app_theme.dart';
 import '../widgets/acceso_prediccion.dart';
-import '../widgets/ancho_maximo.dart';
 import '../widgets/boton_salir.dart';
-import '../widgets/cabecera_desplazable.dart';
 import '../widgets/carga_datos.dart';
 import '../widgets/ilustracion_cultivo.dart';
 import '../widgets/imagen_producto.dart';
@@ -74,7 +71,9 @@ class _MiCatalogoScreenState extends State<MiCatalogoScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Mi catálogo'),
-        actionsIconTheme: IconThemeData(color: SurcaColors.marron),
+        actionsIconTheme: IconThemeData(
+          color: Theme.of(context).colorScheme.secondary,
+        ),
         actions: [
           IconButton(
             tooltip: 'Datos de mi local',
@@ -87,17 +86,19 @@ class _MiCatalogoScreenState extends State<MiCatalogoScreen> {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _publicar,
-        backgroundColor: SurcaColors.verdeOscuro,
-        foregroundColor: SurcaColors.crema,
+        backgroundColor: Theme.of(context).colorScheme.primary,
+        foregroundColor: Theme.of(context).colorScheme.onPrimary,
         icon: const Icon(Icons.add_rounded),
         label: const Text('Publicar producto', style: TextStyle(fontSize: 17)),
       ),
-      body: AnchoMaximo(
-        child: SafeArea(
-          top: false,
-          bottom: false,
-          child: CabeceraDesplazable(
-            cabecera: Column(
+      body: SafeArea(
+        // Se mide el alto que le queda al cuerpo con LayoutBuilder, no la
+        // pantalla: así cuenta la barra de arriba, el teléfono acostado y la
+        // letra grande. Con menos de 420 de alto la tarjeta de predicción y la
+        // lista no caben juntas fijas, así que la tarjeta sube al desplazar.
+        child: LayoutBuilder(
+          builder: (context, espacio) {
+            final prediccion = Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const _Saludo(),
@@ -109,9 +110,22 @@ class _MiCatalogoScreenState extends State<MiCatalogoScreen> {
                   ),
                 ),
               ],
-            ),
-            cuerpo: _lista(),
-          ),
+            );
+            if (espacio.maxHeight < 420) {
+              return NestedScrollView(
+                headerSliverBuilder: (context, _) => [
+                  SliverToBoxAdapter(child: prediccion),
+                ],
+                body: _lista(),
+              );
+            }
+            return Column(
+              children: [
+                prediccion,
+                Expanded(child: _lista()),
+              ],
+            );
+          },
         ),
       ),
     );
@@ -155,11 +169,11 @@ class _CatalogoVacio extends StatelessWidget {
             Text(
               '¡Tu catálogo está listo para crecer!',
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: Theme.of(context).textTheme.bodyMedium!.copyWith(
                 fontSize: 25,
                 height: 1.2,
                 fontWeight: FontWeight.w700,
-                color: SurcaColors.verdeOscuro,
+                color: Theme.of(context).colorScheme.primary,
               ),
             ),
             SizedBox(height: 12),
@@ -167,10 +181,10 @@ class _CatalogoVacio extends StatelessWidget {
               'Aún no publicas productos. Toca «Publicar producto» para que '
               'los compradores de Loja te vean.',
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: Theme.of(context).textTheme.bodyMedium!.copyWith(
                 fontSize: 17,
                 height: 1.4,
-                color: SurcaColors.marron,
+                color: Theme.of(context).colorScheme.secondary,
               ),
             ),
           ],
@@ -191,9 +205,12 @@ class _TarjetaPropia extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: SurcaColors.blanco,
+        color: Theme.of(context).colorScheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: SurcaColors.borde, width: 1.5),
+        border: Border.all(
+          color: Theme.of(context).colorScheme.outlineVariant,
+          width: 1.5,
+        ),
       ),
       child: Row(
         children: [
@@ -210,19 +227,25 @@ class _TarjetaPropia extends StatelessWidget {
               children: [
                 Text(
                   producto.nombre,
-                  style: TextStyle(
+                  style: Theme.of(context).textTheme.bodyMedium!.copyWith(
                     fontSize: 20,
                     fontWeight: FontWeight.w600,
-                    color: SurcaColors.verdeOscuro,
+                    color: Theme.of(context).colorScheme.primary,
                   ),
                 ),
                 Text(
                   producto.precioTexto,
-                  style: TextStyle(fontSize: 17, color: SurcaColors.marron),
+                  style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                    fontSize: 17,
+                    color: Theme.of(context).colorScheme.secondary,
+                  ),
                 ),
                 Text(
                   disponibles > 0 ? 'Disponibles: $disponibles' : 'Agotado',
-                  style: TextStyle(fontSize: 15, color: SurcaColors.marron),
+                  style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                    fontSize: 15,
+                    color: Theme.of(context).colorScheme.secondary,
+                  ),
                 ),
               ],
             ),
@@ -239,6 +262,7 @@ class _Saludo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colores = Theme.of(context).colorScheme;
     final usuario = ServicioCuentas.instancia.usuarioActual;
     final local = ServicioCuentas.instancia.perfilProductor;
     // Solo el primer nombre, para que quepa en una línea.
@@ -261,7 +285,7 @@ class _Saludo extends StatelessWidget {
                   fontSize: 30,
                   height: 1.12,
                   fontWeight: FontWeight.w700,
-                  color: SurcaColors.verdeOscuro,
+                  color: colores.primary,
                 ),
               ),
             ),
@@ -269,18 +293,14 @@ class _Saludo extends StatelessWidget {
             const SizedBox(height: 8),
             Row(
               children: [
-                Icon(
-                  Icons.storefront_rounded,
-                  size: 22,
-                  color: SurcaColors.marron,
-                ),
+                Icon(Icons.storefront_rounded, size: 22, color: colores.secondary),
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text(
                     '${local.nombreLocal} · ${local.origen}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 17, color: SurcaColors.marron),
+                    style: TextStyle(fontSize: 17, color: colores.secondary),
                   ),
                 ),
               ],

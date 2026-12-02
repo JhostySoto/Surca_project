@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../tema/tema_app.dart';
 import '../models/usuario.dart';
 import '../data/servicio_cuentas.dart';
 import '../screens/catalogo_screen.dart';
@@ -7,7 +8,6 @@ import '../screens/datos_productor_screen.dart';
 import '../screens/verificar_correo_screen.dart';
 import '../screens/mi_catalogo_screen.dart';
 import '../screens/welcome_screen.dart';
-import '../theme/app_theme.dart';
 
 /// Lleva a la pantalla principal según el tipo de cuenta, dejando la bienvenida
 /// debajo para poder volver.
@@ -35,14 +35,11 @@ void entrarSegunRol(BuildContext context, Rol rol) {
 }
 
 /// Borde fino de los campos en las pantallas de entrada, siempre claras.
-const bordeCampoClaro = Color(0xFF4E6A55);
-
-/// Borde de los campos según el modo.
-Color get bordeCampo =>
-    SurcaColors.oscuro ? const Color(0xFF7E9A83) : bordeCampoClaro;
+const bordeCampoClaro = ColoresMarca.bordeCampo;
 
 /// Campo de texto con el estilo de los formularios de la app.
 InputDecoration decoracionCampo(
+  BuildContext context,
   String etiqueta, {
   Widget? sufijo,
   String? ayuda,
@@ -56,7 +53,9 @@ InputDecoration decoracionCampo(
     prefixIcon: icono == null ? null : Icon(icono),
     suffixIcon: sufijo,
     filled: true,
-    fillColor: siempreClaro ? SurcaFijos.blanco : SurcaColors.blanco,
+    fillColor: siempreClaro
+        ? ColoresMarca.blanco
+        : Theme.of(context).colorScheme.surfaceContainerLow,
     // Con ícono (ingreso y registro) los campos van algo más bajos.
     contentPadding: icono == null
         ? null
@@ -70,7 +69,11 @@ InputDecoration decoracionCampo(
       borderRadius: BorderRadius.circular(pildora ? 30 : 16),
       borderSide: pildora
           ? BorderSide.none
-          : BorderSide(color: siempreClaro ? bordeCampoClaro : bordeCampo),
+          : BorderSide(
+              color: siempreClaro
+                  ? bordeCampoClaro
+                  : Theme.of(context).colorScheme.outline,
+            ),
     ),
   );
 }
@@ -102,6 +105,7 @@ class _CampoContrasenaState extends State<CampoContrasena> {
       obscureText: _oculta,
       validator: widget.validar,
       decoration: decoracionCampo(
+        context,
         siempreClaro: true,
         'Contraseña',
         icono: Icons.lock_outline_rounded,

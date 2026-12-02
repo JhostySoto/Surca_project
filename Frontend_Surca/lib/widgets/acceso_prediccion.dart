@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_theme.dart';
+import '../tema/tema_app.dart';
 
 /// Tarjeta grande que lleva al productor a la predicción de la demanda.
 class AccesoPrediccion extends StatelessWidget {
@@ -12,11 +12,11 @@ class AccesoPrediccion extends StatelessWidget {
   Widget build(BuildContext context) {
     final borde = BorderRadius.circular(22);
     return Material(
-      color: SurcaFijos.verdeOscuro,
+      color: ColoresMarca.verdeOscuro,
       borderRadius: borde,
       clipBehavior: Clip.antiAlias,
       elevation: 4,
-      shadowColor: const Color(0x66000000),
+      shadowColor: ColoresMarca.sombra,
       child: InkWell(
         onTap: alTocar,
         child: const CustomPaint(
@@ -37,21 +37,24 @@ class AccesoPrediccion extends StatelessWidget {
                           fontSize: 21,
                           height: 1.2,
                           fontWeight: FontWeight.w700,
-                          color: SurcaFijos.crema,
+                          color: ColoresMarca.crema,
                         ),
                       ),
                       SizedBox(height: 4),
                       Text(
                         'Mira si te alcanza el producto para vender más',
-                        style: TextStyle(fontSize: 14, color: SurcaFijos.crema),
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: ColoresMarca.crema,
+                        ),
                       ),
                       SizedBox(height: 8),
                       CircleAvatar(
                         radius: 18,
-                        backgroundColor: SurcaFijos.crema,
+                        backgroundColor: ColoresMarca.crema,
                         child: Icon(
                           Icons.chevron_right_rounded,
-                          color: SurcaFijos.verdeOscuro,
+                          color: ColoresMarca.verdeOscuro,
                         ),
                       ),
                     ],
@@ -73,8 +76,8 @@ class _PintorGrafico extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     canvas.scale(size.width / 84);
-    final claras = Paint()..color = SurcaFijos.crema;
-    final verdes = Paint()..color = SurcaFijos.verdeSuave;
+    final claras = Paint()..color = ColoresMarca.crema;
+    final verdes = Paint()..color = ColoresMarca.verdeSuave;
     const alturas = [18.0, 28.0, 24.0, 40.0];
     for (var i = 0; i < alturas.length; i++) {
       canvas.drawRRect(
@@ -87,7 +90,7 @@ class _PintorGrafico extends CustomPainter {
     }
     canvas.drawRect(const Rect.fromLTWH(2, 76, 80, 3), verdes);
     final trazo = Paint()
-      ..color = SurcaFijos.verdeSuave
+      ..color = ColoresMarca.verdeSuave
       ..style = PaintingStyle.stroke
       ..strokeWidth = 5
       ..strokeCap = StrokeCap.round
@@ -115,7 +118,7 @@ class _PintorHojas extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final pintura = Paint()..color = const Color(0x1AF6F0E4);
+    final pintura = Paint()..color = ColoresMarca.hojasTenues;
     void hoja(Offset base, double giro, double largo) {
       canvas.save();
       canvas.translate(base.dx, base.dy);

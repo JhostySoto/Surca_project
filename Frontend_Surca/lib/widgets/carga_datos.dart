@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../data/api_simulada.dart';
-import '../theme/app_theme.dart';
 
 /// Pide datos y muestra el estado que corresponda: carga, error, vacío o con datos.
 /// Para volver a pedirlos desde afuera basta con cambiar la [Key].
@@ -58,7 +57,7 @@ class _CargaDatosState<T> extends State<CargaDatos<T>> {
             icono: Icon(
               Icons.wifi_off_rounded,
               size: 64,
-              color: SurcaColors.marron,
+              color: Theme.of(context).colorScheme.secondary,
             ),
             titulo: 'Algo salió mal',
             texto: error is ApiException
@@ -76,7 +75,7 @@ class _CargaDatosState<T> extends State<CargaDatos<T>> {
             icono: Icon(
               Icons.inbox_rounded,
               size: 64,
-              color: SurcaColors.verdeSuave,
+              color: Theme.of(context).colorScheme.primaryContainer,
             ),
             titulo: widget.tituloVacio,
             texto: widget.textoVacio,
@@ -118,10 +117,10 @@ class _Aviso extends StatelessWidget {
             Text(
               titulo,
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: Theme.of(context).textTheme.bodyMedium!.copyWith(
                 fontSize: 22,
                 fontWeight: FontWeight.w600,
-                color: SurcaColors.verdeOscuro,
+                color: Theme.of(context).colorScheme.primary,
               ),
             ),
             if (texto != null) ...[
@@ -129,7 +128,10 @@ class _Aviso extends StatelessWidget {
               Text(
                 texto!,
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 17, color: SurcaColors.marron),
+                style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                  fontSize: 17,
+                  color: Theme.of(context).colorScheme.secondary,
+                ),
               ),
             ],
             if (textoBoton != null) ...[

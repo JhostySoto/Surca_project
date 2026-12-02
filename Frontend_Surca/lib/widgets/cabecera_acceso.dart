@@ -3,7 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
-import '../theme/app_theme.dart';
+import '../tema/tema_app.dart';
 import 'adornos_bienvenida.dart';
 import 'logo_en_circulo.dart';
 
@@ -31,7 +31,7 @@ class CabeceraAcceso extends StatelessWidget {
         Positioned(
           left: 4,
           top: arriba,
-          child: BackButton(color: SurcaFijos.verdeOscuro),
+          child: BackButton(color: ColoresMarca.verdeOscuro),
         ),
       ],
     );
@@ -116,7 +116,11 @@ class _Titulo extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            HojaSuelta(angulo: 3.9, tamano: 22, color: SurcaFijos.verdeOscuro),
+            HojaSuelta(
+              angulo: 3.9,
+              tamano: 22,
+              color: ColoresMarca.verdeOscuro,
+            ),
             const SizedBox(width: 10),
             Text(
               titulo,
@@ -125,14 +129,14 @@ class _Titulo extends StatelessWidget {
                 fontSize: 30,
                 height: 1.2,
                 fontWeight: FontWeight.w700,
-                color: SurcaFijos.verdeOscuro,
+                color: ColoresMarca.verdeOscuro,
               ),
             ),
             const SizedBox(width: 10),
             HojaSuelta(
               angulo: -0.75,
               tamano: 22,
-              color: SurcaFijos.verdeOscuro,
+              color: ColoresMarca.verdeOscuro,
             ),
           ],
         ),
@@ -141,7 +145,7 @@ class _Titulo extends StatelessWidget {
       Text(
         frase,
         textAlign: TextAlign.center,
-        style: TextStyle(fontSize: 16, color: SurcaFijos.marron),
+        style: TextStyle(fontSize: 16, color: ColoresMarca.marron),
       ),
     ],
   );
@@ -208,11 +212,17 @@ class _PintorPaisaje extends CustomPainter {
         final centro = Offset(azar.nextDouble() * w, azar.nextDouble() * h);
         final radio = 18 + azar.nextDouble() * 40;
         final color = azar.nextBool()
-            ? const Color(0x14FFFFF0)
-            : const Color(0x101F4D2E);
-        canvas
-          ..drawCircle(centro, radio, Paint()..color = color)
-          ..drawCircle(centro, radio * 0.6, Paint()..color = color);
+            ? ColoresMarca.neblinaClara
+            : ColoresMarca.neblinaVerde;
+        canvas.drawCircle(
+          centro,
+          radio,
+          Paint()
+            ..shader = ui.Gradient.radial(centro, radio, [
+              color,
+              color.withValues(alpha: 0),
+            ]),
+        );
       }
       canvas.restore();
       // Luz sobre la cresta, en tres trazos que se van afinando para que el
@@ -264,8 +274,8 @@ class _PintorPaisaje extends CustomPainter {
         (.87, .26),
         (1.0, .46),
       ],
-      const Color(0xFFA8C3A2),
-      const Color(0xFF8CAD8C),
+      ColoresMarca.montanaLejana,
+      ColoresMarca.montanaLejanaBase,
     );
     niebla(.5);
     // Las cercanas.
@@ -282,8 +292,8 @@ class _PintorPaisaje extends CustomPainter {
         (.93, .52),
         (1.0, .60),
       ],
-      const Color(0xFF6F9772),
-      const Color(0xFF3F6E4C),
+      ColoresMarca.montanaCercana,
+      ColoresMarca.montanaCercanaBase,
     );
     niebla(.64);
 
@@ -325,13 +335,13 @@ class _PintorPaisaje extends CustomPainter {
           ..shader = ui.Gradient.linear(
             Offset(0, h * .6),
             Offset(0, base),
-            const [Color(0xFF3A6B47), SurcaFijos.verdeOscuro],
+            const [ColoresMarca.sembrio, ColoresMarca.verdeOscuro],
           ),
       )
       ..save()
       ..clipPath(campo);
     final surco = Paint()
-      ..color = SurcaFijos.verdeSuave.withValues(alpha: 0.38)
+      ..color = ColoresMarca.verdeSuave.withValues(alpha: 0.38)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1;
     // Surcos finos que se abren desde el horizonte.
@@ -374,7 +384,7 @@ class _PintorPaisaje extends CustomPainter {
         hoja: 15,
         hojas: 9,
         grosor: 1.2,
-        color: const Color(0xFF6F9A6C),
+        color: ColoresMarca.rama,
       );
       dibujarRama(
         canvas,
@@ -384,7 +394,7 @@ class _PintorPaisaje extends CustomPainter {
         hoja: 13,
         hojas: 7,
         grosor: 1,
-        color: SurcaFijos.verdeSuave,
+        color: ColoresMarca.verdeSuave,
       );
     }
   }

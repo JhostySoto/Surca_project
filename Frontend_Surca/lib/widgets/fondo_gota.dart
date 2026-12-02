@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../theme/app_theme.dart';
+import '../tema/tema_app.dart';
 
 /// Un punto verde que cae al centro, rebota un poco y se expande hasta cubrir
 /// toda la pantalla.
@@ -39,7 +39,7 @@ class _PintorGota extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final pintura = Paint()..color = SurcaFijos.verdeOscuro;
+    final pintura = Paint()..color = ColoresMarca.verdeOscuro;
     final centro = size.center(Offset.zero);
 
     if (expansion.value > 0) {

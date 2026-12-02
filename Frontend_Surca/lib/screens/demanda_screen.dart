@@ -6,10 +6,7 @@ import '../data/productos_ejemplo.dart';
 import '../data/servicio_cuentas.dart';
 import '../models/demanda.dart';
 import '../models/producto.dart';
-import '../theme/app_theme.dart';
 import '../widgets/boton_salir.dart';
-import '../widgets/ancho_maximo.dart';
-import '../widgets/cabecera_desplazable.dart';
 import '../widgets/carga_datos.dart';
 import '../widgets/resultado_demanda.dart';
 import '../widgets/selector_modo.dart';
@@ -69,45 +66,50 @@ class _DemandaScreenState extends State<DemandaScreen> {
           const BotonSalir(),
         ],
       ),
-      body: AnchoMaximo(
-        child: SafeArea(
-          top: false,
-          child: CabeceraDesplazable(
-            cabecera: Padding(
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
               padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
               child: DropdownButtonFormField<String>(
-                isExpanded: true,
                 initialValue: _productoId,
+                // Ocupa todo el ancho y corta los nombres largos con letra grande.
+                isExpanded: true,
                 decoration: InputDecoration(
                   labelText: 'Producto',
                   border: OutlineInputBorder(),
                   filled: true,
-                  fillColor: SurcaColors.blanco,
+                  fillColor: Theme.of(context).colorScheme.surfaceContainerLow,
                 ),
                 items: [
                   for (final p in _productos)
-                    DropdownMenuItem(value: p.id, child: Text(p.nombre)),
+                    DropdownMenuItem(
+                      value: p.id,
+                      child: Text(p.nombre, overflow: TextOverflow.ellipsis),
+                    ),
                 ],
                 onChanged: _elegirProducto,
               ),
             ),
-            cuerpo: CargaDatos<DemandaEstimada?>(
-              key: ValueKey(_version),
-              cargar: () => _api.obtenerDemanda(_productoId),
-              estaVacio: (demanda) =>
-                  demanda == null || demanda.semanas.isEmpty,
-              textoCarga: 'Calculando la demanda…',
-              tituloVacio: 'Todavía no hay estimación',
-              textoVacio:
-                  'Se necesitan más ventas de este producto para calcularla.',
-              conDatos: (context, demanda) => ResultadoDemanda(
-                demanda: demanda!,
-                disponibles: _api.disponibles(
-                  _productos.firstWhere((p) => p.id == _productoId),
+            Expanded(
+              child: CargaDatos<DemandaEstimada?>(
+                key: ValueKey(_version),
+                cargar: () => _api.obtenerDemanda(_productoId),
+                estaVacio: (demanda) =>
+                    demanda == null || demanda.semanas.isEmpty,
+                textoCarga: 'Calculando la demanda…',
+                tituloVacio: 'Todavía no hay estimación',
+                textoVacio:
+                    'Se necesitan más ventas de este producto para calcularla.',
+                conDatos: (context, demanda) => ResultadoDemanda(
+                  demanda: demanda!,
+                  disponibles: _api.disponibles(
+                    _productos.firstWhere((p) => p.id == _productoId),
+                  ),
                 ),
               ),
             ),
-          ),
+          ],
         ),
       ),
     );

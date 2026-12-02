@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../tema/tema_app.dart';
 import '../data/api_simulada.dart';
 import '../data/servicio_cuentas.dart';
 import '../models/usuario.dart';
-import '../theme/app_theme.dart';
 import 'boton_google.dart';
 import 'escalonado.dart';
 import 'formulario_cuenta.dart';
@@ -97,6 +97,7 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
               validator: (v) =>
                   (v?.trim() ?? '').isEmpty ? 'Escribe tu nombre' : null,
               decoration: decoracionCampo(
+                context,
                 siempreClaro: true,
                 'Nombre',
                 icono: Icons.person_outline_rounded,
@@ -113,6 +114,7 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
               textInputAction: TextInputAction.next,
               validator: validarCorreo,
               decoration: decoracionCampo(
+                context,
                 siempreClaro: true,
                 'Correo',
                 icono: Icons.mail_outline_rounded,
@@ -141,7 +143,7 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
               contentPadding: EdgeInsets.zero,
               dense: true,
               horizontalTitleGap: 6,
-              activeColor: SurcaFijos.verdeOscuro,
+              activeColor: ColoresMarca.verdeOscuro,
               title: const Text(
                 'Acepto el aviso de datos personales',
                 style: TextStyle(fontSize: 14),
