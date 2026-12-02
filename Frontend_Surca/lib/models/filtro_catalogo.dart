@@ -15,9 +15,13 @@ class FiltroCatalogo extends ChangeNotifier {
   String _texto = '';
   Categoria? _categoria;
   bool _soloFavoritos = false;
+  String? _productor;
 
   /// Categoría elegida; null muestra todas.
   Categoria? get categoria => _categoria;
+
+  /// Productor elegido; null muestra todos.
+  String? get productor => _productor;
 
   /// Muestra solo los productos marcados con el corazón.
   bool get soloFavoritos => _soloFavoritos;
@@ -36,9 +40,23 @@ class FiltroCatalogo extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Muestra solo lo que ofrece un productor. Con null vuelve a ver todos.
+  void elegirProductor(String? productor) {
+    _productor = productor;
+    _soloFavoritos = false;
+    notifyListeners();
+  }
+
+  /// Quita la categoría y el productor.
+  void verTodo() {
+    _productor = null;
+    elegirCategoria(null);
+  }
+
   void verFavoritos() {
     _soloFavoritos = true;
     _categoria = null;
+    _productor = null;
     busqueda.clear();
     notifyListeners();
   }
@@ -51,6 +69,7 @@ class FiltroCatalogo extends ChangeNotifier {
   /// Borra la búsqueda y muestra la categoría pedida (o todas).
   void reiniciar([Categoria? categoria]) {
     busqueda.clear();
+    _productor = null;
     elegirCategoria(categoria);
   }
 
@@ -60,6 +79,7 @@ class FiltroCatalogo extends ChangeNotifier {
     return [
       for (final p in productos)
         if ((_categoria == null || p.categoria == _categoria) &&
+            (_productor == null || p.productor == _productor) &&
             (!_soloFavoritos || favoritos.contains(p.id)) &&
             _sinTildes('${p.nombre} ${p.categoria.etiqueta}').contains(buscado))
           p,

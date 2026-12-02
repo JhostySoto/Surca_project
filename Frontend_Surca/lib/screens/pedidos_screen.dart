@@ -5,6 +5,7 @@ import '../models/demanda.dart';
 import '../models/pedido.dart';
 import '../theme/app_theme.dart';
 import '../widgets/carga_datos.dart';
+import '../widgets/ancho_maximo.dart';
 import '../widgets/imagen_producto.dart';
 import '../widgets/selector_modo.dart';
 
@@ -46,18 +47,23 @@ class _PedidosScreenState extends State<PedidosScreen> {
         primary: !widget.enPestana,
         actions: [SelectorModo(actual: _api.modo, alElegir: _cambiarModo)],
       ),
-      body: CargaDatos<List<Pedido>>(
-        key: ValueKey(_version),
-        cargar: _api.obtenerPedidos,
-        estaVacio: (pedidos) => pedidos.isEmpty,
-        textoCarga: 'Cargando tus pedidos…',
-        tituloVacio: 'Aún no tienes pedidos',
-        textoVacio: 'Cuando hagas uno desde el catálogo, aparecerá aquí.',
-        conDatos: (context, pedidos) => ListView.separated(
-          padding: const EdgeInsets.all(24),
-          itemCount: pedidos.length,
-          separatorBuilder: (_, _) => const SizedBox(height: 12),
-          itemBuilder: (context, i) => _TarjetaPedido(pedido: pedidos[i]),
+      body: AnchoMaximo(
+        child: SafeArea(
+          top: false,
+          child: CargaDatos<List<Pedido>>(
+            key: ValueKey(_version),
+            cargar: _api.obtenerPedidos,
+            estaVacio: (pedidos) => pedidos.isEmpty,
+            textoCarga: 'Cargando tus pedidos…',
+            tituloVacio: 'Aún no tienes pedidos',
+            textoVacio: 'Cuando hagas uno desde el catálogo, aparecerá aquí.',
+            conDatos: (context, pedidos) => ListView.separated(
+              padding: const EdgeInsets.all(24),
+              itemCount: pedidos.length,
+              separatorBuilder: (_, _) => const SizedBox(height: 12),
+              itemBuilder: (context, i) => _TarjetaPedido(pedido: pedidos[i]),
+            ),
+          ),
         ),
       ),
     );

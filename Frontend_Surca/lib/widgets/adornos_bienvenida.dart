@@ -68,7 +68,10 @@ void _hoja(
 
 /// Etiqueta de papel que cuelga desde arriba.
 class EtiquetaLocal extends StatelessWidget {
-  const EtiquetaLocal({super.key});
+  const EtiquetaLocal({super.key, this.compacta = false});
+
+  /// Más baja, para cuando el teléfono está acostado.
+  final bool compacta;
 
   @override
   Widget build(BuildContext context) {
@@ -99,9 +102,17 @@ class EtiquetaLocal extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              conHojas('100%'),
-              const Text('PRODUCTO', style: fuerte),
-              conHojas('LOCAL'),
+              if (compacta)
+                // Se achica si no cabe en una sola línea.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: conHojas('100% PRODUCTO LOCAL'),
+                )
+              else ...[
+                conHojas('100%'),
+                const Text('PRODUCTO', style: fuerte),
+                conHojas('LOCAL'),
+              ],
               const SizedBox(height: 4),
               const Text(
                 'LOJA, ECUADOR',

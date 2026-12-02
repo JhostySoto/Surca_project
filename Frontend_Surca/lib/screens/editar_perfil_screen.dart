@@ -6,6 +6,7 @@ import '../data/servicio_cuentas.dart';
 import '../models/usuario.dart';
 import '../theme/app_theme.dart';
 import '../widgets/confirmar_salida.dart';
+import '../widgets/ancho_maximo.dart';
 import '../widgets/formulario_cuenta.dart';
 
 /// Cambia los datos de la cuenta. Se cierra devolviendo true si se guardaron.
@@ -73,77 +74,80 @@ class _EditarPerfilScreenState extends State<EditarPerfilScreen> {
       ocupado: _guardando,
       child: Scaffold(
         appBar: AppBar(title: const Text('Editar perfil')),
-        body: SafeArea(
-          child: Form(
-            key: _formulario,
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-              child: Column(
-                children: [
-                  TextFormField(
-                    key: const Key('perfil_nombre'),
-                    controller: _nombre,
-                    textCapitalization: TextCapitalization.words,
-                    textInputAction: TextInputAction.next,
-                    inputFormatters: [LengthLimitingTextInputFormatter(60)],
-                    validator: (v) =>
-                        (v?.trim() ?? '').isEmpty ? 'Escribe tu nombre' : null,
-                    decoration: decoracionCampo(
-                      'Nombre completo',
-                      icono: Icons.person_outline_rounded,
+        body: AnchoMaximo(
+          child: SafeArea(
+            child: Form(
+              key: _formulario,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+                child: Column(
+                  children: [
+                    TextFormField(
+                      key: const Key('perfil_nombre'),
+                      controller: _nombre,
+                      textCapitalization: TextCapitalization.words,
+                      textInputAction: TextInputAction.next,
+                      inputFormatters: [LengthLimitingTextInputFormatter(60)],
+                      validator: (v) => (v?.trim() ?? '').isEmpty
+                          ? 'Escribe tu nombre'
+                          : null,
+                      decoration: decoracionCampo(
+                        'Nombre completo',
+                        icono: Icons.person_outline_rounded,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    key: const Key('perfil_telefono'),
-                    controller: _telefono,
-                    keyboardType: TextInputType.phone,
-                    textInputAction: TextInputAction.next,
-                    inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'[0-9+ ]')),
-                      LengthLimitingTextInputFormatter(16),
-                    ],
-                    validator: _validarTelefono,
-                    decoration: decoracionCampo(
-                      'Teléfono (opcional)',
-                      icono: Icons.phone_outlined,
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      key: const Key('perfil_telefono'),
+                      controller: _telefono,
+                      keyboardType: TextInputType.phone,
+                      textInputAction: TextInputAction.next,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.allow(RegExp(r'[0-9+ ]')),
+                        LengthLimitingTextInputFormatter(16),
+                      ],
+                      validator: _validarTelefono,
+                      decoration: decoracionCampo(
+                        'Teléfono (opcional)',
+                        icono: Icons.phone_outlined,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    key: const Key('perfil_sector'),
-                    controller: _sector,
-                    textCapitalization: TextCapitalization.sentences,
-                    inputFormatters: [LengthLimitingTextInputFormatter(60)],
-                    decoration: decoracionCampo(
-                      'Sector o barrio (opcional)',
-                      icono: Icons.location_on_outlined,
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      key: const Key('perfil_sector'),
+                      controller: _sector,
+                      textCapitalization: TextCapitalization.sentences,
+                      inputFormatters: [LengthLimitingTextInputFormatter(60)],
+                      decoration: decoracionCampo(
+                        'Sector o barrio (opcional)',
+                        icono: Icons.location_on_outlined,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    initialValue: widget.usuario.correo,
-                    enabled: false,
-                    decoration: decoracionCampo(
-                      'Correo',
-                      icono: Icons.mail_outline_rounded,
-                      ayuda: 'El correo no se puede cambiar',
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      initialValue: widget.usuario.correo,
+                      enabled: false,
+                      decoration: decoracionCampo(
+                        'Correo',
+                        icono: Icons.mail_outline_rounded,
+                        ayuda: 'El correo no se puede cambiar',
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 24),
-                  BotonEnviar(
-                    texto: 'Guardar cambios',
-                    enviando: _guardando,
-                    alPulsar: _guardar,
-                  ),
-                  TextButton(
-                    onPressed: () => verAvisoDatos(context),
-                    child: Text(
-                      'Cómo usamos tus datos',
-                      style: TextStyle(color: SurcaColors.marron),
+                    const SizedBox(height: 24),
+                    BotonEnviar(
+                      texto: 'Guardar cambios',
+                      enviando: _guardando,
+                      alPulsar: _guardar,
                     ),
-                  ),
-                ],
+                    TextButton(
+                      onPressed: () => verAvisoDatos(context),
+                      child: Text(
+                        'Cómo usamos tus datos',
+                        style: TextStyle(color: SurcaColors.marron),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

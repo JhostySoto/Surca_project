@@ -4,7 +4,9 @@ import '../models/demanda.dart';
 import '../models/pedido.dart';
 import '../models/producto.dart';
 import 'almacen_pedidos.dart';
+import 'almacen_productores.dart';
 import 'almacen_productos.dart';
+import 'nube/nube.dart';
 import 'productos_ejemplo.dart';
 import 'servicio_cuentas.dart';
 
@@ -63,10 +65,21 @@ class ApiSimulada {
       jsonEncode([for (final p in productosEjemplo) p.toJson()]),
       '[]',
     );
+    final nube = Nube.instancia;
+    var enLinea = <Producto>[];
+    if (nube != null && modoPedido == ModoSimulado.datos) {
+      // Lo que publicaron los productores desde sus teléfonos, en línea.
+      enLinea = [for (final p in await nube.productos()) p.producto];
+      AlmacenProductores.instancia.cargarRemotos([
+        for (final p in await nube.perfiles()) p.perfil,
+      ]);
+    }
     return [
       // Primero lo que publicaron los productores desde la app.
-      if (modoPedido == ModoSimulado.datos)
+      if (modoPedido == ModoSimulado.datos) ...[
+        ...enLinea,
         ...AlmacenProductos.instancia.todos(),
+      ],
       ...(jsonDecode(cuerpo) as List<dynamic>).map(
         (p) => Producto.fromJson(p as Map<String, dynamic>),
       ),
@@ -78,6 +91,16 @@ class ApiSimulada {
     final modoPedido = modo;
     await _responder('', '');
     if (modoPedido == ModoSimulado.vacio) return [];
+    final nube = Nube.instancia;
+    final uid = nube?.uid;
+    if (nube != null && uid != null) {
+      final propios = [
+        for (final p in await nube.productos())
+          if (p.uid == uid) p.producto,
+      ];
+      AlmacenProductos.instancia.guardarDeLaNube(propios);
+      return propios;
+    }
     return AlmacenProductos.instancia.de(_comprador);
   }
 
@@ -104,6 +127,8 @@ class ApiSimulada {
     final almacen = AlmacenProductos.instancia;
     final repetido = almacen.buscar(correo, claveIdempotencia);
     if (repetido != null) return repetido;
+    final nube = Nube.instancia;
+    final uid = nube?.uid;
 
     // El servidor vuelve a revisar los datos aunque la app ya lo haya hecho.
     if (nombre.trim().isEmpty) {
@@ -116,7 +141,9 @@ class ApiSimulada {
       id: 'u$claveIdempotencia',
       nombre: nombre.trim(),
       categoria: categoria,
+      // Sale con el nombre de su local; si no lo llenó, con el de la cuenta.
       productor:
+          AlmacenProductores.instancia.de(correo)?.nombreLocal ??
           ServicioCuentas.instancia.usuarioActual?.nombre ??
           'Productor de Loja',
       precioCentavos: precioCentavos,
@@ -125,6 +152,11 @@ class ApiSimulada {
       imagen: imagen,
       cantidadDisponible: cantidad,
     );
+    if (nube != null && uid != null) {
+      // El mismo id reemplaza al anterior: un reintento no lo duplica.
+      await nube.guardarProducto(uid, producto);
+      return producto;
+    }
     almacen.guardar((
       correo: correo,
       claveIdempotencia: claveIdempotencia,

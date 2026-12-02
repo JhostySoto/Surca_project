@@ -4,6 +4,7 @@ import '../data/api_simulada.dart';
 import '../data/servicio_cuentas.dart';
 import '../theme/app_theme.dart';
 import 'adornos_bienvenida.dart';
+import 'boton_google.dart';
 import 'escalonado.dart';
 import 'formulario_cuenta.dart';
 import 'recuperar_contrasena.dart';
@@ -113,6 +114,7 @@ class _FormularioIngresoState extends State<FormularioIngreso> {
               ),
             ),
           ),
+          _entra(4, const BotonGoogle()),
         ],
       ),
     );

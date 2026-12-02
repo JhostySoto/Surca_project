@@ -75,15 +75,24 @@ class CabeceraAcceso extends StatelessWidget {
           builder: (context, _) {
             final diametro =
                 136 - 44 * Curves.easeInOut.transform(avance.value);
-            return CustomPaint(
-              painter: const _PintorPaisaje(),
-              child: SizedBox(
-                width: double.infinity,
-                height: diametro + 14,
-                child: Align(
-                  alignment: Alignment.topCenter,
-                  child: LogoEnCirculo(diametro: diametro),
-                ),
+            // El paisaje va en su propia capa: se dibuja una vez y no en cada
+            // cuadro de la animación de entrada.
+            return SizedBox(
+              width: double.infinity,
+              height: diametro + 14,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  const Positioned.fill(
+                    child: RepaintBoundary(
+                      child: CustomPaint(painter: _PintorPaisaje()),
+                    ),
+                  ),
+                  Align(
+                    alignment: Alignment.topCenter,
+                    child: LogoEnCirculo(diametro: diametro),
+                  ),
+                ],
               ),
             );
           },
@@ -150,14 +159,34 @@ class _PintorPaisaje extends CustomPainter {
     final base = h + 34;
     final azar = math.Random(3);
 
-    /// Una cordillera: relleno que se aclara o se oscurece hacia abajo, con
-    /// manchas suaves como de acuarela.
+    /// Una cordillera de cerros redondeados: el borde se suaviza entre cima y
+    /// cima, el relleno se aclara o se oscurece hacia abajo, y lleva manchas
+    /// como de acuarela, un borde difuso y un poco de luz en la cresta.
     void cordillera(List<(double, double)> cimas, Color arriba, Color abajo) {
-      final forma = Path()..moveTo(-4, h * cimas.first.$2);
-      for (final (x, y) in cimas.skip(1)) {
-        forma.lineTo(w * x, h * y);
+      // Se achata la altura para que las laderas sean suaves, no filosas.
+      final media =
+          cimas.fold<double>(0, (suma, c) => suma + c.$2) / cimas.length;
+      final puntos = [
+        for (final (x, y) in cimas)
+          Offset(w * x, h * (media + (y - media) * 0.8)),
+      ];
+      // Curva que pasa por el punto medio entre cada par de cimas.
+      final cresta = Path()..moveTo(-4, puntos.first.dy);
+      cresta.lineTo(puntos.first.dx, puntos.first.dy);
+      for (var i = 0; i < puntos.length - 1; i++) {
+        final medio = Offset(
+          (puntos[i].dx + puntos[i + 1].dx) / 2,
+          (puntos[i].dy + puntos[i + 1].dy) / 2,
+        );
+        cresta.quadraticBezierTo(
+          puntos[i].dx,
+          puntos[i].dy,
+          medio.dx,
+          medio.dy,
+        );
       }
-      forma
+      cresta.lineTo(w + 4, puntos.last.dy);
+      final forma = Path.from(cresta)
         ..lineTo(w + 4, base - 14)
         ..lineTo(-4, base - 14)
         ..close();
@@ -172,24 +201,53 @@ class _PintorPaisaje extends CustomPainter {
         )
         ..save()
         ..clipPath(forma);
-      // Manchas difuminadas, sin borde marcado.
-      for (var i = 0; i < 30; i++) {
+      // Manchas suaves. Son círculos con transparencia, de dos tamaños
+      // superpuestos: se ven difusos y cuestan mucho menos que un degradado
+      // o un desenfoque por cada mancha.
+      for (var i = 0; i < 34; i++) {
         final centro = Offset(azar.nextDouble() * w, azar.nextDouble() * h);
-        final radio = 14 + azar.nextDouble() * 30;
+        final radio = 18 + azar.nextDouble() * 40;
         final color = azar.nextBool()
-            ? const Color(0x26FFFFF0)
-            : const Color(0x1F1F4D2E);
-        canvas.drawCircle(
-          centro,
-          radio,
-          Paint()
-            ..shader = ui.Gradient.radial(centro, radio, [
-              color,
-              color.withValues(alpha: 0),
-            ]),
-        );
+            ? const Color(0x14FFFFF0)
+            : const Color(0x101F4D2E);
+        canvas
+          ..drawCircle(centro, radio, Paint()..color = color)
+          ..drawCircle(centro, radio * 0.6, Paint()..color = color);
       }
       canvas.restore();
+      // Luz sobre la cresta, en tres trazos que se van afinando para que el
+      // borde no quede recortado ni necesite desenfoque.
+      for (final (ancho, opacidad) in const [
+        (9.0, 0.10),
+        (5.0, 0.16),
+        (2.0, 0.3),
+      ]) {
+        canvas.drawPath(
+          cresta.shift(const Offset(0, 1)),
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = ancho
+            ..color = arriba.withValues(alpha: opacidad),
+        );
+      }
+    }
+
+    /// Neblina entre las capas: una franja clara y difusa.
+    void niebla(double y) {
+      for (final (ancho, alto, opacidad) in const [
+        (1.3, .22, 0.07),
+        (1.0, .15, 0.09),
+        (0.7, .09, 0.11),
+      ]) {
+        canvas.drawOval(
+          Rect.fromCenter(
+            center: Offset(w * .5, h * y),
+            width: w * ancho,
+            height: h * alto,
+          ),
+          Paint()..color = const Color(0xFFFFFFF0).withValues(alpha: opacidad),
+        );
+      }
     }
 
     // Las lejanas, claras por la neblina.
@@ -209,6 +267,7 @@ class _PintorPaisaje extends CustomPainter {
       const Color(0xFFA8C3A2),
       const Color(0xFF8CAD8C),
     );
+    niebla(.5);
     // Las cercanas.
     cordillera(
       const [
@@ -226,6 +285,29 @@ class _PintorPaisaje extends CustomPainter {
       const Color(0xFF6F9772),
       const Color(0xFF3F6E4C),
     );
+    niebla(.64);
+
+    // Arbolitos sobre las laderas, para que el paisaje tenga vida.
+    for (var i = 0; i < 14; i++) {
+      final x = w * (0.04 + azar.nextDouble() * 0.92);
+      final y = h * (0.6 + azar.nextDouble() * 0.12);
+      final radio = 3.5 + azar.nextDouble() * 3.5;
+      canvas
+        ..drawRect(
+          Rect.fromLTWH(x - 0.7, y, 1.4, radio * 0.9),
+          Paint()..color = const Color(0x664A3A2A),
+        )
+        ..drawCircle(
+          Offset(x, y),
+          radio,
+          Paint()..color = const Color(0xCC2F5F37),
+        )
+        ..drawCircle(
+          Offset(x - radio * 0.3, y - radio * 0.3),
+          radio * 0.5,
+          Paint()..color = const Color(0x886BA05E),
+        );
+    }
 
     // El sembrío de adelante, con el borde de abajo ondulado.
     final campo = Path()

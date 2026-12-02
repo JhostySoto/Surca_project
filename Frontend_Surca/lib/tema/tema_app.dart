@@ -17,6 +17,7 @@ class ColoresMarca {
   static const textoBarra = Color(0xFFA8C99C);
   static const brilloBarra = Color(0x1FF6F0E4);
   static const transparente = Color(0x00000000);
+  static const tinta = Color(0xFF1B1B18);
 }
 
 /// Íconos de la barra de estado, contrarios al fondo.

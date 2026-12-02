@@ -1,0 +1,122 @@
+import '../../models/perfil_productor.dart';
+import '../../models/producto.dart';
+import '../../models/usuario.dart';
+import '../api_simulada.dart';
+import 'nube.dart';
+
+/// Una nube falsa que vive en memoria. Se usa en las pruebas para comprobar
+/// la lógica sin internet, con la misma forma que la de Firebase.
+class NubeMemoria implements Nube {
+  final Map<String, ({String uid, String contrasena})> _cuentas = {};
+  final Map<String, Usuario> _usuarios = {};
+  final Map<String, PerfilProductor> _perfiles = {};
+  final Map<String, ({String uid, Producto producto})> _productos = {};
+  final Set<String> _verificados = {};
+  String? _uid;
+  int _contador = 0;
+
+  /// Cuántos correos de activación se enviaron.
+  int enviados = 0;
+
+  /// Simula que la persona abrió el enlace de activación.
+  void verificarTodos() =>
+      _verificados.addAll(_cuentas.values.map((c) => c.uid));
+
+  /// Para probar la falta de conexión.
+  bool sinConexion = false;
+
+  void _revisar() {
+    if (sinConexion) {
+      throw const ApiException(
+        'No pudimos conectarnos. Revisa tu internet e inténtalo otra vez.',
+      );
+    }
+  }
+
+  /// Simula que Google entregó una cuenta y devuelve su identificador.
+  String entrarComoGoogle(String correo) => _uid = _cuentas
+      .putIfAbsent(correo, () => (uid: 'g${_contador++}', contrasena: ''))
+      .uid;
+
+  @override
+  String? get uid => _uid;
+
+  @override
+  Future<String> registrarCorreo(String correo, String contrasena) async {
+    _revisar();
+    if (_cuentas.containsKey(correo)) {
+      throw const ApiException('Ese correo ya está registrado. Inicia sesión.');
+    }
+    final uid = 'c${_contador++}';
+    _cuentas[correo] = (uid: uid, contrasena: contrasena);
+    return _uid = uid;
+  }
+
+  @override
+  Future<String> entrarConCorreo(String correo, String contrasena) async {
+    _revisar();
+    final cuenta = _cuentas[correo];
+    if (cuenta == null || cuenta.contrasena != contrasena) {
+      throw const ApiException('Correo o contraseña incorrectos.');
+    }
+    return _uid = cuenta.uid;
+  }
+
+  @override
+  Future<void> enviarVerificacion() async {
+    _revisar();
+    enviados++;
+  }
+
+  @override
+  Future<bool> correoVerificado() async {
+    _revisar();
+    return _verificados.contains(_uid);
+  }
+
+  @override
+  Future<void> salir() async => _uid = null;
+
+  @override
+  Future<Usuario?> leerUsuario(String uid) async {
+    _revisar();
+    return _usuarios[uid];
+  }
+
+  @override
+  Future<void> guardarUsuario(String uid, Usuario usuario) async {
+    _revisar();
+    _usuarios[uid] = usuario;
+  }
+
+  @override
+  Future<PerfilProductor?> leerPerfil(String uid) async {
+    _revisar();
+    return _perfiles[uid];
+  }
+
+  @override
+  Future<void> guardarPerfil(String uid, PerfilProductor perfil) async {
+    _revisar();
+    _perfiles[uid] = perfil;
+  }
+
+  @override
+  Future<List<({String uid, PerfilProductor perfil})>> perfiles() async {
+    _revisar();
+    return [for (final e in _perfiles.entries) (uid: e.key, perfil: e.value)];
+  }
+
+  @override
+  Future<void> guardarProducto(String uid, Producto producto) async {
+    _revisar();
+    _productos.remove(producto.id);
+    _productos[producto.id] = (uid: uid, producto: producto);
+  }
+
+  @override
+  Future<List<({String uid, Producto producto})>> productos() async {
+    _revisar();
+    return _productos.values.toList().reversed.toList();
+  }
+}

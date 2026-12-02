@@ -1,8 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import 'data/google/proveedor_google_firebase.dart';
 import 'screens/catalogo_screen.dart';
+import 'screens/datos_productor_screen.dart';
 import 'screens/demanda_screen.dart';
+import 'screens/verificar_correo_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/mi_catalogo_screen.dart';
 import 'screens/pedidos_screen.dart';
@@ -20,6 +25,9 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // El logo se carga antes de mostrar la primera pantalla.
   await SurcaLogo.precargar();
+  // Firebase y Google, si el teléfono tiene google-services.json. No se espera:
+  // el botón de Google aparece cuando esté listo y la bienvenida no se retrasa.
+  unawaited(prepararGoogle());
   runApp(const SurcaApp());
 }
 
@@ -75,6 +83,9 @@ class _SurcaAppState extends State<SurcaApp> with WidgetsBindingObserver {
       theme: temaClaro,
       darkTheme: temaOscuro,
       themeMode: ControlTema.instancia.value,
+      // El cambio entre claro y oscuro es de una sola vez. Con la mezcla
+      // animada unas partes cambiaban antes que otras y se notaba un salto.
+      themeAnimationStyle: AnimationStyle.noAnimation,
       initialRoute: WelcomeScreen.ruta,
       // En el navegador se ve dentro de un marco de teléfono.
       builder: kIsWeb ? (context, child) => MarcoTelefono(child: child!) : null,
@@ -92,6 +103,8 @@ class _SurcaAppState extends State<SurcaApp> with WidgetsBindingObserver {
         PedidosScreen.ruta: (_) => const PedidosScreen(),
         DemandaScreen.ruta: (_) => const DemandaScreen(),
         MiCatalogoScreen.ruta: (_) => const MiCatalogoScreen(),
+        DatosProductorScreen.ruta: (_) => const DatosProductorScreen(),
+        VerificarCorreoScreen.ruta: (_) => const VerificarCorreoScreen(),
         PlaceholderScreen.ruta: (context) => PlaceholderScreen(
           titulo:
               ModalRoute.of(context)?.settings.arguments as String? ?? 'Surca',

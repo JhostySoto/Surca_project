@@ -5,6 +5,7 @@ import '../data/carrito.dart';
 import '../theme/app_theme.dart';
 import '../models/pedido.dart';
 import '../widgets/boton_grande.dart';
+import '../widgets/ancho_maximo.dart';
 import '../widgets/dialogo_pedido.dart';
 import '../widgets/formulario_cuenta.dart';
 import '../widgets/imagen_producto.dart';
@@ -17,24 +18,64 @@ class _CarritoVacio extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: SingleChildScrollView(
-        padding: EdgeInsets.all(32),
-        child: Column(
+    // Se mide el espacio libre. Si es ancho y bajo (teléfono acostado) la cesta
+    // va a un lado y el texto con el botón al otro, así nada queda cortado.
+    return LayoutBuilder(
+      builder: (context, espacio) {
+        final acostado = espacio.maxWidth >= 600 && espacio.maxHeight < 500;
+        final texto = Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            SiluetaCesta(ancho: 170),
-            SizedBox(height: 20),
             Text(
               'Carrito vacío',
-              style: TextStyle(
+              style: Theme.of(context).textTheme.titleMedium!.copyWith(
                 fontSize: 22,
                 fontWeight: FontWeight.w600,
                 color: SurcaColors.marron,
               ),
             ),
+            const SizedBox(height: 20),
+            const _BotonIrAlCatalogo(),
           ],
-        ),
-      ),
+        );
+        return Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(32),
+            child: acostado
+                ? Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const SiluetaCesta(ancho: 130),
+                      const SizedBox(width: 48),
+                      texto,
+                    ],
+                  )
+                : Column(
+                    children: [
+                      const SiluetaCesta(ancho: 170),
+                      const SizedBox(height: 20),
+                      texto,
+                    ],
+                  ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Lleva de vuelta al catálogo, que está justo detrás del carrito.
+class _BotonIrAlCatalogo extends StatelessWidget {
+  const _BotonIrAlCatalogo();
+
+  @override
+  Widget build(BuildContext context) {
+    return FilledButton.icon(
+      key: const Key('ir_al_catalogo'),
+      onPressed: () => Navigator.of(context).pop(false),
+      style: FilledButton.styleFrom(minimumSize: const Size(220, 56)),
+      icon: const Icon(Icons.storefront_rounded),
+      label: const Text('Ir al catálogo'),
     );
   }
 }
@@ -106,20 +147,45 @@ class _CarritoScreenState extends State<CarritoScreen> {
             listenable: carrito,
             builder: (context, _) => carrito.vacio
                 ? const _CarritoVacio()
-                : Column(
-                    children: [
-                      Expanded(
-                        child: ListView.separated(
-                          padding: const EdgeInsets.all(16),
-                          itemCount: carrito.lineas.length,
-                          separatorBuilder: (_, _) =>
-                              const SizedBox(height: 12),
-                          itemBuilder: (context, i) =>
-                              _linea(carrito.lineas[i]),
-                        ),
-                      ),
-                      _resumen(),
-                    ],
+                // LayoutBuilder mide el ancho libre. Desde 700 (teléfono
+                // acostado o tableta) caben la lista y el resumen lado a lado.
+                // Con menos, el resumen va abajo, como en el teléfono parado.
+                : LayoutBuilder(
+                    builder: (context, espacio) {
+                      final alLado = espacio.maxWidth >= 700;
+                      final lista = ListView.separated(
+                        padding: const EdgeInsets.all(16),
+                        itemCount: carrito.lineas.length,
+                        separatorBuilder: (_, _) => const SizedBox(height: 12),
+                        itemBuilder: (context, i) => _linea(carrito.lineas[i]),
+                      );
+                      if (!alLado) {
+                        return Column(
+                          children: [
+                            Expanded(child: AnchoMaximo(child: lista)),
+                            _resumen(),
+                          ],
+                        );
+                      }
+                      return Row(
+                        children: [
+                          Expanded(
+                            child: AnchoMaximo(ancho: 720, child: lista),
+                          ),
+                          SizedBox(
+                            width: 340,
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(0, 16, 16, 16),
+                              child: Center(
+                                child: SingleChildScrollView(
+                                  child: _resumen(alLado: true),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
                   ),
           ),
         ),
@@ -128,14 +194,16 @@ class _CarritoScreenState extends State<CarritoScreen> {
   }
 
   /// Panel de abajo con el total y el botón para pedir.
-  Widget _resumen() {
+  Widget _resumen({bool alLado = false}) {
     final carrito = widget.carrito;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
       decoration: BoxDecoration(
         color: SurcaColors.arena,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: alLado
+            ? BorderRadius.circular(28)
+            : const BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: Column(
         children: [

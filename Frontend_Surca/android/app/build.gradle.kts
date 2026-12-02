@@ -6,6 +6,12 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Firebase solo se activa si existe android/app/google-services.json. Ese
+// archivo lo descarga cada integrante desde la consola de Firebase.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 // La llave de subida a Google Play se configura en android/key.properties (no se sube a Git).
 val archivoLlave = rootProject.file("key.properties")
 val llave = Properties().apply {

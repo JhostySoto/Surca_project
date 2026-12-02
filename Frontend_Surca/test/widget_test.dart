@@ -20,6 +20,10 @@ void main() {
   testWidgets('la bienvenida arma el logo y "Iniciar" lleva al ingreso', (
     tester,
   ) async {
+    // Teléfono parado.
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(const SurcaApp());
     // El logo empieza separado en sus 14 piezas.
     expect(find.byType(Image), findsNWidgets(14));
@@ -33,9 +37,24 @@ void main() {
 
     await tester.tap(find.text('Iniciar'));
     await tester.pumpAndSettle();
-    expect(find.text('Hola de nuevo'), findsOneWidget);
+    expect(find.byKey(const Key('campo_correo')), findsOneWidget);
     // Los íconos de la barra de estado se ven sobre el fondo crema.
     expect(SystemChrome.latestStyle?.statusBarIconBrightness, Brightness.dark);
+  });
+
+  testWidgets('acostado la bienvenida pone el logo a un lado y el botón al '
+      'otro', (tester) async {
+    tester.view.physicalSize = const Size(780, 360);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const SurcaApp());
+    await pasarEntrada(tester);
+    expect(tester.takeException(), isNull);
+    final centro = tester.getSize(find.byType(SurcaApp)).width / 2;
+    expect(tester.getCenter(find.byType(FilledButton)).dx, greaterThan(centro));
+    await tester.tap(find.text('Iniciar'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('campo_correo')), findsOneWidget);
   });
 
   testWidgets('el fondo no deja de moverse y se pausa al salir', (
@@ -88,7 +107,7 @@ void main() {
     expect(find.text('Papa chola'), findsOneWidget);
     expect(find.text('Datos de ejemplo (simulados)'), findsNothing);
     expect(find.text('Tubérculos'), findsWidgets);
-    expect(find.text('por libra'), findsOneWidget);
+    expect(find.text('/ libra'), findsOneWidget);
   });
 
   testWidgets('la flecha del ingreso vuelve a la bienvenida', (tester) async {
@@ -116,7 +135,7 @@ void main() {
 
     await tester.tap(find.text('Crear cuenta'));
     await tester.pumpAndSettle();
-    expect(find.text('Únete a Surca'), findsOneWidget);
+    expect(find.byKey(const Key('campo_nombre')), findsOneWidget);
     expect(find.text('Registrarme'), findsOneWidget);
     expect(find.text('Entrar'), findsNothing);
 
@@ -152,6 +171,8 @@ void main() {
 
   testWidgets('el detalle recibe el producto elegido', (tester) async {
     await abrirCatalogo(tester);
+    await tester.ensureVisible(find.text('Mango'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Mango'));
     await tester.pumpAndSettle();
 
@@ -167,6 +188,9 @@ void main() {
     await abrirCatalogo(tester);
     expect(find.byIcon(Icons.favorite_rounded), findsNothing);
 
+    // La tarjeta puede quedar debajo de la fila de productores.
+    await tester.ensureVisible(find.text('Papa chola'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Papa chola'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Marcar como favorito'));
@@ -186,6 +210,8 @@ void main() {
   ) async {
     await abrirCatalogo(tester);
 
+    await tester.ensureVisible(find.text('Plátano verde'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Plátano verde'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Marcar como favorito'));
@@ -204,6 +230,9 @@ void main() {
   ) async {
     await abrirCatalogo(tester);
 
+    // La tarjeta puede quedar debajo de la fila de productores.
+    await tester.ensureVisible(find.text('Papa chola'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Papa chola'));
     await tester.pumpAndSettle();
     await tester.pageBack();
@@ -218,6 +247,9 @@ void main() {
   ) async {
     await abrirCatalogo(tester);
 
+    // La tarjeta puede quedar debajo de la fila de productores.
+    await tester.ensureVisible(find.text('Papa chola'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Papa chola'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Marcar como favorito'));
@@ -226,6 +258,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.favorite_rounded), findsOneWidget);
 
+    // La tarjeta puede quedar debajo de la fila de productores.
+    await tester.ensureVisible(find.text('Papa chola'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Papa chola'));
     await tester.pumpAndSettle();
     expect(find.byTooltip('Quitar de favoritos'), findsOneWidget);
@@ -267,6 +302,9 @@ void main() {
   ) async {
     await abrirCatalogo(tester);
 
+    // La tarjeta puede quedar debajo de la fila de productores.
+    await tester.ensureVisible(find.text('Papa chola'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Papa chola'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Marcar como favorito'));
@@ -280,5 +318,7 @@ void main() {
 
     expect(find.byTooltip('Quitar de favoritos'), findsOneWidget);
     expect(tester.takeException(), isNull);
+    // Deja terminar las animaciones y avisos que siguen en marcha.
+    await tester.pump(const Duration(seconds: 5));
   });
 }

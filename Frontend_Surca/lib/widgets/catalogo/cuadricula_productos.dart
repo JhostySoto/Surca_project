@@ -12,6 +12,7 @@ class CuadriculaProductos extends StatelessWidget {
     required this.disponibles,
     required this.alAbrir,
     required this.alAgregar,
+    this.encabezado,
   });
 
   final List<Producto> productos;
@@ -20,6 +21,9 @@ class CuadriculaProductos extends StatelessWidget {
   final ValueChanged<Producto> alAbrir;
   final ValueChanged<Producto> alAgregar;
 
+  /// Va arriba de los productos y se desplaza con ellos.
+  final Widget? encabezado;
+
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -27,32 +31,57 @@ class CuadriculaProductos extends StatelessWidget {
         const margen = 20.0;
         const hueco = 12.0;
         final ancho = espacio.maxWidth - margen * 2;
-        final columnas = (ancho / 190).ceil().clamp(2, 4);
+        // Acostado entran más columnas, así cada tarjeta es más baja.
+        final bajo = MediaQuery.sizeOf(context).height < 500;
+        final columnas = (ancho / 190).ceil().clamp(2, 6);
         final anchoTarjeta = (ancho - hueco * (columnas - 1)) / columnas;
-        // Foto casi cuadrada más los textos, que crecen con la letra grande.
-        final textos = MediaQuery.textScalerOf(context).scale(104);
-        return GridView.builder(
-          padding: const EdgeInsets.fromLTRB(margen, 8, margen, 20),
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: columnas,
-            mainAxisSpacing: hueco,
-            crossAxisSpacing: hueco,
-            mainAxisExtent: anchoTarjeta + textos,
-          ),
-          itemCount: productos.length,
-          itemBuilder: (context, i) {
-            final base = productos[i];
-            final producto = base.copyWith(
-              esFavorito: favoritos.contains(base.id),
-            );
-            return TarjetaProducto(
-              producto: producto,
-              onTap: () => alAbrir(producto),
-              alAgregar: disponibles(producto) > 0
-                  ? () => alAgregar(producto)
-                  : null,
-            );
-          },
+        final escala = MediaQuery.textScalerOf(context);
+        // Acostado las tarjetas van en horizontal, con la foto al lado de los
+        // textos, y caben dos o tres por fila. En vertical, foto arriba y los
+        // textos debajo, que crecen con la letra grande.
+        final delegado = bajo
+            ? SliverGridDelegateWithMaxCrossAxisExtent(
+                // Con letra muy grande va una tarjeta por fila, para que el
+                // nombre y el productor tengan ancho.
+                maxCrossAxisExtent: escala.scale(100) > 130 ? 2000 : 400,
+                mainAxisSpacing: hueco,
+                crossAxisSpacing: hueco,
+                mainAxisExtent: 44 + escala.scale(100),
+              )
+            : SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: columnas,
+                mainAxisSpacing: hueco,
+                crossAxisSpacing: hueco,
+                mainAxisExtent: anchoTarjeta + escala.scale(122),
+              );
+        return CustomScrollView(
+          slivers: [
+            if (encabezado != null)
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(margen, 4, margen, 0),
+                sliver: SliverToBoxAdapter(child: encabezado),
+              ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(margen, 8, margen, 20),
+              sliver: SliverGrid(
+                gridDelegate: delegado,
+                delegate: SliverChildBuilderDelegate((context, i) {
+                  final base = productos[i];
+                  final producto = base.copyWith(
+                    esFavorito: favoritos.contains(base.id),
+                  );
+                  return TarjetaProducto(
+                    producto: producto,
+                    horizontal: bajo,
+                    onTap: () => alAbrir(producto),
+                    alAgregar: disponibles(producto) > 0
+                        ? () => alAgregar(producto)
+                        : null,
+                  );
+                }, childCount: productos.length),
+              ),
+            ),
+          ],
         );
       },
     );

@@ -15,6 +15,12 @@ class AlmacenProductos {
 
   final List<ProductoPublicado> _publicados = [];
 
+  /// Los productos de quien tiene la sesión abierta, según la última lectura de
+  /// la nube. Sirve para pantallas que los necesitan sin esperar.
+  List<Producto> _delaNube = [];
+
+  void guardarDeLaNube(List<Producto> productos) => _delaNube = productos;
+
   /// Devuelve el producto ya publicado con esa clave, si existe.
   Producto? buscar(String correo, String clave) {
     for (final p in _publicados) {
@@ -32,8 +38,12 @@ class AlmacenProductos {
   List<Producto> de(String correo) => [
     for (final p in _publicados.reversed)
       if (p.correo == correo) p.producto,
+    ..._delaNube,
   ];
 
   /// Borra todo. Lo usan las pruebas.
-  void limpiar() => _publicados.clear();
+  void limpiar() {
+    _publicados.clear();
+    _delaNube = [];
+  }
 }

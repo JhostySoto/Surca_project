@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../models/filtro_catalogo.dart';
 import '../../models/producto.dart';
 import 'cuadricula_productos.dart';
+import 'fila_productores.dart';
 import 'filtros_categoria.dart';
 import 'sin_resultados.dart';
 
@@ -16,6 +17,7 @@ class ListaCatalogo extends StatelessWidget {
     required this.disponibles,
     required this.alAbrir,
     required this.alAgregar,
+    required this.alAbrirProductor,
   });
 
   final List<Producto> productos;
@@ -24,6 +26,7 @@ class ListaCatalogo extends StatelessWidget {
   final int Function(Producto) disponibles;
   final ValueChanged<Producto> alAbrir;
   final ValueChanged<Producto> alAgregar;
+  final ValueChanged<String> alAbrirProductor;
 
   @override
   Widget build(BuildContext context) {
@@ -46,6 +49,11 @@ class ListaCatalogo extends StatelessWidget {
                   : CuadriculaProductos(
                       productos: visibles,
                       favoritos: favoritos.value,
+                      encabezado: FilaProductores(
+                        productos: productos,
+                        alAbrirProductor: alAbrirProductor,
+                        compacta: MediaQuery.sizeOf(context).height < 500,
+                      ),
                       disponibles: disponibles,
                       alAbrir: alAbrir,
                       alAgregar: alAgregar,

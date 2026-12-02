@@ -27,7 +27,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 4400),
+    duration: const Duration(milliseconds: 3000),
   );
 
   // El movimiento del fondo. Se pausa cuando esta pantalla no se ve.
@@ -182,6 +182,93 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                   child: LayoutBuilder(
                     builder: (context, espacio) {
                       final ancho = espacio.maxWidth - 48;
+                      // Se mide el espacio libre, no el tipo de equipo. Si es
+                      // más ancho que alto (teléfono acostado o tableta
+                      // girada) el logo va a un lado y el texto con el botón
+                      // al otro, para aprovechar el ancho.
+                      final apaisado = espacio.maxWidth > espacio.maxHeight;
+                      final boton = SizeTransition(
+                        sizeFactor: _espacioBoton,
+                        child: FadeTransition(
+                          opacity: _botonOpacidad,
+                          child: SlideTransition(
+                            position: _botonDesliza,
+                            child: Padding(
+                              // En vertical se separa del borde para que el
+                              // pulgar llegue sin esfuerzo.
+                              padding: apaisado
+                                  ? const EdgeInsets.only(top: 16)
+                                  : EdgeInsets.fromLTRB(
+                                      28,
+                                      0,
+                                      28,
+                                      espacio.maxHeight * 0.065,
+                                    ),
+                              child: Center(
+                                heightFactor: 1,
+                                child: MarcoDeRamas(
+                                  child: Builder(
+                                    builder: (boton) => BotonGrande(
+                                      texto: 'Iniciar',
+                                      claro: true,
+                                      pildora: true,
+                                      icono: Icons.arrow_forward_rounded,
+                                      onPressed: () => _iniciar(boton),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                      final texto = SizeTransition(
+                        sizeFactor: _espacioTexto,
+                        child: FadeTransition(
+                          opacity: _textoOpacidad,
+                          child: _nombreYFrase(tema),
+                        ),
+                      );
+                      if (apaisado) {
+                        // Izquierda: la etiqueta cuelga y debajo va el logo.
+                        // Derecha: el texto y el botón, centrados.
+                        final logo = (espacio.maxHeight - 120).clamp(
+                          100.0,
+                          280.0,
+                        );
+                        return Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                children: [
+                                  SlideTransition(
+                                    position: _etiqueta,
+                                    child: const EtiquetaLocal(compacta: true),
+                                  ),
+                                  Expanded(child: Center(child: _logo(logo))),
+                                ],
+                              ),
+                            ),
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsets.fromLTRB(8, 8, 24, 8),
+                                child: Center(
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: SizedBox(
+                                      width: espacio.maxWidth / 2 - 32,
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [texto, boton],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        );
+                      }
                       return Column(
                         children: [
                           SlideTransition(
@@ -206,20 +293,14 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                       children: [
                                         _logo(
                                           math.min(
-                                            214,
+                                            ancho >= 500 ? 300 : 214,
                                             math.min(
                                               ancho,
                                               espacio.maxHeight * 0.30,
                                             ),
                                           ),
                                         ),
-                                        SizeTransition(
-                                          sizeFactor: _espacioTexto,
-                                          child: FadeTransition(
-                                            opacity: _textoOpacidad,
-                                            child: _nombreYFrase(tema),
-                                          ),
-                                        ),
+                                        texto,
                                       ],
                                     ),
                                   ),
@@ -227,38 +308,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                               ),
                             ),
                           ),
-                          SizeTransition(
-                            sizeFactor: _espacioBoton,
-                            child: FadeTransition(
-                              opacity: _botonOpacidad,
-                              child: SlideTransition(
-                                position: _botonDesliza,
-                                child: Padding(
-                                  // Se separa del borde para que el pulgar llegue sin esfuerzo.
-                                  padding: EdgeInsets.fromLTRB(
-                                    28,
-                                    0,
-                                    28,
-                                    espacio.maxHeight * 0.065,
-                                  ),
-                                  child: Center(
-                                    heightFactor: 1,
-                                    child: MarcoDeRamas(
-                                      child: Builder(
-                                        builder: (boton) => BotonGrande(
-                                          texto: 'Iniciar',
-                                          claro: true,
-                                          pildora: true,
-                                          icono: Icons.arrow_forward_rounded,
-                                          onPressed: () => _iniciar(boton),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
+                          boton,
                         ],
                       );
                     },

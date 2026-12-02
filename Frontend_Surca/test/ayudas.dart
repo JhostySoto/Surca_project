@@ -79,3 +79,15 @@ Future<void> ingresar(
   await tester.enterText(find.byKey(const Key('campo_contrasena')), contrasena);
   await _tocar(tester, find.text('Entrar'));
 }
+
+/// Un productor nuevo llena los datos de su local antes de ver Mi catálogo.
+Future<void> llenarDatosProductor(
+  WidgetTester tester, {
+  String local = 'Finca Prueba',
+  String origen = 'Sector San Lucas',
+}) async {
+  expect(find.text('Cuéntanos de tu local'), findsOneWidget);
+  await tester.enterText(find.byKey(const Key('local_nombre')), local);
+  await tester.enterText(find.byKey(const Key('local_origen')), origen);
+  await _tocar(tester, find.text('Guardar y seguir'));
+}

@@ -33,8 +33,11 @@ class FiltrosCategoria extends StatelessWidget {
             PastillaFiltro(
               alimento: Alimento.carrito,
               texto: 'Todos',
-              elegido: !soloFavoritos && filtro.categoria == null,
-              alElegir: () => filtro.elegirCategoria(null),
+              elegido:
+                  !soloFavoritos &&
+                  filtro.categoria == null &&
+                  filtro.productor == null,
+              alElegir: filtro.verTodo,
             ),
             if (soloFavoritos)
               PastillaFiltro(

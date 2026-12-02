@@ -9,6 +9,7 @@ import '../data/productos_ejemplo.dart';
 import '../models/producto.dart';
 import '../theme/app_theme.dart';
 import '../widgets/confirmar_salida.dart';
+import '../widgets/ancho_maximo.dart';
 import '../widgets/formulario_cuenta.dart';
 import '../widgets/icono_alimento.dart';
 import '../widgets/imagen_producto.dart';
@@ -491,78 +492,83 @@ class _PublicarProductoScreenState extends State<PublicarProductoScreen>
       alRetroceder: _paso == 0 ? null : () => _irAlPaso(0),
       child: Scaffold(
         appBar: AppBar(title: const Text('Publicar producto')),
-        body: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 4, 24, 0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TweenAnimationBuilder<double>(
-                            tween: Tween(end: (_paso + 1) / 2),
-                            duration: const Duration(milliseconds: 450),
-                            curve: Curves.easeInOutCubic,
-                            builder: (context, valor, _) =>
-                                LinearProgressIndicator(
-                                  value: valor,
-                                  minHeight: 9,
-                                  borderRadius: BorderRadius.circular(5),
-                                  backgroundColor: SurcaColors.borde,
-                                  color: SurcaColors.verdeOscuro,
-                                ),
+        body: AnchoMaximo(
+          child: SafeArea(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 4, 24, 0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TweenAnimationBuilder<double>(
+                              tween: Tween(end: (_paso + 1) / 2),
+                              duration: const Duration(milliseconds: 450),
+                              curve: Curves.easeInOutCubic,
+                              builder: (context, valor, _) =>
+                                  LinearProgressIndicator(
+                                    value: valor,
+                                    minHeight: 9,
+                                    borderRadius: BorderRadius.circular(5),
+                                    backgroundColor: SurcaColors.borde,
+                                    color: SurcaColors.verdeOscuro,
+                                  ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Text(
+                            'Paso ${_paso + 1} de 2',
+                            style: const TextStyle(fontSize: 15),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      Text(
+                        _paso == 0
+                            ? 'Paso 1: Datos del producto'
+                            : 'Paso 2: Precio y cantidad',
+                        style: const TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: SingleChildScrollView(
+                    // Cada paso empieza arriba.
+                    key: ValueKey('scroll_$_paso'),
+                    padding: const EdgeInsets.all(24),
+                    child: FadeTransition(
+                      opacity: avance,
+                      child: SlideTransition(
+                        position: avance.drive(
+                          Tween(
+                            begin: Offset(_paso == 0 ? -0.15 : 0.15, 0),
+                            end: Offset.zero,
                           ),
                         ),
-                        const SizedBox(width: 12),
-                        Text(
-                          'Paso ${_paso + 1} de 2',
-                          style: const TextStyle(fontSize: 15),
+                        // Los dos pasos siguen vivos para no borrar lo escrito.
+                        child: Column(
+                          children: [
+                            Offstage(offstage: _paso != 0, child: _pasoDatos()),
+                            Offstage(
+                              offstage: _paso != 1,
+                              child: _pasoPrecio(),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    Text(
-                      _paso == 0
-                          ? 'Paso 1: Datos del producto'
-                          : 'Paso 2: Precio y cantidad',
-                      style: const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: SingleChildScrollView(
-                  // Cada paso empieza arriba.
-                  key: ValueKey('scroll_$_paso'),
-                  padding: const EdgeInsets.all(24),
-                  child: FadeTransition(
-                    opacity: avance,
-                    child: SlideTransition(
-                      position: avance.drive(
-                        Tween(
-                          begin: Offset(_paso == 0 ? -0.15 : 0.15, 0),
-                          end: Offset.zero,
-                        ),
-                      ),
-                      // Los dos pasos siguen vivos para no borrar lo escrito.
-                      child: Column(
-                        children: [
-                          Offstage(offstage: _paso != 0, child: _pasoDatos()),
-                          Offstage(offstage: _paso != 1, child: _pasoPrecio()),
-                        ],
                       ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

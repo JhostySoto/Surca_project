@@ -7,6 +7,7 @@ import '../../models/producto.dart';
 import '../carga_datos.dart';
 import 'cabecera_catalogo.dart';
 import 'campo_busqueda.dart';
+import 'fondo_catalogo.dart';
 import 'lista_catalogo.dart';
 
 /// La sección Catálogo: cabecera, buscador y productos pedidos a la API.
@@ -22,6 +23,7 @@ class VistaCatalogo extends StatelessWidget {
     required this.alVerCarrito,
     required this.alAbrir,
     required this.alAgregar,
+    required this.alAbrirProductor,
   });
 
   final ApiSimulada api;
@@ -35,33 +37,39 @@ class VistaCatalogo extends StatelessWidget {
   final VoidCallback alVerCarrito;
   final ValueChanged<Producto> alAbrir;
   final ValueChanged<Producto> alAgregar;
+  final ValueChanged<String> alAbrirProductor;
 
   @override
   Widget build(BuildContext context) {
-    // LayoutBuilder mide el alto que queda para esta sección. Con menos de 520
-    // (teléfono acostado o teclado abierto) no caben la cabecera, el buscador y
-    // los productos, así que todo se puede desplazar.
-    return LayoutBuilder(
-      builder: (context, espacio) => espacio.maxHeight >= 520
-          ? _contenido()
-          : SingleChildScrollView(
-              child: SizedBox(height: 520, child: _contenido()),
-            ),
-    );
-  }
-
-  Widget _contenido() {
-    return Column(
+    // Se mide el alto de la ventana con MediaQuery.sizeOf, que no cambia al
+    // abrir el teclado. Con menos de 500 (teléfono acostado) la cabecera se
+    // junta en una fila para dejar el alto a los productos, y el carrito sigue
+    // siempre a la vista.
+    final bajo = MediaQuery.sizeOf(context).height < 500;
+    final contenido = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        CabeceraCatalogo(
-          filtro: filtro,
-          carrito: carrito,
-          alVerFavoritos: alVerFavoritos,
-          alVerCarrito: alVerCarrito,
-        ),
-        CampoBusqueda(controlador: filtro.busqueda),
-        const SizedBox(height: 12),
+        if (bajo)
+          Padding(
+            padding: const EdgeInsets.only(top: 4, right: 12),
+            child: Row(
+              children: [
+                Expanded(child: CampoBusqueda(controlador: filtro.busqueda)),
+                BotonFavoritos(filtro: filtro, alVerFavoritos: alVerFavoritos),
+                BotonCarrito(carrito: carrito, alPulsar: alVerCarrito),
+              ],
+            ),
+          )
+        else ...[
+          CabeceraCatalogo(
+            filtro: filtro,
+            carrito: carrito,
+            alVerFavoritos: alVerFavoritos,
+            alVerCarrito: alVerCarrito,
+          ),
+          CampoBusqueda(controlador: filtro.busqueda),
+        ],
+        SizedBox(height: bajo ? 4 : 12),
         Expanded(
           child: CargaDatos<List<Producto>>(
             key: ValueKey(version),
@@ -77,9 +85,17 @@ class VistaCatalogo extends StatelessWidget {
               disponibles: api.disponibles,
               alAbrir: alAbrir,
               alAgregar: alAgregar,
+              alAbrirProductor: alAbrirProductor,
             ),
           ),
         ),
+      ],
+    );
+    if (bajo) return contenido;
+    return Stack(
+      children: [
+        const Positioned.fill(child: FondoCatalogo()),
+        contenido,
       ],
     );
   }

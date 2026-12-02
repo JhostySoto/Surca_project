@@ -1,16 +1,35 @@
 import 'package:flutter/material.dart';
 
 import '../models/usuario.dart';
+import '../data/servicio_cuentas.dart';
 import '../screens/catalogo_screen.dart';
+import '../screens/datos_productor_screen.dart';
+import '../screens/verificar_correo_screen.dart';
 import '../screens/mi_catalogo_screen.dart';
 import '../screens/welcome_screen.dart';
 import '../theme/app_theme.dart';
 
 /// Lleva a la pantalla principal según el tipo de cuenta, dejando la bienvenida
 /// debajo para poder volver.
+///
+/// Quien se registró con correo y todavía no activó su cuenta pasa antes por la
+/// pantalla que le pide abrir el enlace que le llegó.
+///
+/// Un productor que todavía no llenó los datos de su local pasa primero por esa
+/// pantalla, para que los compradores puedan ver quién es.
 void entrarSegunRol(BuildContext context, Rol rol) {
+  final String destino;
+  if (ServicioCuentas.instancia.correoPendiente) {
+    destino = VerificarCorreoScreen.ruta;
+  } else if (rol == Rol.comprador) {
+    destino = CatalogoScreen.ruta;
+  } else if (ServicioCuentas.instancia.perfilProductor == null) {
+    destino = DatosProductorScreen.ruta;
+  } else {
+    destino = MiCatalogoScreen.ruta;
+  }
   Navigator.of(context).pushNamedAndRemoveUntil(
-    rol == Rol.productor ? MiCatalogoScreen.ruta : CatalogoScreen.ruta,
+    destino,
     (ruta) => ruta.settings.name == WelcomeScreen.ruta,
   );
 }
@@ -29,6 +48,7 @@ InputDecoration decoracionCampo(
   String? ayuda,
   IconData? icono,
   bool siempreClaro = false,
+  bool pildora = false,
 }) {
   return InputDecoration(
     labelText: etiqueta,
@@ -41,12 +61,16 @@ InputDecoration decoracionCampo(
     contentPadding: icono == null
         ? null
         : const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-    border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+    // En píldora no lleva borde: el campo blanco resalta solo sobre el paisaje.
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(pildora ? 30 : 16),
+      borderSide: pildora ? BorderSide.none : const BorderSide(),
+    ),
     enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(16),
-      borderSide: BorderSide(
-        color: siempreClaro ? bordeCampoClaro : bordeCampo,
-      ),
+      borderRadius: BorderRadius.circular(pildora ? 30 : 16),
+      borderSide: pildora
+          ? BorderSide.none
+          : BorderSide(color: siempreClaro ? bordeCampoClaro : bordeCampo),
     ),
   );
 }
@@ -112,7 +136,11 @@ class BotonEnviar extends StatelessWidget {
     required this.enviando,
     required this.alPulsar,
     this.icono,
+    this.pildora = false,
   });
+
+  /// Extremos del todo redondos, como en el ingreso.
+  final bool pildora;
 
   /// Ícono a la derecha del texto.
   final IconData? icono;
@@ -124,13 +152,13 @@ class BotonEnviar extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: double.infinity,
-      height: 60,
+      height: pildora ? 56 : 60,
       child: FilledButton(
         onPressed: enviando ? null : alPulsar,
         style: FilledButton.styleFrom(
           elevation: 4,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(pildora ? 30 : 18),
           ),
         ),
         child: enviando

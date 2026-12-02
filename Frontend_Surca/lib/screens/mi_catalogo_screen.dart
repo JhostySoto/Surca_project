@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
 
 import '../data/api_simulada.dart';
+import '../data/servicio_cuentas.dart';
 import '../models/producto.dart';
 import '../theme/app_theme.dart';
 import '../widgets/acceso_prediccion.dart';
+import '../widgets/ancho_maximo.dart';
 import '../widgets/boton_salir.dart';
+import '../widgets/cabecera_desplazable.dart';
 import '../widgets/carga_datos.dart';
 import '../widgets/ilustracion_cultivo.dart';
 import '../widgets/imagen_producto.dart';
 import '../widgets/selector_modo.dart';
+import 'datos_productor_screen.dart';
 import 'demanda_screen.dart';
 import 'publicar_producto_screen.dart';
 
@@ -49,6 +53,22 @@ class _MiCatalogoScreenState extends State<MiCatalogoScreen> {
       ..showSnackBar(SnackBar(content: Text('${publicado.nombre} se publicó')));
   }
 
+  Future<void> _editarLocal() async {
+    final guardado = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => const DatosProductorScreen(editando: true),
+      ),
+    );
+    if (!mounted || guardado != true) return;
+    // Los productos nuevos saldrán con el nombre del local actualizado.
+    setState(() {});
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(content: Text('Datos de tu local guardados')),
+      );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -56,6 +76,11 @@ class _MiCatalogoScreenState extends State<MiCatalogoScreen> {
         title: const Text('Mi catálogo'),
         actionsIconTheme: IconThemeData(color: SurcaColors.marron),
         actions: [
+          IconButton(
+            tooltip: 'Datos de mi local',
+            icon: const Icon(Icons.storefront_outlined),
+            onPressed: _editarLocal,
+          ),
           SelectorModo(actual: _api.modo, alElegir: _cambiarModo),
           const BotonSalir(),
         ],
@@ -67,17 +92,27 @@ class _MiCatalogoScreenState extends State<MiCatalogoScreen> {
         icon: const Icon(Icons.add_rounded),
         label: const Text('Publicar producto', style: TextStyle(fontSize: 17)),
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
-            child: AccesoPrediccion(
-              alTocar: () =>
-                  Navigator.of(context).pushNamed(DemandaScreen.ruta),
+      body: AnchoMaximo(
+        child: SafeArea(
+          top: false,
+          bottom: false,
+          child: CabeceraDesplazable(
+            cabecera: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const _Saludo(),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+                  child: AccesoPrediccion(
+                    alTocar: () =>
+                        Navigator.of(context).pushNamed(DemandaScreen.ruta),
+                  ),
+                ),
+              ],
             ),
+            cuerpo: _lista(),
           ),
-          Expanded(child: _lista()),
-        ],
+        ),
       ),
     );
   }
@@ -192,6 +227,65 @@ class _TarjetaPropia extends StatelessWidget {
               ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Bienvenida al productor con su nombre y el de su local.
+class _Saludo extends StatelessWidget {
+  const _Saludo();
+
+  @override
+  Widget build(BuildContext context) {
+    final usuario = ServicioCuentas.instancia.usuarioActual;
+    final local = ServicioCuentas.instancia.perfilProductor;
+    // Solo el primer nombre, para que quepa en una línea.
+    final nombre = usuario?.nombre.trim().split(' ').first ?? '';
+    final lineas = nombre.isEmpty ? ['Bienvenido'] : ['Bienvenido,', nombre];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final linea in lineas)
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                linea,
+                maxLines: 1,
+                style: TextStyle(
+                  fontFamily: 'NotoSerif',
+                  fontSize: 30,
+                  height: 1.12,
+                  fontWeight: FontWeight.w700,
+                  color: SurcaColors.verdeOscuro,
+                ),
+              ),
+            ),
+          if (local != null) ...[
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Icon(
+                  Icons.storefront_rounded,
+                  size: 22,
+                  color: SurcaColors.marron,
+                ),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    '${local.nombreLocal} · ${local.origen}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 17, color: SurcaColors.marron),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );

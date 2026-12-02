@@ -1,6 +1,7 @@
 import '../models/producto.dart';
 
-/// Datos de muestra para trabajar sin la API: no son productos ni productores reales.
+/// Datos de muestra para trabajar sin la API: no son productos ni productores
+/// reales. Los nombres de fincas y granjas son inventados (simulados).
 /// Se reemplazarán por los que devuelva la API.
 const productosEjemplo = <Producto>[
   Producto(
@@ -9,7 +10,7 @@ const productosEjemplo = <Producto>[
     imagen: 'assets/images/productos/papa.jpg',
     nombre: 'Papa chola',
     categoria: Categoria.tuberculos,
-    productor: 'Productor de Loja',
+    productor: 'Finca La Esperanza',
     precioCentavos: 45,
     unidad: 'libra',
     descripcion: 'Papa fresca de la sierra de Loja.',
@@ -25,7 +26,7 @@ const productosEjemplo = <Producto>[
     imagen: 'assets/images/productos/mango.jpg',
     nombre: 'Mango',
     categoria: Categoria.frutas,
-    productor: 'Productor de Loja',
+    productor: 'Hacienda San Pedro',
     precioCentavos: 50,
     unidad: 'unidad',
     descripcion: 'Mango maduro y dulce.',
@@ -41,7 +42,7 @@ const productosEjemplo = <Producto>[
     imagen: 'assets/images/productos/platano.jpg',
     nombre: 'Plátano verde',
     categoria: Categoria.frutas,
-    productor: 'Productor de Loja',
+    productor: 'Hacienda San Pedro',
     precioCentavos: 15,
     unidad: 'unidad',
     descripcion: 'Plátano verde para patacones y bolones.',
@@ -57,7 +58,7 @@ const productosEjemplo = <Producto>[
     imagen: 'assets/images/productos/queso.jpg',
     nombre: 'Queso fresco',
     categoria: Categoria.lacteos,
-    productor: 'Productor de Loja',
+    productor: 'Granja El Mirador',
     precioCentavos: 350,
     unidad: 'unidad',
     descripcion: 'Queso fresco hecho con leche de la zona.',
@@ -73,7 +74,7 @@ const productosEjemplo = <Producto>[
     imagen: 'assets/images/productos/huevos.jpg',
     nombre: 'Huevos de campo',
     categoria: Categoria.otros,
-    productor: 'Productor de Loja',
+    productor: 'Granja El Mirador',
     precioCentavos: 450,
     unidad: 'cubeta',
     descripcion: 'Cubeta de huevos de gallinas de campo.',

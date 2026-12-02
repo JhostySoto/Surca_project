@@ -8,10 +8,10 @@ class Compartidor {
 
   static Compartidor instancia = const Compartidor();
 
-  /// Si se pueden abrir enlaces hacia otras aplicaciones (por ahora, en la web).
+  /// Si se pueden abrir enlaces hacia otras aplicaciones (web y Android).
   bool get puedeAbrir => plataforma.puedeAbrir;
 
-  /// Si el navegador tiene su propio menú para compartir.
+  /// Si hay un menú propio para compartir, del teléfono o del navegador.
   bool get hayMenu => plataforma.hayMenu;
 
   void abrir(Uri enlace) => plataforma.abrir(enlace);

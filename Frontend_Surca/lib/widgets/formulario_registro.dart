@@ -4,8 +4,10 @@ import '../data/api_simulada.dart';
 import '../data/servicio_cuentas.dart';
 import '../models/usuario.dart';
 import '../theme/app_theme.dart';
+import 'boton_google.dart';
 import 'escalonado.dart';
 import 'formulario_cuenta.dart';
+import 'selector_rol.dart';
 
 /// Campos para crear una cuenta de productor o comprador, con consentimiento de
 /// datos personales.
@@ -78,34 +80,10 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
         children: [
           _entra(
             0,
-            SegmentedButton<Rol>(
-              style: SegmentedButton.styleFrom(
-                backgroundColor: SurcaFijos.crema,
-                foregroundColor: SurcaFijos.marron,
-                selectedBackgroundColor: SurcaFijos.verdeSuave,
-                selectedForegroundColor: SurcaFijos.verdeOscuro,
-                side: BorderSide(color: bordeCampoClaro),
-                minimumSize: const Size(0, 48),
-              ),
-              segments: [
-                for (final rol in Rol.values)
-                  ButtonSegment(
-                    value: rol,
-                    // Con letra grande se achica en vez de partir la palabra.
-                    label: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(rol.etiqueta, maxLines: 1, softWrap: false),
-                    ),
-                    icon: Icon(
-                      rol == Rol.productor
-                          ? Icons.agriculture_outlined
-                          : Icons.shopping_basket_outlined,
-                    ),
-                  ),
-              ],
-              showSelectedIcon: false,
-              selected: {_rol},
-              onSelectionChanged: (s) => setState(() => _rol = s.first),
+            SelectorRol(
+              siempreClaro: true,
+              valor: _rol,
+              alCambiar: (rol) => setState(() => _rol = rol),
             ),
           ),
           const SizedBox(height: 12),
@@ -189,6 +167,7 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
               alPulsar: _registrar,
             ),
           ),
+          _entra(7, const BotonGoogle()),
         ],
       ),
     );

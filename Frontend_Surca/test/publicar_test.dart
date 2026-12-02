@@ -49,6 +49,9 @@ void main() {
   ) async {
     await abrirIngreso(tester);
     await registrar(tester, rol: Rol.productor);
+    await llenarDatosProductor(tester);
+    expect(find.text('Bienvenido,'), findsOneWidget);
+    expect(find.textContaining('Finca Prueba'), findsOneWidget);
     expect(find.textContaining('Aún no publicas productos'), findsOneWidget);
 
     await tocar(tester, find.text('Publicar producto'));
@@ -64,7 +67,7 @@ void main() {
       final catalogo = await ApiSimulada(demora: Duration.zero)
           .obtenerProductos();
       expect(catalogo.first.nombre, 'Zanahoria');
-      expect(catalogo.first.productor, 'Persona de Prueba');
+      expect(catalogo.first.productor, 'Finca Prueba');
     });
   });
 

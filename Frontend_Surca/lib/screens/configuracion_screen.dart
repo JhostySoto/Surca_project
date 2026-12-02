@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/api_simulada.dart';
 import '../widgets/formulario_cuenta.dart';
+import '../widgets/ancho_maximo.dart';
 import '../widgets/pestana_perfil.dart';
 import '../widgets/selector_modo.dart';
 
@@ -21,20 +22,25 @@ class ConfiguracionScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Configuración')),
-      body: ListView(
-        padding: const EdgeInsets.all(24),
-        children: [
-          OpcionMenu(
-            icono: Icons.shield_outlined,
-            texto: 'Tus datos personales',
-            alPulsar: () => verAvisoDatos(context),
+      body: AnchoMaximo(
+        child: SafeArea(
+          top: false,
+          child: ListView(
+            padding: const EdgeInsets.all(24),
+            children: [
+              OpcionMenu(
+                icono: Icons.shield_outlined,
+                texto: 'Tus datos personales',
+                alPulsar: () => verAvisoDatos(context),
+              ),
+              ListTile(
+                title: const Text('Probar estados del catálogo'),
+                subtitle: Text(modo.etiqueta),
+                trailing: SelectorModo(actual: modo, alElegir: alElegirModo),
+              ),
+            ],
           ),
-          ListTile(
-            title: const Text('Probar estados del catálogo'),
-            subtitle: Text(modo.etiqueta),
-            trailing: SelectorModo(actual: modo, alElegir: alElegirModo),
-          ),
-        ],
+        ),
       ),
     );
   }

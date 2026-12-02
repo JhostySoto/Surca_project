@@ -8,6 +8,8 @@ import '../models/demanda.dart';
 import '../models/producto.dart';
 import '../theme/app_theme.dart';
 import '../widgets/boton_salir.dart';
+import '../widgets/ancho_maximo.dart';
+import '../widgets/cabecera_desplazable.dart';
 import '../widgets/carga_datos.dart';
 import '../widgets/resultado_demanda.dart';
 import '../widgets/selector_modo.dart';
@@ -67,27 +69,29 @@ class _DemandaScreenState extends State<DemandaScreen> {
           const BotonSalir(),
         ],
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
-            child: DropdownButtonFormField<String>(
-              initialValue: _productoId,
-              decoration: InputDecoration(
-                labelText: 'Producto',
-                border: OutlineInputBorder(),
-                filled: true,
-                fillColor: SurcaColors.blanco,
+      body: AnchoMaximo(
+        child: SafeArea(
+          top: false,
+          child: CabeceraDesplazable(
+            cabecera: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+              child: DropdownButtonFormField<String>(
+                isExpanded: true,
+                initialValue: _productoId,
+                decoration: InputDecoration(
+                  labelText: 'Producto',
+                  border: OutlineInputBorder(),
+                  filled: true,
+                  fillColor: SurcaColors.blanco,
+                ),
+                items: [
+                  for (final p in _productos)
+                    DropdownMenuItem(value: p.id, child: Text(p.nombre)),
+                ],
+                onChanged: _elegirProducto,
               ),
-              items: [
-                for (final p in _productos)
-                  DropdownMenuItem(value: p.id, child: Text(p.nombre)),
-              ],
-              onChanged: _elegirProducto,
             ),
-          ),
-          Expanded(
-            child: CargaDatos<DemandaEstimada?>(
+            cuerpo: CargaDatos<DemandaEstimada?>(
               key: ValueKey(_version),
               cargar: () => _api.obtenerDemanda(_productoId),
               estaVacio: (demanda) =>
@@ -104,7 +108,7 @@ class _DemandaScreenState extends State<DemandaScreen> {
               ),
             ),
           ),
-        ],
+        ),
       ),
     );
   }

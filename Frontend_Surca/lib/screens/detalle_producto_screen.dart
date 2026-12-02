@@ -140,174 +140,202 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
           backgroundColor: SurcaColors.crema,
         ),
         body: SafeArea(
-          child: Column(
-            children: [
-              // Con scroll para que no se desborde al girar el teléfono.
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(24, 4, 24, 8),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      ImagenProducto(
-                        ruta: _producto.imagen,
-                        nombre: _producto.nombre,
-                        ancho: double.infinity,
-                        alto: 180,
-                      ),
-                      const SizedBox(height: 8),
-                      Row(
+          // LayoutBuilder mide el ancho libre. Desde 600 (teléfono acostado o
+          // tableta) la foto pasa a un lado y los datos usan todo el alto.
+          child: LayoutBuilder(
+            builder: (context, espacio) {
+              final ancho = espacio.maxWidth >= 600;
+              final foto = ImagenProducto(
+                ruta: _producto.imagen,
+                nombre: _producto.nombre,
+                ancho: double.infinity,
+                alto: ancho ? double.infinity : 180,
+              );
+              final datos = Column(
+                children: [
+                  // Con scroll para que no se desborde.
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(24, 4, 24, 8),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                _opcion.precioTexto,
-                                style: TextStyle(
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.w700,
-                                  color: SurcaColors.marron,
-                                ),
-                              ),
-                            ),
-                          ),
-                          IconButton(
-                            tooltip: _producto.esFavorito
-                                ? 'Quitar de favoritos'
-                                : 'Marcar como favorito',
-                            iconSize: 28,
-                            color: SurcaColors.marron,
-                            onPressed: _alternarFavorito,
-                            icon: Icon(
-                              _producto.esFavorito
-                                  ? Icons.favorite_rounded
-                                  : Icons.favorite_border_rounded,
-                            ),
-                          ),
-                          IconButton(
-                            tooltip: 'Compartir',
-                            iconSize: 28,
-                            color: SurcaColors.marron,
-                            onPressed: _compartir,
-                            icon: const Icon(Icons.share_rounded),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      Text(_producto.productor, style: tema.titleLarge),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Categoría: ${_producto.categoria.etiqueta}',
-                        style: TextStyle(
-                          fontSize: 16,
-                          color: SurcaColors.marron,
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      Text(
-                        _producto.descripcion,
-                        style: TextStyle(
-                          fontSize: 16,
-                          height: 1.4,
-                          color: SurcaColors.marron,
-                        ),
-                      ),
-                      if (_producto.opciones.length > 1) ...[
-                        const SizedBox(height: 18),
-                        Text(
-                          'Pedir por',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                            color: SurcaColors.verdeOscuro,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Row(
-                          children: [
-                            for (final (i, opcion)
-                                in _producto.opciones.indexed) ...[
-                              if (i > 0) const SizedBox(width: 12),
-                              Expanded(child: _tarjetaOpcion(opcion)),
-                            ],
-                          ],
-                        ),
-                      ],
-                      const SizedBox(height: 16),
-                      Text(
-                        agotado ? 'Agotado' : 'Disponibles: $disponibles',
-                        style: TextStyle(
-                          fontSize: 16,
-                          color: SurcaColors.marron,
-                        ),
-                      ),
-                      if (!agotado) ...[
-                        const SizedBox(height: 8),
-                        Row(
-                          children: [
-                            IconButton.filledTonal(
-                              tooltip: 'Quitar una unidad',
-                              iconSize: 28,
-                              onPressed: _cantidad > 1 && !_enviando
-                                  ? () => _cambiarCantidad(-1)
-                                  : null,
-                              icon: const Icon(Icons.remove_rounded),
-                            ),
-                            SizedBox(
-                              width: 64,
-                              child: Text(
-                                '$_cantidad',
-                                key: const Key('cantidad'),
-                                textAlign: TextAlign.center,
-                                style: tema.headlineMedium,
-                              ),
-                            ),
-                            IconButton.filledTonal(
-                              tooltip: 'Agregar una unidad',
-                              iconSize: 28,
-                              onPressed: _cantidad < disponibles && !_enviando
-                                  ? () => _cambiarCantidad(1)
-                                  : null,
-                              icon: const Icon(Icons.add_rounded),
-                            ),
-                            // Se achica si la letra grande no deja espacio.
-                            Expanded(
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                alignment: Alignment.centerRight,
-                                child: Text(
-                                  'Total ${dinero(_opcion.precioCentavos * _cantidad)}',
-                                  style: TextStyle(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.w700,
-                                    color: SurcaColors.verdeOscuro,
+                          if (!ancho) ...[foto, const SizedBox(height: 8)],
+
+                          Row(
+                            children: [
+                              Expanded(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    _opcion.precioTexto,
+                                    style: TextStyle(
+                                      fontSize: 24,
+                                      fontWeight: FontWeight.w700,
+                                      color: SurcaColors.marron,
+                                    ),
                                   ),
                                 ),
                               ),
+                              IconButton(
+                                tooltip: _producto.esFavorito
+                                    ? 'Quitar de favoritos'
+                                    : 'Marcar como favorito',
+                                iconSize: 28,
+                                color: SurcaColors.marron,
+                                onPressed: _alternarFavorito,
+                                icon: Icon(
+                                  _producto.esFavorito
+                                      ? Icons.favorite_rounded
+                                      : Icons.favorite_border_rounded,
+                                ),
+                              ),
+                              IconButton(
+                                tooltip: 'Compartir',
+                                iconSize: 28,
+                                color: SurcaColors.marron,
+                                onPressed: _compartir,
+                                icon: const Icon(Icons.share_rounded),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          Text(_producto.productor, style: tema.titleLarge),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Categoría: ${_producto.categoria.etiqueta}',
+                            style: TextStyle(
+                              fontSize: 16,
+                              color: SurcaColors.marron,
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          Text(
+                            _producto.descripcion,
+                            style: TextStyle(
+                              fontSize: 16,
+                              height: 1.4,
+                              color: SurcaColors.marron,
+                            ),
+                          ),
+                          if (_producto.opciones.length > 1) ...[
+                            const SizedBox(height: 18),
+                            Text(
+                              'Pedir por',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w700,
+                                color: SurcaColors.verdeOscuro,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Row(
+                              children: [
+                                for (final (i, opcion)
+                                    in _producto.opciones.indexed) ...[
+                                  if (i > 0) const SizedBox(width: 12),
+                                  Expanded(child: _tarjetaOpcion(opcion)),
+                                ],
+                              ],
                             ),
                           ],
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 0, 24, 60),
-                child: _enviando
-                    ? const SizedBox(
-                        height: 64,
-                        child: Center(child: CircularProgressIndicator()),
-                      )
-                    : agotado
-                    ? const SizedBox.shrink()
-                    : BotonGrande(
-                        texto: 'Hacer pedido',
-                        onPressed: _hacerPedido,
+                          const SizedBox(height: 16),
+                          Text(
+                            agotado ? 'Agotado' : 'Disponibles: $disponibles',
+                            style: TextStyle(
+                              fontSize: 16,
+                              color: SurcaColors.marron,
+                            ),
+                          ),
+                          if (!agotado) ...[
+                            const SizedBox(height: 8),
+                            Row(
+                              children: [
+                                IconButton.filledTonal(
+                                  tooltip: 'Quitar una unidad',
+                                  iconSize: 28,
+                                  onPressed: _cantidad > 1 && !_enviando
+                                      ? () => _cambiarCantidad(-1)
+                                      : null,
+                                  icon: const Icon(Icons.remove_rounded),
+                                ),
+                                SizedBox(
+                                  width: 64,
+                                  child: Text(
+                                    '$_cantidad',
+                                    key: const Key('cantidad'),
+                                    textAlign: TextAlign.center,
+                                    style: tema.headlineMedium,
+                                  ),
+                                ),
+                                IconButton.filledTonal(
+                                  tooltip: 'Agregar una unidad',
+                                  iconSize: 28,
+                                  onPressed:
+                                      _cantidad < disponibles && !_enviando
+                                      ? () => _cambiarCantidad(1)
+                                      : null,
+                                  icon: const Icon(Icons.add_rounded),
+                                ),
+                                // Se achica si la letra grande no deja espacio.
+                                Expanded(
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: Alignment.centerRight,
+                                    child: Text(
+                                      'Total ${dinero(_opcion.precioCentavos * _cantidad)}',
+                                      style: TextStyle(
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.w700,
+                                        color: SurcaColors.verdeOscuro,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ],
                       ),
-              ),
-            ],
+                    ),
+                  ),
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      24,
+                      0,
+                      24,
+                      espacio.maxHeight < 500 ? 12 : 60,
+                    ),
+                    child: _enviando
+                        ? const SizedBox(
+                            height: 64,
+                            child: Center(child: CircularProgressIndicator()),
+                          )
+                        : agotado
+                        ? const SizedBox.shrink()
+                        : BotonGrande(
+                            texto: 'Hacer pedido',
+                            onPressed: _hacerPedido,
+                          ),
+                  ),
+                ],
+              );
+              if (!ancho) return datos;
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    flex: 2,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 4, 0, 16),
+                      child: foto,
+                    ),
+                  ),
+                  Expanded(flex: 3, child: datos),
+                ],
+              );
+            },
           ),
         ),
       ),

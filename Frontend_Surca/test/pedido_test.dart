@@ -13,6 +13,9 @@ final papa = productosEjemplo.first;
 Future<void> abrirPapa(WidgetTester tester) async {
   await abrirIngreso(tester);
   await registrar(tester);
+  // La tarjeta puede quedar debajo de la fila de productores.
+  await tester.ensureVisible(find.text('Papa chola'));
+  await tester.pumpAndSettle();
   await tester.tap(find.text('Papa chola'));
   await tester.pumpAndSettle();
 }

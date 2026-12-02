@@ -8,6 +8,7 @@ import '../models/filtro_catalogo.dart';
 import '../models/producto.dart';
 import '../tema/tema_app.dart';
 import '../widgets/barra_liquida.dart';
+import '../widgets/ancho_maximo.dart';
 import '../widgets/catalogo/riel_catalogo.dart';
 import '../widgets/catalogo/vista_catalogo.dart';
 import '../widgets/pestana_categorias.dart';
@@ -17,6 +18,7 @@ import 'configuracion_screen.dart';
 import 'detalle_producto_screen.dart';
 import 'editar_perfil_screen.dart';
 import 'pedidos_screen.dart';
+import 'perfil_productor_screen.dart';
 
 /// Inicio del comprador: catálogo, categorías, pedidos y perfil, con la barra
 /// de abajo. Al tocar un producto abre su detalle y, cuando se cierra, recibe
@@ -191,6 +193,23 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
     }
   }
 
+  /// Abre el perfil de un productor: su origen y lo que vende.
+  void _abrirProductor(String nombre) {
+    ScaffoldMessenger.of(context).removeCurrentSnackBar();
+    FocusManager.instance.primaryFocus?.unfocus();
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => PerfilProductorScreen(
+          nombre: nombre,
+          api: _api,
+          favoritos: _favoritos,
+          alAbrir: _abrirDetalle,
+          alAgregar: _agregar,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     // Se mide el ancho de la ventana con MediaQuery.sizeOf, no el tipo de
@@ -236,6 +255,7 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
                           alVerCarrito: _verCarrito,
                           alAbrir: _abrirDetalle,
                           alAgregar: _agregar,
+                          alAbrirProductor: _abrirProductor,
                         ),
                       ),
                       if (_pestana == 1)
@@ -248,12 +268,14 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
                       if (_pestana == _pestanaPedidos)
                         PedidosScreen(api: widget.api, enPestana: true),
                       if (_pestana == 3)
-                        PestanaPerfil(
-                          alVolver: () => _irA(_pestanaCatalogo),
-                          alVerPedidos: () => _irA(_pestanaPedidos),
-                          alVerFavoritos: _verFavoritos,
-                          alConfigurar: _configurar,
-                          alEditar: _editarPerfil,
+                        AnchoMaximo(
+                          child: PestanaPerfil(
+                            alVolver: () => _irA(_pestanaCatalogo),
+                            alVerPedidos: () => _irA(_pestanaPedidos),
+                            alVerFavoritos: _verFavoritos,
+                            alConfigurar: _configurar,
+                            alEditar: _editarPerfil,
+                          ),
                         ),
                     ],
                   ),

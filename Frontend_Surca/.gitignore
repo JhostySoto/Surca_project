@@ -50,3 +50,6 @@ app.*.map.json
 # Archivos de asistente de IA (locales)
 CLAUDE.md
 .claude/
+
+# Configuración de Firebase de cada integrante
+/android/app/google-services.json

@@ -13,6 +13,7 @@ void main() {
   testWidgets('registrar un productor lleva a su catálogo', (tester) async {
     await abrirIngreso(tester);
     await registrar(tester, rol: Rol.productor);
+    await llenarDatosProductor(tester);
     expect(find.text('Mi catálogo'), findsOneWidget);
   });
 

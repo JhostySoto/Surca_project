@@ -7,30 +7,42 @@ import 'imagen_producto.dart';
 /// Cuadro de un producto en el catálogo. Avisa con [onTap] cuando lo tocan y,
 /// si recibe [alAgregar], muestra el botón para sumarlo al carrito.
 ///
-/// La foto ocupa el alto que sobra después de los textos.
+/// La foto ocupa el alto que sobra después de los textos y lleva la categoría
+/// en una pastilla arriba a la derecha.
 class TarjetaProducto extends StatelessWidget {
   const TarjetaProducto({
     super.key,
     required this.producto,
     required this.onTap,
     this.alAgregar,
+    this.horizontal = false,
   });
 
   final Producto producto;
   final VoidCallback onTap;
   final VoidCallback? alAgregar;
 
+  /// Foto a un lado y textos al otro. Se usa con el teléfono acostado, donde
+  /// una tarjeta angosta cortaría los nombres.
+  final bool horizontal;
+
   @override
   Widget build(BuildContext context) {
-    final borde = BorderRadius.circular(20);
+    if (horizontal) {
+      return _TarjetaHorizontal(
+        producto: producto,
+        onTap: onTap,
+        alAgregar: alAgregar,
+      );
+    }
+    final colores = Theme.of(context).colorScheme;
+    final texto = Theme.of(context).textTheme;
+    final borde = BorderRadius.circular(22);
     return Material(
-      color: Theme.of(context).colorScheme.surfaceContainerLow,
+      color: colores.surfaceContainerLow,
       shape: RoundedRectangleBorder(
         borderRadius: borde,
-        side: BorderSide(
-          color: Theme.of(context).colorScheme.outlineVariant,
-          width: 1.5,
-        ),
+        side: BorderSide(color: colores.outlineVariant, width: 1.5),
       ),
       child: InkWell(
         borderRadius: borde,
@@ -50,81 +62,90 @@ class TarjetaProducto extends StatelessWidget {
                       ancho: double.infinity,
                       alto: double.infinity,
                     ),
+                    Positioned(
+                      top: 8,
+                      right: 8,
+                      child: _PastillaCategoria(producto.categoria.etiqueta),
+                    ),
                     // El corazón aparece cuando se marcó como favorito.
                     if (producto.esFavorito)
                       Positioned(
-                        top: 6,
-                        right: 6,
+                        top: 8,
+                        left: 8,
                         child: CircleAvatar(
                           radius: 13,
-                          backgroundColor: Theme.of(context)
-                              .colorScheme
-                              .surface,
+                          backgroundColor: colores.surface,
                           child: Icon(
                             Icons.favorite_rounded,
                             size: 17,
-                            color: Theme.of(context).colorScheme.secondary,
+                            color: colores.secondary,
                           ),
                         ),
                       ),
                   ],
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               Text(
                 producto.nombre,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                  color: Theme.of(context).colorScheme.primary,
+                style: texto.titleMedium!.copyWith(
+                  fontSize: 19,
+                  height: 1.15,
+                  fontWeight: FontWeight.w700,
+                  color: colores.primary,
                 ),
               ),
-              const SizedBox(height: 2),
-              _Etiqueta(producto.categoria.etiqueta),
-              const SizedBox(height: 4),
+              Text(
+                producto.productor,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: texto.bodyMedium!.copyWith(
+                  fontSize: 14,
+                  height: 1.3,
+                  color: colores.onSurface.withValues(alpha: 0.65),
+                ),
+              ),
+              const SizedBox(height: 6),
               Row(
                 children: [
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          dinero(producto.precioCentavos),
-                          style: Theme.of(context).textTheme.titleMedium!
-                              .copyWith(
-                                fontSize: 19,
-                                height: 1.2,
-                                fontWeight: FontWeight.w700,
-                                color: Theme.of(context).colorScheme.secondary,
-                              ),
-                        ),
-                        Text(
-                          'por ${producto.unidad}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.bodySmall!
-                              .copyWith(
-                                fontSize: 12,
-                                height: 1.2,
-                                color: Theme.of(context).colorScheme.secondary,
-                              ),
-                        ),
-                      ],
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
+                        children: [
+                          Text(
+                            dinero(producto.precioCentavos),
+                            style: texto.titleMedium!.copyWith(
+                              fontSize: 21,
+                              fontWeight: FontWeight.w800,
+                              color: colores.secondary,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            '/ ${producto.unidad}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: texto.bodyMedium!.copyWith(
+                              fontSize: 14,
+                              color: colores.onSurface.withValues(alpha: 0.65),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                   if (alAgregar != null)
                     IconButton.filled(
                       tooltip: 'Agregar ${producto.nombre} al carrito',
                       onPressed: alAgregar,
-                      visualDensity: VisualDensity.compact,
-                      style: IconButton.styleFrom(
-                        backgroundColor: Theme.of(context).colorScheme.primary,
-                        foregroundColor: Theme.of(context)
-                            .colorScheme
-                            .onPrimary,
-                      ),
+                      iconSize: 26,
                       icon: const Icon(Icons.add_rounded),
                     ),
                 ],
@@ -137,28 +158,170 @@ class TarjetaProducto extends StatelessWidget {
   }
 }
 
-/// Categoría del producto en una pastilla verde suave.
-class _Etiqueta extends StatelessWidget {
-  const _Etiqueta(this.texto);
+/// Categoría del producto, sobre la foto.
+class _PastillaCategoria extends StatelessWidget {
+  const _PastillaCategoria(this.texto);
 
   final String texto;
 
   @override
   Widget build(BuildContext context) {
+    final colores = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.primaryContainer
-            .withValues(alpha: 0.6),
-        borderRadius: BorderRadius.circular(12),
+        color: colores.surface.withValues(alpha: 0.9),
+        borderRadius: BorderRadius.circular(14),
       ),
       child: Text(
         texto,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: Theme.of(context).textTheme.bodySmall!.copyWith(
-          fontSize: 12,
-          color: Theme.of(context).colorScheme.primary,
+          fontSize: 13,
+          fontWeight: FontWeight.w500,
+          color: colores.primary,
+        ),
+      ),
+    );
+  }
+}
+
+/// La misma tarjeta en horizontal: la foto a la izquierda y los datos a la
+/// derecha, con el nombre en hasta dos líneas.
+class _TarjetaHorizontal extends StatelessWidget {
+  const _TarjetaHorizontal({
+    required this.producto,
+    required this.onTap,
+    this.alAgregar,
+  });
+
+  final Producto producto;
+  final VoidCallback onTap;
+  final VoidCallback? alAgregar;
+
+  @override
+  Widget build(BuildContext context) {
+    final colores = Theme.of(context).colorScheme;
+    final texto = Theme.of(context).textTheme;
+    final borde = BorderRadius.circular(22);
+    return Material(
+      color: colores.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
+        borderRadius: borde,
+        side: BorderSide(color: colores.outlineVariant, width: 1.5),
+      ),
+      child: InkWell(
+        borderRadius: borde,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 96,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    ImagenProducto(
+                      ruta: producto.imagen,
+                      nombre: producto.nombre,
+                      ancho: double.infinity,
+                      alto: double.infinity,
+                    ),
+                    if (producto.esFavorito)
+                      Positioned(
+                        top: 4,
+                        left: 4,
+                        child: CircleAvatar(
+                          radius: 12,
+                          backgroundColor: colores.surface,
+                          child: Icon(
+                            Icons.favorite_rounded,
+                            size: 15,
+                            color: colores.secondary,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      producto.nombre,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: texto.titleMedium!.copyWith(
+                        fontSize: 18,
+                        height: 1.15,
+                        fontWeight: FontWeight.w700,
+                        color: colores.primary,
+                      ),
+                    ),
+                    Text(
+                      '${producto.productor} · ${producto.categoria.etiqueta}',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: texto.bodySmall!.copyWith(
+                        fontSize: 13,
+                        height: 1.2,
+                        color: colores.onSurface.withValues(alpha: 0.65),
+                      ),
+                    ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.baseline,
+                              textBaseline: TextBaseline.alphabetic,
+                              children: [
+                                Text(
+                                  dinero(producto.precioCentavos),
+                                  style: texto.titleMedium!.copyWith(
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.w800,
+                                    color: colores.secondary,
+                                  ),
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  '/ ${producto.unidad}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: texto.bodySmall!.copyWith(
+                                    fontSize: 13,
+                                    color: colores.onSurface.withValues(
+                                      alpha: 0.65,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        if (alAgregar != null)
+                          IconButton.filled(
+                            tooltip: 'Agregar ${producto.nombre} al carrito',
+                            onPressed: alAgregar,
+                            visualDensity: VisualDensity.compact,
+                            icon: const Icon(Icons.add_rounded),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

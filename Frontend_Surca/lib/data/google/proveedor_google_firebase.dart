@@ -1,0 +1,76 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+
+import '../api_simulada.dart';
+import '../nube/nube.dart';
+import '../nube/nube_firestore.dart';
+import 'proveedor_google.dart';
+
+/// Prepara Firebase y deja listo el inicio con Google, solo en Android.
+///
+/// Necesita `android/app/google-services.json`. Sin ese archivo no se activa:
+/// en modo de desarrollo se usa una cuenta de Google SIMULADA para probar el
+/// flujo, y en la versión que se publica no aparece el botón.
+Future<void> prepararGoogle() async {
+  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+    try {
+      await Firebase.initializeApp();
+      await GoogleSignIn.instance.initialize();
+      // Los correos de activación llegan en español.
+      await FirebaseAuth.instance.setLanguageCode('es');
+      ProveedorGoogle.instancia = _GoogleConFirebase();
+      // Con Firebase listo, lo que se registre queda guardado en línea.
+      Nube.instancia = NubeFirestore();
+      return;
+    } catch (e) {
+      debugPrint('Firebase no está configurado: $e');
+    }
+  }
+  if (kDebugMode) ProveedorGoogle.instancia = const GoogleSimulado();
+}
+
+class _GoogleConFirebase implements ProveedorGoogle {
+  @override
+  bool get disponible => true;
+
+  @override
+  Future<CuentaGoogle?> entrar() async {
+    try {
+      final cuenta = await GoogleSignIn.instance.authenticate();
+      final credencial = GoogleAuthProvider.credential(
+        idToken: cuenta.authentication.idToken,
+      );
+      final resultado = await FirebaseAuth.instance.signInWithCredential(
+        credencial,
+      );
+      final usuario = resultado.user;
+      return CuentaGoogle(
+        nombre: usuario?.displayName ?? cuenta.displayName ?? '',
+        correo: usuario?.email ?? cuenta.email,
+        uid: usuario?.uid,
+      );
+    } on GoogleSignInException catch (e) {
+      // Cerrar la ventana no es un error.
+      if (e.code == GoogleSignInExceptionCode.canceled) return null;
+      throw const ApiException(
+        'No pudimos entrar con Google. Intenta otra vez.',
+      );
+    } on FirebaseAuthException {
+      throw const ApiException(
+        'No pudimos entrar con Google. Intenta otra vez.',
+      );
+    }
+  }
+
+  @override
+  Future<void> salir() async {
+    try {
+      await GoogleSignIn.instance.signOut();
+      await FirebaseAuth.instance.signOut();
+    } catch (_) {
+      // Si falla, la sesión de la app ya se cerró.
+    }
+  }
+}

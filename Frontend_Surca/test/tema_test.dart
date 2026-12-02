@@ -10,12 +10,13 @@ import 'ayudas.dart';
 void main() {
   setUp(ServicioCuentas.instancia.limpiar);
   tearDown(() {
-    ControlTema.instancia.value = ThemeMode.system;
+    ControlTema.instancia.value = ThemeMode.light;
     SurcaColors.oscuro = false;
   });
 
-  testWidgets('con el teléfono en oscuro, la bienvenida y el ingreso siguen '
-      'claros y la cuenta se ve oscura', (tester) async {
+  testWidgets('con el teléfono en oscuro, la app abre y entra en claro', (
+    tester,
+  ) async {
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
     addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
     Brightness brillo(Finder donde) =>
@@ -30,7 +31,7 @@ void main() {
     expect(brillo(find.text('Entrar')), Brightness.light);
 
     await registrar(tester);
-    expect(brillo(find.text('Catálogo').first), Brightness.dark);
+    expect(brillo(find.text('Fresco de Loja')), Brightness.light);
   });
 
   testWidgets('el interruptor del perfil cambia toda la app sin sacar de la '
