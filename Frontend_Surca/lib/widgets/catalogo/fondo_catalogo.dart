@@ -1,79 +1,115 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
-/// Montañas, sembríos y hojas muy suaves detrás de la cabecera. Es solo un
-/// adorno: no recibe toques y se dibuja una vez.
+import '../../tema/tema_app.dart';
+
+/// Lomas, surcos y matas de pasto detrás del saludo. Es solo un adorno: no
+/// recibe toques y se dibuja una vez.
 class FondoCatalogo extends StatelessWidget {
   const FondoCatalogo({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme.primary;
+    final colores = Theme.of(context).colorScheme;
     return IgnorePointer(
       child: RepaintBoundary(
-        child: CustomPaint(painter: _PintorFondo(color), size: Size.infinite),
+        child: CustomPaint(
+          painter: _PintorFondo(
+            tierra: colores.secondary,
+            campo: ColoresMarca.verdeSuave,
+          ),
+          size: Size.infinite,
+        ),
       ),
     );
   }
 }
 
 class _PintorFondo extends CustomPainter {
-  const _PintorFondo(this.color);
+  const _PintorFondo({required this.tierra, required this.campo});
 
-  final Color color;
+  final Color tierra;
+  final Color campo;
 
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
-    Paint suave(double opacidad) =>
+    final h = size.height;
+    Paint relleno(Color color, double opacidad) =>
         Paint()..color = color.withValues(alpha: opacidad);
+    Paint trazo(Color color, double opacidad, double grosor) => Paint()
+      ..color = color.withValues(alpha: opacidad)
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = grosor;
 
-    // Cerros al fondo, a la derecha de la cabecera.
-    final cerros = Path()
-      ..moveTo(w * 0.38, 190)
-      ..lineTo(w * 0.55, 108)
-      ..lineTo(w * 0.66, 148)
-      ..lineTo(w * 0.8, 92)
-      ..lineTo(w, 176)
-      ..lineTo(w, 220)
-      ..lineTo(w * 0.38, 220)
+    // Loma verde del fondo, más alta a la derecha.
+    final lejana = Path()
+      ..moveTo(0, h * .66)
+      ..cubicTo(w * .25, h * .52, w * .42, h * .74, w * .62, h * .56)
+      ..cubicTo(w * .78, h * .42, w * .90, h * .50, w, h * .46)
+      ..lineTo(w, h)
+      ..lineTo(0, h)
       ..close();
-    canvas.drawPath(cerros, suave(0.07));
+    canvas.drawPath(lejana, relleno(campo, .28));
 
-    // Sembríos en franjas curvas.
-    for (var i = 0; i < 3; i++) {
-      final y = 200.0 + i * 26;
-      final franja = Path()
-        ..moveTo(0, y)
-        ..quadraticBezierTo(w * 0.35, y - 26, w * 0.7, y + 4)
-        ..quadraticBezierTo(w * 0.9, y + 18, w, y - 6)
-        ..lineTo(w, y + 22)
-        ..quadraticBezierTo(w * 0.9, y + 40, w * 0.7, y + 26)
-        ..quadraticBezierTo(w * 0.35, y, 0, y + 22)
-        ..close();
-      canvas.drawPath(franja, suave(0.05));
+    // Loma color tierra, delante y a la izquierda.
+    final cercana = Path()
+      ..moveTo(0, h * .58)
+      ..cubicTo(w * .20, h * .48, w * .40, h * .62, w * .56, h * .74)
+      ..cubicTo(w * .68, h * .83, w * .80, h * .86, w, h * .84)
+      ..lineTo(w, h)
+      ..lineTo(0, h)
+      ..close();
+    canvas.drawPath(cercana, relleno(tierra, .14));
+
+    // Campo verde al frente.
+    final frente = Path()
+      ..moveTo(0, h * .84)
+      ..cubicTo(w * .30, h * .72, w * .55, h * .96, w, h * .66)
+      ..lineTo(w, h)
+      ..lineTo(0, h)
+      ..close();
+    canvas.drawPath(frente, relleno(campo, .22));
+
+    // Surcos que se abren desde un punto, solo dentro del campo de la derecha.
+    canvas
+      ..save()
+      ..clipPath(frente);
+    final origen = Offset(w * .60, h * .76);
+    for (var i = 0; i < 9; i++) {
+      final fin = Offset(w * 1.05, h * (.62 + i * .075));
+      final surco = Path()
+        ..moveTo(origen.dx, origen.dy)
+        ..quadraticBezierTo(w * .80, h * (.68 + i * .035), fin.dx, fin.dy);
+      canvas.drawPath(surco, trazo(tierra, .22, 1.4));
+    }
+    canvas.restore();
+
+    // Matas de pasto en las orillas.
+    void mata(Offset pie, double alto) {
+      for (var i = -3; i <= 3; i++) {
+        final largo = alto * (1 - i.abs() * .16);
+        final angulo = i * .30;
+        final punta = pie + Offset(math.sin(angulo), -math.cos(angulo)) * largo;
+        final hoja = Path()
+          ..moveTo(pie.dx + i * 1.5, pie.dy)
+          ..quadraticBezierTo(
+            pie.dx + i * 2.0,
+            pie.dy - largo * .65,
+            punta.dx,
+            punta.dy,
+          );
+        canvas.drawPath(hoja, trazo(tierra, .30, 1.6));
+      }
     }
 
-    // Dos hojas.
-    void hoja(double x, double y, double giro, double largo) {
-      canvas
-        ..save()
-        ..translate(x, y)
-        ..rotate(giro)
-        ..drawOval(
-          Rect.fromCenter(
-            center: Offset.zero,
-            width: largo * 0.55,
-            height: largo,
-          ),
-          suave(0.09),
-        )
-        ..restore();
-    }
-
-    hoja(w * 0.68, 70, -0.5, 74);
-    hoja(w * 0.9, 96, 0.6, 62);
+    mata(Offset(8, h * .46), 20);
+    mata(Offset(w - 26, h * .97), 30);
   }
 
   @override
-  bool shouldRepaint(_PintorFondo anterior) => anterior.color != color;
+  bool shouldRepaint(_PintorFondo anterior) =>
+      anterior.tierra != tierra || anterior.campo != campo;
 }

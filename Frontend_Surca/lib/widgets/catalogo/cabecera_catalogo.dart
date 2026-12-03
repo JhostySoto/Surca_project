@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../data/carrito.dart';
 import '../../data/servicio_cuentas.dart';
 import '../../models/filtro_catalogo.dart';
+import '../../tema/tema_app.dart';
 
 /// Saludo con el nombre de la persona y los accesos a favoritos y al carrito.
 class CabeceraCatalogo extends StatelessWidget {
@@ -28,12 +29,11 @@ class CabeceraCatalogo extends StatelessWidget {
         .trim()
         .split(' ')
         .first;
-    // Cada línea se achica por separado si no cabe junto a los botones.
     final saludo = nombre == null || nombre.isEmpty
-        ? ['Bienvenido']
-        : ['Bienvenido,', nombre];
+        ? 'Bienvenido'
+        : 'Bienvenido, $nombre';
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 16, 20, 14),
+      padding: const EdgeInsets.fromLTRB(24, 14, 20, 22),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -41,28 +41,35 @@ class CabeceraCatalogo extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                for (final linea in saludo)
-                  FittedBox(
+                // Con un nombre largo o letra grande se achica para quedar en
+                // una línea junto a los botones.
+                SizedBox(
+                  height: 46,
+                  child: FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
-                    child: Text(
-                      linea,
-                      maxLines: 1,
-                      style: texto.headlineMedium!.copyWith(
-                        fontFamily: 'NotoSerif',
-                        fontSize: 30,
-                        height: 1.12,
-                        fontWeight: FontWeight.w700,
-                        color: colores.primary,
-                      ),
+                    child: Row(
+                      children: [
+                        Text(
+                          saludo,
+                          maxLines: 1,
+                          style: texto.headlineMedium!.copyWith(
+                            fontFamily: 'NotoSerif',
+                            fontSize: 26,
+                            fontWeight: FontWeight.w700,
+                            color: colores.primary,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                const SizedBox(height: 8),
+                ),
+                const SizedBox(height: 4),
                 Row(
                   children: [
                     Icon(
                       Icons.location_on_rounded,
-                      size: 22,
+                      size: 20,
                       color: colores.secondary,
                     ),
                     const SizedBox(width: 6),
@@ -72,7 +79,7 @@ class CabeceraCatalogo extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: texto.bodyLarge!.copyWith(
-                          fontSize: 18,
+                          fontSize: 17,
                           color: colores.secondary,
                         ),
                       ),
@@ -84,7 +91,7 @@ class CabeceraCatalogo extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           BotonFavoritos(filtro: filtro, alVerFavoritos: alVerFavoritos),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
           BotonCarrito(carrito: carrito, alPulsar: alVerCarrito),
         ],
       ),
@@ -92,13 +99,17 @@ class CabeceraCatalogo extends StatelessWidget {
   }
 }
 
-/// Botón cuadrado de bordes redondeados de la cabecera.
-ButtonStyle _estiloCuadrado(ColorScheme colores) => IconButton.styleFrom(
-  backgroundColor: colores.surfaceContainerLow,
+/// Botón redondo y elevado de la cabecera.
+ButtonStyle _estiloRedondo(ColorScheme colores) => IconButton.styleFrom(
+  backgroundColor: colores.brightness == Brightness.light
+      ? ColoresMarca.blanco
+      : colores.surfaceContainerLow,
   foregroundColor: colores.secondary,
-  fixedSize: const Size(50, 50),
-  side: BorderSide(color: colores.outlineVariant, width: 1.5),
-  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+  fixedSize: const Size(48, 48),
+  side: BorderSide(color: colores.outlineVariant),
+  shape: const CircleBorder(),
+  elevation: 3,
+  shadowColor: ColoresMarca.sombraSuave,
 );
 
 /// Corazón de la cabecera: alterna entre favoritos y todos los productos.
@@ -120,7 +131,7 @@ class BotonFavoritos extends StatelessWidget {
       builder: (context, _) => IconButton(
         tooltip: filtro.soloFavoritos ? 'Ver todos' : 'Mis favoritos',
         iconSize: 26,
-        style: _estiloCuadrado(colores),
+        style: _estiloRedondo(colores),
         onPressed: filtro.soloFavoritos
             ? filtro.quitarFavoritos
             : alVerFavoritos,
@@ -153,14 +164,14 @@ class BotonCarrito extends StatelessWidget {
       builder: (context, _) => IconButton(
         tooltip: 'Mi carrito',
         iconSize: 26,
-        style: _estiloCuadrado(colores),
+        style: _estiloRedondo(colores),
         onPressed: alPulsar,
         icon: Badge(
           isLabelVisible: !carrito.vacio,
           label: Text('${carrito.unidades}'),
           backgroundColor: colores.primary,
           textColor: colores.onPrimary,
-          child: const Icon(Icons.shopping_cart_outlined),
+          child: const Icon(Icons.shopping_bag_outlined),
         ),
       ),
     );

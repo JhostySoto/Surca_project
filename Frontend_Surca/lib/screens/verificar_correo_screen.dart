@@ -8,8 +8,9 @@ import '../widgets/ancho_maximo.dart';
 import '../widgets/boton_salir.dart';
 import '../widgets/formulario_cuenta.dart';
 
-/// Pide abrir el enlace que llegó al correo para activar la cuenta. Al volver
-/// del correo se comprueba sola; también se puede tocar el botón.
+/// Pide abrir el enlace que llegó al correo para activar la cuenta. La pantalla
+/// pregunta sola cada pocos segundos y al volver del correo, así que entra sin
+/// tocar nada; el botón queda por si se quiere comprobar al momento.
 class VerificarCorreoScreen extends StatefulWidget {
   const VerificarCorreoScreen({super.key});
 
@@ -23,7 +24,13 @@ class _VerificarCorreoScreenState extends State<VerificarCorreoScreen>
     with WidgetsBindingObserver {
   static const _espera = 30;
 
+  /// Cada cuánto se pregunta si ya se activó la cuenta.
+  static const _cada = Duration(seconds: 3);
+
   Timer? _reloj;
+  Timer? _vigia;
+  bool _consultando = false;
+  bool _entro = false;
   int _faltan = _espera;
   bool _comprobando = false;
   bool _reenviando = false;
@@ -33,10 +40,18 @@ class _VerificarCorreoScreenState extends State<VerificarCorreoScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _empezarEspera();
+    _vigilar();
+  }
+
+  /// Pregunta sola, también si el enlace se abrió en otro equipo.
+  void _vigilar() {
+    _vigia?.cancel();
+    _vigia = Timer.periodic(_cada, (_) => _comprobar(avisar: false));
   }
 
   @override
   void dispose() {
+    _vigia?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     _reloj?.cancel();
     super.dispose();
@@ -45,7 +60,13 @@ class _VerificarCorreoScreenState extends State<VerificarCorreoScreen>
   // Al volver del correo se comprueba sin que la persona toque nada.
   @override
   void didChangeAppLifecycleState(AppLifecycleState estado) {
-    if (estado == AppLifecycleState.resumed) _comprobar(avisar: false);
+    if (estado == AppLifecycleState.resumed) {
+      _vigilar();
+      _comprobar(avisar: false);
+    } else {
+      // Con la app en segundo plano no se gastan datos preguntando.
+      _vigia?.cancel();
+    }
   }
 
   /// Evita pedir correos sin parar: Firebase también los limita.
@@ -59,28 +80,35 @@ class _VerificarCorreoScreenState extends State<VerificarCorreoScreen>
     });
   }
 
+  /// Con [avisar] viene del botón: muestra la espera y el motivo si falla. Sin
+  /// él es la consulta silenciosa de la propia pantalla.
   Future<void> _comprobar({bool avisar = true}) async {
-    if (_comprobando) return;
-    setState(() => _comprobando = true);
+    if (_entro || _comprobando || (_consultando && !avisar)) return;
+    _consultando = true;
+    if (avisar) setState(() => _comprobando = true);
     try {
       final listo = await ServicioCuentas.instancia.comprobarVerificacion();
-      if (!mounted) return;
+      if (!mounted || _entro) return;
       if (listo) {
+        _entro = true;
+        _vigia?.cancel();
         final usuario = ServicioCuentas.instancia.usuarioActual;
         if (usuario != null) entrarSegunRol(context, usuario.rol);
         return;
       }
-      setState(() => _comprobando = false);
       if (avisar) {
+        setState(() => _comprobando = false);
         mostrarError(
           context,
           'Todavía no está activada. Abre el enlace del correo y vuelve aquí.',
         );
       }
     } on ApiException catch (e) {
-      if (!mounted) return;
+      if (!mounted || !avisar) return;
       setState(() => _comprobando = false);
-      if (avisar) mostrarError(context, e.mensaje);
+      mostrarError(context, e.mensaje);
+    } finally {
+      _consultando = false;
     }
   }
 
@@ -150,8 +178,8 @@ class _VerificarCorreoScreenState extends State<VerificarCorreoScreen>
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'Ábrelo para activar tu cuenta y vuelve a Surca. Si no lo '
-                    'ves, mira también en la carpeta de spam.',
+                    'Ábrelo para activar tu cuenta: Surca entra sola en unos '
+                    'segundos. Si no lo ves, mira en la carpeta de spam.',
                     textAlign: TextAlign.center,
                     style: tema.bodyLarge!.copyWith(
                       color: colores.secondary,

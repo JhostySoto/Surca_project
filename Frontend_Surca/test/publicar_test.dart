@@ -50,7 +50,7 @@ void main() {
     await abrirIngreso(tester);
     await registrar(tester, rol: Rol.productor);
     await llenarDatosProductor(tester);
-    expect(find.text('Bienvenido,'), findsOneWidget);
+    expect(find.textContaining('Bienvenido,'), findsOneWidget);
     expect(find.textContaining('Finca Prueba'), findsOneWidget);
     expect(find.textContaining('Aún no publicas productos'), findsOneWidget);
 

@@ -24,7 +24,7 @@ void main() {
 
   testWidgets('el catálogo saluda con el nombre de la persona', (tester) async {
     await entrar(tester);
-    expect(find.text('Bienvenido,'), findsOneWidget);
+    expect(find.textContaining('Bienvenido,'), findsOneWidget);
     expect(find.text('Fresco de Loja'), findsOneWidget);
   });
 
@@ -33,7 +33,7 @@ void main() {
     await tocar(tester, find.byTooltip('Mi carrito'));
     expect(find.text('Carrito vacío'), findsOneWidget);
     await tocar(tester, find.byKey(const Key('ir_al_catalogo')));
-    expect(find.text('Bienvenido,'), findsOneWidget);
+    expect(find.textContaining('Bienvenido,'), findsOneWidget);
   });
 
   testWidgets('tocar un productor abre su perfil con origen y productos', (

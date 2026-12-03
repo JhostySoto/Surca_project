@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es-EC">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Surca · Activar cuenta</title>
+<style>
+  :root { --verde:#1f4d2e; --suave:#8db580; --marron:#7a5230; --crema:#f6f0e4; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; align-items: center;
+    justify-content: center; padding: 24px 16px; background: var(--crema);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--marron); overflow-x: hidden;
+  }
+  .campo { position: fixed; left: 0; right: 0; bottom: 0; width: 100%; height: 32vh; z-index: 0; }
+  main {
+    position: relative; z-index: 1; width: 100%; max-width: 420px; text-align: center;
+    background: #fff; border-radius: 28px; padding: 32px 24px;
+    box-shadow: 0 12px 32px rgba(31,77,46,.16);
+  }
+  img { width: 132px; height: auto; }
+  .marca { margin: 6px 0 20px; font: 700 20px Georgia, "Noto Serif", serif; color: var(--verde); }
+  h1 { margin: 0 0 10px; font: 700 26px/1.2 Georgia, "Noto Serif", serif; color: var(--verde); }
+  p { margin: 0; font-size: 17px; line-height: 1.45; }
+  .estado { width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: #dfead7; color: var(--verde); font-size: 34px; font-weight: 700; }
+  .cargando .estado { background: none; border: 6px solid #dfead7; border-top-color: var(--verde);
+    animation: girar .9s linear infinite; }
+  .error .estado { background: #f3e3d5; color: var(--marron); }
+  @keyframes girar { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .cargando .estado { animation: none; } }
+  small { display: block; margin-top: 22px; font-size: 13px; opacity: .8; }
+</style>
+</head>
+<body>
+<svg class="campo" viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0 80 C90 30 160 110 250 70 S360 30 400 50 V200 H0Z" fill="#8db580" opacity=".45"/>
+  <path d="M0 120 C100 90 190 170 400 90 V200 H0Z" fill="#1f4d2e"/>
+  <g stroke="#8db580" stroke-width="1.5" fill="none" opacity=".55">
+    <path d="M200 135 Q150 160 40 200"/><path d="M215 132 Q200 165 150 200"/>
+    <path d="M230 130 Q250 165 260 200"/><path d="M245 127 Q300 155 360 200"/>
+  </g>
+</svg>
+<main id="tarjeta" class="cargando" aria-live="polite">
+  <img src="logo_surca.png" alt="Logo de Surca">
+  <p class="marca">Surca</p>
+  <div class="estado" id="icono" aria-hidden="true"></div>
+  <h1 id="titulo">Activando tu cuenta…</h1>
+  <p id="texto">Espera un momento.</p>
+  <small>Proyecto integrador de la UIDE Loja.</small>
+</main>
+<script>
+(function () {
+  var datos = new URLSearchParams(location.search);
+  var modo = datos.get('mode');
+  var codigo = datos.get('oobCode');
+  var llave = datos.get('apiKey');
+
+  function mostrar(clase, icono, titulo, texto) {
+    document.getElementById('tarjeta').className = clase;
+    document.getElementById('icono').textContent = icono;
+    document.getElementById('titulo').textContent = titulo;
+    document.getElementById('texto').textContent = texto;
+  }
+  function fallo(texto) { mostrar('error', '!', 'No se pudo activar', texto); }
+
+  // Los demás enlaces (por ejemplo, cambiar la contraseña) los sigue
+  // atendiendo la página de Firebase.
+  if (modo && modo !== 'verifyEmail') {
+    location.replace('https://surca-e132c.firebaseapp.com/__/auth/action' + location.search);
+    return;
+  }
+  if (!codigo || !llave) {
+    fallo('Abre esta página desde el enlace que llegó a tu correo.');
+    return;
+  }
+  fetch('https://identitytoolkit.googleapis.com/v1/accounts:update?key=' + encodeURIComponent(llave), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ oobCode: codigo })
+  }).then(function (r) {
+    if (!r.ok) {
+      fallo('El enlace ya se usó o venció. Vuelve a Surca: si la cuenta sigue sin activar, pide otro correo.');
+      return;
+    }
+    // Se quita el código de la barra de direcciones.
+    history.replaceState(null, '', location.pathname);
+    mostrar('listo', '✓', '¡Cuenta activada!', 'Vuelve a Surca en tu teléfono. La app entra sola.');
+  }).catch(function () {
+    fallo('Revisa tu conexión a internet y vuelve a abrir el enlace.');
+  });
+})();
+</script>
+</body>
+</html>

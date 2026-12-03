@@ -8,3 +8,6 @@ key.properties
 # Archivos de asistente de IA (locales)
 CLAUDE.md
 .claude/
+
+# Caché de la herramienta de Firebase
+.firebase/

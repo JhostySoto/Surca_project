@@ -90,7 +90,7 @@ void main() {
 
       expect(find.text('Revisa tu correo'), findsOneWidget);
       expect(find.text('prueba@surca.test'), findsOneWidget);
-      expect(find.text('Bienvenido,'), findsNothing);
+      expect(find.textContaining('Bienvenido,'), findsNothing);
 
       // Todavía sin activar: avisa y se queda.
       await tocar(tester, find.text('Ya activé mi cuenta'));
@@ -100,9 +100,29 @@ void main() {
       // Al abrir el enlace del correo, entra al catálogo.
       nube.verificarTodos();
       await tocar(tester, find.text('Ya activé mi cuenta'));
-      expect(find.text('Bienvenido,'), findsOneWidget);
+      expect(find.textContaining('Bienvenido,'), findsOneWidget);
     },
   );
+
+  testWidgets('al activar la cuenta entra sola, sin tocar nada', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await abrirIngreso(tester);
+    await registrar(tester);
+
+    // Mientras no se activa, sigue esperando sin molestar con avisos.
+    await tester.pump(const Duration(seconds: 7));
+    expect(find.text('Revisa tu correo'), findsOneWidget);
+    expect(find.textContaining('Todavía no está activada'), findsNothing);
+
+    nube.verificarTodos();
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Bienvenido,'), findsOneWidget);
+  });
 }
 
 class _NubeSinEnvio extends NubeMemoria {

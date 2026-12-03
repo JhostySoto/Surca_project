@@ -60,15 +60,26 @@ class VistaCatalogo extends StatelessWidget {
               ],
             ),
           )
-        else ...[
-          CabeceraCatalogo(
-            filtro: filtro,
-            carrito: carrito,
-            alVerFavoritos: alVerFavoritos,
-            alVerCarrito: alVerCarrito,
+        else
+          Stack(
+            children: [
+              // El paisaje termina a media altura del buscador, que queda
+              // montado sobre él.
+              const Positioned.fill(bottom: 28, child: FondoCatalogo()),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  CabeceraCatalogo(
+                    filtro: filtro,
+                    carrito: carrito,
+                    alVerFavoritos: alVerFavoritos,
+                    alVerCarrito: alVerCarrito,
+                  ),
+                  CampoBusqueda(controlador: filtro.busqueda),
+                ],
+              ),
+            ],
           ),
-          CampoBusqueda(controlador: filtro.busqueda),
-        ],
         SizedBox(height: bajo ? 4 : 12),
         Expanded(
           child: CargaDatos<List<Producto>>(
@@ -91,12 +102,6 @@ class VistaCatalogo extends StatelessWidget {
         ),
       ],
     );
-    if (bajo) return contenido;
-    return Stack(
-      children: [
-        const Positioned.fill(child: FondoCatalogo()),
-        contenido,
-      ],
-    );
+    return contenido;
   }
 }
