@@ -1,0 +1,146 @@
+00:00 +0: loading C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/adaptable_test.dart
+00:00 +0: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/adaptable_test.dart: el catálogo no se desborda: vertical con letra grande
+00:01 +1: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/auditoria_deyvi_test.dart: Eje 2: la cantidad se lee entera con la letra al 200 % detalle con 12 unidades
+00:01 +2: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:02 +3: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:02 +4: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:02 +5: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:02 +6: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:02 +7: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:02 +8: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:02 +9: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:02 +10: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:02 +11: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:02 +12: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:02 +13: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:02 +14: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:02 +15: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:02 +16: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:02 +17: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:02 +18: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:02 +19: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:02 +20: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:02 +21: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:02 +22: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:02 +23: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:02 +24: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:03 +25: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:03 +26: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:03 +27: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:03 +28: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:03 +29: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:03 +29: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/auditoria_deyvi_test.dart: Eje 1: contraste de la etiqueta del estado del pedido rechazado y enviado se leen en claro
+claro: rechazado 7.46 · enviado 7.08
+00:03 +30: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:03 +30: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/auditoria_deyvi_test.dart: Eje 1: contraste de la etiqueta del estado del pedido rechazado y enviado se leen en oscuro
+oscuro: rechazado 7.00 · enviado 6.15
+00:03 +31: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:03 +32: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:03 +33: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:03 +34: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:03 +35: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:03 +36: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:03 +37: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:03 +38: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:03 +39: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:03 +40: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:03 +41: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:04 +42: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:04 +43: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:04 +44: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:04 +45: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:04 +46: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:04 +47: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:04 +48: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:04 +49: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:04 +50: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:04 +51: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:04 +52: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:04 +53: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:04 +54: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: la búsqueda ignora tildes y se puede limpiar
+00:04 +55: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/cuentas_test.dart: registrar un productor lleva a su catálogo
+00:05 +56: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/cuentas_test.dart: registrar un productor lleva a su catálogo
+00:05 +57: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/cuentas_test.dart: registrar un productor lleva a su catálogo
+00:05 +58: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/cuentas_test.dart: registrar un productor lleva a su catálogo
+00:05 +59: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/cuentas_test.dart: registrar un productor lleva a su catálogo
+00:05 +60: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/cuentas_test.dart: registrar un productor lleva a su catálogo
+00:05 +61: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/cuentas_test.dart: registrar un productor lleva a su catálogo
+00:05 +62: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/cuentas_test.dart: registrar un productor lleva a su catálogo
+00:05 +63: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/local_productor_test.dart: un productor nuevo debe llenar su local antes de entrar
+00:05 +64: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/local_productor_test.dart: un productor nuevo debe llenar su local antes de entrar
+00:05 +65: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/local_productor_test.dart: un productor nuevo debe llenar su local antes de entrar
+00:06 +66: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/local_productor_test.dart: un productor nuevo debe llenar su local antes de entrar
+00:06 +67: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/local_productor_test.dart: un productor nuevo debe llenar su local antes de entrar
+00:06 +68: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/local_productor_test.dart: un productor nuevo debe llenar su local antes de entrar
+00:06 +69: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/pedido_test.dart: hacer un pedido lo muestra en Mis pedidos
+00:06 +70: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/pedido_test.dart: hacer un pedido lo muestra en Mis pedidos
+00:06 +71: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/pedido_test.dart: hacer un pedido lo muestra en Mis pedidos
+00:06 +72: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/pedido_test.dart: hacer un pedido lo muestra en Mis pedidos
+00:06 +73: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/pedido_test.dart: hacer un pedido lo muestra en Mis pedidos
+00:06 +74: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/pedido_test.dart: hacer un pedido lo muestra en Mis pedidos
+00:06 +75: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/pedido_test.dart: hacer un pedido lo muestra en Mis pedidos
+00:07 +76: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/pedido_test.dart: hacer un pedido lo muestra en Mis pedidos
+00:07 +77: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/pedido_test.dart: hacer un pedido lo muestra en Mis pedidos
+00:07 +78: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/pedido_test.dart: hacer un pedido lo muestra en Mis pedidos
+00:07 +79: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/pedido_test.dart: hacer un pedido lo muestra en Mis pedidos
+00:07 +80: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/pedido_test.dart: hacer un pedido lo muestra en Mis pedidos
+00:08 +81: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/productores_test.dart: el catálogo saluda con el nombre de la persona
+00:08 +82: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/productores_test.dart: el catálogo saluda con el nombre de la persona
+00:08 +83: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/productores_test.dart: el catálogo saluda con el nombre de la persona
+00:08 +84: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/productores_test.dart: el catálogo saluda con el nombre de la persona
+00:08 +85: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/publicar_test.dart: lo publicado sale en Mi catálogo y en el del comprador
+00:09 +86: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/publicar_test.dart: lo publicado sale en Mi catálogo y en el del comprador
+00:09 +87: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/publicar_test.dart: lo publicado sale en Mi catálogo y en el del comprador
+00:09 +88: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/publicar_test.dart: lo publicado sale en Mi catálogo y en el del comprador
+00:09 +89: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/publicar_test.dart: lo publicado sale en Mi catálogo y en el del comprador
+00:09 +90: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/publicar_test.dart: lo publicado sale en Mi catálogo y en el del comprador
+00:09 +91: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/publicar_test.dart: lo publicado sale en Mi catálogo y en el del comprador
+00:09 +92: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/publicar_test.dart: lo publicado sale en Mi catálogo y en el del comprador
+00:10 +93: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/publicar_test.dart: lo publicado sale en Mi catálogo y en el del comprador
+00:10 +94: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/publicar_test.dart: lo publicado sale en Mi catálogo y en el del comprador
+00:10 +95: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/publicar_test.dart: lo publicado sale en Mi catálogo y en el del comprador
+00:10 +96: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/publicar_test.dart: lo publicado sale en Mi catálogo y en el del comprador
+00:10 +97: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/publicar_test.dart: lo publicado sale en Mi catálogo y en el del comprador
+00:10 +98: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/publicar_test.dart: lo publicado sale en Mi catálogo y en el del comprador
+00:11 +99: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/publicar_test.dart: lo publicado sale en Mi catálogo y en el del comprador
+00:11 +100: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/verificar_correo_test.dart: hasta activar la cuenta se ve la pantalla de revisar el correo
+00:11 +101: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/pedido_test.dart: seguir comprando vuelve al catálogo
+00:11 +102: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/pedido_test.dart: seguir comprando vuelve al catálogo
+00:11 +103: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/tema_test.dart: el interruptor del perfil cambia toda la app sin sacar de la pantalla
+00:11 +104: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/tema_test.dart: el interruptor del perfil cambia toda la app sin sacar de la pantalla
+00:11 +105: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/tema_test.dart: el interruptor del perfil cambia toda la app sin sacar de la pantalla
+00:12 +106: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/tema_test.dart: el interruptor del perfil cambia toda la app sin sacar de la pantalla
+00:12 +107: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/tema_test.dart: el interruptor del perfil cambia toda la app sin sacar de la pantalla
+00:12 +108: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/tema_test.dart: el interruptor del perfil cambia toda la app sin sacar de la pantalla
+00:12 +109: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/tema_test.dart: el interruptor del perfil cambia toda la app sin sacar de la pantalla
+00:12 +110: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: el perfil lleva a pedidos, favoritos y configuración
+00:12 +111: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: el perfil lleva a pedidos, favoritos y configuración
+00:12 +112: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: el perfil lleva a pedidos, favoritos y configuración
+00:13 +113: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/cuentas_test.dart: iniciar sesión funciona y una clave mala no entra
+00:13 +114: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/publicar_test.dart: rechaza precio cero y acepta cantidad cero
+00:13 +115: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/widget_test.dart: la flecha del ingreso vuelve a la bienvenida
+00:13 +116: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: el corazón junto al carrito muestra los favoritos
+00:13 +117: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: el corazón junto al carrito muestra los favoritos
+00:13 +118: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: el corazón junto al carrito muestra los favoritos
+00:13 +119: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/cuentas_test.dart: las cuentas de prueba entran según su tipo
+00:14 +120: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/cuentas_test.dart: las cuentas de prueba entran según su tipo
+00:14 +121: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/cuentas_test.dart: las cuentas de prueba entran según su tipo
+00:14 +122: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/cuentas_test.dart: las cuentas de prueba entran según su tipo
+00:14 +123: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/publicar_test.dart: una foto propia se puede subir, quitar y publicar
+00:14 +124: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/widget_test.dart: el detalle recibe el producto elegido
+00:15 +125: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/widget_test.dart: el detalle recibe el producto elegido
+00:15 +126: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/widget_test.dart: el detalle recibe el producto elegido
+00:15 +127: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/widget_test.dart: el detalle recibe el producto elegido
+00:15 +128: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: compartir copia el texto del producto
+00:15 +129: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/cuentas_test.dart: la app sigue abriendo en la bienvenida
+00:15 +130: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/widget_test.dart: el favorito vuelve a la lista con la flecha del AppBar
+00:16 +131: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/widget_test.dart: el favorito vuelve a la lista con la flecha del AppBar
+00:16 +132: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: el lápiz del perfil permite cambiar los datos
+00:17 +133: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: el lápiz del perfil permite cambiar los datos
+00:17 +134: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/widget_test.dart: volver sin cambios no muestra mensaje ni marca favoritos
+00:18 +135: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/widget_test.dart: volver sin cambios no muestra mensaje ni marca favoritos
+00:18 +136: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/comprador_test.dart: con letra grande la cuadrícula no se desborda
+00:19 +137: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/widget_test.dart: quitar el favorito también se refleja en la lista
+00:19 +138: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/widget_test.dart: un doble toque abre un solo detalle
+00:20 +139: C:/Users/Deyvii/Documents/Surca/Surca_project/Frontend_Surca/test/widget_test.dart: el cambio se conserva al girar el teléfono en el detalle
+00:21 +140: All tests passed!

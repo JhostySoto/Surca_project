@@ -1,0 +1,6 @@
+  102 lib/widgets/dialogo_pedido.dart
+  136 lib/screens/pedidos_screen.dart
+  158 lib/screens/pedido_enviado_screen.dart
+  332 lib/screens/carrito_screen.dart
+  397 lib/screens/detalle_producto_screen.dart
+ 1125 total

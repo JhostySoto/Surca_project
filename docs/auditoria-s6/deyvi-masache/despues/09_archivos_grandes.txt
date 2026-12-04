@@ -1,0 +1,6 @@
+   385 lib/screens/welcome_screen.dart
+   397 lib/screens/detalle_producto_screen.dart
+   404 lib/widgets/cabecera_acceso.dart
+   724 lib/widgets/fondo_campo.dart
+   767 lib/screens/publicar_producto_screen.dart
+ 13837 total
