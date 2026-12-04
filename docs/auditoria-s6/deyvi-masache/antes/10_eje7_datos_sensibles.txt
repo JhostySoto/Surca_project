@@ -1,0 +1,7 @@
+lib/data/nube/nube_firestore.dart:43:        'weak-password' => const ApiException(
+lib/data/nube/nube_firestore.dart:47:        'wrong-password' || 'user-not-found' || 'invalid-credential' =>
+lib/data/nube/nube_firestore.dart:71:        final r = await FirebaseAuth.instance.createUserWithEmailAndPassword(
+lib/data/nube/nube_firestore.dart:73:          password: contrasena,
+lib/data/nube/nube_firestore.dart:81:        final r = await FirebaseAuth.instance.signInWithEmailAndPassword(
+lib/data/nube/nube_firestore.dart:83:          password: contrasena,
+lib/data/servicio_cuentas.dart:228:  /// Firebase Authentication será `sendPasswordResetEmail`.
