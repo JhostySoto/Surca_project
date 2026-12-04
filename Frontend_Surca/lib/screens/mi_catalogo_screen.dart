@@ -105,8 +105,10 @@ class _MiCatalogoScreenState extends State<MiCatalogoScreen> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
                   child: AccesoPrediccion(
-                    alTocar: () =>
-                        Navigator.of(context).pushNamed(DemandaScreen.ruta),
+                    // Le pasa su API para que Predicción use la misma.
+                    alTocar: () => Navigator.of(
+                      context,
+                    ).pushNamed(DemandaScreen.ruta, arguments: _api),
                   ),
                 ),
               ],

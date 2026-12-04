@@ -60,7 +60,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: MiCatalogoScreen(api: ApiSimulada()),
-        routes: {DemandaScreen.ruta: (_) => const DemandaScreen()},
+        routes: {DemandaScreen.ruta: DemandaScreen.desdeRuta},
       ),
     );
     await tester.pumpAndSettle();

@@ -734,13 +734,16 @@ class _BotonPaso extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 60,
+    // Alto mínimo de 60 y no fijo: con la letra del sistema al máximo el texto
+    // ocupa dos líneas y el botón crece en vez de cortarlo.
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 60),
       child: FilledButton(
         onPressed: alPulsar,
         style: FilledButton.styleFrom(
           backgroundColor: Theme.of(context).colorScheme.primary,
           foregroundColor: Theme.of(context).colorScheme.onPrimary,
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
           ),
@@ -751,6 +754,7 @@ class _BotonPaso extends StatelessWidget {
             Flexible(
               child: Text(
                 texto,
+                textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontSize: 19,
                   fontWeight: FontWeight.w600,

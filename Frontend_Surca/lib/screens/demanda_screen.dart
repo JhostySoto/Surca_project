@@ -14,19 +14,28 @@ import '../widgets/selector_modo.dart';
 /// Predicción para el productor: demanda de las próximas dos semanas
 /// (GET /api/demanda?producto=&semanas=2).
 class DemandaScreen extends StatefulWidget {
-  const DemandaScreen({super.key, this.api});
+  const DemandaScreen({super.key, required this.api});
 
   static const ruta = '/demanda';
 
-  /// Permite pasar otra API en las pruebas.
-  final ApiSimulada? api;
+  /// La recibe de quien abre la pantalla, para que Mi catálogo y Predicción
+  /// usen el mismo servicio (y su mismo modo de prueba). La pantalla no crea
+  /// su propia API.
+  final ApiSimulada api;
+
+  /// Constructor de la ruta con nombre: la API llega como argumento.
+  static Widget desdeRuta(BuildContext context) => DemandaScreen(
+    api:
+        ModalRoute.of(context)?.settings.arguments as ApiSimulada? ??
+        ApiSimulada(),
+  );
 
   @override
   State<DemandaScreen> createState() => _DemandaScreenState();
 }
 
 class _DemandaScreenState extends State<DemandaScreen> {
-  late final ApiSimulada _api = widget.api ?? ApiSimulada();
+  ApiSimulada get _api => widget.api;
 
   // Los productos de muestra y los que publicó este productor.
   late final List<Producto> _productos = [

@@ -34,7 +34,7 @@ void main() {
     ('pedidos', const PedidosScreen()),
     ('mi catálogo', const MiCatalogoScreen()),
     ('publicar', const PublicarProductoScreen()),
-    ('predicción', const DemandaScreen()),
+    ('predicción', DemandaScreen(api: ApiSimulada())),
   ]) {
     testWidgets('acostado no se desborda: $nombre', (tester) async {
       await acostado(tester, pantalla);

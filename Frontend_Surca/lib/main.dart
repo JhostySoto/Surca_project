@@ -101,7 +101,7 @@ class _SurcaAppState extends State<SurcaApp> with WidgetsBindingObserver {
         WelcomeScreen.ruta: (_) => const SiempreClaro(child: WelcomeScreen()),
         CatalogoScreen.ruta: (_) => const CatalogoScreen(),
         PedidosScreen.ruta: (_) => const PedidosScreen(),
-        DemandaScreen.ruta: (_) => const DemandaScreen(),
+        DemandaScreen.ruta: DemandaScreen.desdeRuta,
         MiCatalogoScreen.ruta: (_) => const MiCatalogoScreen(),
         DatosProductorScreen.ruta: (_) => const DatosProductorScreen(),
         VerificarCorreoScreen.ruta: (_) => const VerificarCorreoScreen(),

@@ -198,11 +198,17 @@ class _Semana extends StatelessWidget {
                       color: Theme.of(context).colorScheme.secondary,
                     ),
                     const SizedBox(width: 6),
-                    Text(
-                      nivel.etiqueta,
-                      style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                        fontSize: 16,
-                        color: Theme.of(context).colorScheme.secondary,
+                    // Flexible: con la letra al 200 % «Semana normal» no cabe
+                    // en una línea junto al ícono y pasa a la siguiente en vez
+                    // de desbordarse por debajo del número.
+                    Flexible(
+                      child: Text(
+                        nivel.etiqueta,
+                        style: Theme.of(context).textTheme.bodyMedium!
+                            .copyWith(
+                              fontSize: 16,
+                              color: Theme.of(context).colorScheme.secondary,
+                            ),
                       ),
                     ),
                   ],
