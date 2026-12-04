@@ -280,11 +280,15 @@ class _CarritoScreenState extends State<CarritoScreen> {
                 ? null
                 : () => widget.carrito.restar(producto.id),
           ),
-          SizedBox(
-            width: 22,
+          // Ancho mínimo y no fijo: con la letra al 200 % un "12" ya no se
+          // parte en "1" y "2"; el nombre del producto cede el espacio.
+          ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 22),
             child: Text(
               '${linea.cantidad}',
               textAlign: TextAlign.center,
+              maxLines: 1,
+              softWrap: false,
               style: tema.titleMedium!.copyWith(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,

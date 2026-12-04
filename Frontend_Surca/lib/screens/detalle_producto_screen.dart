@@ -299,12 +299,18 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
                     : null,
                 icon: const Icon(Icons.remove_rounded),
               ),
-              SizedBox(
-                width: 64,
+              // Ancho mínimo y no fijo: con la letra del sistema al 200 % y 10
+              // o más unidades el número crece en lugar de partirse o pisar
+              // los botones; el total de la derecha se achica para dejarle
+              // espacio.
+              ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 64),
                 child: Text(
                   '$_cantidad',
                   key: const Key('cantidad'),
                   textAlign: TextAlign.center,
+                  maxLines: 1,
+                  softWrap: false,
                   style: tema.headlineMedium,
                 ),
               ),
