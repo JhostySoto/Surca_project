@@ -10,6 +10,7 @@ import 'package:surca/data/productos_ejemplo.dart';
 import 'package:surca/models/pedido.dart';
 import 'package:surca/models/producto.dart';
 import 'package:surca/screens/carrito_screen.dart';
+import 'package:surca/screens/catalogo_screen.dart';
 import 'package:surca/screens/detalle_producto_screen.dart';
 import 'package:surca/screens/pedido_enviado_screen.dart';
 import 'package:surca/screens/pedidos_screen.dart';
@@ -207,6 +208,17 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(PedidoEnviadoScreen), findsNothing);
       expect(find.textContaining('No pudimos conectarnos'), findsOneWidget);
+    });
+
+    testWidgets('el catálogo le pasa al detalle su misma API', (tester) async {
+      final api = ApiSimulada(demora: Duration.zero);
+      await abrir(tester, CatalogoScreen(api: api));
+      await tester.tap(find.text(papa.nombre).first);
+      await tester.pumpAndSettle();
+      final detalle = tester.widget<DetalleProductoScreen>(
+        find.byType(DetalleProductoScreen),
+      );
+      expect(identical(detalle.api, api), isTrue);
     });
   });
 }

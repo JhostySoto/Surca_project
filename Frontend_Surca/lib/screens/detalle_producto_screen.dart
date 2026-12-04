@@ -16,19 +16,24 @@ import 'pedidos_screen.dart';
 /// Detalle de un producto: se elige la cantidad y se hace el pedido. Al salir
 /// (flecha del AppBar o gesto atrás), devuelve el producto con los cambios.
 class DetalleProductoScreen extends StatefulWidget {
-  const DetalleProductoScreen({super.key, required this.producto, this.api});
+  const DetalleProductoScreen({
+    super.key,
+    required this.producto,
+    required this.api,
+  });
 
   final Producto producto;
 
-  /// Permite pasar otra API en las pruebas.
-  final ApiSimulada? api;
+  /// La API llega desde afuera (la misma del catálogo, o una falsa en las
+  /// pruebas). La pantalla no crea su propio servicio.
+  final ApiSimulada api;
 
   @override
   State<DetalleProductoScreen> createState() => _DetalleProductoScreenState();
 }
 
 class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
-  late final ApiSimulada _api = widget.api ?? ApiSimulada();
+  ApiSimulada get _api => widget.api;
 
   // El estado que cambia vive aquí, en el widget más bajo que lo necesita.
   late Producto _producto;

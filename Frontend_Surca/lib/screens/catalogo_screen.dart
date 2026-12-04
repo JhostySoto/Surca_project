@@ -163,7 +163,7 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
 
     final actualizado = await Navigator.of(context).push<Producto>(
       MaterialPageRoute(
-        builder: (_) => DetalleProductoScreen(producto: producto),
+        builder: (_) => DetalleProductoScreen(producto: producto, api: _api),
       ),
     );
     _abriendo = false;
