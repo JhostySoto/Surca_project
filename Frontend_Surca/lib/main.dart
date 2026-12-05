@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'data/google/proveedor_google_firebase.dart';
+import 'models/usuario.dart';
 import 'screens/catalogo_screen.dart';
 import 'screens/datos_productor_screen.dart';
 import 'screens/demanda_screen.dart';
@@ -18,6 +19,7 @@ import 'theme/app_theme.dart';
 import 'theme/control_tema.dart';
 import 'theme/ruta_gota.dart';
 import 'widgets/marco_telefono.dart';
+import 'widgets/ruta_privada.dart';
 import 'widgets/siempre_claro.dart';
 import 'widgets/surca_logo.dart';
 
@@ -99,11 +101,16 @@ class _SurcaAppState extends State<SurcaApp> with WidgetsBindingObserver {
           : null,
       routes: {
         WelcomeScreen.ruta: (_) => const SiempreClaro(child: WelcomeScreen()),
-        CatalogoScreen.ruta: (_) => const CatalogoScreen(),
-        PedidosScreen.ruta: (_) => const PedidosScreen(),
-        DemandaScreen.ruta: (_) => const DemandaScreen(),
-        MiCatalogoScreen.ruta: (_) => const MiCatalogoScreen(),
-        DatosProductorScreen.ruta: (_) => const DatosProductorScreen(),
+        CatalogoScreen.ruta: (_) => const RutaPrivada(child: CatalogoScreen()),
+        PedidosScreen.ruta: (_) => const RutaPrivada(child: PedidosScreen()),
+        DemandaScreen.ruta: (_) =>
+            const RutaPrivada(rol: Rol.productor, child: DemandaScreen()),
+        MiCatalogoScreen.ruta: (_) =>
+            const RutaPrivada(rol: Rol.productor, child: MiCatalogoScreen()),
+        DatosProductorScreen.ruta: (_) => const RutaPrivada(
+          rol: Rol.productor,
+          child: DatosProductorScreen(),
+        ),
         VerificarCorreoScreen.ruta: (_) => const VerificarCorreoScreen(),
         PlaceholderScreen.ruta: (context) => PlaceholderScreen(
           titulo:
