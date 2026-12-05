@@ -103,7 +103,7 @@ class _Datos extends StatelessWidget {
                     child: Icon(
                       Icons.storefront_rounded,
                       size: 28,
-                      color: colores.primary,
+                      color: colores.onPrimaryContainer,
                     ),
                   ),
                   const SizedBox(width: 14),

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'data/google/proveedor_google_firebase.dart';
+import 'data/servicio_cuentas.dart';
 import 'models/usuario.dart';
 import 'screens/catalogo_screen.dart';
 import 'screens/datos_productor_screen.dart';
@@ -29,7 +30,8 @@ Future<void> main() async {
   await SurcaLogo.precargar();
   // Firebase y Google, si el teléfono tiene google-services.json. No se espera:
   // el botón de Google aparece cuando esté listo y la bienvenida no se retrasa.
-  unawaited(prepararGoogle());
+  // Al terminar se recupera la sesión que quedó guardada.
+  unawaited(ServicioCuentas.instancia.preparar(prepararGoogle()));
   runApp(const SurcaApp());
 }
 
@@ -102,7 +104,8 @@ class _SurcaAppState extends State<SurcaApp> with WidgetsBindingObserver {
       routes: {
         WelcomeScreen.ruta: (_) => const SiempreClaro(child: WelcomeScreen()),
         CatalogoScreen.ruta: (_) => const RutaPrivada(child: CatalogoScreen()),
-        PedidosScreen.ruta: (_) => const RutaPrivada(child: PedidosScreen()),
+        PedidosScreen.ruta: (context) =>
+            RutaPrivada(child: PedidosScreen.desdeRuta(context)),
         DemandaScreen.ruta: (_) =>
             const RutaPrivada(rol: Rol.productor, child: DemandaScreen()),
         MiCatalogoScreen.ruta: (_) =>

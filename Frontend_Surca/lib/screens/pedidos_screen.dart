@@ -16,6 +16,11 @@ class PedidosScreen extends StatefulWidget {
 
   static const ruta = '/pedidos';
 
+  /// Usa la API que mandó la pantalla anterior, para respetar su mismo estado.
+  static PedidosScreen desdeRuta(BuildContext context) => PedidosScreen(
+    api: ModalRoute.of(context)?.settings.arguments as ApiSimulada?,
+  );
+
   /// Permite pasar otra API en las pruebas.
   final ApiSimulada? api;
 

@@ -119,12 +119,12 @@ class Producto {
     return '\$$dolares por $unidad';
   }
 
-  Producto copyWith({bool? esFavorito}) {
+  Producto copyWith({bool? esFavorito, String? productor}) {
     return Producto(
       id: id,
       nombre: nombre,
       categoria: categoria,
-      productor: productor,
+      productor: productor ?? this.productor,
       precioCentavos: precioCentavos,
       unidad: unidad,
       descripcion: descripcion,

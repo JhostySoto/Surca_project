@@ -75,7 +75,37 @@ class NubeMemoria implements Nube {
   }
 
   @override
+  Future<String?> sesionGuardada() async {
+    _revisar();
+    return _uid;
+  }
+
+  /// Correos a los que se pidió una contraseña nueva.
+  final List<String> recuperaciones = [];
+
+  @override
+  Future<void> enviarRecuperacion(String correo) async {
+    _revisar();
+    recuperaciones.add(correo);
+  }
+
+  @override
   Future<void> salir() async => _uid = null;
+
+  /// Para probar que se creó la cuenta pero falló guardar el perfil.
+  bool fallaAlGuardarUsuario = false;
+
+  @override
+  Future<void> renombrarProductos(String uid, String nombreLocal) async {
+    _revisar();
+    for (final e in _productos.entries.toList()) {
+      if (e.value.uid != uid) continue;
+      _productos[e.key] = (
+        uid: uid,
+        producto: e.value.producto.copyWith(productor: nombreLocal),
+      );
+    }
+  }
 
   @override
   Future<Usuario?> leerUsuario(String uid) async {
@@ -86,6 +116,9 @@ class NubeMemoria implements Nube {
   @override
   Future<void> guardarUsuario(String uid, Usuario usuario) async {
     _revisar();
+    if (fallaAlGuardarUsuario) {
+      throw const ApiException('No pudimos conectarnos. Inténtalo otra vez.');
+    }
     _usuarios[uid] = usuario;
   }
 

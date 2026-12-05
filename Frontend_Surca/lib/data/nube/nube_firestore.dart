@@ -103,6 +103,20 @@ class NubeFirestore implements Nube {
   });
 
   @override
+  Future<String?> sesionGuardada() => _proteger(
+    () async => (await FirebaseAuth.instance.authStateChanges().first)?.uid,
+  );
+
+  @override
+  Future<void> enviarRecuperacion(String correo) => _proteger(() async {
+    try {
+      await FirebaseAuth.instance.sendPasswordResetEmail(email: correo);
+    } on FirebaseAuthException catch (e) {
+      if (e.code != 'user-not-found') rethrow;
+    }
+  });
+
+  @override
   Future<void> salir() async {
     try {
       await FirebaseAuth.instance.signOut();
@@ -179,6 +193,23 @@ class NubeFirestore implements Nube {
       'creado': FieldValue.serverTimestamp(),
     }),
   );
+
+  @override
+  Future<void> renombrarProductos(String uid, String nombreLocal) =>
+      _proteger(() async {
+        final r = await _bd
+            .collection('productos')
+            .where('uid', isEqualTo: uid)
+            .get();
+        final lote = _bd.batch();
+        var cambios = 0;
+        for (final doc in r.docs) {
+          if (doc.data()['productor'] == nombreLocal) continue;
+          lote.update(doc.reference, {'productor': nombreLocal});
+          cambios++;
+        }
+        if (cambios > 0) await lote.commit();
+      });
 
   @override
   Future<List<({String uid, Producto producto})>> productos() =>

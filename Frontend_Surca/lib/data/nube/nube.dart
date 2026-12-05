@@ -26,6 +26,13 @@ abstract class Nube {
   /// Firebase y renueva el permiso de la sesión.
   Future<bool> correoVerificado();
 
+  /// La persona que ya había entrado antes en este teléfono, o null.
+  Future<String?> sesionGuardada();
+
+  /// Envía el correo para crear una contraseña nueva. No avisa si la cuenta
+  /// no existe, para no revelarlo.
+  Future<void> enviarRecuperacion(String correo);
+
   /// Cierra la sesión de la nube.
   Future<void> salir();
 
@@ -41,6 +48,9 @@ abstract class Nube {
   /// Guarda un producto. Repetir el mismo [Producto.id] lo reemplaza, así un
   /// reintento no lo duplica.
   Future<void> guardarProducto(String uid, Producto producto);
+
+  /// Pone el nombre actual del local en todos los productos de ese productor.
+  Future<void> renombrarProductos(String uid, String nombreLocal);
 
   /// Todos los productos publicados, del más reciente al más antiguo.
   Future<List<({String uid, Producto producto})>> productos();
