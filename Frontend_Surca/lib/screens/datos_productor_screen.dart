@@ -135,7 +135,7 @@ class _DatosProductorScreenState extends State<DatosProductorScreen> {
                       controller: _local,
                       textCapitalization: TextCapitalization.words,
                       textInputAction: TextInputAction.next,
-                      inputFormatters: [LengthLimitingTextInputFormatter(50)],
+                      inputFormatters: [LengthLimitingTextInputFormatter(28)],
                       validator: (v) => (v?.trim() ?? '').length < 3
                           ? 'Escribe el nombre de tu local'
                           : null,
@@ -167,7 +167,7 @@ class _DatosProductorScreenState extends State<DatosProductorScreen> {
                       controller: _origen,
                       textCapitalization: TextCapitalization.sentences,
                       textInputAction: TextInputAction.next,
-                      inputFormatters: [LengthLimitingTextInputFormatter(60)],
+                      inputFormatters: [LengthLimitingTextInputFormatter(30)],
                       validator: (v) => (v?.trim() ?? '').isEmpty
                           ? 'Escribe de dónde vienen tus productos'
                           : null,

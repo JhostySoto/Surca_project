@@ -148,6 +148,12 @@ class NubeMemoria implements Nube {
   }
 
   @override
+  Future<void> eliminarProducto(String uid, String id) async {
+    _revisar();
+    if (_productos[id]?.uid == uid) _productos.remove(id);
+  }
+
+  @override
   Future<List<({String uid, Producto producto})>> productos() async {
     _revisar();
     return _productos.values.toList().reversed.toList();

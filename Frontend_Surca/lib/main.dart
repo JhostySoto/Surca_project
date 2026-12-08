@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'data/google/proveedor_google_firebase.dart';
 import 'data/servicio_cuentas.dart';
 import 'models/usuario.dart';
+import 'screens/admin_screen.dart';
 import 'screens/catalogo_screen.dart';
 import 'screens/datos_productor_screen.dart';
 import 'screens/demanda_screen.dart';
@@ -114,6 +115,8 @@ class _SurcaAppState extends State<SurcaApp> with WidgetsBindingObserver {
           rol: Rol.productor,
           child: DatosProductorScreen(),
         ),
+        AdminScreen.ruta: (_) =>
+            const RutaPrivada(rol: Rol.admin, child: AdminScreen()),
         VerificarCorreoScreen.ruta: (_) => const VerificarCorreoScreen(),
         PlaceholderScreen.ruta: (context) => PlaceholderScreen(
           titulo:

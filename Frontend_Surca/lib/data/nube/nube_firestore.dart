@@ -195,6 +195,10 @@ class NubeFirestore implements Nube {
   );
 
   @override
+  Future<void> eliminarProducto(String uid, String id) =>
+      _proteger(() => _bd.collection('productos').doc(id).delete());
+
+  @override
   Future<void> renombrarProductos(String uid, String nombreLocal) =>
       _proteger(() async {
         final r = await _bd

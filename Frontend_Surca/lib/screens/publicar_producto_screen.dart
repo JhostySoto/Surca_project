@@ -200,6 +200,85 @@ class _PublicarProductoScreenState extends State<PublicarProductoScreen>
     }
   }
 
+  /// Abre la foto en grande para verla bien. Desde ahí se puede dejar elegida
+  /// o eliminar si no gustó.
+  Future<void> _verFotoPropia() async {
+    final propia = _fotoPropia;
+    if (propia == null) return;
+    FocusScope.of(context).unfocus();
+    final eliminar = await showDialog<bool>(
+      context: context,
+      barrierColor: Colors.black87,
+      builder: (dialogo) => Dialog.fullscreen(
+        backgroundColor: Colors.black,
+        child: SafeArea(
+          child: Column(
+            children: [
+              Align(
+                alignment: Alignment.centerRight,
+                child: IconButton(
+                  tooltip: 'Cerrar',
+                  color: Colors.white,
+                  icon: const Icon(Icons.close_rounded),
+                  onPressed: () => Navigator.of(dialogo).pop(false),
+                ),
+              ),
+              Expanded(
+                child: InteractiveViewer(
+                  maxScale: 4,
+                  child: Center(
+                    child: Image(
+                      image: imagenDeProducto(propia),
+                      fit: BoxFit.contain,
+                      semanticLabel: 'Tu foto en grande',
+                    ),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        key: const Key('eliminar_foto'),
+                        onPressed: () => Navigator.of(dialogo).pop(true),
+                        icon: const Icon(Icons.delete_outline_rounded),
+                        label: const Text('Eliminar'),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: Colors.white,
+                          side: const BorderSide(color: Colors.white70),
+                          minimumSize: const Size.fromHeight(52),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: FilledButton.icon(
+                        onPressed: () => Navigator.of(dialogo).pop(false),
+                        icon: const Icon(Icons.check_rounded),
+                        label: const Text('Usar esta foto'),
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size.fromHeight(52),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (!mounted) return;
+    if (eliminar == true) {
+      _quitarFotoPropia();
+    } else {
+      setState(() => _imagen = propia);
+    }
+  }
+
   void _quitarFotoPropia() {
     setState(() {
       if (_imagen == _fotoPropia) _imagen = '';
@@ -220,7 +299,12 @@ class _PublicarProductoScreenState extends State<PublicarProductoScreen>
           if (propia != null)
             Stack(
               children: [
-                _foto(const Key('foto_propia'), propia, 'Tu foto'),
+                _foto(
+                  const Key('foto_propia'),
+                  propia,
+                  'Tu foto',
+                  alTocar: _verFotoPropia,
+                ),
                 Positioned(
                   top: 0,
                   right: 0,
@@ -238,7 +322,7 @@ class _PublicarProductoScreenState extends State<PublicarProductoScreen>
                       foregroundColor: ColoresMarca.blanco,
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
-                    icon: const Icon(Icons.close_rounded),
+                    icon: const Icon(Icons.delete_outline_rounded),
                   ),
                 ),
               ],
@@ -254,7 +338,7 @@ class _PublicarProductoScreenState extends State<PublicarProductoScreen>
     );
   }
 
-  Widget _foto(Key clave, String ruta, String nombre) {
+  Widget _foto(Key clave, String ruta, String nombre, {VoidCallback? alTocar}) {
     final elegida = ruta == _imagen;
     return Padding(
       padding: const EdgeInsets.only(left: 10),
@@ -265,7 +349,7 @@ class _PublicarProductoScreenState extends State<PublicarProductoScreen>
         child: InkWell(
           key: clave,
           borderRadius: BorderRadius.circular(18),
-          onTap: () => setState(() => _imagen = elegida ? '' : ruta),
+          onTap: alTocar ?? () => setState(() => _imagen = elegida ? '' : ruta),
           child: Container(
             padding: const EdgeInsets.all(3),
             decoration: BoxDecoration(
@@ -300,7 +384,7 @@ class _PublicarProductoScreenState extends State<PublicarProductoScreen>
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
-                for (final c in Categoria.values)
+                for (final c in Categoria.ofrecidas)
                   Padding(
                     padding: const EdgeInsets.only(right: 10),
                     child: _Opcion(

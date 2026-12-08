@@ -21,4 +21,12 @@ const cuentasPrueba = <({Usuario usuario, String contrasena})>[
     ),
     contrasena: 'SurcaComprador1',
   ),
+  (
+    usuario: Usuario(
+      nombre: 'Administrador de Prueba',
+      correo: 'admin@surca.test',
+      rol: Rol.admin,
+    ),
+    contrasena: 'SurcaAdmin1',
+  ),
 ];

@@ -289,8 +289,11 @@ class ServicioCuentas {
     }
     final uid = nube?.uid;
     if (nube != null && uid != null) {
-      // Otro productor pudo registrar el mismo nombre desde su teléfono.
-      for (final otro in await nube.perfiles()) {
+      // Otro productor pudo registrar el mismo nombre desde su teléfono. La API
+      // lo revisa ella misma.
+      for (final otro in [
+        if (nube is! NubeConPedidos) ...await nube.perfiles(),
+      ]) {
         if (otro.uid != uid &&
             otro.perfil.nombreLocal.toLowerCase() ==
                 perfil.nombreLocal.trim().toLowerCase()) {

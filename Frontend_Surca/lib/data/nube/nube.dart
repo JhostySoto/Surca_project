@@ -1,3 +1,4 @@
+import '../../models/pedido.dart';
 import '../../models/perfil_productor.dart';
 import '../../models/producto.dart';
 import '../../models/usuario.dart';
@@ -49,9 +50,42 @@ abstract class Nube {
   /// reintento no lo duplica.
   Future<void> guardarProducto(String uid, Producto producto);
 
+  /// Borra un producto del productor.
+  Future<void> eliminarProducto(String uid, String id);
+
   /// Pone el nombre actual del local en todos los productos de ese productor.
   Future<void> renombrarProductos(String uid, String nombreLocal);
 
   /// Todos los productos publicados, del más reciente al más antiguo.
   Future<List<({String uid, Producto producto})>> productos();
+}
+
+/// Una nube que habla con la API de Surca: además publica sin duplicar y
+/// maneja los pedidos. El servidor decide precios y existencias.
+abstract class NubeConPedidos implements Nube {
+  Future<List<Producto>> misProductos();
+
+  /// Repetir la misma [claveIdempotencia] devuelve el producto ya publicado.
+  Future<Producto> publicarProducto({
+    required String nombre,
+    required Categoria categoria,
+    required int precioCentavos,
+    required String unidad,
+    required int cantidad,
+    required String descripcion,
+    required String claveIdempotencia,
+  });
+
+  /// Guarda nombre, precios y existencias de un producto propio.
+  Future<Producto> cambiarProducto(Producto producto);
+
+  Future<Pedido> crearPedido({
+    required Producto producto,
+    required int cantidad,
+    required String claveIdempotencia,
+  });
+
+  Future<List<Pedido>> misPedidos();
+  Future<List<PedidoRecibido>> pedidosRecibidos();
+  Future<void> cambiarEstadoPedido(String id, EstadoPedido estado);
 }
