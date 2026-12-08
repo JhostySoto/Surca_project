@@ -11,6 +11,7 @@ export interface Pedido {
   id: string;
   producto_id: string;
   producto: string;
+  productor: string;
   unidad: string;
   cantidad: number;
   precio_unitario_centavos: number;
@@ -38,8 +39,15 @@ const CAMBIOS: Record<NuevoEstado, { desde: EstadoPedido; disponible: number; re
   entregado: { desde: 'confirmado', disponible: 0, reservada: -1 },
 };
 
+/** Nombre de quien vende (su local o, si no tiene, su nombre) para un pedido de `tabla`. */
+export const columnaProductor = (tabla: 'pedidos' | 'p') =>
+  `(SELECT COALESCE(vl.nombre_local, vu.nombre)
+      FROM productos vp JOIN usuarios vu ON vu.id = vp.productor_id
+      LEFT JOIN locales vl ON vl.usuario_id = vu.id
+     WHERE vp.id = ${tabla}.producto_id) AS productor`;
+
 const COLUMNAS = `id, producto_id, nombre_producto AS producto, unidad, cantidad,
-  precio_unitario_centavos, total_centavos, estado, creado_en`;
+  precio_unitario_centavos, total_centavos, estado, creado_en, ${columnaProductor('pedidos')}`;
 
 const codigo = (error: unknown) => (error as { code?: string }).code;
 
@@ -104,7 +112,10 @@ export async function crearPedido(pool: Pool, datos: DatosPedido) {
     return await enTransaccion(pool, async (con) => {
       // Bloquea el producto: dos compradores no pueden apartar las mismas unidades.
       const { rows: productos } = await con.query(
-        `SELECT nombre, unidad, precio_centavos, cantidad_disponible, activo
+        // Cuenta como inactivo si la cuenta del productor está desactivada.
+        `SELECT nombre, unidad, precio_centavos, cantidad_disponible,
+                activo AND NOT bloqueado AND EXISTS (SELECT 1 FROM usuarios u
+                                    WHERE u.id = productos.productor_id AND u.activo) AS activo
            FROM productos WHERE id = $1 FOR UPDATE`,
         [productoId],
       );
@@ -119,6 +130,10 @@ export async function crearPedido(pool: Pool, datos: DatosPedido) {
         throw new ErrorPedido(409, 'El precio cambió. Revísalo y confirma otra vez.', {
           precio_centavos: producto.precio_centavos,
         });
+      }
+
+      if (producto.precio_centavos * cantidad > 2_147_483_647) {
+        throw new ErrorPedido(400, 'El pedido es demasiado grande. Baja la cantidad.');
       }
 
       const apartado = await con.query(

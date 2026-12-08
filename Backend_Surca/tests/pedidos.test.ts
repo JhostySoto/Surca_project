@@ -49,6 +49,8 @@ describe.skipIf(!url)('base de datos: pedidos, inventario y permisos', () => {
       .replaceAll('CAMBIAR_API', claveApi)
       .replaceAll('CAMBIAR_IA', claveIa);
     await adminBase.query(permisos);
+    await adminBase.query(leer('../db/002_local_y_presentacion.sql').replaceAll('surca_api', cuentaApi));
+    await adminBase.query(leer('../db/003_administrador.sql').replaceAll('surca_api', cuentaApi));
     // Una cuenta con permiso de lectura pero sin política, para comprobar la seguridad por filas.
     await adminBase.query(`
       CREATE ROLE ${cuentaSinPolitica} LOGIN PASSWORD '${claveSin}';

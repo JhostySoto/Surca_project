@@ -17,6 +17,9 @@ services:
     volumes:
       - surca_datos:/var/lib/postgresql/data
       - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./db/002_local_y_presentacion.sql:/docker-entrypoint-initdb.d/02-local.sql:ro
+      - ./db/003_administrador.sql:/docker-entrypoint-initdb.d/03-admin.sql:ro
+      - ./db/004_mas_categorias.sql:/docker-entrypoint-initdb.d/04-categorias.sql:ro
 
 volumes:
   surca_datos:
