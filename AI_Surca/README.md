@@ -68,3 +68,42 @@ El archivo ya viene limpio del cuaderno de Minería de Datos (`Surca_EDA_Preproc
 - 5 semanas marcadas como atípicas (0.9 %): 3 en `train` y 2 en `test`. El cuaderno las dejó marcadas con `atipico` y con el valor limitado, por eso se repite 7726.625 en lácteos.
 
 Sensibilidad: sin contar esas 5 semanas ni en el entrenamiento ni en el error, los errores bajan un poco y la conclusión no cambia (la línea base pasa de 260.8 a 237.8 con gradient boosting a 1 semana, y de 269.4 a 246.5 con regresión lineal a 2 semanas).
+
+## Pedidos simulados de varios lugares (3 de diciembre de 2026)
+
+> **Todo es simulado.** Cantidades, pedidos, compradores, productores y temporadas son inventados.
+
+Lugares: Loja, Cuenca, Machala, Guayaquil, Quito, Ambato, Riobamba, Ibarra y Portoviejo. Son 17 productos durante 104 semanas.
+
+### Fuentes combinadas
+
+No se pegan filas de distintos archivos: de cada fuente se toma solo una forma.
+
+| Fuente | Qué aporta |
+|---|---|
+| Reportes del MAG 2011-2022 (dos archivos) | Precio base (últimos 24 meses) y cambio por mes (sin la tendencia de los años) |
+| Tabla de cultivos de Loja 2025 (INEC, ESPAC) | Qué productos agregar |
+| Datos públicos de Kaggle, familia PRODUCE | Meses fuertes y flojos, y efecto de los feriados |
+| Supuestos propios | Cantidades, pedidos, personas, elasticidad de precio (-0,3) y recargo |
+
+Mejora de MAE frente a la línea base, promedio de 3 semillas (datos simulados):
+
+| Caso | 1 semana | 2 semanas |
+|---|---:|---:|
+| 9 productos, precios 2021-2022 | 7,2 % | 8,3 % |
+| 9 productos, precios 2011-2022 | 7,0 % | 7,7 % |
+| 17 productos, precios 2011-2022 | 6,6 % | 7,4 % |
+
+Los precios nuevos **no mejoran el modelo**: las diferencias están dentro de lo que cambia al variar la semilla. El modelo no ve los precios; solo dan forma a la simulación. Los MAE en kilos de casos con distintos productos no se comparan entre sí.
+
+El precio de referencia es la mediana de los últimos 24 meses de los reportes mayoristas del MAG, con un recargo supuesto de 40 %. Como el reporte no tiene Loja, para Loja se usan Azuay y El Oro.
+
+```powershell
+$env:PYTHONPATH="src"
+python -m surca_ai.data.simular ruta/al/mag_2021agosto.csv ruta/al/mag_2022mayo.csv
+python -m surca_ai.evaluar_simulado
+```
+
+Salidas: `data/raw/pedidos_simulados.csv` (no se sube a Git), `reports/resultados_simulado.md` y `reports/estimaciones_simuladas.csv`.
+
+Los errores medidos aquí solo prueban que el proceso funciona: el modelo aprende patrones que pusimos nosotros.
