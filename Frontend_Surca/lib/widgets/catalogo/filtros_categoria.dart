@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/textos.dart';
 import '../../models/filtro_catalogo.dart';
 import '../../models/producto.dart';
 import '../icono_alimento.dart';
@@ -34,7 +35,7 @@ class FiltrosCategoria extends StatelessWidget {
             PastillaFiltro(
               // No es un carrito, para no confundirlo con el botón de arriba.
               icono: Icons.grid_view_rounded,
-              texto: 'Todos',
+              texto: context.textos.filtroTodos,
               elegido:
                   !soloFavoritos &&
                   filtro.categoria == null &&
@@ -44,14 +45,14 @@ class FiltrosCategoria extends StatelessWidget {
             if (soloFavoritos)
               PastillaFiltro(
                 icono: Icons.favorite_rounded,
-                texto: 'Favoritos',
+                texto: context.textos.filtroFavoritos,
                 elegido: true,
                 alElegir: () {},
               ),
             for (final c in categorias)
               PastillaFiltro(
                 alimento: iconoCategoria(c),
-                texto: c.etiqueta,
+                texto: context.textos.categoria(c),
                 elegido: !soloFavoritos && filtro.categoria == c,
                 alElegir: () => filtro.elegirCategoria(c),
               ),
