@@ -5,7 +5,7 @@ Revisión de mi parte de [`docs/plan_recursos.md`](../plan_recursos.md): puntos 
 - **Rama:** `auditoria-s6-deyvi-masache`, con `main` (`c6e65e4`) importado en el commit `cd7068d`.
 - **Estado al importar:** `flutter analyze` sin problemas y 173 pruebas en verde.
 - **Alcance:** solo revisión. Las correcciones son de la GPE S7 y dependen de H7.
-- **Pendiente:** las pruebas en teléfono. Las capturas de esta revisión se renderizaron con pruebas de Flutter (360 × 800).
+- **Pruebas:** hechas el 09/12/2026 en un emulador de Android 17 (1080 × 2400). Falta repetirlas en un teléfono físico.
 
 ## Resultado
 
@@ -14,6 +14,20 @@ Revisión de mi parte de [`docs/plan_recursos.md`](../plan_recursos.md): puntos 
 | 3. Imágenes 2.0x y 3.0x | No cumple (H2) | **Confirmado** | El faltante real es 3.0x |
 | 9. Textos en ARB | No cumple (H5), 65 textos | **Confirmado**, 78 textos | Faltaban archivos en el conteo |
 | 10. Plurales, fechas y montos | No cumple (H6) | **Confirmado** | Dos copias más del formato de dinero y el plural de las unidades |
+
+## Pruebas en Android
+
+Ocho pantallas (detalle, carrito, confirmación, pedido enviado, pedidos, perfil, configuración y editar perfil), con un pedido completo en cada recorrido.
+
+| Recorrido | Resultado |
+|---|---|
+| Español, claro | Textos, íconos y fotos se distinguen; el pedido llega a «Mis pedidos» |
+| Español, oscuro | Igual. El tema se activa con el interruptor del perfil: la app no sigue el modo del teléfono, por decisión del grupo (`lib/theme/control_tema.dart`) |
+| Inglés, claro | **No cumple:** todo sigue en español, incluidos fechas y montos |
+| Español, accesibilidad | El botón atrás se anuncia como «Back» en detalle, carrito, configuración y editar perfil |
+| Densidad 3.0x | El logo de la bienvenida se ve borroso al lado de las letras |
+
+No hubo errores de Flutter ni cierres en el registro del emulador.
 
 ## Punto 3
 
@@ -32,6 +46,7 @@ Revisión de mi parte de [`docs/plan_recursos.md`](../plan_recursos.md): puntos 
 | Sin separador de miles | `dinero(123450)` devuelve `$1234,50` |
 | Fecha a mano | `lib/models/demanda.dart:84`; en mis pantallas, `lib/screens/pedidos_screen.dart:135` |
 | Unidad sin plural | `lib/screens/pedidos_screen.dart:134` y `lib/screens/pedido_enviado_screen.dart:159`: «5 (libra)» |
+| Plural fijo en la etiqueta para lectores de pantalla (catálogo, de Jhosty), **falta en el plan** | `lib/widgets/catalogo/fila_productores.dart:108` y `:180`: «1 productos» |
 | Plural con condición | `lib/models/pedido.dart:85`; solo lo usa la pantalla de pedidos del productor |
 
 **Cuidado al corregir:** `NumberFormat.currency` en español pone el símbolo al final. Comprobado con `intl`:
