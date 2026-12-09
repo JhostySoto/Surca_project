@@ -1,0 +1,96 @@
+{
+  "@@locale": "es",
+  "seccionCatalogo": "Catálogo",
+  "seccionCategorias": "Categorías",
+  "seccionPedidos": "Pedidos",
+  "seccionPerfil": "Perfil",
+  "perfilActualizado": "Perfil actualizado",
+  "enTuCarrito": "{producto} en tu carrito",
+  "@enTuCarrito": {
+    "placeholders": {
+      "producto": {
+        "type": "String"
+      }
+    }
+  },
+  "sinMasUnidades": "No quedan más unidades de {producto}",
+  "@sinMasUnidades": {
+    "placeholders": {
+      "producto": {
+        "type": "String"
+      }
+    }
+  },
+  "favoritoAgregado": "{producto} agregado a tus favoritos",
+  "@favoritoAgregado": {
+    "placeholders": {
+      "producto": {
+        "type": "String"
+      }
+    }
+  },
+  "favoritoQuitado": "{producto} quitado de tus favoritos",
+  "@favoritoQuitado": {
+    "placeholders": {
+      "producto": {
+        "type": "String"
+      }
+    }
+  },
+  "bienvenido": "Bienvenido",
+  "bienvenidoNombre": "Bienvenido, {nombre}",
+  "@bienvenidoNombre": {
+    "placeholders": {
+      "nombre": {
+        "type": "String"
+      }
+    }
+  },
+  "frescoDeLoja": "Fresco de Loja",
+  "verTodos": "Ver todos",
+  "misFavoritos": "Mis favoritos",
+  "miCarrito": "Mi carrito",
+  "buscarSugerencia": "Buscar papa, queso, frutas…",
+  "borrarBusqueda": "Borrar búsqueda",
+  "productores": "Productores",
+  "productorConProductos": "{nombre}, {cantidad, plural, =1{1 producto} other{{cantidad} productos}}",
+  "@productorConProductos": {
+    "placeholders": {
+      "nombre": {
+        "type": "String"
+      },
+      "cantidad": {
+        "type": "int"
+      }
+    }
+  },
+  "filtroTodos": "Todos",
+  "filtroFavoritos": "Favoritos",
+  "sinFavoritos": "Aún no tienes favoritos.\nAbre un producto y toca el corazón.",
+  "sinResultados": "No encontramos productos",
+  "cargandoCatalogo": "Cargando el catálogo…",
+  "catalogoVacioTitulo": "No hay productos todavía",
+  "catalogoVacioTexto": "Vuelve pronto: los productores están publicando.",
+  "mostrarTodo": "Mostrar todo",
+  "mostrarMenos": "Mostrar menos",
+  "agregarAlCarrito": "Agregar {producto} al carrito",
+  "@agregarAlCarrito": {
+    "placeholders": {
+      "producto": {
+        "type": "String"
+      }
+    }
+  },
+  "categoriaHortalizas": "Hortalizas",
+  "categoriaTuberculos": "Tubérculos",
+  "categoriaLegumbres": "Legumbres",
+  "categoriaCereales": "Cereales y granos",
+  "categoriaFrutas": "Frutas",
+  "categoriaHierbas": "Hierbas y especias",
+  "categoriaLacteos": "Lácteos",
+  "categoriaHuevos": "Huevos",
+  "categoriaCarnes": "Carnes",
+  "categoriaCafe": "Café y cacao",
+  "categoriaDulces": "Miel y panela",
+  "categoriaOtros": "Otros"
+}

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/textos.dart';
 import '../../models/producto.dart';
 
 /// Fila de productores (fincas, haciendas y granjas). Al tocar uno se abre su
@@ -44,7 +45,7 @@ class FilaProductores extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.only(left: 4),
                 child: Text(
-                  'Productores',
+                  context.textos.productores,
                   style: Theme.of(context).textTheme.titleMedium!.copyWith(
                     fontSize: 19,
                     fontWeight: FontWeight.w800,
@@ -105,7 +106,7 @@ class _Productor extends StatelessWidget {
     final texto = Theme.of(context).textTheme;
     return Semantics(
       button: true,
-      label: '$nombre, $cantidad productos',
+      label: context.textos.productorConProductos(nombre, cantidad),
       child: InkWell(
         onTap: alTocar,
         borderRadius: BorderRadius.circular(16),
@@ -177,7 +178,10 @@ class _FilaCompacta extends StatelessWidget {
           final nombre = cantidades.keys.elementAt(i);
           return Semantics(
             button: true,
-            label: '$nombre, ${cantidades[nombre]} productos',
+            label: context.textos.productorConProductos(
+              nombre,
+              cantidades[nombre]!,
+            ),
             child: ActionChip(
               avatar: Icon(Icons.agriculture_rounded, color: colores.primary),
               label: Text(nombre),

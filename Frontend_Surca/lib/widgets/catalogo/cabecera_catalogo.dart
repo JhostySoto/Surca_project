@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/textos.dart';
+
 import '../../data/carrito.dart';
 import '../../data/servicio_cuentas.dart';
 import '../../models/filtro_catalogo.dart';
@@ -30,8 +32,8 @@ class CabeceraCatalogo extends StatelessWidget {
         .split(' ')
         .first;
     final saludo = nombre == null || nombre.isEmpty
-        ? 'Bienvenido'
-        : 'Bienvenido, $nombre';
+        ? context.textos.bienvenido
+        : context.textos.bienvenidoNombre(nombre);
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 14, 16, 22),
       child: Row(
@@ -75,7 +77,7 @@ class CabeceraCatalogo extends StatelessWidget {
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(
-                        'Fresco de Loja',
+                        context.textos.frescoDeLoja,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: texto.bodyLarge!.copyWith(
@@ -132,7 +134,9 @@ class BotonFavoritos extends StatelessWidget {
     return ListenableBuilder(
       listenable: filtro,
       builder: (context, _) => IconButton(
-        tooltip: filtro.soloFavoritos ? 'Ver todos' : 'Mis favoritos',
+        tooltip: filtro.soloFavoritos
+            ? context.textos.verTodos
+            : context.textos.misFavoritos,
         iconSize: 22,
         style: _estiloRedondo(colores),
         onPressed: filtro.soloFavoritos
@@ -165,7 +169,7 @@ class BotonCarrito extends StatelessWidget {
     return ListenableBuilder(
       listenable: carrito,
       builder: (context, _) => IconButton(
-        tooltip: 'Mi carrito',
+        tooltip: context.textos.miCarrito,
         iconSize: 22,
         style: _estiloRedondo(colores),
         onPressed: alPulsar,

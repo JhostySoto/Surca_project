@@ -85,7 +85,7 @@ void main() {
     expect(fase(), pausado);
 
     // Al volver, continúa.
-    await tester.pageBack();
+    await volver(tester);
     await tester.pump();
     await tester.pump(const Duration(seconds: 2));
     expect(fase(), isNot(pausado));
@@ -197,7 +197,7 @@ void main() {
     await tester.pump();
     expect(find.byTooltip('Quitar de favoritos'), findsOneWidget);
 
-    await tester.pageBack();
+    await volver(tester);
     await tester.pumpAndSettle();
 
     expect(find.byType(DetalleProductoScreen), findsNothing);
@@ -235,7 +235,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Papa chola'));
     await tester.pumpAndSettle();
-    await tester.pageBack();
+    await volver(tester);
     await tester.pumpAndSettle();
 
     expect(find.byType(SnackBar), findsNothing);
@@ -254,7 +254,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Marcar como favorito'));
     await tester.pump();
-    await tester.pageBack();
+    await volver(tester);
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.favorite_rounded), findsOneWidget);
 
@@ -266,7 +266,7 @@ void main() {
     expect(find.byTooltip('Quitar de favoritos'), findsOneWidget);
     await tester.tap(find.byTooltip('Quitar de favoritos'));
     await tester.pump();
-    await tester.pageBack();
+    await volver(tester);
     await tester.pumpAndSettle();
 
     expect(find.byIcon(Icons.favorite_rounded), findsNothing);
@@ -291,7 +291,7 @@ void main() {
     expect(find.byType(DetalleProductoScreen), findsOneWidget);
 
     // Con una sola ruta de detalle, un solo "atrás" vuelve al catálogo.
-    await tester.pageBack();
+    await volver(tester);
     await tester.pumpAndSettle();
     expect(find.byType(DetalleProductoScreen), findsNothing);
     expect(find.text('Fresco de Loja'), findsOneWidget);
