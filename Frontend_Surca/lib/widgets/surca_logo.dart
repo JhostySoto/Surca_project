@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../recursos/rutas.dart';
+
 /// Marca de Surca: la canasta sobre los surcos.
 ///
 /// Sin [armado] se muestra la imagen completa. Con [armado] el logo se forma
@@ -12,7 +14,7 @@ class SurcaLogo extends StatelessWidget {
   final double width;
   final Animation<double>? armado;
 
-  static const _completo = 'assets/images/logo_surca.png';
+  static const _completo = Rutas.logo;
 
   /// Proporción de la imagen original (330 de alto por 379 de ancho).
   static const _proporcion = 330 / 379;
@@ -91,7 +93,7 @@ class _Pieza {
   /// Tamaño con el que empieza.
   final double escala;
 
-  String get ruta => 'assets/images/logo/$nombre.png';
+  String get ruta => Rutas.piezaLogo(nombre);
 
   Widget dibujar(double valor, double ancho) {
     final tramo = ((valor - inicio) / (fin - inicio)).clamp(0.0, 1.0);

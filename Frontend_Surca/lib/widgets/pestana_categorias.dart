@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/textos.dart';
 import '../models/producto.dart';
 import 'icono_alimento.dart';
 import 'productor/encabezado_productor.dart';
@@ -40,10 +41,12 @@ class _PestanaCategoriasState extends State<PestanaCategorias> {
     // El título queda fijo sobre el paisaje y los cuadros pasan por debajo.
     // Con el teléfono acostado no hay alto para eso y se desplaza con ellos.
     final fijo = MediaQuery.sizeOf(context).height >= 500;
-    const encabezado = EncabezadoProductor(titulo: 'Categorías');
+    final encabezado = EncabezadoProductor(
+      titulo: context.textos.seccionCategorias,
+    );
     final lista = CustomScrollView(
       slivers: [
-        if (!fijo) const SliverToBoxAdapter(child: encabezado),
+        if (!fijo) SliverToBoxAdapter(child: encabezado),
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
           sliver: SliverGrid.extent(
@@ -83,7 +86,7 @@ class _PestanaCategoriasState extends State<PestanaCategorias> {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            categoria.etiqueta,
+                            context.textos.categoria(categoria),
                             textAlign: TextAlign.center,
                             maxLines: 2,
                             style: Theme.of(context).textTheme.bodyLarge!
@@ -118,7 +121,9 @@ class _PestanaCategoriasState extends State<PestanaCategorias> {
                 _todas ? Icons.expand_less_rounded : Icons.expand_more_rounded,
               ),
               label: Text(
-                _todas ? 'Mostrar menos' : 'Mostrar todo',
+                _todas
+                    ? context.textos.mostrarMenos
+                    : context.textos.mostrarTodo,
                 style: const TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w600,

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/textos.dart';
+
 /// Aviso cuando el filtro no deja ningún producto.
 class SinResultados extends StatelessWidget {
   const SinResultados({
@@ -33,7 +35,10 @@ class SinResultados extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
-            TextButton(onPressed: alVerTodos, child: const Text('Ver todos')),
+            TextButton(
+              onPressed: alVerTodos,
+              child: Text(context.textos.verTodos),
+            ),
           ],
         ),
       ),

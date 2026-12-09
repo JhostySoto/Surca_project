@@ -91,3 +91,6 @@ Future<void> llenarDatosProductor(
   await tester.enterText(find.byKey(const Key('local_origen')), origen);
   await _tocar(tester, find.text('Guardar y seguir'));
 }
+
+/// Toca la flecha de volver. `tester.pageBack` la busca por su nombre en inglés.
+Future<void> volver(WidgetTester tester) => tester.tap(find.byType(BackButton));

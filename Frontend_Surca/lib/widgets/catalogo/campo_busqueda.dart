@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/textos.dart';
 import '../../tema/tema_app.dart';
 
 /// Buscador del catálogo. El controlador llega desde quien lo crea y lo libera.
@@ -7,14 +8,14 @@ class CampoBusqueda extends StatelessWidget {
   const CampoBusqueda({
     super.key,
     required this.controlador,
-    this.sugerencia = 'Buscar papa, queso, frutas…',
+    this.sugerencia,
     this.margen = const EdgeInsets.symmetric(horizontal: 24),
   });
 
   final TextEditingController controlador;
 
-  /// Texto de ayuda dentro del campo vacío.
-  final String sugerencia;
+  /// Texto de ayuda dentro del campo vacío. Sin él, el del catálogo.
+  final String? sugerencia;
 
   /// Espacio alrededor del campo.
   final EdgeInsetsGeometry margen;
@@ -48,12 +49,12 @@ class CampoBusqueda extends StatelessWidget {
             controller: controlador,
             textInputAction: TextInputAction.search,
             decoration: InputDecoration(
-              hintText: sugerencia,
+              hintText: sugerencia ?? context.textos.buscarSugerencia,
               prefixIcon: const Icon(Icons.search_rounded),
               suffixIcon: valor.text.isEmpty
                   ? null
                   : IconButton(
-                      tooltip: 'Borrar búsqueda',
+                      tooltip: context.textos.borrarBusqueda,
                       icon: const Icon(Icons.close_rounded),
                       onPressed: controlador.clear,
                     ),
