@@ -18,10 +18,11 @@ class FiltrosCategoria extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final soloFavoritos = filtro.soloFavoritos;
-    // Solo se ofrecen las categorías que tienen productos, más la elegida.
+    // Se ofrecen todas; primero las que tienen productos.
+    bool conProductos(Categoria c) => productos.any((p) => p.categoria == c);
     final categorias = [
-      for (final c in Categoria.values)
-        if (c == filtro.categoria || productos.any((p) => p.categoria == c)) c,
+      ...Categoria.ofrecidas.where(conProductos),
+      ...Categoria.ofrecidas.where((c) => !conProductos(c)),
     ];
     return SizedBox(
       height: 48,
@@ -31,7 +32,8 @@ class FiltrosCategoria extends StatelessWidget {
         child: Row(
           children: [
             PastillaFiltro(
-              alimento: Alimento.carrito,
+              // No es un carrito, para no confundirlo con el botón de arriba.
+              icono: Icons.grid_view_rounded,
               texto: 'Todos',
               elegido:
                   !soloFavoritos &&
@@ -41,6 +43,7 @@ class FiltrosCategoria extends StatelessWidget {
             ),
             if (soloFavoritos)
               PastillaFiltro(
+                icono: Icons.favorite_rounded,
                 texto: 'Favoritos',
                 elegido: true,
                 alElegir: () {},
@@ -59,37 +62,39 @@ class FiltrosCategoria extends StatelessWidget {
   }
 }
 
-/// Una pastilla del filtro. Sin [alimento] es la de favoritos.
+/// Una pastilla del filtro, con un dibujo de alimento o un [icono].
 class PastillaFiltro extends StatelessWidget {
   const PastillaFiltro({
     super.key,
     this.alimento,
+    this.icono,
     required this.texto,
     required this.elegido,
     required this.alElegir,
   });
 
   final Alimento? alimento;
+  final IconData? icono;
   final String texto;
   final bool elegido;
   final VoidCallback alElegir;
 
   @override
   Widget build(BuildContext context) {
-    final icono = alimento;
+    final dibujo = alimento;
     return Padding(
       padding: const EdgeInsets.only(right: 8),
       child: ChoiceChip(
         avatar: FittedBox(
-          child: icono == null
+          child: dibujo == null
               ? Icon(
-                  Icons.favorite_rounded,
+                  icono,
                   color: elegido
                       ? Theme.of(context).colorScheme.onPrimary
                       : Theme.of(context).colorScheme.secondary,
                 )
               : IconoAlimento(
-                  icono,
+                  dibujo,
                   color: elegido
                       ? Theme.of(context).colorScheme.onPrimary
                       : Theme.of(context).colorScheme.primary,

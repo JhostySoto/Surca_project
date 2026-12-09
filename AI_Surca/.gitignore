@@ -4,6 +4,7 @@ __pycache__/
 .pytest_cache/
 .env
 data/processed/*.csv
+data/raw/*.csv
 *.joblib
 .DS_Store
 

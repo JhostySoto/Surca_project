@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import '../data/api_simulada.dart';
 import '../data/servicio_cuentas.dart';
 import '../models/perfil_productor.dart';
-import '../theme/app_theme.dart';
 import '../widgets/ancho_maximo.dart';
 import '../widgets/boton_salir.dart';
 import '../widgets/formulario_cuenta.dart';
@@ -117,7 +116,7 @@ class _DatosProductorScreenState extends State<DatosProductorScreen> {
                       style: tema.headlineSmall!.copyWith(
                         fontFamily: 'NotoSerif',
                         fontWeight: FontWeight.w700,
-                        color: SurcaColors.verdeOscuro,
+                        color: Theme.of(context).colorScheme.primary,
                       ),
                     ),
                     if (!widget.editando) ...[
@@ -126,7 +125,7 @@ class _DatosProductorScreenState extends State<DatosProductorScreen> {
                         'Los compradores verán estos datos cuando toquen tu '
                         'perfil en el catálogo, junto a lo que vendes.',
                         style: tema.bodyLarge!.copyWith(
-                          color: SurcaColors.marron,
+                          color: Theme.of(context).colorScheme.secondary,
                         ),
                       ),
                     ],
@@ -136,7 +135,7 @@ class _DatosProductorScreenState extends State<DatosProductorScreen> {
                       controller: _local,
                       textCapitalization: TextCapitalization.words,
                       textInputAction: TextInputAction.next,
-                      inputFormatters: [LengthLimitingTextInputFormatter(50)],
+                      inputFormatters: [LengthLimitingTextInputFormatter(28)],
                       validator: (v) => (v?.trim() ?? '').length < 3
                           ? 'Escribe el nombre de tu local'
                           : null,
@@ -168,7 +167,7 @@ class _DatosProductorScreenState extends State<DatosProductorScreen> {
                       controller: _origen,
                       textCapitalization: TextCapitalization.sentences,
                       textInputAction: TextInputAction.next,
-                      inputFormatters: [LengthLimitingTextInputFormatter(60)],
+                      inputFormatters: [LengthLimitingTextInputFormatter(30)],
                       validator: (v) => (v?.trim() ?? '').isEmpty
                           ? 'Escribe de dónde vienen tus productos'
                           : null,

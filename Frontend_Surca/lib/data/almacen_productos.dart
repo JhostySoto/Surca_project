@@ -41,6 +41,35 @@ class AlmacenProductos {
     ..._delaNube,
   ];
 
+  /// Cambia un producto ya publicado (precio, existencias).
+  void reemplazar(Producto nuevo) {
+    for (var i = 0; i < _publicados.length; i++) {
+      final p = _publicados[i];
+      if (p.producto.id != nuevo.id) continue;
+      _publicados[i] = (
+        correo: p.correo,
+        claveIdempotencia: p.claveIdempotencia,
+        producto: nuevo,
+      );
+    }
+  }
+
+  /// Quita un producto publicado.
+  void quitar(String id) => _publicados.removeWhere((p) => p.producto.id == id);
+
+  /// Pone el nombre actual del local en los productos de una cuenta.
+  void renombrar(String correo, String nombreLocal) {
+    for (var i = 0; i < _publicados.length; i++) {
+      final p = _publicados[i];
+      if (p.correo != correo) continue;
+      _publicados[i] = (
+        correo: p.correo,
+        claveIdempotencia: p.claveIdempotencia,
+        producto: p.producto.copyWith(productor: nombreLocal),
+      );
+    }
+  }
+
   /// Borra todo. Lo usan las pruebas.
   void limpiar() {
     _publicados.clear();

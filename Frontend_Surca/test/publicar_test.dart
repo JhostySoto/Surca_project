@@ -50,7 +50,7 @@ void main() {
     await abrirIngreso(tester);
     await registrar(tester, rol: Rol.productor);
     await llenarDatosProductor(tester);
-    expect(find.textContaining('Bienvenido,'), findsOneWidget);
+    expect(find.textContaining('¡Hola de nuevo,'), findsOneWidget);
     expect(find.textContaining('Finca Prueba'), findsOneWidget);
     expect(find.textContaining('Aún no publicas productos'), findsOneWidget);
 
@@ -79,7 +79,7 @@ void main() {
     expect(find.text('Paso 1 de 2'), findsOneWidget);
 
     await tester.enterText(find.byKey(const Key('campo_producto')), 'Haba');
-    await tocar(tester, find.byKey(const Key('categoria_otros')));
+    await tocar(tester, find.byKey(const Key('categoria_legumbres')));
     await tocar(tester, continuar);
     await tocar(tester, publicar);
     expect(find.text('Precio mayor que 0'), findsOneWidget);
@@ -188,6 +188,24 @@ void main() {
     final guardado = AlmacenProductos.instancia.todos().single;
     expect(guardado.imagen, startsWith('data:image/jpeg;base64,'));
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('la foto propia se abre en grande y se puede eliminar', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: PublicarProductoScreen(elegirFoto: (_) async => puntito),
+      ),
+    );
+    await tocar(tester, find.byKey(const Key('tomar_foto')));
+    await tocar(tester, find.text('Tomar una foto'));
+    await tocar(tester, find.byKey(const Key('foto_propia')));
+    expect(find.text('Usar esta foto'), findsOneWidget);
+
+    await tocar(tester, find.byKey(const Key('eliminar_foto')));
+    expect(find.byKey(const Key('foto_propia')), findsNothing);
+    expect(find.text('Usar esta foto'), findsNothing);
   });
 
   testWidgets('si la cámara falla se avisa y se puede seguir', (tester) async {

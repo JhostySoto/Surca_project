@@ -9,10 +9,19 @@ class MarcoTelefono extends StatelessWidget {
   /// Medidas lógicas del Android de pruebas.
   static const tamano = Size(360, 804);
 
+  /// Las pantallas pensadas para computadora (el panel de administración) lo
+  /// activan para usar toda la ventana.
+  static final pantallaAncha = ValueNotifier<bool>(false);
+
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
+    valueListenable: pantallaAncha,
+    builder: (context, ancha, _) => ancha ? child : _enMarco(context),
+  );
+
+  Widget _enMarco(BuildContext context) {
     final datos = MediaQuery.of(context);
     if (datos.size.width < 500) return child;
     const barra = EdgeInsets.only(top: 30);

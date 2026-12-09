@@ -121,7 +121,9 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
     if (!mounted) return;
     // Se vuelve al catálogo y, si lo pidieron, se abren los pedidos encima.
     navegador.pop(_producto);
-    if (verPedidos ?? false) navegador.pushNamed(PedidosScreen.ruta);
+    if (verPedidos ?? false) {
+      navegador.pushNamed(PedidosScreen.ruta, arguments: _api);
+    }
   }
 
   @override

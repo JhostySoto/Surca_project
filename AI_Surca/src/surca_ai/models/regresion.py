@@ -48,8 +48,9 @@ def _matriz(datos: pd.DataFrame, horizonte: int, escalas: dict[str, float]) -> p
     for columna in CALENDARIO:
         matriz[columna] = datos[columna]
     familias = pd.get_dummies(datos[COLUMNA_FAMILIA], prefix="familia", dtype=float)
-    for familia in escalas:
-        matriz[f"familia_{familia}"] = familias.get(f"familia_{familia}", 0.0)
+    # Se unen de una sola vez: con muchas series, una por una es muy lento.
+    familias = familias.reindex(columns=[f"familia_{f}" for f in escalas], fill_value=0.0)
+    matriz = pd.concat([matriz, familias], axis=1)
     return matriz
 
 

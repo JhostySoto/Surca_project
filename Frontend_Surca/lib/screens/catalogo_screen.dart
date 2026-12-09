@@ -7,6 +7,7 @@ import '../data/servicio_cuentas.dart';
 import '../models/filtro_catalogo.dart';
 import '../models/producto.dart';
 import '../tema/tema_app.dart';
+import '../widgets/productor/fondo_acuarela.dart';
 import '../widgets/barra_liquida.dart';
 import '../widgets/ancho_maximo.dart';
 import '../widgets/catalogo/riel_catalogo.dart';
@@ -56,8 +57,8 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
 
   int _pestana = _pestanaCatalogo;
 
-  // Al cambiar este número se vuelve a pedir el catálogo.
-  int _version = 0;
+  // Número con el que se pide el catálogo.
+  static const _version = 0;
 
   @override
   void dispose() {
@@ -65,14 +66,6 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
     _filtro.dispose();
     _favoritos.dispose();
     super.dispose();
-  }
-
-  void _cambiarModo(ModoSimulado modo) {
-    setState(() {
-      _api.modo = modo;
-      _version++;
-      _pestana = _pestanaCatalogo;
-    });
   }
 
   void _irA(int pestana) {
@@ -101,15 +94,7 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
 
   void _configurar() {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (pantalla) => ConfiguracionScreen(
-          modo: _api.modo,
-          alElegirModo: (modo) {
-            Navigator.of(pantalla).pop();
-            _cambiarModo(modo);
-          },
-        ),
-      ),
+      MaterialPageRoute<void>(builder: (_) => const ConfiguracionScreen()),
     );
   }
 
@@ -242,6 +227,15 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
                     key: _claveCuerpo,
                     fit: StackFit.expand,
                     children: [
+                      // Paisaje con sol o luna detrás de las cuatro secciones.
+                      // En el catálogo el astro va junto a la ubicación, porque
+                      // arriba a la derecha están los botones. Acostado no hay
+                      // alto para él.
+                      if (MediaQuery.sizeOf(context).height >= 500)
+                        FondoAcuarela(
+                          astroArriba: _pestana == _pestanaCatalogo ? 56 : 28,
+                          astroDerecha: _pestana == _pestanaCatalogo ? 130 : 26,
+                        ),
                       // El catálogo se queda vivo para no volver a cargarlo.
                       Offstage(
                         offstage: _pestana != _pestanaCatalogo,

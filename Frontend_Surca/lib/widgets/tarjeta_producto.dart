@@ -110,42 +110,50 @@ class TarjetaProducto extends StatelessWidget {
               const SizedBox(height: 6),
               Row(
                 children: [
+                  // La unidad va debajo para que todos los precios se vean del
+                  // mismo tamaño, aunque la unidad sea larga.
                   Expanded(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.baseline,
-                        textBaseline: TextBaseline.alphabetic,
-                        children: [
-                          Text(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Solo se achica si la persona usa letra muy grande.
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
                             dinero(producto.precioCentavos),
                             style: texto.titleMedium!.copyWith(
                               fontSize: 21,
+                              height: 1.15,
                               fontWeight: FontWeight.w800,
                               color: colores.secondary,
                             ),
                           ),
-                          const SizedBox(width: 4),
-                          Text(
-                            '/ ${producto.unidad}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: texto.bodyMedium!.copyWith(
-                              fontSize: 14,
-                              color: colores.onSurface.withValues(alpha: 0.65),
-                            ),
+                        ),
+                        Text(
+                          '/ ${producto.unidad}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: texto.bodyMedium!.copyWith(
+                            fontSize: 14,
+                            height: 1.15,
+                            color: colores.onSurface.withValues(alpha: 0.65),
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                   if (alAgregar != null)
                     IconButton.filled(
                       tooltip: 'Agregar ${producto.nombre} al carrito',
                       onPressed: alAgregar,
-                      iconSize: 26,
+                      // Círculo chico; el área para tocar sigue siendo amplia.
+                      iconSize: 20,
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints.tightFor(
+                        width: 34,
+                        height: 34,
+                      ),
                       icon: const Icon(Icons.add_rounded),
                     ),
                 ],
@@ -276,24 +284,21 @@ class _TarjetaHorizontal extends StatelessWidget {
                     Row(
                       children: [
                         Expanded(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerLeft,
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.baseline,
-                              textBaseline: TextBaseline.alphabetic,
-                              children: [
-                                Text(
-                                  dinero(producto.precioCentavos),
-                                  style: texto.titleMedium!.copyWith(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.w800,
-                                    color: colores.secondary,
-                                  ),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.baseline,
+                            textBaseline: TextBaseline.alphabetic,
+                            children: [
+                              Text(
+                                dinero(producto.precioCentavos),
+                                style: texto.titleMedium!.copyWith(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w800,
+                                  color: colores.secondary,
                                 ),
-                                const SizedBox(width: 4),
-                                Text(
+                              ),
+                              const SizedBox(width: 4),
+                              Flexible(
+                                child: Text(
                                   '/ ${producto.unidad}',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
@@ -304,15 +309,20 @@ class _TarjetaHorizontal extends StatelessWidget {
                                     ),
                                   ),
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
                         ),
                         if (alAgregar != null)
                           IconButton.filled(
                             tooltip: 'Agregar ${producto.nombre} al carrito',
                             onPressed: alAgregar,
-                            visualDensity: VisualDensity.compact,
+                            iconSize: 18,
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints.tightFor(
+                              width: 32,
+                              height: 32,
+                            ),
                             icon: const Icon(Icons.add_rounded),
                           ),
                       ],

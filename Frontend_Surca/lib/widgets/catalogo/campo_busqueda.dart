@@ -4,9 +4,20 @@ import '../../tema/tema_app.dart';
 
 /// Buscador del catálogo. El controlador llega desde quien lo crea y lo libera.
 class CampoBusqueda extends StatelessWidget {
-  const CampoBusqueda({super.key, required this.controlador});
+  const CampoBusqueda({
+    super.key,
+    required this.controlador,
+    this.sugerencia = 'Buscar papa, queso, frutas…',
+    this.margen = const EdgeInsets.symmetric(horizontal: 24),
+  });
 
   final TextEditingController controlador;
+
+  /// Texto de ayuda dentro del campo vacío.
+  final String sugerencia;
+
+  /// Espacio alrededor del campo.
+  final EdgeInsetsGeometry margen;
 
   @override
   Widget build(BuildContext context) {
@@ -16,7 +27,7 @@ class CampoBusqueda extends StatelessWidget {
       borderSide: BorderSide(color: colores.outlineVariant, width: 1.2),
     );
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
+      padding: margen,
       // Se redibuja solo el campo, para mostrar u ocultar la equis.
       child: DecoratedBox(
         // La sombra lo separa del paisaje de la cabecera.
@@ -37,7 +48,7 @@ class CampoBusqueda extends StatelessWidget {
             controller: controlador,
             textInputAction: TextInputAction.search,
             decoration: InputDecoration(
-              hintText: 'Buscar papa, queso, frutas…',
+              hintText: sugerencia,
               prefixIcon: const Icon(Icons.search_rounded),
               suffixIcon: valor.text.isEmpty
                   ? null

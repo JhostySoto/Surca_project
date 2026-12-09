@@ -42,6 +42,13 @@ class ApiSimulada {
   final Duration demora;
   ModoSimulado modo;
 
+  /// La API de verdad, cuando la app está conectada a ella y hay sesión. Sin
+  /// ella todo lo de abajo es simulado.
+  NubeConPedidos? get _servidor {
+    final nube = Nube.instancia;
+    return nube is NubeConPedidos && nube.uid != null ? nube : null;
+  }
+
   /// Simula la red: espera y, según el modo, falla o devuelve el texto JSON.
   Future<String> _responder(String conDatos, String vacio) async {
     final modoPedido = modo;
@@ -60,6 +67,14 @@ class ApiSimulada {
 
   /// GET /api/productos
   Future<List<Producto>> obtenerProductos() async {
+    final servidor = _servidor;
+    if (servidor != null) {
+      final catalogo = [for (final p in await servidor.productos()) p.producto];
+      AlmacenProductores.instancia.cargarRemotos([
+        for (final p in await servidor.perfiles()) p.perfil,
+      ]);
+      return catalogo;
+    }
     final modoPedido = modo;
     final cuerpo = await _responder(
       jsonEncode([for (final p in productosEjemplo) p.toJson()]),
@@ -88,9 +103,21 @@ class ApiSimulada {
 
   /// GET /api/mis-productos
   Future<List<Producto>> obtenerMisProductos() async {
+    if (_servidor != null) return _propios();
     final modoPedido = modo;
     await _responder('', '');
     if (modoPedido == ModoSimulado.vacio) return [];
+    return _propios();
+  }
+
+  /// Los productos de quien tiene la sesión abierta, sin esperar.
+  Future<List<Producto>> _propios() async {
+    final servidor = _servidor;
+    if (servidor != null) {
+      final propios = await servidor.misProductos();
+      AlmacenProductos.instancia.guardarDeLaNube(propios);
+      return propios;
+    }
     final nube = Nube.instancia;
     final uid = nube?.uid;
     if (nube != null && uid != null) {
@@ -102,6 +129,79 @@ class ApiSimulada {
       return propios;
     }
     return AlmacenProductos.instancia.de(_comprador);
+  }
+
+  /// PUT /api/productos/{id}: cambia el nombre, el precio y las existencias.
+  Future<Producto> actualizarProducto(Producto producto) async {
+    final servidor = _servidor;
+    if (servidor != null) return servidor.cambiarProducto(producto);
+    await Future<void>.delayed(demora);
+    if (modo == ModoSimulado.error) {
+      throw const ApiException(
+        'No pudimos conectarnos. Necesitas internet para guardar los cambios.',
+      );
+    }
+    if (producto.nombre.trim().length < 2) {
+      throw const ApiException('Escribe el nombre del producto.');
+    }
+    for (final opcion in producto.opciones) {
+      if (opcion.precioCentavos <= 0 || opcion.cantidadDisponible < 0) {
+        throw const ApiException('Revisa el precio y la cantidad.');
+      }
+    }
+    final nube = Nube.instancia;
+    final uid = nube?.uid;
+    if (nube != null && uid != null) {
+      await nube.guardarProducto(uid, producto);
+    } else {
+      AlmacenProductos.instancia.reemplazar(producto);
+    }
+    return producto;
+  }
+
+  /// DELETE /api/productos/{id}
+  Future<void> eliminarProducto(String id) async {
+    final servidor = _servidor;
+    if (servidor != null) return servidor.eliminarProducto(servidor.uid!, id);
+    await Future<void>.delayed(demora);
+    if (modo == ModoSimulado.error) {
+      throw const ApiException(
+        'No pudimos conectarnos. Necesitas internet para eliminarlo.',
+      );
+    }
+    final nube = Nube.instancia;
+    final uid = nube?.uid;
+    if (nube != null && uid != null) {
+      await nube.eliminarProducto(uid, id);
+    } else {
+      AlmacenProductos.instancia.quitar(id);
+    }
+  }
+
+  /// GET /api/pedidos-recibidos: los pedidos de los productos del productor.
+  Future<List<PedidoRecibido>> obtenerPedidosRecibidos() async {
+    final servidor = _servidor;
+    if (servidor != null) return servidor.pedidosRecibidos();
+    final modoPedido = modo;
+    await _responder('', '');
+    if (modoPedido == ModoSimulado.vacio) return [];
+    final ids = {for (final p in await _propios()) p.id};
+    return AlmacenPedidos.instancia.paraProductos(ids);
+  }
+
+  /// PATCH /api/pedidos/{id}: el productor confirma, rechaza o entrega.
+  Future<void> cambiarEstadoPedido(String id, EstadoPedido estado) async {
+    final servidor = _servidor;
+    if (servidor != null) return servidor.cambiarEstadoPedido(id, estado);
+    await Future<void>.delayed(demora);
+    if (modo == ModoSimulado.error) {
+      throw const ApiException(
+        'No pudimos conectarnos. Revisa tu internet e inténtalo otra vez.',
+      );
+    }
+    if (!AlmacenPedidos.instancia.cambiarEstado(id, estado)) {
+      throw const ApiException('No encontramos ese pedido.');
+    }
   }
 
   /// POST /api/productos
@@ -117,6 +217,19 @@ class ApiSimulada {
     required String imagen,
     required String claveIdempotencia,
   }) async {
+    // Las fotos todavía no se suben a la API.
+    final servidor = _servidor;
+    if (servidor != null) {
+      return servidor.publicarProducto(
+        nombre: nombre,
+        categoria: categoria,
+        precioCentavos: precioCentavos,
+        unidad: unidad,
+        cantidad: cantidad,
+        descripcion: descripcion,
+        claveIdempotencia: claveIdempotencia,
+      );
+    }
     await Future<void>.delayed(demora);
     if (modo == ModoSimulado.error) {
       throw const ApiException(
@@ -167,6 +280,8 @@ class ApiSimulada {
 
   /// GET /api/pedidos
   Future<List<Pedido>> obtenerPedidos() async {
+    final servidor = _servidor;
+    if (servidor != null) return servidor.misPedidos();
     final modoPedido = modo;
     final cuerpo = await _responder(_pedidosJson, '[]');
     return [
@@ -196,6 +311,14 @@ class ApiSimulada {
     required int cantidad,
     required String claveIdempotencia,
   }) async {
+    final servidor = _servidor;
+    if (servidor != null) {
+      return servidor.crearPedido(
+        producto: producto,
+        cantidad: cantidad,
+        claveIdempotencia: claveIdempotencia,
+      );
+    }
     await Future<void>.delayed(demora);
     if (modo == ModoSimulado.error) {
       throw const ApiException(
@@ -224,9 +347,12 @@ class ApiSimulada {
       totalCentavos: producto.precioCentavos * cantidad,
       estado: EstadoPedido.enviado,
       creadoEn: DateTime.now(),
+      productor: producto.productor,
     );
     almacen.guardar((
       comprador: comprador,
+      compradorNombre:
+          ServicioCuentas.instancia.usuarioActual?.nombre ?? 'Comprador',
       productoId: producto.id,
       claveIdempotencia: claveIdempotencia,
       pedido: pedido,
@@ -237,6 +363,8 @@ class ApiSimulada {
   /// GET /api/demanda?producto=&semanas=2
   /// Devuelve null cuando todavía no hay estimación para el producto.
   Future<DemandaEstimada?> obtenerDemanda(String productoId) async {
+    // La API todavía no entrega estimaciones: no se muestran las de ejemplo.
+    if (_servidor != null) return null;
     final indice = productosEjemplo.indexWhere((p) => p.id == productoId);
     // Un producto recién publicado todavía no tiene ventas anteriores.
     if (indice < 0) {
@@ -285,13 +413,13 @@ class ApiSimulada {
 
   static const _pedidosJson = '''
 [
-  {"id": "s1", "producto": "Papa chola", "imagen": "assets/images/productos/papa.jpg",
+  {"id": "s1", "producto": "Papa chola", "productor": "Finca La Esperanza", "imagen": "assets/images/productos/papa.jpg",
    "cantidad": 5, "unidad": "libra", "precio_unitario_centavos": 45, "total_centavos": 225, "estado": "enviado",
    "creado_en": "2026-11-25"},
-  {"id": "s2", "producto": "Mango", "imagen": "assets/images/productos/mango.jpg",
+  {"id": "s2", "producto": "Mango", "productor": "Hacienda San Pedro", "imagen": "assets/images/productos/mango.jpg",
    "cantidad": 6, "unidad": "unidad", "precio_unitario_centavos": 50, "total_centavos": 300, "estado": "confirmado",
    "creado_en": "2026-11-23"},
-  {"id": "s3", "producto": "Huevos de campo", "imagen": "assets/images/productos/huevos.jpg",
+  {"id": "s3", "producto": "Huevos de campo", "productor": "Granja El Mirador", "imagen": "assets/images/productos/huevos.jpg",
    "cantidad": 1, "unidad": "cubeta", "precio_unitario_centavos": 450, "total_centavos": 450, "estado": "entregado",
    "creado_en": "2026-11-18"}
 ]
