@@ -95,6 +95,7 @@ void main() {
       MiCatalogoScreen(api: api),
       rutas: {DemandaScreen.ruta: DemandaScreen.desdeRuta},
     );
+    await tocar(tester, find.text('Estadísticas'));
     await tocar(tester, find.text('Predicción de demanda'));
 
     final prediccion = tester.widget<DemandaScreen>(find.byType(DemandaScreen));
@@ -104,12 +105,16 @@ void main() {
   testWidgets('el modo de prueba elegido en Mi catálogo llega a Predicción', (
     tester,
   ) async {
-    final api = ApiSimulada(demora: Duration.zero, modo: ModoSimulado.error);
+    final api = ApiSimulada(demora: Duration.zero);
     await abrir(
       tester,
       MiCatalogoScreen(api: api),
       rutas: {DemandaScreen.ruta: DemandaScreen.desdeRuta},
     );
+    // Sin conexión Estadísticas ya no muestra el acceso, así que el error se
+    // elige después de llegar a la tarjeta.
+    await tocar(tester, find.text('Estadísticas'));
+    api.modo = ModoSimulado.error;
     await tocar(tester, find.text('Predicción de demanda'));
 
     // Con la misma API, Predicción también muestra el error de conexión.
