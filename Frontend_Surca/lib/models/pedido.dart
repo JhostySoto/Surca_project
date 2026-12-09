@@ -23,6 +23,7 @@ class Pedido {
     required this.totalCentavos,
     required this.estado,
     required this.creadoEn,
+    this.productor = '',
   });
 
   factory Pedido.fromJson(Map<String, dynamic> json) => Pedido(
@@ -35,6 +36,7 @@ class Pedido {
     totalCentavos: json['total_centavos'] as int,
     estado: EstadoPedido.values.byName(json['estado'] as String),
     creadoEn: DateTime.parse(json['creado_en'] as String),
+    productor: json['productor'] as String? ?? '',
   );
 
   final String id;
@@ -49,7 +51,36 @@ class Pedido {
   final EstadoPedido estado;
   final DateTime creadoEn;
 
+  /// Nombre de quien vende. Vacío si no se conoce.
+  final String productor;
+
+  Pedido conEstado(EstadoPedido nuevo) => Pedido(
+    id: id,
+    producto: producto,
+    imagen: imagen,
+    cantidad: cantidad,
+    unidad: unidad,
+    precioUnitarioCentavos: precioUnitarioCentavos,
+    totalCentavos: totalCentavos,
+    estado: nuevo,
+    creadoEn: creadoEn,
+    productor: productor,
+  );
+
   /// Ejemplo: "$2,25".
   String get totalTexto =>
       '\$${(totalCentavos / 100).toStringAsFixed(2).replaceAll('.', ',')}';
+}
+
+/// Pedido que le llegó a un productor, con el nombre de quien lo hizo.
+typedef PedidoRecibido = ({Pedido pedido, String comprador});
+
+/// Hace cuánto pasó algo, en palabras: "hace 10 min", "hace 2 h", "hace 3 días".
+String haceTiempo(DateTime fecha, {DateTime? ahora}) {
+  final diferencia = (ahora ?? DateTime.now()).difference(fecha);
+  if (diferencia.inMinutes < 1) return 'ahora';
+  if (diferencia.inMinutes < 60) return 'hace ${diferencia.inMinutes} min';
+  if (diferencia.inHours < 24) return 'hace ${diferencia.inHours} h';
+  final dias = diferencia.inDays;
+  return dias == 1 ? 'hace 1 día' : 'hace $dias días';
 }

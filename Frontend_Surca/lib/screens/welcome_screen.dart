@@ -3,11 +3,13 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../data/servicio_cuentas.dart';
 import '../tema/tema_app.dart';
 import '../widgets/adornos_bienvenida.dart';
 import '../widgets/boton_grande.dart';
 import '../widgets/fondo_campo.dart';
 import '../widgets/fondo_gota.dart';
+import '../widgets/formulario_cuenta.dart';
 import '../widgets/logo_en_circulo.dart';
 import 'login_screen.dart';
 
@@ -133,14 +135,22 @@ class _WelcomeScreenState extends State<WelcomeScreen>
   Future<void> _iniciar(BuildContext boton) async {
     final caja = boton.findRenderObject()! as RenderBox;
     final navegador = Navigator.of(context);
-    _vaiven.pausar();
-    await navegador.pushNamed(
-      LoginScreen.ruta,
-      arguments: caja.localToGlobal(
-        caja.size.center(Offset.zero),
-        ancestor: navegador.context.findRenderObject(),
-      ),
+    final origen = caja.localToGlobal(
+      caja.size.center(Offset.zero),
+      ancestor: navegador.context.findRenderObject(),
     );
+    final cuentas = ServicioCuentas.instancia;
+    final pendiente = cuentas.listo;
+    if (pendiente != null) await pendiente;
+    if (!mounted) return;
+    _vaiven.pausar();
+    // Con la sesión guardada se entra directo, sin escribir otra vez.
+    final usuario = cuentas.usuarioActual;
+    if (usuario != null) {
+      entrarSegunRol(context, usuario.rol);
+      return;
+    }
+    await navegador.pushNamed(LoginScreen.ruta, arguments: origen);
     // Al regresar con la flecha, el fondo vuelve a moverse.
     if (mounted) _vaiven.seguir();
   }

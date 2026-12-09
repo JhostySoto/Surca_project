@@ -80,7 +80,12 @@ void main() {
     await acostado(tester, CarritoScreen(carrito: carrito, api: ApiSimulada()));
     final primero = find.text(productosEjemplo.first.nombre);
     expect(primero.hitTestable(), findsOneWidget);
-    // Con poco alto todo se desplaza junto: el botón existe aunque haya que bajar.
-    expect(find.text('Hacer pedido', skipOffstage: false), findsOneWidget);
+    // Con poco alto todo se desplaza junto: se baja hasta el botón.
+    await tester.scrollUntilVisible(
+      find.text('Hacer pedido'),
+      120,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Hacer pedido'), findsOneWidget);
   });
 }

@@ -59,3 +59,15 @@ flutter build appbundle
 ```
 
 El archivo queda en `build/app/outputs/bundle/release/`. En cada subida hay que aumentar el número después del `+` en `version` de `pubspec.yaml`.
+
+## Conectar la app a la API de Surca
+
+Sin indicar nada, la app usa Firestore. Para que use la API (y esta la base de datos), con el Android conectado por USB:
+
+1. En `Backend_Surca`: `pnpm dev` (usa la base del `.env`). Para la base de esta computadora, sin cambiar el `.env`: `.\scripts\api-local.ps1`
+2. En otra terminal, para que el teléfono llegue a la API de la computadora:
+   `& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" reverse tcp:3000 tcp:3000`
+3. En `Frontend_Surca`: `flutter run --dart-define=SURCA_API=http://localhost:3000/api`
+
+Solo funciona en Android, porque el inicio de sesión real de Firebase no está configurado en Chrome. Las cuentas y datos que ya estaban en Firestore no pasan solos a la base nueva. Las fotos y la demanda todavía no vienen de la API.
+

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../tema/tema_app.dart';
 import '../models/usuario.dart';
 import '../data/servicio_cuentas.dart';
+import '../screens/admin_screen.dart';
 import '../screens/catalogo_screen.dart';
 import '../screens/datos_productor_screen.dart';
 import '../screens/verificar_correo_screen.dart';
@@ -21,6 +22,8 @@ void entrarSegunRol(BuildContext context, Rol rol) {
   final String destino;
   if (ServicioCuentas.instancia.correoPendiente) {
     destino = VerificarCorreoScreen.ruta;
+  } else if (rol == Rol.admin) {
+    destino = AdminScreen.ruta;
   } else if (rol == Rol.comprador) {
     destino = CatalogoScreen.ruta;
   } else if (ServicioCuentas.instancia.perfilProductor == null) {

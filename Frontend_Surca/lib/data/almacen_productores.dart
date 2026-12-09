@@ -1,4 +1,5 @@
 import '../models/perfil_productor.dart';
+import 'nube/nube.dart';
 
 /// Locales de muestra, para trabajar sin la API. SON SIMULADOS: los nombres y
 /// las historias son inventados y no corresponden a productores reales.
@@ -50,12 +51,15 @@ class AlmacenProductores {
       _propios[correo] = perfil;
 
   /// Los registrados (del más reciente al más antiguo) y luego los de muestra.
-  List<PerfilProductor> todos() => [
-    ..._propios.values.toList().reversed,
-    for (final r in _remotos)
-      if (!_propios.values.any((p) => p.nombreLocal == r.nombreLocal)) r,
-    ...perfilesEjemplo,
-  ];
+  List<PerfilProductor> todos() => Nube.instancia is NubeConPedidos
+      // Con la API solo salen los locales de verdad, sin los de muestra.
+      ? _remotos
+      : [
+          ..._propios.values.toList().reversed,
+          for (final r in _remotos)
+            if (!_propios.values.any((p) => p.nombreLocal == r.nombreLocal)) r,
+          ...perfilesEjemplo,
+        ];
 
   PerfilProductor? porNombre(String nombre) {
     for (final perfil in todos()) {

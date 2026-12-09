@@ -3,15 +3,35 @@ import 'package:flutter/material.dart';
 import '../models/producto.dart';
 
 /// Íconos de un solo color, dibujados para Surca.
-enum Alimento { carrito, brocoli, papa, trigo, manzana, queso, canasta }
+enum Alimento {
+  carrito,
+  brocoli,
+  papa,
+  vaina,
+  trigo,
+  manzana,
+  hojas,
+  queso,
+  huevos,
+  carne,
+  grano,
+  miel,
+  canasta,
+}
 
 /// El ícono que representa a cada categoría.
 Alimento iconoCategoria(Categoria categoria) => switch (categoria) {
   Categoria.hortalizas => Alimento.brocoli,
   Categoria.tuberculos => Alimento.papa,
+  Categoria.legumbres => Alimento.vaina,
   Categoria.cereales => Alimento.trigo,
   Categoria.frutas => Alimento.manzana,
+  Categoria.hierbas => Alimento.hojas,
   Categoria.lacteos => Alimento.queso,
+  Categoria.huevos => Alimento.huevos,
+  Categoria.carnes => Alimento.carne,
+  Categoria.cafe => Alimento.grano,
+  Categoria.dulces => Alimento.miel,
   Categoria.otros => Alimento.canasta,
 };
 
@@ -75,6 +95,18 @@ class _PintorAlimento extends CustomPainter {
         _manzana(canvas);
       case Alimento.queso:
         _queso(canvas);
+      case Alimento.vaina:
+        _vaina(canvas);
+      case Alimento.hojas:
+        _hojas(canvas);
+      case Alimento.huevos:
+        _huevos(canvas);
+      case Alimento.carne:
+        _carne(canvas);
+      case Alimento.grano:
+        _grano(canvas);
+      case Alimento.miel:
+        _miel(canvas);
       case Alimento.canasta:
         _canasta(canvas);
     }
@@ -218,6 +250,119 @@ class _PintorAlimento extends CustomPainter {
     canvas.drawCircle(const Offset(14, 31), 3.4, _corte());
     canvas.drawCircle(const Offset(29, 35), 2.6, _corte());
     canvas.drawCircle(const Offset(38, 29), 2.2, _corte());
+  }
+
+  /// Vaina abierta con sus granos.
+  void _vaina(Canvas canvas) {
+    canvas.drawPath(
+      Path()
+        ..moveTo(5, 40)
+        ..cubicTo(8, 18, 24, 7, 43, 7)
+        ..cubicTo(43, 27, 26, 43, 5, 40)
+        ..close(),
+      _relleno,
+    );
+    for (final centro in const [
+      Offset(16, 33),
+      Offset(24.5, 25.5),
+      Offset(33, 17),
+    ]) {
+      canvas.drawCircle(centro, 4.2, _corte(2.2));
+    }
+  }
+
+  /// Ramita con hojas.
+  void _hojas(Canvas canvas) {
+    canvas.drawLine(const Offset(24, 45), const Offset(24, 14), _linea(3));
+    void hoja(double x, double y, double dx, double dy) => canvas.drawPath(
+      Path()
+        ..moveTo(x, y)
+        ..quadraticBezierTo(x + dx * 0.1, y + dy, x + dx, y + dy)
+        ..quadraticBezierTo(x + dx * 0.9, y, x, y)
+        ..close(),
+      _relleno,
+    );
+    hoja(24, 38, -18, -12);
+    hoja(24, 33, 18, -12);
+    hoja(24, 24, -15, -12);
+    hoja(24, 20, 15, -12);
+    canvas.drawOval(const Rect.fromLTRB(19, 3, 29, 17), _relleno);
+  }
+
+  void _huevos(Canvas canvas) {
+    void huevo(Rect r) => canvas.drawPath(
+      Path()
+        ..moveTo(r.center.dx, r.top)
+        ..cubicTo(
+          r.right - 3,
+          r.top,
+          r.right,
+          r.center.dy,
+          r.right,
+          r.center.dy + r.height * 0.1,
+        )
+        ..cubicTo(
+          r.right,
+          r.bottom,
+          r.left,
+          r.bottom,
+          r.left,
+          r.center.dy + r.height * 0.1,
+        )
+        ..cubicTo(r.left, r.center.dy, r.left + 3, r.top, r.center.dx, r.top)
+        ..close(),
+      _relleno,
+    );
+    huevo(const Rect.fromLTRB(5, 8, 29, 42));
+    final delante = Path()..addOval(const Rect.fromLTRB(21, 17, 44, 45));
+    canvas.drawPath(delante, _corte(4));
+    huevo(const Rect.fromLTRB(22, 18, 43, 45));
+  }
+
+  /// Pierna de pollo.
+  void _carne(Canvas canvas) {
+    canvas.drawLine(const Offset(22, 26), const Offset(9, 39), _linea(7));
+    canvas.drawCircle(const Offset(6.5, 36), 4.4, _relleno);
+    canvas.drawCircle(const Offset(12, 41.5), 4.4, _relleno);
+    canvas.drawOval(const Rect.fromLTRB(16, 4, 44, 31), _relleno);
+    canvas.drawPath(
+      Path()
+        ..moveTo(26, 11)
+        ..quadraticBezierTo(33, 8, 37, 14),
+      _corte(2.6),
+    );
+  }
+
+  /// Grano de café.
+  void _grano(Canvas canvas) {
+    canvas.drawOval(const Rect.fromLTRB(9, 4, 39, 44), _relleno);
+    canvas.drawPath(
+      Path()
+        ..moveTo(27, 6)
+        ..cubicTo(14, 17, 34, 31, 21, 42),
+      _corte(3.4),
+    );
+  }
+
+  /// Frasco de miel.
+  void _miel(Canvas canvas) {
+    canvas.drawRRect(
+      RRect.fromLTRBR(11, 4, 37, 12, const Radius.circular(3)),
+      _relleno,
+    );
+    canvas.drawRRect(
+      RRect.fromLTRBR(7, 15, 41, 44, const Radius.circular(10)),
+      _relleno,
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(24, 21)
+        ..quadraticBezierTo(33, 32, 28, 36)
+        ..quadraticBezierTo(24, 40, 20, 36)
+        ..quadraticBezierTo(15, 32, 24, 21)
+        ..close(),
+      _corte(),
+    );
   }
 
   void _canasta(Canvas canvas) {

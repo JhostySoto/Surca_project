@@ -1,0 +1,3756 @@
+[
+  {
+    "horizonte_semanas": 1,
+    "filas_entrenamiento": 12087,
+    "filas_validacion": 2448,
+    "filas_prueba": 3213,
+    "mae_validacion": {
+      "Regresión lineal (Ridge)": 9.664264762560519,
+      "Bosque aleatorio": 9.719463389527627,
+      "Gradient boosting": 9.703320113086642
+    },
+    "modelo_elegido": "Regresión lineal (Ridge)",
+    "resultados_prueba": {
+      "Última semana": {
+        "mae": 13.071428571428571,
+        "rmse": 18.738579881426748,
+        "error_porcentual": 67.1066829312536
+      },
+      "Promedio de semanas anteriores (línea base)": {
+        "mae": 10.57380174291939,
+        "rmse": 15.012294441534088,
+        "error_porcentual": 56.7730043122556
+      },
+      "Regresión lineal (Ridge)": {
+        "mae": 9.856486059320625,
+        "rmse": 14.386357753708195,
+        "error_porcentual": 52.33771196277952
+      },
+      "Bosque aleatorio": {
+        "mae": 9.882380222359808,
+        "rmse": 14.447648005344226,
+        "error_porcentual": 52.28012211214358
+      },
+      "Gradient boosting": {
+        "mae": 9.858071801515463,
+        "rmse": 14.420336073373154,
+        "error_porcentual": 52.3051712202681
+      }
+    },
+    "por_familia": {
+      "Ambato | Arveja tierna": {
+        "Línea base": {
+          "mae": 6.238095238095238,
+          "rmse": 8.109738413959919,
+          "error_porcentual": 30.231665810726966
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 5.545092257688889,
+          "rmse": 7.421086733389172,
+          "error_porcentual": 26.524790436754692
+        }
+      },
+      "Ambato | Banano": {
+        "Línea base": {
+          "mae": 15.43452380952381,
+          "rmse": 17.869296459356786,
+          "error_porcentual": 69.3794440425969
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 16.07799251272124,
+          "rmse": 17.75497137559122,
+          "error_porcentual": 54.00976383642823
+        }
+      },
+      "Ambato | Cebolla blanca": {
+        "Línea base": {
+          "mae": 5.1726190476190474,
+          "rmse": 6.313074584882212,
+          "error_porcentual": 54.02810183048439
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 6.213721682721425,
+          "rmse": 7.604621120428264,
+          "error_porcentual": 72.28938000852906
+        }
+      },
+      "Ambato | Cebolla colorada": {
+        "Línea base": {
+          "mae": 11.125,
+          "rmse": 13.006723307216012,
+          "error_porcentual": 44.68554383629078
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 10.363729432614894,
+          "rmse": 11.506327150432833,
+          "error_porcentual": 39.11213988804616
+        }
+      },
+      "Ambato | Fréjol tierno": {
+        "Línea base": {
+          "mae": 3.505952380952381,
+          "rmse": 4.3217852076372765,
+          "error_porcentual": 40.09981489977899
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 3.4177109762562696,
+          "rmse": 4.244542918240195,
+          "error_porcentual": 37.76679332785409
+        }
+      },
+      "Ambato | Haba tierna": {
+        "Línea base": {
+          "mae": 6.148809523809524,
+          "rmse": 7.235772164014274,
+          "error_porcentual": 49.068185063057065
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 4.957479380618786,
+          "rmse": 6.091871522641223,
+          "error_porcentual": 41.53117135162577
+        }
+      },
+      "Ambato | Limón": {
+        "Línea base": {
+          "mae": 6.410714285714286,
+          "rmse": 7.938987955772748,
+          "error_porcentual": 42.585929504643
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 6.504214515022526,
+          "rmse": 8.022623103197137,
+          "error_porcentual": 53.905253926664024
+        }
+      },
+      "Ambato | Maracuyá": {
+        "Línea base": {
+          "mae": 7.5,
+          "rmse": 10.494258634401683,
+          "error_porcentual": 43.48141550648676
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 6.770111977111272,
+          "rmse": 9.237433959700212,
+          "error_porcentual": 37.850261362260476
+        }
+      },
+      "Ambato | Maíz duro choclo": {
+        "Línea base": {
+          "mae": 9.732142857142858,
+          "rmse": 11.80518323409155,
+          "error_porcentual": 108.22026328487891
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 8.65112474875474,
+          "rmse": 10.538789714245882,
+          "error_porcentual": 89.19671615064766
+        }
+      },
+      "Ambato | Maíz suave choclo": {
+        "Línea base": {
+          "mae": 10.172619047619047,
+          "rmse": 13.008839714374442,
+          "error_porcentual": 47.480964216404345
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 10.296652010698873,
+          "rmse": 12.56874771234391,
+          "error_porcentual": 51.99643207157349
+        }
+      },
+      "Ambato | Mora": {
+        "Línea base": {
+          "mae": 4.154761904761905,
+          "rmse": 5.1974409912131625,
+          "error_porcentual": 34.85649877945532
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 3.315984332408116,
+          "rmse": 4.8526718574857375,
+          "error_porcentual": 23.825853857778075
+        }
+      },
+      "Ambato | Naranja": {
+        "Línea base": {
+          "mae": 13.55952380952381,
+          "rmse": 17.17898598648388,
+          "error_porcentual": 128.32136849387678
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 11.704485855956225,
+          "rmse": 15.316366255858611,
+          "error_porcentual": 103.54974263211464
+        }
+      },
+      "Ambato | Papa Súper Chola": {
+        "Línea base": {
+          "mae": 22.511904761904763,
+          "rmse": 30.583536070432217,
+          "error_porcentual": 27.9180939012874
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 21.427224601290092,
+          "rmse": 27.19516769657563,
+          "error_porcentual": 24.99640492383557
+        }
+      },
+      "Ambato | Plátano verde": {
+        "Línea base": {
+          "mae": 12.446428571428571,
+          "rmse": 16.108795844861543,
+          "error_porcentual": 32.41716222258626
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 13.073401669496045,
+          "rmse": 15.602807346618219,
+          "error_porcentual": 35.06773359117141
+        }
+      },
+      "Ambato | Tomate riñón": {
+        "Línea base": {
+          "mae": 15.428571428571429,
+          "rmse": 18.47879254197968,
+          "error_porcentual": 28.92097581577276
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 16.82201070942509,
+          "rmse": 20.839840563154063,
+          "error_porcentual": 25.24295005443823
+        }
+      },
+      "Ambato | Yuca": {
+        "Línea base": {
+          "mae": 8.928571428571429,
+          "rmse": 12.92555377831799,
+          "error_porcentual": 103.95040773908018
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 9.010721318457039,
+          "rmse": 12.341577177725355,
+          "error_porcentual": 90.1788096046653
+        }
+      },
+      "Ambato | Zanahoria": {
+        "Línea base": {
+          "mae": 11.148809523809524,
+          "rmse": 15.424861078327877,
+          "error_porcentual": 85.01911483008138
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 9.263672324806945,
+          "rmse": 13.555020414531361,
+          "error_porcentual": 68.52479313569081
+        }
+      },
+      "Cuenca | Arveja tierna": {
+        "Línea base": {
+          "mae": 7.041666666666667,
+          "rmse": 8.500481428943276,
+          "error_porcentual": 28.216860652248393
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 7.978192250550294,
+          "rmse": 9.581325472147547,
+          "error_porcentual": 25.66180530779142
+        }
+      },
+      "Cuenca | Banano": {
+        "Línea base": {
+          "mae": 14.488095238095237,
+          "rmse": 17.40817747086532,
+          "error_porcentual": 66.8203641924267
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 11.313986859076337,
+          "rmse": 13.974162578323094,
+          "error_porcentual": 56.358479154956534
+        }
+      },
+      "Cuenca | Cebolla blanca": {
+        "Línea base": {
+          "mae": 4.017857142857143,
+          "rmse": 5.194791920302303,
+          "error_porcentual": 27.48543244090985
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 3.853736536654677,
+          "rmse": 4.9376445449169974,
+          "error_porcentual": 30.337731046789546
+        }
+      },
+      "Cuenca | Cebolla colorada": {
+        "Línea base": {
+          "mae": 10.869047619047619,
+          "rmse": 14.552092387596462,
+          "error_porcentual": 33.436909970002745
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 9.77959606784164,
+          "rmse": 13.545416395000457,
+          "error_porcentual": 31.174178229342548
+        }
+      },
+      "Cuenca | Fréjol tierno": {
+        "Línea base": {
+          "mae": 8.982142857142858,
+          "rmse": 10.797410679461645,
+          "error_porcentual": 76.36980340395327
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 8.00000435531076,
+          "rmse": 9.623803462576747,
+          "error_porcentual": 78.26482368150313
+        }
+      },
+      "Cuenca | Haba tierna": {
+        "Línea base": {
+          "mae": 4.380952380952381,
+          "rmse": 5.463896655928502,
+          "error_porcentual": 32.598873944789005
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 3.858370326925183,
+          "rmse": 4.841093789260531,
+          "error_porcentual": 26.678963119853332
+        }
+      },
+      "Cuenca | Limón": {
+        "Línea base": {
+          "mae": 8.827380952380953,
+          "rmse": 11.741543309365865,
+          "error_porcentual": 43.86273982084513
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 9.390899627090374,
+          "rmse": 11.588981788220647,
+          "error_porcentual": 48.81337869820919
+        }
+      },
+      "Cuenca | Maracuyá": {
+        "Línea base": {
+          "mae": 11.339285714285714,
+          "rmse": 14.602699725931307,
+          "error_porcentual": 47.890235809225814
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 10.6015921830348,
+          "rmse": 13.30006279213309,
+          "error_porcentual": 38.842563914571116
+        }
+      },
+      "Cuenca | Maíz duro choclo": {
+        "Línea base": {
+          "mae": 8.05952380952381,
+          "rmse": 10.096999790130965,
+          "error_porcentual": 75.02919961232303
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 7.554889545407254,
+          "rmse": 9.705340227811579,
+          "error_porcentual": 68.10102752814115
+        }
+      },
+      "Cuenca | Maíz suave choclo": {
+        "Línea base": {
+          "mae": 8.511904761904763,
+          "rmse": 11.118811815588758,
+          "error_porcentual": 38.08545718153262
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 6.861058067052431,
+          "rmse": 9.072565891319805,
+          "error_porcentual": 32.202801494083324
+        }
+      },
+      "Cuenca | Mora": {
+        "Línea base": {
+          "mae": 4.0,
+          "rmse": 4.913235283637549,
+          "error_porcentual": 27.649632425542293
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 3.3011786387073903,
+          "rmse": 4.383775360122658,
+          "error_porcentual": 26.492042051581254
+        }
+      },
+      "Cuenca | Naranja": {
+        "Línea base": {
+          "mae": 16.488095238095237,
+          "rmse": 18.895152439561997,
+          "error_porcentual": 91.10066279962794
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 15.407345036522551,
+          "rmse": 17.772148012730145,
+          "error_porcentual": 84.56525699855804
+        }
+      },
+      "Cuenca | Papa Súper Chola": {
+        "Línea base": {
+          "mae": 28.75,
+          "rmse": 35.72351666419675,
+          "error_porcentual": 33.90683397146299
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 33.06700283809919,
+          "rmse": 44.12654708460947,
+          "error_porcentual": 30.03394543076515
+        }
+      },
+      "Cuenca | Plátano verde": {
+        "Línea base": {
+          "mae": 18.226190476190474,
+          "rmse": 27.100479920192594,
+          "error_porcentual": 20.095029640923023
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 24.179929494613503,
+          "rmse": 33.24577991181014,
+          "error_porcentual": 23.87893774178753
+        }
+      },
+      "Cuenca | Tomate riñón": {
+        "Línea base": {
+          "mae": 18.101190476190474,
+          "rmse": 20.359620254434066,
+          "error_porcentual": 36.22659946818213
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 12.534384834147307,
+          "rmse": 15.772932143449104,
+          "error_porcentual": 25.88587115749864
+        }
+      },
+      "Cuenca | Yuca": {
+        "Línea base": {
+          "mae": 12.589285714285714,
+          "rmse": 16.14344644415306,
+          "error_porcentual": 41.69451434391125
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 11.890129270888664,
+          "rmse": 15.644900773582776,
+          "error_porcentual": 38.99683176421107
+        }
+      },
+      "Cuenca | Zanahoria": {
+        "Línea base": {
+          "mae": 10.982142857142858,
+          "rmse": 13.679717563570076,
+          "error_porcentual": 57.18349262005703
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 9.961218475798333,
+          "rmse": 12.932640696878575,
+          "error_porcentual": 60.2455157886155
+        }
+      },
+      "Guayaquil | Arveja tierna": {
+        "Línea base": {
+          "mae": 7.309523809523809,
+          "rmse": 9.099319702462324,
+          "error_porcentual": 19.57200402431991
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 7.935763976579135,
+          "rmse": 10.112297738861253,
+          "error_porcentual": 20.565420029292756
+        }
+      },
+      "Guayaquil | Banano": {
+        "Línea base": {
+          "mae": 19.36904761904762,
+          "rmse": 25.421330563506064,
+          "error_porcentual": 25.04919056951391
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 21.76457781052299,
+          "rmse": 25.61741821966287,
+          "error_porcentual": 25.617680453960446
+        }
+      },
+      "Guayaquil | Cebolla blanca": {
+        "Línea base": {
+          "mae": 7.6726190476190474,
+          "rmse": 9.450017321727637,
+          "error_porcentual": 24.819975285139556
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 6.075312200907687,
+          "rmse": 8.131382808498937,
+          "error_porcentual": 17.960784822193503
+        }
+      },
+      "Guayaquil | Cebolla colorada": {
+        "Línea base": {
+          "mae": 21.31547619047619,
+          "rmse": 24.415351215987044,
+          "error_porcentual": 23.741703861917276
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 17.69783720689341,
+          "rmse": 20.71492286405547,
+          "error_porcentual": 19.11683043649519
+        }
+      },
+      "Guayaquil | Fréjol tierno": {
+        "Línea base": {
+          "mae": 10.214285714285714,
+          "rmse": 12.208262229599537,
+          "error_porcentual": 33.478806240533274
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 9.083197564417375,
+          "rmse": 11.733491482636936,
+          "error_porcentual": 27.869215759979788
+        }
+      },
+      "Guayaquil | Haba tierna": {
+        "Línea base": {
+          "mae": 9.827380952380953,
+          "rmse": 11.599049376072653,
+          "error_porcentual": 34.544870062540575
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 6.745394383837031,
+          "rmse": 9.900199611007618,
+          "error_porcentual": 20.530840981268067
+        }
+      },
+      "Guayaquil | Limón": {
+        "Línea base": {
+          "mae": 13.541666666666666,
+          "rmse": 15.583898321818001,
+          "error_porcentual": 25.102757344428884
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 11.53928539496095,
+          "rmse": 13.61289840476686,
+          "error_porcentual": 22.225376583944385
+        }
+      },
+      "Guayaquil | Maracuyá": {
+        "Línea base": {
+          "mae": 10.571428571428571,
+          "rmse": 11.782250573274554,
+          "error_porcentual": 25.864612459275172
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 8.30617917968701,
+          "rmse": 9.979629116288779,
+          "error_porcentual": 19.39111571863303
+        }
+      },
+      "Guayaquil | Maíz duro choclo": {
+        "Línea base": {
+          "mae": 12.916666666666666,
+          "rmse": 15.66786976130268,
+          "error_porcentual": 120.37729097750669
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 12.013576101195286,
+          "rmse": 13.689994063726942,
+          "error_porcentual": 132.95948871887478
+        }
+      },
+      "Guayaquil | Maíz suave choclo": {
+        "Línea base": {
+          "mae": 20.470238095238095,
+          "rmse": 25.465356368996684,
+          "error_porcentual": 45.846404633035384
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 17.76197106594596,
+          "rmse": 23.06816367974759,
+          "error_porcentual": 34.2466562801855
+        }
+      },
+      "Guayaquil | Mora": {
+        "Línea base": {
+          "mae": 5.982142857142857,
+          "rmse": 7.245328955034869,
+          "error_porcentual": 20.797759503459893
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 5.662494811092117,
+          "rmse": 6.763303372055235,
+          "error_porcentual": 19.925480698089913
+        }
+      },
+      "Guayaquil | Naranja": {
+        "Línea base": {
+          "mae": 17.44047619047619,
+          "rmse": 21.018026559983944,
+          "error_porcentual": 36.67222742530564
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 14.955526610952383,
+          "rmse": 18.299688232915578,
+          "error_porcentual": 29.22038031486877
+        }
+      },
+      "Guayaquil | Papa Súper Chola": {
+        "Línea base": {
+          "mae": 39.61904761904762,
+          "rmse": 46.47200578228329,
+          "error_porcentual": 25.933499936208314
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 34.716144402836754,
+          "rmse": 46.35801893571688,
+          "error_porcentual": 20.377499935341504
+        }
+      },
+      "Guayaquil | Plátano verde": {
+        "Línea base": {
+          "mae": 19.113095238095237,
+          "rmse": 25.026815975212326,
+          "error_porcentual": 45.1380297115517
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 18.011408792194697,
+          "rmse": 24.252630920644265,
+          "error_porcentual": 40.72806742109005
+        }
+      },
+      "Guayaquil | Tomate riñón": {
+        "Línea base": {
+          "mae": 21.422619047619047,
+          "rmse": 25.187939408904942,
+          "error_porcentual": 21.975767571752343
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 20.213883195669823,
+          "rmse": 24.51977381096441,
+          "error_porcentual": 20.768229213257516
+        }
+      },
+      "Guayaquil | Yuca": {
+        "Línea base": {
+          "mae": 13.494047619047619,
+          "rmse": 17.231075713317935,
+          "error_porcentual": 39.018785128338756
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 15.213159836897121,
+          "rmse": 18.742387251671317,
+          "error_porcentual": 36.15665875597697
+        }
+      },
+      "Guayaquil | Zanahoria": {
+        "Línea base": {
+          "mae": 7.761904761904762,
+          "rmse": 9.535023160258536,
+          "error_porcentual": 20.438905966150035
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 7.65952772859766,
+          "rmse": 9.255391095910035,
+          "error_porcentual": 22.38962014037935
+        }
+      },
+      "Ibarra | Arveja tierna": {
+        "Línea base": {
+          "mae": 4.160714285714286,
+          "rmse": 5.180449166957299,
+          "error_porcentual": 52.59495314607933
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 3.924182838850606,
+          "rmse": 4.9588390763412376,
+          "error_porcentual": 39.93145465114762
+        }
+      },
+      "Ibarra | Banano": {
+        "Línea base": {
+          "mae": 8.386904761904763,
+          "rmse": 9.60015345859489,
+          "error_porcentual": 40.20855108762902
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 8.155212753564452,
+          "rmse": 9.829004813243852,
+          "error_porcentual": 35.07816531185255
+        }
+      },
+      "Ibarra | Cebolla blanca": {
+        "Línea base": {
+          "mae": 4.464285714285714,
+          "rmse": 4.994193056512161,
+          "error_porcentual": 40.61958438852091
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 4.437455975683931,
+          "rmse": 4.929241445732825,
+          "error_porcentual": 39.15920058947681
+        }
+      },
+      "Ibarra | Cebolla colorada": {
+        "Línea base": {
+          "mae": 6.613095238095238,
+          "rmse": 9.35116016484433,
+          "error_porcentual": 38.92486267940931
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 6.363472408856743,
+          "rmse": 9.791083228853017,
+          "error_porcentual": 34.53005951616364
+        }
+      },
+      "Ibarra | Fréjol tierno": {
+        "Línea base": {
+          "mae": 3.761904761904762,
+          "rmse": 4.660657270222322,
+          "error_porcentual": 72.04040494454028
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 3.211066600028088,
+          "rmse": 4.033939234364773,
+          "error_porcentual": 60.585556785906
+        }
+      },
+      "Ibarra | Haba tierna": {
+        "Línea base": {
+          "mae": 6.773809523809524,
+          "rmse": 8.300261757203518,
+          "error_porcentual": 131.08988374429947
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 6.74321947387327,
+          "rmse": 8.376918400658317,
+          "error_porcentual": 90.40386020963344
+        }
+      },
+      "Ibarra | Limón": {
+        "Línea base": {
+          "mae": 7.976190476190476,
+          "rmse": 9.974222728995931,
+          "error_porcentual": 73.67723893585946
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 7.648109427353681,
+          "rmse": 9.08499749295749,
+          "error_porcentual": 89.26976947899156
+        }
+      },
+      "Ibarra | Maracuyá": {
+        "Línea base": {
+          "mae": 5.595238095238095,
+          "rmse": 6.809700713652826,
+          "error_porcentual": 45.683352751857015
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 4.896512167650521,
+          "rmse": 6.35717974841909,
+          "error_porcentual": 36.264182224800614
+        }
+      },
+      "Ibarra | Maíz duro choclo": {
+        "Línea base": {
+          "mae": 7.815476190476191,
+          "rmse": 9.79830069086326,
+          "error_porcentual": 96.47947157743845
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 7.068315835954107,
+          "rmse": 8.794322508456725,
+          "error_porcentual": 87.24727846058717
+        }
+      },
+      "Ibarra | Maíz suave choclo": {
+        "Línea base": {
+          "mae": 7.7976190476190474,
+          "rmse": 9.820865784741423,
+          "error_porcentual": 86.36097913697886
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 7.69719138722,
+          "rmse": 8.9662176152022,
+          "error_porcentual": 64.42399300233221
+        }
+      },
+      "Ibarra | Mora": {
+        "Línea base": {
+          "mae": 4.369047619047619,
+          "rmse": 5.42618211829942,
+          "error_porcentual": 36.67979493124327
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 4.757287068968561,
+          "rmse": 5.814976662148162,
+          "error_porcentual": 31.61338839242124
+        }
+      },
+      "Ibarra | Naranja": {
+        "Línea base": {
+          "mae": 12.321428571428571,
+          "rmse": 15.450766663055607,
+          "error_porcentual": 134.31001876037806
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 11.27451539311651,
+          "rmse": 13.619491095845872,
+          "error_porcentual": 140.39204551889026
+        }
+      },
+      "Ibarra | Papa Súper Chola": {
+        "Línea base": {
+          "mae": 17.589285714285715,
+          "rmse": 21.770225270615214,
+          "error_porcentual": 72.11145018827469
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 16.567803627774367,
+          "rmse": 20.193702876092118,
+          "error_porcentual": 62.55719004685799
+        }
+      },
+      "Ibarra | Plátano verde": {
+        "Línea base": {
+          "mae": 10.5,
+          "rmse": 13.855654681994158,
+          "error_porcentual": 26.874139198560133
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 12.03195250475086,
+          "rmse": 14.194819827537133,
+          "error_porcentual": 31.568533165365448
+        }
+      },
+      "Ibarra | Tomate riñón": {
+        "Línea base": {
+          "mae": 13.696428571428571,
+          "rmse": 15.964315675906688,
+          "error_porcentual": 37.842514904405164
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 12.56035904245169,
+          "rmse": 14.839286864343471,
+          "error_porcentual": 31.997575208245117
+        }
+      },
+      "Ibarra | Yuca": {
+        "Línea base": {
+          "mae": 8.482142857142858,
+          "rmse": 11.287009231012101,
+          "error_porcentual": 41.42987321753358
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 7.338925209182018,
+          "rmse": 9.959164255507051,
+          "error_porcentual": 38.254424870451814
+        }
+      },
+      "Ibarra | Zanahoria": {
+        "Línea base": {
+          "mae": 4.125,
+          "rmse": 6.069721398642845,
+          "error_porcentual": 64.56786258180874
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 4.204429624766546,
+          "rmse": 5.9105645446424955,
+          "error_porcentual": 63.65475242406832
+        }
+      },
+      "Loja | Arveja tierna": {
+        "Línea base": {
+          "mae": 7.434523809523809,
+          "rmse": 8.491548669678801,
+          "error_porcentual": 41.64483910348915
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 5.9870830511632604,
+          "rmse": 7.381570772175063,
+          "error_porcentual": 31.712729988607453
+        }
+      },
+      "Loja | Banano": {
+        "Línea base": {
+          "mae": 8.726190476190476,
+          "rmse": 10.828203913853857,
+          "error_porcentual": 54.11010143140494
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 7.296835577179676,
+          "rmse": 9.513628471454027,
+          "error_porcentual": 47.046001653068714
+        }
+      },
+      "Loja | Cebolla blanca": {
+        "Línea base": {
+          "mae": 6.0476190476190474,
+          "rmse": 7.7353933011715394,
+          "error_porcentual": 49.17542082995777
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 5.2395823877395795,
+          "rmse": 6.529952583032818,
+          "error_porcentual": 40.55615995253877
+        }
+      },
+      "Loja | Cebolla colorada": {
+        "Línea base": {
+          "mae": 9.119047619047619,
+          "rmse": 10.547017745947587,
+          "error_porcentual": 33.67234162571076
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 7.221134481213503,
+          "rmse": 9.07379795898841,
+          "error_porcentual": 28.847049312364643
+        }
+      },
+      "Loja | Fréjol tierno": {
+        "Línea base": {
+          "mae": 5.494047619047619,
+          "rmse": 6.896934705601709,
+          "error_porcentual": 64.00705540379776
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 4.699710198034063,
+          "rmse": 6.568242079263183,
+          "error_porcentual": 48.34756854833892
+        }
+      },
+      "Loja | Haba tierna": {
+        "Línea base": {
+          "mae": 4.273809523809524,
+          "rmse": 5.444798741306545,
+          "error_porcentual": 73.88907901475086
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 5.16709910911939,
+          "rmse": 5.870502838276802,
+          "error_porcentual": 121.5060124642286
+        }
+      },
+      "Loja | Limón": {
+        "Línea base": {
+          "mae": 5.5476190476190474,
+          "rmse": 7.844944535298179,
+          "error_porcentual": 46.897097736662516
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 4.80465518790647,
+          "rmse": 6.96540251459685,
+          "error_porcentual": 39.453600448125506
+        }
+      },
+      "Loja | Maracuyá": {
+        "Línea base": {
+          "mae": 6.5,
+          "rmse": 8.48773625100749,
+          "error_porcentual": 34.73129640534923
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 5.425375509228787,
+          "rmse": 8.773182575023377,
+          "error_porcentual": 23.780128422515514
+        }
+      },
+      "Loja | Maíz duro choclo": {
+        "Línea base": {
+          "mae": 8.863095238095237,
+          "rmse": 10.998477979117968,
+          "error_porcentual": 93.28900926074381
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 7.841482127085418,
+          "rmse": 9.959206757227351,
+          "error_porcentual": 87.32477143259693
+        }
+      },
+      "Loja | Maíz suave choclo": {
+        "Línea base": {
+          "mae": 10.083333333333334,
+          "rmse": 12.232373129566984,
+          "error_porcentual": 53.204295183104854
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 9.226453044965037,
+          "rmse": 11.240434520470282,
+          "error_porcentual": 53.20091675015364
+        }
+      },
+      "Loja | Mora": {
+        "Línea base": {
+          "mae": 4.244047619047619,
+          "rmse": 5.651788065146581,
+          "error_porcentual": 32.93534709764142
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 4.320146711164333,
+          "rmse": 5.66072149935221,
+          "error_porcentual": 28.900934625835816
+        }
+      },
+      "Loja | Naranja": {
+        "Línea base": {
+          "mae": 12.982142857142858,
+          "rmse": 15.260023052781689,
+          "error_porcentual": 53.62436432437657
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 11.547037051435622,
+          "rmse": 15.312002298815235,
+          "error_porcentual": 39.88385268245706
+        }
+      },
+      "Loja | Papa Súper Chola": {
+        "Línea base": {
+          "mae": 20.386904761904763,
+          "rmse": 28.463230771512585,
+          "error_porcentual": 89.69860858161438
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 17.677783327841308,
+          "rmse": 24.04345679382647,
+          "error_porcentual": 80.1205253232489
+        }
+      },
+      "Loja | Plátano verde": {
+        "Línea base": {
+          "mae": 11.755952380952381,
+          "rmse": 14.546134529898476,
+          "error_porcentual": 80.08226959265174
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 12.048331734241904,
+          "rmse": 14.534378508789004,
+          "error_porcentual": 111.90668939713984
+        }
+      },
+      "Loja | Tomate riñón": {
+        "Línea base": {
+          "mae": 14.291666666666666,
+          "rmse": 16.499842170962324,
+          "error_porcentual": 34.246376265392925
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 12.547195617272827,
+          "rmse": 15.546170658369492,
+          "error_porcentual": 32.034533817671935
+        }
+      },
+      "Loja | Yuca": {
+        "Línea base": {
+          "mae": 12.166666666666666,
+          "rmse": 14.715607603590724,
+          "error_porcentual": 46.97577615783763
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 10.802559709478576,
+          "rmse": 15.063497278618458,
+          "error_porcentual": 46.27853656179552
+        }
+      },
+      "Loja | Zanahoria": {
+        "Línea base": {
+          "mae": 5.666666666666667,
+          "rmse": 7.388758353065825,
+          "error_porcentual": 48.97632343547938
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 5.137767378863826,
+          "rmse": 6.235236035703223,
+          "error_porcentual": 41.82017022846285
+        }
+      },
+      "Machala | Arveja tierna": {
+        "Línea base": {
+          "mae": 4.559523809523809,
+          "rmse": 5.6998329131734415,
+          "error_porcentual": 46.66411354308221
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 3.9765433085290853,
+          "rmse": 5.469920862717069,
+          "error_porcentual": 47.963256586669395
+        }
+      },
+      "Machala | Banano": {
+        "Línea base": {
+          "mae": 11.31547619047619,
+          "rmse": 14.00565893283344,
+          "error_porcentual": 65.08436507698254
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 8.907392651566777,
+          "rmse": 11.42120118329507,
+          "error_porcentual": 48.93914254565902
+        }
+      },
+      "Machala | Cebolla blanca": {
+        "Línea base": {
+          "mae": 5.083333333333333,
+          "rmse": 6.487396205243636,
+          "error_porcentual": 28.507575675284038
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 5.649928426160981,
+          "rmse": 7.037704126712192,
+          "error_porcentual": 35.19830243130706
+        }
+      },
+      "Machala | Cebolla colorada": {
+        "Línea base": {
+          "mae": 10.095238095238095,
+          "rmse": 11.920308301382141,
+          "error_porcentual": 75.98980983015632
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 9.196147751763082,
+          "rmse": 11.513523637498606,
+          "error_porcentual": 82.03693658869236
+        }
+      },
+      "Machala | Fréjol tierno": {
+        "Línea base": {
+          "mae": 6.303571428571429,
+          "rmse": 7.6970638341296524,
+          "error_porcentual": 92.30310279806802
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 5.581641527655944,
+          "rmse": 6.963922939498209,
+          "error_porcentual": 90.71235986334267
+        }
+      },
+      "Machala | Haba tierna": {
+        "Línea base": {
+          "mae": 4.589285714285714,
+          "rmse": 5.976703283822708,
+          "error_porcentual": 33.112953612616224
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 5.592370648045578,
+          "rmse": 6.791380920743209,
+          "error_porcentual": 51.192859765815435
+        }
+      },
+      "Machala | Limón": {
+        "Línea base": {
+          "mae": 8.113095238095237,
+          "rmse": 9.382933151408972,
+          "error_porcentual": 33.53038494688661
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 7.421976388894699,
+          "rmse": 8.529974141920839,
+          "error_porcentual": 32.25343460193984
+        }
+      },
+      "Machala | Maracuyá": {
+        "Línea base": {
+          "mae": 6.220238095238095,
+          "rmse": 7.809630425375607,
+          "error_porcentual": 59.69856735508374
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 5.617831389124808,
+          "rmse": 7.048880222944563,
+          "error_porcentual": 62.072795986022435
+        }
+      },
+      "Machala | Maíz duro choclo": {
+        "Línea base": {
+          "mae": 4.2023809523809526,
+          "rmse": 5.012039077489891,
+          "error_porcentual": 79.10057401040437
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 3.8482771894636594,
+          "rmse": 4.555549465429287,
+          "error_porcentual": 65.94533219599727
+        }
+      },
+      "Machala | Maíz suave choclo": {
+        "Línea base": {
+          "mae": 12.226190476190476,
+          "rmse": 14.29915290531309,
+          "error_porcentual": 143.86519461069912
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 10.879641703596056,
+          "rmse": 13.475810808817588,
+          "error_porcentual": 123.2855019027919
+        }
+      },
+      "Machala | Mora": {
+        "Línea base": {
+          "mae": 4.321428571428571,
+          "rmse": 5.162104360488214,
+          "error_porcentual": 75.9150543830995
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 3.947297924795217,
+          "rmse": 4.825627160725116,
+          "error_porcentual": 70.5158983097047
+        }
+      },
+      "Machala | Naranja": {
+        "Línea base": {
+          "mae": 6.1726190476190474,
+          "rmse": 7.834267294879531,
+          "error_porcentual": 48.3872997357079
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 5.880243864583232,
+          "rmse": 7.808970463159295,
+          "error_porcentual": 57.284821582263376
+        }
+      },
+      "Machala | Papa Súper Chola": {
+        "Línea base": {
+          "mae": 22.25595238095238,
+          "rmse": 26.767475933624052,
+          "error_porcentual": 45.79631846225819
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 22.375598448652326,
+          "rmse": 29.29454160698422,
+          "error_porcentual": 36.21369291267186
+        }
+      },
+      "Machala | Plátano verde": {
+        "Línea base": {
+          "mae": 12.642857142857142,
+          "rmse": 15.264142544507623,
+          "error_porcentual": 91.73744571059449
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 11.33283991623324,
+          "rmse": 14.213366681013603,
+          "error_porcentual": 81.82881230717356
+        }
+      },
+      "Machala | Tomate riñón": {
+        "Línea base": {
+          "mae": 11.095238095238095,
+          "rmse": 15.683058800289354,
+          "error_porcentual": 30.406421432786807
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 8.733107982265247,
+          "rmse": 13.51090069948623,
+          "error_porcentual": 22.348969678948468
+        }
+      },
+      "Machala | Yuca": {
+        "Línea base": {
+          "mae": 9.494047619047619,
+          "rmse": 11.348281021496478,
+          "error_porcentual": 63.08505275904197
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 8.08470664409142,
+          "rmse": 10.124345214764425,
+          "error_porcentual": 55.293394228026656
+        }
+      },
+      "Machala | Zanahoria": {
+        "Línea base": {
+          "mae": 9.130952380952381,
+          "rmse": 12.44368265808953,
+          "error_porcentual": 65.30441714587022
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 7.231367508946835,
+          "rmse": 10.053038514775439,
+          "error_porcentual": 52.44796283424268
+        }
+      },
+      "Portoviejo | Arveja tierna": {
+        "Línea base": {
+          "mae": 5.101190476190476,
+          "rmse": 6.058064774292514,
+          "error_porcentual": 39.245235962415734
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 4.603647823700682,
+          "rmse": 5.7621420567996635,
+          "error_porcentual": 34.582781705206436
+        }
+      },
+      "Portoviejo | Banano": {
+        "Línea base": {
+          "mae": 12.523809523809524,
+          "rmse": 16.81548145806913,
+          "error_porcentual": 60.07744060487131
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 12.224783433515668,
+          "rmse": 15.880101176865104,
+          "error_porcentual": 51.68448483095807
+        }
+      },
+      "Portoviejo | Cebolla blanca": {
+        "Línea base": {
+          "mae": 6.369047619047619,
+          "rmse": 7.687633080536062,
+          "error_porcentual": 41.587122307842925
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 6.090005701700089,
+          "rmse": 7.122111370277445,
+          "error_porcentual": 36.98461831695472
+        }
+      },
+      "Portoviejo | Cebolla colorada": {
+        "Línea base": {
+          "mae": 8.321428571428571,
+          "rmse": 10.279718821427902,
+          "error_porcentual": 31.153720065048645
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 8.870658736641316,
+          "rmse": 10.696981171221939,
+          "error_porcentual": 33.929258127231726
+        }
+      },
+      "Portoviejo | Fréjol tierno": {
+        "Línea base": {
+          "mae": 6.369047619047619,
+          "rmse": 7.90465881315449,
+          "error_porcentual": 99.4412636372221
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 5.627205163247034,
+          "rmse": 6.92154629927871,
+          "error_porcentual": 95.37472948229002
+        }
+      },
+      "Portoviejo | Haba tierna": {
+        "Línea base": {
+          "mae": 3.6547619047619047,
+          "rmse": 4.359581674995019,
+          "error_porcentual": 158.7067144773912
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 3.384821174918168,
+          "rmse": 3.8442223736588006,
+          "error_porcentual": 155.02223183485867
+        }
+      },
+      "Portoviejo | Limón": {
+        "Línea base": {
+          "mae": 6.755952380952381,
+          "rmse": 8.342153070829069,
+          "error_porcentual": 48.03748412382491
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 7.946118549457191,
+          "rmse": 9.180614728315794,
+          "error_porcentual": 66.61222092877324
+        }
+      },
+      "Portoviejo | Maracuyá": {
+        "Línea base": {
+          "mae": 5.976190476190476,
+          "rmse": 7.211824780640935,
+          "error_porcentual": 54.48361328816601
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 5.4892986005724325,
+          "rmse": 6.477349707668775,
+          "error_porcentual": 55.95700507925807
+        }
+      },
+      "Portoviejo | Maíz duro choclo": {
+        "Línea base": {
+          "mae": 4.660714285714286,
+          "rmse": 6.752700077253049,
+          "error_porcentual": 87.04971170862463
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 4.199282147714824,
+          "rmse": 6.335709062525651,
+          "error_porcentual": 93.83922320413241
+        }
+      },
+      "Portoviejo | Maíz suave choclo": {
+        "Línea base": {
+          "mae": 9.19047619047619,
+          "rmse": 11.504528094044826,
+          "error_porcentual": 129.16821655861727
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 8.257990308127548,
+          "rmse": 10.515269212189327,
+          "error_porcentual": 118.92158317821469
+        }
+      },
+      "Portoviejo | Mora": {
+        "Línea base": {
+          "mae": 4.529761904761905,
+          "rmse": 5.824632115912067,
+          "error_porcentual": 59.355615316156786
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 4.014536423023516,
+          "rmse": 5.0869808917747985,
+          "error_porcentual": 54.36243151749531
+        }
+      },
+      "Portoviejo | Naranja": {
+        "Línea base": {
+          "mae": 8.154761904761905,
+          "rmse": 10.144491819983607,
+          "error_porcentual": 63.896621122507426
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 6.919219178897498,
+          "rmse": 8.733273811951747,
+          "error_porcentual": 55.42292126005292
+        }
+      },
+      "Portoviejo | Papa Súper Chola": {
+        "Línea base": {
+          "mae": 14.94047619047619,
+          "rmse": 18.117794134102372,
+          "error_porcentual": 47.57546500104217
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 16.970515551317348,
+          "rmse": 20.23275048673347,
+          "error_porcentual": 65.94973190051094
+        }
+      },
+      "Portoviejo | Plátano verde": {
+        "Línea base": {
+          "mae": 20.773809523809526,
+          "rmse": 24.440769023829642,
+          "error_porcentual": 222.02496505505263
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 16.709892228394548,
+          "rmse": 21.505236894848473,
+          "error_porcentual": 179.0061021019196
+        }
+      },
+      "Portoviejo | Tomate riñón": {
+        "Línea base": {
+          "mae": 8.755952380952381,
+          "rmse": 10.813041893935305,
+          "error_porcentual": 36.89807151870804
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 8.865566375215751,
+          "rmse": 11.04414128506013,
+          "error_porcentual": 39.84745815338639
+        }
+      },
+      "Portoviejo | Yuca": {
+        "Línea base": {
+          "mae": 10.625,
+          "rmse": 15.703753911239245,
+          "error_porcentual": 140.88163913436262
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 9.408017444259517,
+          "rmse": 13.933441219275684,
+          "error_porcentual": 147.40940183194763
+        }
+      },
+      "Portoviejo | Zanahoria": {
+        "Línea base": {
+          "mae": 6.267857142857143,
+          "rmse": 7.929328846275765,
+          "error_porcentual": 62.74433528032139
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 5.007698841579157,
+          "rmse": 6.753450927603992,
+          "error_porcentual": 50.24089994596108
+        }
+      },
+      "Quito | Arveja tierna": {
+        "Línea base": {
+          "mae": 7.934523809523809,
+          "rmse": 10.155377709793537,
+          "error_porcentual": 30.783793914314973
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 8.790739579011525,
+          "rmse": 10.895743037783383,
+          "error_porcentual": 28.355842738908425
+        }
+      },
+      "Quito | Banano": {
+        "Línea base": {
+          "mae": 18.547619047619047,
+          "rmse": 22.85972362662581,
+          "error_porcentual": 65.20397430501748
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 16.333979858893866,
+          "rmse": 20.32519052457479,
+          "error_porcentual": 62.25056429669967
+        }
+      },
+      "Quito | Cebolla blanca": {
+        "Línea base": {
+          "mae": 7.720238095238095,
+          "rmse": 10.26526882490756,
+          "error_porcentual": 16.644186827280986
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 6.640230151508249,
+          "rmse": 8.359482683138857,
+          "error_porcentual": 14.306889048619931
+        }
+      },
+      "Quito | Cebolla colorada": {
+        "Línea base": {
+          "mae": 18.321428571428573,
+          "rmse": 22.398514512818757,
+          "error_porcentual": 30.646119079347063
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 17.507825889785384,
+          "rmse": 20.559733614194133,
+          "error_porcentual": 25.631544683855108
+        }
+      },
+      "Quito | Fréjol tierno": {
+        "Línea base": {
+          "mae": 8.601190476190476,
+          "rmse": 10.451453817759608,
+          "error_porcentual": 26.01498077322755
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 8.903797702396048,
+          "rmse": 9.993159904249021,
+          "error_porcentual": 28.558768986662592
+        }
+      },
+      "Quito | Haba tierna": {
+        "Línea base": {
+          "mae": 13.845238095238095,
+          "rmse": 17.583601329485543,
+          "error_porcentual": 52.68330166764454
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 12.334861838593177,
+          "rmse": 15.826525623251767,
+          "error_porcentual": 42.2147009682947
+        }
+      },
+      "Quito | Limón": {
+        "Línea base": {
+          "mae": 13.80952380952381,
+          "rmse": 18.533793138352387,
+          "error_porcentual": 29.716744690841544
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 11.82092731388632,
+          "rmse": 15.914497379145638,
+          "error_porcentual": 23.999297157709748
+        }
+      },
+      "Quito | Maracuyá": {
+        "Línea base": {
+          "mae": 14.25,
+          "rmse": 17.371252593485213,
+          "error_porcentual": 29.88742765831254
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 14.91071768977038,
+          "rmse": 19.197116201991147,
+          "error_porcentual": 27.84558017455575
+        }
+      },
+      "Quito | Maíz duro choclo": {
+        "Línea base": {
+          "mae": 10.005952380952381,
+          "rmse": 14.478971821230953,
+          "error_porcentual": 44.90496736645407
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 9.861550623403796,
+          "rmse": 13.553747336148069,
+          "error_porcentual": 37.4581469632783
+        }
+      },
+      "Quito | Maíz suave choclo": {
+        "Línea base": {
+          "mae": 15.654761904761905,
+          "rmse": 20.9415996341754,
+          "error_porcentual": 34.34709955539099
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 13.420504897436512,
+          "rmse": 18.499824120048864,
+          "error_porcentual": 28.4110428345846
+        }
+      },
+      "Quito | Mora": {
+        "Línea base": {
+          "mae": 7.988095238095238,
+          "rmse": 9.957723133327217,
+          "error_porcentual": 38.1238398161259
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 8.214754849495112,
+          "rmse": 9.65952963680534,
+          "error_porcentual": 34.76465864379175
+        }
+      },
+      "Quito | Naranja": {
+        "Línea base": {
+          "mae": 20.857142857142858,
+          "rmse": 23.608570124709658,
+          "error_porcentual": 46.937494824196676
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 19.024941637303904,
+          "rmse": 22.310530745107304,
+          "error_porcentual": 35.20277197804019
+        }
+      },
+      "Quito | Papa Súper Chola": {
+        "Línea base": {
+          "mae": 29.75,
+          "rmse": 37.591297593484384,
+          "error_porcentual": 36.830567379808585
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 28.24444895982831,
+          "rmse": 34.54518996662508,
+          "error_porcentual": 37.0160855687774
+        }
+      },
+      "Quito | Plátano verde": {
+        "Línea base": {
+          "mae": 18.589285714285715,
+          "rmse": 24.532306809204723,
+          "error_porcentual": 28.296731812038455
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 16.650667201623413,
+          "rmse": 22.269364763098586,
+          "error_porcentual": 24.43816388655716
+        }
+      },
+      "Quito | Tomate riñón": {
+        "Línea base": {
+          "mae": 22.178571428571427,
+          "rmse": 26.325062745821302,
+          "error_porcentual": 20.685945642899764
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 21.17362753624225,
+          "rmse": 26.901812004934897,
+          "error_porcentual": 17.645758576808905
+        }
+      },
+      "Quito | Yuca": {
+        "Línea base": {
+          "mae": 16.077380952380953,
+          "rmse": 20.188269372041162,
+          "error_porcentual": 41.83957326369523
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 14.163870228215083,
+          "rmse": 17.54729398868453,
+          "error_porcentual": 37.321620887604425
+        }
+      },
+      "Quito | Zanahoria": {
+        "Línea base": {
+          "mae": 12.625,
+          "rmse": 15.918248176228438,
+          "error_porcentual": 49.34812646319535
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 12.281625441503877,
+          "rmse": 15.884524398348468,
+          "error_porcentual": 55.775148602229585
+        }
+      },
+      "Riobamba | Arveja tierna": {
+        "Línea base": {
+          "mae": 4.130952380952381,
+          "rmse": 5.314792922544002,
+          "error_porcentual": 76.56397768776077
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 3.7719545813898323,
+          "rmse": 4.947322954404017,
+          "error_porcentual": 75.68289094187776
+        }
+      },
+      "Riobamba | Banano": {
+        "Línea base": {
+          "mae": 12.910714285714286,
+          "rmse": 17.176495394800973,
+          "error_porcentual": 54.70707195583275
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 10.510007631270527,
+          "rmse": 14.2782175635416,
+          "error_porcentual": 43.73068027249554
+        }
+      },
+      "Riobamba | Cebolla blanca": {
+        "Línea base": {
+          "mae": 5.041666666666667,
+          "rmse": 6.10260726871642,
+          "error_porcentual": 46.88939181094443
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 4.6181313730580555,
+          "rmse": 5.598959259139058,
+          "error_porcentual": 46.31040034150103
+        }
+      },
+      "Riobamba | Cebolla colorada": {
+        "Línea base": {
+          "mae": 9.202380952380953,
+          "rmse": 11.285987413813729,
+          "error_porcentual": 31.24773109025839
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 8.53645749704658,
+          "rmse": 10.266716634750216,
+          "error_porcentual": 29.124418211695357
+        }
+      },
+      "Riobamba | Fréjol tierno": {
+        "Línea base": {
+          "mae": 7.880952380952381,
+          "rmse": 9.613745739453334,
+          "error_porcentual": 63.64503805555706
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 7.048109223331657,
+          "rmse": 8.85723913835065,
+          "error_porcentual": 56.73034662532158
+        }
+      },
+      "Riobamba | Haba tierna": {
+        "Línea base": {
+          "mae": 4.345238095238095,
+          "rmse": 5.313112709765027,
+          "error_porcentual": 159.301111671258
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 4.147847886661688,
+          "rmse": 4.901851929867615,
+          "error_porcentual": 130.54290197307725
+        }
+      },
+      "Riobamba | Limón": {
+        "Línea base": {
+          "mae": 6.541666666666667,
+          "rmse": 8.0191827305946,
+          "error_porcentual": 31.837499094083
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 5.929515862525293,
+          "rmse": 7.988002565050408,
+          "error_porcentual": 26.64101836501544
+        }
+      },
+      "Riobamba | Maracuyá": {
+        "Línea base": {
+          "mae": 6.285714285714286,
+          "rmse": 8.133740719695833,
+          "error_porcentual": 46.60704475662054
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 5.282469632596628,
+          "rmse": 7.083079764427092,
+          "error_porcentual": 36.53108807740078
+        }
+      },
+      "Riobamba | Maíz duro choclo": {
+        "Línea base": {
+          "mae": 6.184523809523809,
+          "rmse": 7.688455709079437,
+          "error_porcentual": 114.3968254393192
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 5.324232854894791,
+          "rmse": 6.8176000592019275,
+          "error_porcentual": 77.12758289961992
+        }
+      },
+      "Riobamba | Maíz suave choclo": {
+        "Línea base": {
+          "mae": 16.946428571428573,
+          "rmse": 19.014307739424115,
+          "error_porcentual": 112.988344421689
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 15.499438547474483,
+          "rmse": 17.293636544791656,
+          "error_porcentual": 87.17693829094897
+        }
+      },
+      "Riobamba | Mora": {
+        "Línea base": {
+          "mae": 3.8035714285714284,
+          "rmse": 4.988752229718751,
+          "error_porcentual": 135.09363352045725
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 3.6288377860719843,
+          "rmse": 4.73571534595723,
+          "error_porcentual": 131.20986069043428
+        }
+      },
+      "Riobamba | Naranja": {
+        "Línea base": {
+          "mae": 13.607142857142858,
+          "rmse": 16.308822108645018,
+          "error_porcentual": 74.20228646160848
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 11.566177877851892,
+          "rmse": 15.441172438950767,
+          "error_porcentual": 51.89512049292594
+        }
+      },
+      "Riobamba | Papa Súper Chola": {
+        "Línea base": {
+          "mae": 20.523809523809526,
+          "rmse": 23.274053098226094,
+          "error_porcentual": 68.65387323748745
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 19.53005372071462,
+          "rmse": 21.603404742185877,
+          "error_porcentual": 59.66554521148693
+        }
+      },
+      "Riobamba | Plátano verde": {
+        "Línea base": {
+          "mae": 12.357142857142858,
+          "rmse": 16.502119272268956,
+          "error_porcentual": 72.10673744535386
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 11.124817711880418,
+          "rmse": 14.273430934643429,
+          "error_porcentual": 60.465102613427234
+        }
+      },
+      "Riobamba | Tomate riñón": {
+        "Línea base": {
+          "mae": 13.75,
+          "rmse": 16.84925284481693,
+          "error_porcentual": 40.25290961278777
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 12.437714772902796,
+          "rmse": 14.873159582528823,
+          "error_porcentual": 37.28503010592484
+        }
+      },
+      "Riobamba | Yuca": {
+        "Línea base": {
+          "mae": 8.291666666666666,
+          "rmse": 10.132052217732454,
+          "error_porcentual": 78.944842017524
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 9.03530777072337,
+          "rmse": 10.140260955798801,
+          "error_porcentual": 99.73466119563925
+        }
+      },
+      "Riobamba | Zanahoria": {
+        "Línea base": {
+          "mae": 7.113095238095238,
+          "rmse": 9.469680627691528,
+          "error_porcentual": 35.775859804766014
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 6.751721469177198,
+          "rmse": 9.072805539462665,
+          "error_porcentual": 34.13509928056606
+        }
+      }
+    }
+  },
+  {
+    "horizonte_semanas": 2,
+    "filas_entrenamiento": 11934,
+    "filas_validacion": 2448,
+    "filas_prueba": 3213,
+    "mae_validacion": {
+      "Regresión lineal (Ridge)": 9.693349096462388,
+      "Bosque aleatorio": 9.719300611278538,
+      "Gradient boosting": 9.70238040832253
+    },
+    "modelo_elegido": "Regresión lineal (Ridge)",
+    "resultados_prueba": {
+      "Última semana": {
+        "mae": 13.35745409274821,
+        "rmse": 19.186836300136004,
+        "error_porcentual": 67.43183154783439
+      },
+      "Promedio de semanas anteriores (línea base)": {
+        "mae": 10.768246187363834,
+        "rmse": 15.227236822434286,
+        "error_porcentual": 57.71148466102698
+      },
+      "Regresión lineal (Ridge)": {
+        "mae": 9.88979387688568,
+        "rmse": 14.443315738041589,
+        "error_porcentual": 52.44695799162484
+      },
+      "Bosque aleatorio": {
+        "mae": 9.916512119494605,
+        "rmse": 14.52739464726942,
+        "error_porcentual": 52.22219232083055
+      },
+      "Gradient boosting": {
+        "mae": 9.885265623408241,
+        "rmse": 14.476331655124747,
+        "error_porcentual": 52.516118019542105
+      }
+    },
+    "por_familia": {
+      "Ambato | Arveja tierna": {
+        "Línea base": {
+          "mae": 6.369047619047619,
+          "rmse": 8.356634091147782,
+          "error_porcentual": 30.336709948586154
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 5.563682167036112,
+          "rmse": 7.497451716859461,
+          "error_porcentual": 26.32285150607574
+        }
+      },
+      "Ambato | Banano": {
+        "Línea base": {
+          "mae": 14.482142857142858,
+          "rmse": 17.15525655246672,
+          "error_porcentual": 65.60894555393956
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 16.05901632045313,
+          "rmse": 17.68116461546202,
+          "error_porcentual": 53.680334469587464
+        }
+      },
+      "Ambato | Cebolla blanca": {
+        "Línea base": {
+          "mae": 4.988095238095238,
+          "rmse": 6.0553007081949835,
+          "error_porcentual": 52.72621735726587
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 6.210064257210179,
+          "rmse": 7.584956733391285,
+          "error_porcentual": 72.21044955387683
+        }
+      },
+      "Ambato | Cebolla colorada": {
+        "Línea base": {
+          "mae": 12.285714285714286,
+          "rmse": 13.743667372908254,
+          "error_porcentual": 47.02887246785664
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 10.47683484561356,
+          "rmse": 11.603849100273658,
+          "error_porcentual": 38.94093101714351
+        }
+      },
+      "Ambato | Fréjol tierno": {
+        "Línea base": {
+          "mae": 3.7857142857142856,
+          "rmse": 4.652188425123938,
+          "error_porcentual": 42.725478015804164
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 3.4659950196849936,
+          "rmse": 4.2924743218599275,
+          "error_porcentual": 38.45778510845186
+        }
+      },
+      "Ambato | Haba tierna": {
+        "Línea base": {
+          "mae": 6.875,
+          "rmse": 8.054086141296763,
+          "error_porcentual": 54.08287362584666
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 5.099179734706357,
+          "rmse": 6.2282431172766755,
+          "error_porcentual": 42.57497292452475
+        }
+      },
+      "Ambato | Limón": {
+        "Línea base": {
+          "mae": 5.779761904761905,
+          "rmse": 7.8519124907187265,
+          "error_porcentual": 38.4828363879732
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 6.508192507054612,
+          "rmse": 8.026211910255023,
+          "error_porcentual": 53.985583864429465
+        }
+      },
+      "Ambato | Maracuyá": {
+        "Línea base": {
+          "mae": 7.821428571428571,
+          "rmse": 9.790742104272839,
+          "error_porcentual": 44.26986014646682
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 6.73897859874348,
+          "rmse": 9.089816751823212,
+          "error_porcentual": 37.70410250947973
+        }
+      },
+      "Ambato | Maíz duro choclo": {
+        "Línea base": {
+          "mae": 9.339285714285714,
+          "rmse": 11.178576182868303,
+          "error_porcentual": 100.42863872770589
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 8.621777592525584,
+          "rmse": 10.425035655638641,
+          "error_porcentual": 88.92998567601929
+        }
+      },
+      "Ambato | Maíz suave choclo": {
+        "Línea base": {
+          "mae": 10.880952380952381,
+          "rmse": 13.593153038342852,
+          "error_porcentual": 52.14209470601595
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 10.628361184359196,
+          "rmse": 12.778218567700034,
+          "error_porcentual": 54.009983534520046
+        }
+      },
+      "Ambato | Mora": {
+        "Línea base": {
+          "mae": 4.684523809523809,
+          "rmse": 5.9939825976517795,
+          "error_porcentual": 39.70036987961325
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 3.457201918635266,
+          "rmse": 4.980270790925242,
+          "error_porcentual": 25.13256445207252
+        }
+      },
+      "Ambato | Naranja": {
+        "Línea base": {
+          "mae": 13.339285714285714,
+          "rmse": 17.2776047240351,
+          "error_porcentual": 138.2247965365836
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 11.42963771697842,
+          "rmse": 15.234752374139537,
+          "error_porcentual": 105.05719314159889
+        }
+      },
+      "Ambato | Papa Súper Chola": {
+        "Línea base": {
+          "mae": 24.99404761904762,
+          "rmse": 31.466523689394705,
+          "error_porcentual": 32.117509245079255
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 21.449332848536553,
+          "rmse": 27.17272676862357,
+          "error_porcentual": 25.28010295004976
+        }
+      },
+      "Ambato | Plátano verde": {
+        "Línea base": {
+          "mae": 13.297619047619047,
+          "rmse": 16.78749357337749,
+          "error_porcentual": 35.4574236991732
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 13.181957893348324,
+          "rmse": 15.790488904891506,
+          "error_porcentual": 35.71528963792957
+        }
+      },
+      "Ambato | Tomate riñón": {
+        "Línea base": {
+          "mae": 14.172619047619047,
+          "rmse": 16.316507672263928,
+          "error_porcentual": 25.618321231786723
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 16.42363982890152,
+          "rmse": 20.66798629811713,
+          "error_porcentual": 24.323054187296396
+        }
+      },
+      "Ambato | Yuca": {
+        "Línea base": {
+          "mae": 9.375,
+          "rmse": 12.919997650375725,
+          "error_porcentual": 99.73426896644064
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 8.866721203731036,
+          "rmse": 12.343212443843752,
+          "error_porcentual": 88.19790450725972
+        }
+      },
+      "Ambato | Zanahoria": {
+        "Línea base": {
+          "mae": 10.654761904761905,
+          "rmse": 15.387214466810393,
+          "error_porcentual": 74.1722496702429
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 9.133214953686565,
+          "rmse": 13.555615406909943,
+          "error_porcentual": 66.33422138814427
+        }
+      },
+      "Cuenca | Arveja tierna": {
+        "Línea base": {
+          "mae": 7.2976190476190474,
+          "rmse": 8.84018153228821,
+          "error_porcentual": 28.877261452938342
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 8.071312199039012,
+          "rmse": 9.687913880961943,
+          "error_porcentual": 25.875114749152562
+        }
+      },
+      "Cuenca | Banano": {
+        "Línea base": {
+          "mae": 15.535714285714286,
+          "rmse": 19.7929009640181,
+          "error_porcentual": 72.2496773106005
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 11.615934099355238,
+          "rmse": 14.333194659757421,
+          "error_porcentual": 57.513463283521446
+        }
+      },
+      "Cuenca | Cebolla blanca": {
+        "Línea base": {
+          "mae": 4.041666666666667,
+          "rmse": 5.380534249451797,
+          "error_porcentual": 27.959815934458483
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 3.7996689076553283,
+          "rmse": 4.928750367714035,
+          "error_porcentual": 30.021242746712655
+        }
+      },
+      "Cuenca | Cebolla colorada": {
+        "Línea base": {
+          "mae": 10.380952380952381,
+          "rmse": 14.420192935107154,
+          "error_porcentual": 32.41166178318329
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 9.740910880304162,
+          "rmse": 13.521632677071205,
+          "error_porcentual": 31.153407069236984
+        }
+      },
+      "Cuenca | Fréjol tierno": {
+        "Línea base": {
+          "mae": 10.178571428571429,
+          "rmse": 11.87083260208258,
+          "error_porcentual": 87.46177221862484
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 8.224872133048743,
+          "rmse": 9.833957976448218,
+          "error_porcentual": 80.22164174958749
+        }
+      },
+      "Cuenca | Haba tierna": {
+        "Línea base": {
+          "mae": 5.226190476190476,
+          "rmse": 6.248333111051832,
+          "error_porcentual": 38.311838946037795
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 3.955122459487074,
+          "rmse": 4.984169703527061,
+          "error_porcentual": 27.218421931443654
+        }
+      },
+      "Cuenca | Limón": {
+        "Línea base": {
+          "mae": 8.81547619047619,
+          "rmse": 12.189995165825831,
+          "error_porcentual": 41.29393632939522
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 9.532846470507204,
+          "rmse": 11.702003680009282,
+          "error_porcentual": 48.70570671075359
+        }
+      },
+      "Cuenca | Maracuyá": {
+        "Línea base": {
+          "mae": 11.244047619047619,
+          "rmse": 14.15289071095338,
+          "error_porcentual": 48.114826910809604
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 10.722231197643893,
+          "rmse": 13.272955879812656,
+          "error_porcentual": 39.330101501778245
+        }
+      },
+      "Cuenca | Maíz duro choclo": {
+        "Línea base": {
+          "mae": 7.601190476190476,
+          "rmse": 9.658106328734576,
+          "error_porcentual": 66.61825705960823
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 7.366068872358715,
+          "rmse": 9.630151783770575,
+          "error_porcentual": 65.47244494467334
+        }
+      },
+      "Cuenca | Maíz suave choclo": {
+        "Línea base": {
+          "mae": 9.494047619047619,
+          "rmse": 11.502167238850086,
+          "error_porcentual": 44.4154449436148
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 6.979519980208051,
+          "rmse": 9.128201565407783,
+          "error_porcentual": 32.94951468041988
+        }
+      },
+      "Cuenca | Mora": {
+        "Línea base": {
+          "mae": 4.440476190476191,
+          "rmse": 5.116790753885449,
+          "error_porcentual": 30.20726494962292
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 3.313689397183508,
+          "rmse": 4.427185565165388,
+          "error_porcentual": 26.76240324333975
+        }
+      },
+      "Cuenca | Naranja": {
+        "Línea base": {
+          "mae": 15.392857142857142,
+          "rmse": 18.293815634694433,
+          "error_porcentual": 85.0696251434733
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 15.22717321772855,
+          "rmse": 17.629613734450196,
+          "error_porcentual": 83.70646730480944
+        }
+      },
+      "Cuenca | Papa Súper Chola": {
+        "Línea base": {
+          "mae": 32.0,
+          "rmse": 37.822974247834885,
+          "error_porcentual": 37.49319965112137
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 32.937626930715794,
+          "rmse": 44.34171879301687,
+          "error_porcentual": 29.73027207673904
+        }
+      },
+      "Cuenca | Plátano verde": {
+        "Línea base": {
+          "mae": 18.363095238095237,
+          "rmse": 26.992048542558038,
+          "error_porcentual": 19.673317144093826
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 24.301747447528605,
+          "rmse": 33.553280201014665,
+          "error_porcentual": 23.8865114156146
+        }
+      },
+      "Cuenca | Tomate riñón": {
+        "Línea base": {
+          "mae": 20.017857142857142,
+          "rmse": 22.267632793768072,
+          "error_porcentual": 39.74012066711355
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 12.861251178999165,
+          "rmse": 16.042472418778292,
+          "error_porcentual": 26.54693563842886
+        }
+      },
+      "Cuenca | Yuca": {
+        "Línea base": {
+          "mae": 13.06547619047619,
+          "rmse": 15.822607582642178,
+          "error_porcentual": 44.633247627064996
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 11.76094010028623,
+          "rmse": 15.536616432149586,
+          "error_porcentual": 39.05980010342375
+        }
+      },
+      "Cuenca | Zanahoria": {
+        "Línea base": {
+          "mae": 11.5,
+          "rmse": 13.99574765351792,
+          "error_porcentual": 61.116334864213705
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 9.891986668006748,
+          "rmse": 13.00113658315567,
+          "error_porcentual": 60.4602654205116
+        }
+      },
+      "Guayaquil | Arveja tierna": {
+        "Línea base": {
+          "mae": 7.571428571428571,
+          "rmse": 9.634696723425234,
+          "error_porcentual": 20.476271347903214
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 7.902847247550166,
+          "rmse": 10.170494161534767,
+          "error_porcentual": 20.604752577840774
+        }
+      },
+      "Guayaquil | Banano": {
+        "Línea base": {
+          "mae": 20.476190476190474,
+          "rmse": 27.672295755519677,
+          "error_porcentual": 25.930430881131304
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 21.837406609857393,
+          "rmse": 25.82760184412385,
+          "error_porcentual": 25.71324476403977
+        }
+      },
+      "Guayaquil | Cebolla blanca": {
+        "Línea base": {
+          "mae": 8.136904761904763,
+          "rmse": 10.098878709563563,
+          "error_porcentual": 26.059529592132346
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 6.176636198989653,
+          "rmse": 8.267168422374091,
+          "error_porcentual": 18.215255491123898
+        }
+      },
+      "Guayaquil | Cebolla colorada": {
+        "Línea base": {
+          "mae": 19.458333333333332,
+          "rmse": 24.195738876130747,
+          "error_porcentual": 21.60280002448795
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 17.380577774792744,
+          "rmse": 20.587703415379394,
+          "error_porcentual": 18.809553194664435
+        }
+      },
+      "Guayaquil | Fréjol tierno": {
+        "Línea base": {
+          "mae": 10.81547619047619,
+          "rmse": 13.424807128170274,
+          "error_porcentual": 33.957332809672565
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 9.156753108893817,
+          "rmse": 11.920477015646684,
+          "error_porcentual": 27.892580217254654
+        }
+      },
+      "Guayaquil | Haba tierna": {
+        "Línea base": {
+          "mae": 9.398809523809524,
+          "rmse": 11.48663172271721,
+          "error_porcentual": 33.1667428848742
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 6.55568073075817,
+          "rmse": 9.780756885396107,
+          "error_porcentual": 19.9457385668658
+        }
+      },
+      "Guayaquil | Limón": {
+        "Línea base": {
+          "mae": 15.827380952380953,
+          "rmse": 17.405206699091373,
+          "error_porcentual": 29.65658898660652
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 11.895330397337299,
+          "rmse": 13.89481735370229,
+          "error_porcentual": 22.921611501982177
+        }
+      },
+      "Guayaquil | Maracuyá": {
+        "Línea base": {
+          "mae": 9.261904761904763,
+          "rmse": 11.00540992507992,
+          "error_porcentual": 22.54530092061266
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 8.073134634070666,
+          "rmse": 9.821209747188162,
+          "error_porcentual": 18.788262696230106
+        }
+      },
+      "Guayaquil | Maíz duro choclo": {
+        "Línea base": {
+          "mae": 13.619047619047619,
+          "rmse": 16.64599909030052,
+          "error_porcentual": 142.59354471002837
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 12.096631760679964,
+          "rmse": 13.885385746636445,
+          "error_porcentual": 136.52107405048727
+        }
+      },
+      "Guayaquil | Maíz suave choclo": {
+        "Línea base": {
+          "mae": 21.363095238095237,
+          "rmse": 26.805058491155837,
+          "error_porcentual": 49.33980632708503
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 17.748470769715645,
+          "rmse": 23.303768407371518,
+          "error_porcentual": 34.41214003922179
+        }
+      },
+      "Guayaquil | Mora": {
+        "Línea base": {
+          "mae": 6.315476190476191,
+          "rmse": 7.542192825634175,
+          "error_porcentual": 22.095589936573365
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 5.693655056128743,
+          "rmse": 6.832010401866501,
+          "error_porcentual": 20.066373075098685
+        }
+      },
+      "Guayaquil | Naranja": {
+        "Línea base": {
+          "mae": 17.636904761904763,
+          "rmse": 21.122534372876125,
+          "error_porcentual": 35.24532567498914
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 14.930184038371877,
+          "rmse": 18.287846944971466,
+          "error_porcentual": 28.873460956204376
+        }
+      },
+      "Guayaquil | Papa Súper Chola": {
+        "Línea base": {
+          "mae": 34.80952380952381,
+          "rmse": 43.4482964486033,
+          "error_porcentual": 23.42814722744922
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 34.377624818174965,
+          "rmse": 45.94610583984064,
+          "error_porcentual": 20.23500940203658
+        }
+      },
+      "Guayaquil | Plátano verde": {
+        "Línea base": {
+          "mae": 19.208333333333332,
+          "rmse": 25.34797998432448,
+          "error_porcentual": 45.03146591721451
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 17.911062571634467,
+          "rmse": 24.304326220994366,
+          "error_porcentual": 40.48636290639697
+        }
+      },
+      "Guayaquil | Tomate riñón": {
+        "Línea base": {
+          "mae": 21.202380952380953,
+          "rmse": 24.601496518553112,
+          "error_porcentual": 21.294234464532792
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 20.0106793138152,
+          "rmse": 24.26232627229718,
+          "error_porcentual": 20.43284286843176
+        }
+      },
+      "Guayaquil | Yuca": {
+        "Línea base": {
+          "mae": 13.089285714285714,
+          "rmse": 16.889411835314373,
+          "error_porcentual": 37.40692611982357
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 15.621431271963228,
+          "rmse": 19.04455207301176,
+          "error_porcentual": 36.74568072592624
+        }
+      },
+      "Guayaquil | Zanahoria": {
+        "Línea base": {
+          "mae": 6.982142857142857,
+          "rmse": 8.860400466602592,
+          "error_porcentual": 18.468569734595544
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 7.5864829462087116,
+          "rmse": 9.213462297230507,
+          "error_porcentual": 22.241308114715824
+        }
+      },
+      "Ibarra | Arveja tierna": {
+        "Línea base": {
+          "mae": 4.220238095238095,
+          "rmse": 5.229623154045933,
+          "error_porcentual": 51.809830609196915
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 3.9071809856475648,
+          "rmse": 5.00907367671209,
+          "error_porcentual": 39.15757468454248
+        }
+      },
+      "Ibarra | Banano": {
+        "Línea base": {
+          "mae": 8.017857142857142,
+          "rmse": 9.242395522806845,
+          "error_porcentual": 40.25383528173648
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 8.106126622663323,
+          "rmse": 9.766022030377101,
+          "error_porcentual": 35.10877492243448
+        }
+      },
+      "Ibarra | Cebolla blanca": {
+        "Línea base": {
+          "mae": 4.589285714285714,
+          "rmse": 5.335402314459787,
+          "error_porcentual": 42.928188312410406
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 4.519289680717216,
+          "rmse": 5.003265354484532,
+          "error_porcentual": 40.22205928336478
+        }
+      },
+      "Ibarra | Cebolla colorada": {
+        "Línea base": {
+          "mae": 7.107142857142857,
+          "rmse": 10.260955237255077,
+          "error_porcentual": 41.69893588912435
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 6.529348415329642,
+          "rmse": 10.010049789816636,
+          "error_porcentual": 35.07166169278109
+        }
+      },
+      "Ibarra | Fréjol tierno": {
+        "Línea base": {
+          "mae": 3.875,
+          "rmse": 4.9453110307114345,
+          "error_porcentual": 73.01299145832354
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 3.246515822353996,
+          "rmse": 4.081543643484273,
+          "error_porcentual": 60.862904079672745
+        }
+      },
+      "Ibarra | Haba tierna": {
+        "Línea base": {
+          "mae": 6.934523809523809,
+          "rmse": 8.657461342955099,
+          "error_porcentual": 116.25189094316096
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 6.777940716905456,
+          "rmse": 8.455844383042113,
+          "error_porcentual": 87.84083741290497
+        }
+      },
+      "Ibarra | Limón": {
+        "Línea base": {
+          "mae": 7.053571428571429,
+          "rmse": 9.326461649777041,
+          "error_porcentual": 68.18500928983282
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 7.5358406971645095,
+          "rmse": 9.013260815541576,
+          "error_porcentual": 88.84427999966094
+        }
+      },
+      "Ibarra | Maracuyá": {
+        "Línea base": {
+          "mae": 5.315476190476191,
+          "rmse": 6.346692520705643,
+          "error_porcentual": 43.15167117209576
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 4.8747239418052954,
+          "rmse": 6.2982005242190535,
+          "error_porcentual": 36.031225410904675
+        }
+      },
+      "Ibarra | Maíz duro choclo": {
+        "Línea base": {
+          "mae": 7.4523809523809526,
+          "rmse": 8.952171191818165,
+          "error_porcentual": 89.95574109536447
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 7.066642659103716,
+          "rmse": 8.65890760893785,
+          "error_porcentual": 86.91188986657869
+        }
+      },
+      "Ibarra | Maíz suave choclo": {
+        "Línea base": {
+          "mae": 7.404761904761905,
+          "rmse": 9.564474197083008,
+          "error_porcentual": 83.66536346397103
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 7.679821519791323,
+          "rmse": 8.903155527858251,
+          "error_porcentual": 64.35886918286829
+        }
+      },
+      "Ibarra | Mora": {
+        "Línea base": {
+          "mae": 4.017857142857143,
+          "rmse": 5.241134805327855,
+          "error_porcentual": 32.33865702206732
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 4.712971620423904,
+          "rmse": 5.7968581675457544,
+          "error_porcentual": 31.04942832524732
+        }
+      },
+      "Ibarra | Naranja": {
+        "Línea base": {
+          "mae": 11.601190476190476,
+          "rmse": 15.354806715999857,
+          "error_porcentual": 114.92941001090304
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 11.136763120508775,
+          "rmse": 13.589860671301025,
+          "error_porcentual": 138.89619092283542
+        }
+      },
+      "Ibarra | Papa Súper Chola": {
+        "Línea base": {
+          "mae": 18.517857142857142,
+          "rmse": 21.800007508736147,
+          "error_porcentual": 81.17317559439172
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 16.885179344054894,
+          "rmse": 20.26191892762483,
+          "error_porcentual": 63.66727105170422
+        }
+      },
+      "Ibarra | Plátano verde": {
+        "Línea base": {
+          "mae": 11.380952380952381,
+          "rmse": 14.232445327490284,
+          "error_porcentual": 29.071546510289615
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 12.120320028714817,
+          "rmse": 14.243350325135102,
+          "error_porcentual": 32.04734095508048
+        }
+      },
+      "Ibarra | Tomate riñón": {
+        "Línea base": {
+          "mae": 13.119047619047619,
+          "rmse": 16.790551481342685,
+          "error_porcentual": 34.94358714662972
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 12.5652287805628,
+          "rmse": 15.020894835401082,
+          "error_porcentual": 31.795651308871108
+        }
+      },
+      "Ibarra | Yuca": {
+        "Línea base": {
+          "mae": 8.005952380952381,
+          "rmse": 10.705646318426464,
+          "error_porcentual": 37.71829500890548
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 7.253360335437068,
+          "rmse": 9.842116254110193,
+          "error_porcentual": 37.77835875569811
+        }
+      },
+      "Ibarra | Zanahoria": {
+        "Línea base": {
+          "mae": 3.8452380952380953,
+          "rmse": 5.403371963082735,
+          "error_porcentual": 56.69143161794145
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 4.092433152361187,
+          "rmse": 5.795604373764025,
+          "error_porcentual": 62.31992914753203
+        }
+      },
+      "Loja | Arveja tierna": {
+        "Línea base": {
+          "mae": 7.321428571428571,
+          "rmse": 8.736213628994461,
+          "error_porcentual": 41.03142282742512
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 6.069882432442443,
+          "rmse": 7.461349969037151,
+          "error_porcentual": 31.891548762971
+        }
+      },
+      "Loja | Banano": {
+        "Línea base": {
+          "mae": 9.958333333333334,
+          "rmse": 11.871240006238367,
+          "error_porcentual": 62.98349615041494
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 7.218070403400851,
+          "rmse": 9.612925584493132,
+          "error_porcentual": 47.22815842799209
+        }
+      },
+      "Loja | Cebolla blanca": {
+        "Línea base": {
+          "mae": 6.791666666666667,
+          "rmse": 8.678491818172974,
+          "error_porcentual": 56.81484234595702
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 5.358308513378295,
+          "rmse": 6.708150089438135,
+          "error_porcentual": 41.784028652837655
+        }
+      },
+      "Loja | Cebolla colorada": {
+        "Línea base": {
+          "mae": 9.285714285714286,
+          "rmse": 10.723319604177306,
+          "error_porcentual": 34.46818198736417
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 7.339390932289865,
+          "rmse": 9.077773445069784,
+          "error_porcentual": 29.14798727711201
+        }
+      },
+      "Loja | Fréjol tierno": {
+        "Línea base": {
+          "mae": 6.208333333333333,
+          "rmse": 7.541304911081686,
+          "error_porcentual": 69.84191360073933
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 4.670459061086587,
+          "rmse": 6.642418939953824,
+          "error_porcentual": 48.42429758554444
+        }
+      },
+      "Loja | Haba tierna": {
+        "Línea base": {
+          "mae": 4.428571428571429,
+          "rmse": 5.2867196598557,
+          "error_porcentual": 76.29034727540865
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 5.149561921168256,
+          "rmse": 5.880615844527824,
+          "error_porcentual": 122.04580715049111
+        }
+      },
+      "Loja | Limón": {
+        "Línea base": {
+          "mae": 6.083333333333333,
+          "rmse": 7.971582713136768,
+          "error_porcentual": 48.93605707869701
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 4.894415828529242,
+          "rmse": 6.995126100981165,
+          "error_porcentual": 39.91864387973025
+        }
+      },
+      "Loja | Maracuyá": {
+        "Línea base": {
+          "mae": 5.815476190476191,
+          "rmse": 7.9219124224249935,
+          "error_porcentual": 30.34955193702722
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 5.309760422352965,
+          "rmse": 8.739377181148772,
+          "error_porcentual": 23.020252984689265
+        }
+      },
+      "Loja | Maíz duro choclo": {
+        "Línea base": {
+          "mae": 8.928571428571429,
+          "rmse": 11.07758085590205,
+          "error_porcentual": 108.17027382762923
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 7.946353086750234,
+          "rmse": 9.97506321788371,
+          "error_porcentual": 89.8945690078664
+        }
+      },
+      "Loja | Maíz suave choclo": {
+        "Línea base": {
+          "mae": 9.529761904761905,
+          "rmse": 12.016450777401548,
+          "error_porcentual": 51.11052086627026
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 9.175236321395767,
+          "rmse": 11.208629083239185,
+          "error_porcentual": 53.45827977664055
+        }
+      },
+      "Loja | Mora": {
+        "Línea base": {
+          "mae": 3.9404761904761907,
+          "rmse": 5.259345423692409,
+          "error_porcentual": 31.210161214706627
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 4.304122289818031,
+          "rmse": 5.631835801423697,
+          "error_porcentual": 28.679950582990006
+        }
+      },
+      "Loja | Naranja": {
+        "Línea base": {
+          "mae": 12.273809523809524,
+          "rmse": 14.45472199992923,
+          "error_porcentual": 49.353262585230404
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 11.814304350915812,
+          "rmse": 15.371368782143803,
+          "error_porcentual": 40.03090202958458
+        }
+      },
+      "Loja | Papa Súper Chola": {
+        "Línea base": {
+          "mae": 22.958333333333332,
+          "rmse": 29.359240960248016,
+          "error_porcentual": 105.0542082068882
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 18.08791380836447,
+          "rmse": 24.161394253142923,
+          "error_porcentual": 80.9870582753572
+        }
+      },
+      "Loja | Plátano verde": {
+        "Línea base": {
+          "mae": 13.095238095238095,
+          "rmse": 15.66274013611375,
+          "error_porcentual": 92.95645602314241
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 12.320409499144468,
+          "rmse": 14.788541715765195,
+          "error_porcentual": 114.73128799751866
+        }
+      },
+      "Loja | Tomate riñón": {
+        "Línea base": {
+          "mae": 14.785714285714286,
+          "rmse": 17.053836323048646,
+          "error_porcentual": 35.80699144750013
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 12.806420789095423,
+          "rmse": 15.655799930754837,
+          "error_porcentual": 32.583769451853556
+        }
+      },
+      "Loja | Yuca": {
+        "Línea base": {
+          "mae": 13.101190476190476,
+          "rmse": 15.873687609794182,
+          "error_porcentual": 52.028080867035975
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 10.941513506831791,
+          "rmse": 15.418583938600925,
+          "error_porcentual": 47.15874054468544
+        }
+      },
+      "Loja | Zanahoria": {
+        "Línea base": {
+          "mae": 5.988095238095238,
+          "rmse": 7.366369041606784,
+          "error_porcentual": 50.431339414229925
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 5.217224126520442,
+          "rmse": 6.213645427674836,
+          "error_porcentual": 42.33238076802555
+        }
+      },
+      "Machala | Arveja tierna": {
+        "Línea base": {
+          "mae": 4.916666666666667,
+          "rmse": 5.912557258355587,
+          "error_porcentual": 49.806216342734736
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 4.077906367287519,
+          "rmse": 5.517090315008222,
+          "error_porcentual": 48.825047634628184
+        }
+      },
+      "Machala | Banano": {
+        "Línea base": {
+          "mae": 11.946428571428571,
+          "rmse": 14.154362654067372,
+          "error_porcentual": 69.03345309320457
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 9.002186580112722,
+          "rmse": 11.482417473016866,
+          "error_porcentual": 49.00608414470176
+        }
+      },
+      "Machala | Cebolla blanca": {
+        "Línea base": {
+          "mae": 5.351190476190476,
+          "rmse": 6.831681710969854,
+          "error_porcentual": 30.350249509210247
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 5.793542061734187,
+          "rmse": 7.118791896067432,
+          "error_porcentual": 36.11404805478296
+        }
+      },
+      "Machala | Cebolla colorada": {
+        "Línea base": {
+          "mae": 9.738095238095237,
+          "rmse": 11.622471563230226,
+          "error_porcentual": 78.82945010663383
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 9.11249249621424,
+          "rmse": 11.470918603861795,
+          "error_porcentual": 82.17797234773805
+        }
+      },
+      "Machala | Fréjol tierno": {
+        "Línea base": {
+          "mae": 6.244047619047619,
+          "rmse": 8.037532863000283,
+          "error_porcentual": 94.79926412464084
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 5.630889004953382,
+          "rmse": 7.0536955012258185,
+          "error_porcentual": 92.18028155046437
+        }
+      },
+      "Machala | Haba tierna": {
+        "Línea base": {
+          "mae": 5.458333333333333,
+          "rmse": 6.851366304474987,
+          "error_porcentual": 38.76375926362652
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 5.729230978372921,
+          "rmse": 6.9791396325011155,
+          "error_porcentual": 52.49804095698119
+        }
+      },
+      "Machala | Limón": {
+        "Línea base": {
+          "mae": 8.303571428571429,
+          "rmse": 9.76879293854622,
+          "error_porcentual": 33.9183388837916
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 7.4829920569103585,
+          "rmse": 8.579571371967663,
+          "error_porcentual": 32.36924934279712
+        }
+      },
+      "Machala | Maracuyá": {
+        "Línea base": {
+          "mae": 6.023809523809524,
+          "rmse": 7.570207111716675,
+          "error_porcentual": 57.068505416510305
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 5.588320404452403,
+          "rmse": 7.01068662349753,
+          "error_porcentual": 62.379680866895235
+        }
+      },
+      "Machala | Maíz duro choclo": {
+        "Línea base": {
+          "mae": 4.404761904761905,
+          "rmse": 5.428238554957198,
+          "error_porcentual": 86.26086018811071
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 3.8762252344331034,
+          "rmse": 4.581808563845936,
+          "error_porcentual": 67.15537956336158
+        }
+      },
+      "Machala | Maíz suave choclo": {
+        "Línea base": {
+          "mae": 12.69047619047619,
+          "rmse": 14.926456617123073,
+          "error_porcentual": 160.9634107709599
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 10.914967828417765,
+          "rmse": 13.547040715962087,
+          "error_porcentual": 126.05994359647663
+        }
+      },
+      "Machala | Mora": {
+        "Línea base": {
+          "mae": 4.2023809523809526,
+          "rmse": 5.076644701825353,
+          "error_porcentual": 74.43120649887567
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 3.9132829961596163,
+          "rmse": 4.7975857190681,
+          "error_porcentual": 69.88060593019435
+        }
+      },
+      "Machala | Naranja": {
+        "Línea base": {
+          "mae": 6.315476190476191,
+          "rmse": 7.770183012491987,
+          "error_porcentual": 50.13010103999164
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 5.934791560357159,
+          "rmse": 7.872738842946677,
+          "error_porcentual": 58.28280193616805
+        }
+      },
+      "Machala | Papa Súper Chola": {
+        "Línea base": {
+          "mae": 20.601190476190474,
+          "rmse": 24.150707990213693,
+          "error_porcentual": 41.31422418770174
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 22.224008943589176,
+          "rmse": 29.233291823446557,
+          "error_porcentual": 35.29932205143921
+        }
+      },
+      "Machala | Plátano verde": {
+        "Línea base": {
+          "mae": 13.654761904761905,
+          "rmse": 15.57661556246903,
+          "error_porcentual": 95.23884595584691
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 11.550736180265083,
+          "rmse": 14.280581837794946,
+          "error_porcentual": 83.0716257934335
+        }
+      },
+      "Machala | Tomate riñón": {
+        "Línea base": {
+          "mae": 11.863095238095237,
+          "rmse": 15.844458810574755,
+          "error_porcentual": 31.654413162050272
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 8.834186415766023,
+          "rmse": 13.6287737546988,
+          "error_porcentual": 22.24453888244871
+        }
+      },
+      "Machala | Yuca": {
+        "Línea base": {
+          "mae": 9.339285714285714,
+          "rmse": 11.13462665356525,
+          "error_porcentual": 60.42916130849625
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 8.066534680789166,
+          "rmse": 10.060229214222312,
+          "error_porcentual": 55.19564837016853
+        }
+      },
+      "Machala | Zanahoria": {
+        "Línea base": {
+          "mae": 9.589285714285714,
+          "rmse": 13.300135382411572,
+          "error_porcentual": 65.26453990748094
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 7.362581272192081,
+          "rmse": 10.21720369251898,
+          "error_porcentual": 52.35075417487135
+        }
+      },
+      "Portoviejo | Arveja tierna": {
+        "Línea base": {
+          "mae": 5.065476190476191,
+          "rmse": 6.266466403841657,
+          "error_porcentual": 37.982264660552445
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 4.599730056029177,
+          "rmse": 5.87471632382283,
+          "error_porcentual": 34.34268838104476
+        }
+      },
+      "Portoviejo | Banano": {
+        "Línea base": {
+          "mae": 13.369047619047619,
+          "rmse": 17.677290718400744,
+          "error_porcentual": 59.26259925712812
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 12.399071852147115,
+          "rmse": 16.1221745701124,
+          "error_porcentual": 51.20288072094319
+        }
+      },
+      "Portoviejo | Cebolla blanca": {
+        "Línea base": {
+          "mae": 5.940476190476191,
+          "rmse": 6.734881658379822,
+          "error_porcentual": 37.2494077603027
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 6.003092770918155,
+          "rmse": 6.959272220913669,
+          "error_porcentual": 36.176749607879174
+        }
+      },
+      "Portoviejo | Cebolla colorada": {
+        "Línea base": {
+          "mae": 9.345238095238095,
+          "rmse": 11.470199483464802,
+          "error_porcentual": 34.5585851946054
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 9.003386741638078,
+          "rmse": 10.86575756321608,
+          "error_porcentual": 34.551101373048574
+        }
+      },
+      "Portoviejo | Fréjol tierno": {
+        "Línea base": {
+          "mae": 7.410714285714286,
+          "rmse": 8.80632382357782,
+          "error_porcentual": 117.8124728721635
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 5.778114814930357,
+          "rmse": 7.09002230555298,
+          "error_porcentual": 98.2660957170441
+        }
+      },
+      "Portoviejo | Haba tierna": {
+        "Línea base": {
+          "mae": 3.4107142857142856,
+          "rmse": 4.226211435226365,
+          "error_porcentual": 134.52518155055748
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 3.338935524435744,
+          "rmse": 3.783597477394758,
+          "error_porcentual": 145.95095778431434
+        }
+      },
+      "Portoviejo | Limón": {
+        "Línea base": {
+          "mae": 7.029761904761905,
+          "rmse": 8.484185217775707,
+          "error_porcentual": 51.283577430630004
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 7.972212763095159,
+          "rmse": 9.235273288656517,
+          "error_porcentual": 67.07149627847696
+        }
+      },
+      "Portoviejo | Maracuyá": {
+        "Línea base": {
+          "mae": 6.654761904761905,
+          "rmse": 7.9697157444678695,
+          "error_porcentual": 61.017087967785365
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 5.545059871753883,
+          "rmse": 6.608538035228999,
+          "error_porcentual": 56.5877829475204
+        }
+      },
+      "Portoviejo | Maíz duro choclo": {
+        "Línea base": {
+          "mae": 4.875,
+          "rmse": 7.025728652263628,
+          "error_porcentual": 109.54553616403555
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 4.161385985944157,
+          "rmse": 6.384884878295343,
+          "error_porcentual": 94.83600803919457
+        }
+      },
+      "Portoviejo | Maíz suave choclo": {
+        "Línea base": {
+          "mae": 9.839285714285714,
+          "rmse": 12.267328608563325,
+          "error_porcentual": 136.73395843377781
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 8.339006488824912,
+          "rmse": 10.666946485837968,
+          "error_porcentual": 119.08545125960894
+        }
+      },
+      "Portoviejo | Mora": {
+        "Línea base": {
+          "mae": 4.833333333333333,
+          "rmse": 6.065858789746334,
+          "error_porcentual": 70.24415533396284
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 4.058265116108724,
+          "rmse": 5.112823897580153,
+          "error_porcentual": 56.273142125178346
+        }
+      },
+      "Portoviejo | Naranja": {
+        "Línea base": {
+          "mae": 8.297619047619047,
+          "rmse": 9.969298107785962,
+          "error_porcentual": 63.21319417037594
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 6.838254045195916,
+          "rmse": 8.6448746766512,
+          "error_porcentual": 54.12786087471879
+        }
+      },
+      "Portoviejo | Papa Súper Chola": {
+        "Línea base": {
+          "mae": 13.845238095238095,
+          "rmse": 16.684796686690266,
+          "error_porcentual": 42.57900433420056
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 17.039778202797457,
+          "rmse": 20.314398172919446,
+          "error_porcentual": 66.2826604186633
+        }
+      },
+      "Portoviejo | Plátano verde": {
+        "Línea base": {
+          "mae": 22.321428571428573,
+          "rmse": 25.598549066025488,
+          "error_porcentual": 229.67662495725057
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 17.003647991679234,
+          "rmse": 21.721663960045987,
+          "error_porcentual": 180.75012903451483
+        }
+      },
+      "Portoviejo | Tomate riñón": {
+        "Línea base": {
+          "mae": 9.06547619047619,
+          "rmse": 11.480541249477412,
+          "error_porcentual": 38.1939741615309
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 8.97797020227941,
+          "rmse": 11.167431314844123,
+          "error_porcentual": 40.44582579055222
+        }
+      },
+      "Portoviejo | Yuca": {
+        "Línea base": {
+          "mae": 9.69047619047619,
+          "rmse": 15.338152710526408,
+          "error_porcentual": 129.9277702763331
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 9.219566114437015,
+          "rmse": 13.872684640447655,
+          "error_porcentual": 144.41131636103802
+        }
+      },
+      "Portoviejo | Zanahoria": {
+        "Línea base": {
+          "mae": 6.446428571428571,
+          "rmse": 8.070144493307238,
+          "error_porcentual": 66.88008430423291
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 5.107662063238349,
+          "rmse": 6.8044957499994325,
+          "error_porcentual": 51.15936370035096
+        }
+      },
+      "Quito | Arveja tierna": {
+        "Línea base": {
+          "mae": 7.678571428571429,
+          "rmse": 10.015761388455507,
+          "error_porcentual": 28.50369516647569
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 8.655568656622545,
+          "rmse": 10.920249958176605,
+          "error_porcentual": 27.682673934478352
+        }
+      },
+      "Quito | Banano": {
+        "Línea base": {
+          "mae": 16.68452380952381,
+          "rmse": 20.467253898431444,
+          "error_porcentual": 56.37512138611734
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 16.108072094564445,
+          "rmse": 19.965004959083352,
+          "error_porcentual": 61.045762588748055
+        }
+      },
+      "Quito | Cebolla blanca": {
+        "Línea base": {
+          "mae": 7.851190476190476,
+          "rmse": 10.275990567476068,
+          "error_porcentual": 17.04829821245342
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 6.6248042201795405,
+          "rmse": 8.346930954213803,
+          "error_porcentual": 14.279644478425984
+        }
+      },
+      "Quito | Cebolla colorada": {
+        "Línea base": {
+          "mae": 17.142857142857142,
+          "rmse": 21.326891698599905,
+          "error_porcentual": 28.71065997193401
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 17.684303690985452,
+          "rmse": 20.62579596028684,
+          "error_porcentual": 25.652172756094966
+        }
+      },
+      "Quito | Fréjol tierno": {
+        "Línea base": {
+          "mae": 8.732142857142858,
+          "rmse": 10.80677835126331,
+          "error_porcentual": 26.311224667403554
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 9.003446654124687,
+          "rmse": 10.057496311763053,
+          "error_porcentual": 28.80753216824387
+        }
+      },
+      "Quito | Haba tierna": {
+        "Línea base": {
+          "mae": 15.898809523809524,
+          "rmse": 19.767867896930014,
+          "error_porcentual": 59.95547859496371
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 12.61181057903695,
+          "rmse": 16.17911149046629,
+          "error_porcentual": 43.317815185200665
+        }
+      },
+      "Quito | Limón": {
+        "Línea base": {
+          "mae": 15.773809523809524,
+          "rmse": 20.27273121590628,
+          "error_porcentual": 32.69345902628007
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 11.916913715872406,
+          "rmse": 16.163636810819156,
+          "error_porcentual": 23.894839033994536
+        }
+      },
+      "Quito | Maracuyá": {
+        "Línea base": {
+          "mae": 13.976190476190476,
+          "rmse": 17.521288072350323,
+          "error_porcentual": 28.766936586200448
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 14.8263960432601,
+          "rmse": 19.236156055531055,
+          "error_porcentual": 27.672738567635875
+        }
+      },
+      "Quito | Maíz duro choclo": {
+        "Línea base": {
+          "mae": 11.083333333333334,
+          "rmse": 15.320582172203448,
+          "error_porcentual": 53.83191226979004
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 10.043631699137661,
+          "rmse": 13.63845493554907,
+          "error_porcentual": 38.98553263372358
+        }
+      },
+      "Quito | Maíz suave choclo": {
+        "Línea base": {
+          "mae": 15.851190476190476,
+          "rmse": 20.37164009691157,
+          "error_porcentual": 34.073139539784336
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 13.539267474656667,
+          "rmse": 18.395451669086537,
+          "error_porcentual": 28.816865511247325
+        }
+      },
+      "Quito | Mora": {
+        "Línea base": {
+          "mae": 7.285714285714286,
+          "rmse": 9.557548126505887,
+          "error_porcentual": 34.99387637037369
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 8.119684154481675,
+          "rmse": 9.57285865748711,
+          "error_porcentual": 34.3456036771357
+        }
+      },
+      "Quito | Naranja": {
+        "Línea base": {
+          "mae": 21.49404761904762,
+          "rmse": 24.068988766420894,
+          "error_porcentual": 48.870168775031466
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 19.021503906359648,
+          "rmse": 22.315674003174276,
+          "error_porcentual": 35.34863028360767
+        }
+      },
+      "Quito | Papa Súper Chola": {
+        "Línea base": {
+          "mae": 27.595238095238095,
+          "rmse": 36.224231399385005,
+          "error_porcentual": 34.33072300354962
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 28.03396830768241,
+          "rmse": 34.43847957210672,
+          "error_porcentual": 37.07124086429502
+        }
+      },
+      "Quito | Plátano verde": {
+        "Línea base": {
+          "mae": 18.226190476190474,
+          "rmse": 23.82147765397956,
+          "error_porcentual": 27.580497149982087
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 16.182496617600556,
+          "rmse": 22.03062746082233,
+          "error_porcentual": 23.77512680031045
+        }
+      },
+      "Quito | Tomate riñón": {
+        "Línea base": {
+          "mae": 23.488095238095237,
+          "rmse": 30.096620202591644,
+          "error_porcentual": 21.656656312030893
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 21.957990198620315,
+          "rmse": 27.99290841601902,
+          "error_porcentual": 18.236167971894883
+        }
+      },
+      "Quito | Yuca": {
+        "Línea base": {
+          "mae": 15.738095238095237,
+          "rmse": 19.64142851947674,
+          "error_porcentual": 40.45609151216813
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 14.02192563408027,
+          "rmse": 17.444116189555377,
+          "error_porcentual": 36.89350152594098
+        }
+      },
+      "Quito | Zanahoria": {
+        "Línea base": {
+          "mae": 15.714285714285714,
+          "rmse": 18.880537661331374,
+          "error_porcentual": 62.30002617093893
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 12.524366660048532,
+          "rmse": 16.370569525975974,
+          "error_porcentual": 57.153148994587
+        }
+      },
+      "Riobamba | Arveja tierna": {
+        "Línea base": {
+          "mae": 4.333333333333333,
+          "rmse": 5.326260190701128,
+          "error_porcentual": 77.88053194249875
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 3.7506169676112764,
+          "rmse": 4.953974761143787,
+          "error_porcentual": 75.44102704340231
+        }
+      },
+      "Riobamba | Banano": {
+        "Línea base": {
+          "mae": 13.386904761904763,
+          "rmse": 18.102613432740537,
+          "error_porcentual": 57.237558275905855
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 10.345654902450914,
+          "rmse": 14.404737086853405,
+          "error_porcentual": 43.5798328943609
+        }
+      },
+      "Riobamba | Cebolla blanca": {
+        "Línea base": {
+          "mae": 5.226190476190476,
+          "rmse": 6.201838245153417,
+          "error_porcentual": 48.43391139402103
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 4.649436030362545,
+          "rmse": 5.636511950694364,
+          "error_porcentual": 47.024682152971764
+        }
+      },
+      "Riobamba | Cebolla colorada": {
+        "Línea base": {
+          "mae": 9.06547619047619,
+          "rmse": 10.511721065644045,
+          "error_porcentual": 30.91299125031216
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 8.554187762639762,
+          "rmse": 10.121240540321775,
+          "error_porcentual": 29.374551293282625
+        }
+      },
+      "Riobamba | Fréjol tierno": {
+        "Línea base": {
+          "mae": 7.9226190476190474,
+          "rmse": 9.616492839066098,
+          "error_porcentual": 67.06808310502123
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 7.050151357156913,
+          "rmse": 8.847952704431577,
+          "error_porcentual": 57.17525822537469
+        }
+      },
+      "Riobamba | Haba tierna": {
+        "Línea base": {
+          "mae": 4.517857142857143,
+          "rmse": 5.190636601933652,
+          "error_porcentual": 146.5435985100575
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 4.165322055003845,
+          "rmse": 4.886280381604851,
+          "error_porcentual": 127.328519680919
+        }
+      },
+      "Riobamba | Limón": {
+        "Línea base": {
+          "mae": 6.732142857142857,
+          "rmse": 8.734382320680124,
+          "error_porcentual": 33.42867990342767
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 5.979607114828329,
+          "rmse": 8.05312868980702,
+          "error_porcentual": 27.134950253182726
+        }
+      },
+      "Riobamba | Maracuyá": {
+        "Línea base": {
+          "mae": 6.1726190476190474,
+          "rmse": 7.831037530846332,
+          "error_porcentual": 47.18900448405158
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 5.3207881330732985,
+          "rmse": 7.033804991783432,
+          "error_porcentual": 36.78396923910038
+        }
+      },
+      "Riobamba | Maíz duro choclo": {
+        "Línea base": {
+          "mae": 5.726190476190476,
+          "rmse": 7.089353184277715,
+          "error_porcentual": 102.65123585431817
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 5.2669408347895885,
+          "rmse": 6.670725074281366,
+          "error_porcentual": 75.57950571460667
+        }
+      },
+      "Riobamba | Maíz suave choclo": {
+        "Línea base": {
+          "mae": 17.767857142857142,
+          "rmse": 19.900926485970444,
+          "error_porcentual": 121.2210826938624
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 15.560330558917817,
+          "rmse": 17.360103077285412,
+          "error_porcentual": 88.75174698127175
+        }
+      },
+      "Riobamba | Mora": {
+        "Línea base": {
+          "mae": 3.75,
+          "rmse": 4.941924629900687,
+          "error_porcentual": 122.75932532775802
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 3.6106894183603515,
+          "rmse": 4.728975927274205,
+          "error_porcentual": 129.82711592577485
+        }
+      },
+      "Riobamba | Naranja": {
+        "Línea base": {
+          "mae": 14.25,
+          "rmse": 17.25426965793022,
+          "error_porcentual": 76.18431773453035
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 11.729229454361386,
+          "rmse": 15.630712941436183,
+          "error_porcentual": 52.26719868542832
+        }
+      },
+      "Riobamba | Papa Súper Chola": {
+        "Línea base": {
+          "mae": 20.422619047619047,
+          "rmse": 24.862463938540728,
+          "error_porcentual": 69.85121783245921
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 19.937152345578244,
+          "rmse": 22.225974797806757,
+          "error_porcentual": 59.37953069695655
+        }
+      },
+      "Riobamba | Plátano verde": {
+        "Línea base": {
+          "mae": 14.238095238095237,
+          "rmse": 18.486441299091666,
+          "error_porcentual": 82.02804813579644
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 11.241096053475935,
+          "rmse": 14.586284148490746,
+          "error_porcentual": 60.65598724267103
+        }
+      },
+      "Riobamba | Tomate riñón": {
+        "Línea base": {
+          "mae": 15.029761904761905,
+          "rmse": 18.44895225441581,
+          "error_porcentual": 42.826257708434845
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 12.63072102069132,
+          "rmse": 15.124700257028744,
+          "error_porcentual": 37.447660170554975
+        }
+      },
+      "Riobamba | Yuca": {
+        "Línea base": {
+          "mae": 7.964285714285714,
+          "rmse": 9.492634989696963,
+          "error_porcentual": 71.18038078729636
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 9.022276367916797,
+          "rmse": 10.095021372786455,
+          "error_porcentual": 99.1943538096543
+        }
+      },
+      "Riobamba | Zanahoria": {
+        "Línea base": {
+          "mae": 6.892857142857143,
+          "rmse": 9.008015610449132,
+          "error_porcentual": 35.64114014852666
+        },
+        "Regresión lineal (Ridge)": {
+          "mae": 6.7637820942831635,
+          "rmse": 9.072128697971188,
+          "error_porcentual": 34.18896381618109
+        }
+      }
+    }
+  }
+]

@@ -4,6 +4,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'data/google/proveedor_google_firebase.dart';
+import 'data/servicio_cuentas.dart';
+import 'models/usuario.dart';
+import 'screens/admin_screen.dart';
 import 'screens/catalogo_screen.dart';
 import 'screens/datos_productor_screen.dart';
 import 'screens/demanda_screen.dart';
@@ -18,6 +21,7 @@ import 'theme/app_theme.dart';
 import 'theme/control_tema.dart';
 import 'theme/ruta_gota.dart';
 import 'widgets/marco_telefono.dart';
+import 'widgets/ruta_privada.dart';
 import 'widgets/siempre_claro.dart';
 import 'widgets/surca_logo.dart';
 
@@ -27,7 +31,8 @@ Future<void> main() async {
   await SurcaLogo.precargar();
   // Firebase y Google, si el teléfono tiene google-services.json. No se espera:
   // el botón de Google aparece cuando esté listo y la bienvenida no se retrasa.
-  unawaited(prepararGoogle());
+  // Al terminar se recupera la sesión que quedó guardada.
+  unawaited(ServicioCuentas.instancia.preparar(prepararGoogle()));
   runApp(const SurcaApp());
 }
 
@@ -99,11 +104,21 @@ class _SurcaAppState extends State<SurcaApp> with WidgetsBindingObserver {
           : null,
       routes: {
         WelcomeScreen.ruta: (_) => const SiempreClaro(child: WelcomeScreen()),
-        CatalogoScreen.ruta: (_) => const CatalogoScreen(),
-        PedidosScreen.ruta: (_) => const PedidosScreen(),
-        DemandaScreen.ruta: DemandaScreen.desdeRuta,
-        MiCatalogoScreen.ruta: (_) => const MiCatalogoScreen(),
-        DatosProductorScreen.ruta: (_) => const DatosProductorScreen(),
+        CatalogoScreen.ruta: (_) => const RutaPrivada(child: CatalogoScreen()),
+        PedidosScreen.ruta: (context) =>
+            RutaPrivada(child: PedidosScreen.desdeRuta(context)),
+        DemandaScreen.ruta: (context) => RutaPrivada(
+          rol: Rol.productor,
+          child: DemandaScreen.desdeRuta(context),
+        ),
+        MiCatalogoScreen.ruta: (_) =>
+            const RutaPrivada(rol: Rol.productor, child: MiCatalogoScreen()),
+        DatosProductorScreen.ruta: (_) => const RutaPrivada(
+          rol: Rol.productor,
+          child: DatosProductorScreen(),
+        ),
+        AdminScreen.ruta: (_) =>
+            const RutaPrivada(rol: Rol.admin, child: AdminScreen()),
         VerificarCorreoScreen.ruta: (_) => const VerificarCorreoScreen(),
         PlaceholderScreen.ruta: (context) => PlaceholderScreen(
           titulo:
