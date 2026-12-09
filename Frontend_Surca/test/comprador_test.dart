@@ -79,6 +79,21 @@ void main() {
     expect(find.text('Mango'), findsNothing);
   });
 
+  testWidgets('primero salen seis categorías y luego todas', (tester) async {
+    await entrar(tester);
+    await tocar(tester, find.text('Categorías'));
+    expect(find.text('Lácteos'), findsOneWidget);
+    expect(find.text('Café y cacao'), findsNothing);
+
+    await tocar(tester, find.text('Mostrar todo'));
+    await tester.scrollUntilVisible(
+      find.text('Café y cacao'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('Café y cacao'), findsOneWidget);
+  });
+
   testWidgets('lo agregado al carrito se pide y sale en Pedidos', (
     tester,
   ) async {

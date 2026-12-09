@@ -3,7 +3,8 @@ info:
   title: API de Surca
   version: 0.1.0
   description: >
-    Contrato de la API. Hoy solo responde GET /salud; las demás rutas están por implementar.
+    Contrato de la API. Funcionan /salud, usuarios, productores, productos y pedidos; la demanda está por implementar.
+    Las rutas protegidas exigen el correo verificado (si no, 403), salvo crear y leer el perfil.
     Los importes van en centavos de dólar y las cantidades en unidades enteras.
 servers:
   - url: http://localhost:3000/api
@@ -44,6 +45,55 @@ paths:
         '200': { $ref: '#/components/responses/Perfil' }
         '401': { $ref: '#/components/responses/Error' }
         '404': { $ref: '#/components/responses/Error' }
+    patch:
+      summary: Cambiar nombre, teléfono o sector propios
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                nombre: { type: string, minLength: 1, maxLength: 120 }
+                telefono: { type: string, maxLength: 16 }
+                sector: { type: string, maxLength: 60 }
+      responses:
+        '200': { $ref: '#/components/responses/Perfil' }
+        '400': { $ref: '#/components/responses/Error' }
+  /productores:
+    get:
+      summary: Locales que ven los compradores
+      responses:
+        '200':
+          description: Lista de locales
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Local' } }
+  /productores/yo:
+    get:
+      summary: Datos del local propio (productor)
+      responses:
+        '200':
+          description: El local
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Local' }
+        '404': { $ref: '#/components/responses/Error' }
+    put:
+      summary: Crear o reemplazar los datos del local propio (productor)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Local' }
+      responses:
+        '200':
+          description: El local guardado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Local' }
+        '409': { $ref: '#/components/responses/Error' }
   /productos:
     get:
       summary: Catálogo de productos activos
@@ -60,13 +110,20 @@ paths:
               type: object
               required: [nombre, categoria, precio_centavos, unidad, cantidad, clave_idempotencia]
               properties:
-                nombre: { type: string, minLength: 1, maxLength: 120 }
+                nombre: { type: string, minLength: 2, maxLength: 120 }
                 categoria: { $ref: '#/components/schemas/Categoria' }
                 precio_centavos: { type: integer, minimum: 1 }
                 unidad: { type: string, minLength: 1, maxLength: 40 }
                 cantidad: { type: integer, minimum: 0 }
                 descripcion: { type: string, maxLength: 500 }
-                imagen_clave: { type: string, maxLength: 255, description: Archivo ya subido y validado }
+                otra_presentacion:
+                  type: object
+                  description: Otra forma de venderlo; su unidad debe ser distinta
+                  required: [unidad, precio_centavos, cantidad]
+                  properties:
+                    unidad: { type: string, minLength: 1, maxLength: 40 }
+                    precio_centavos: { type: integer, minimum: 1 }
+                    cantidad: { type: integer, minimum: 0 }
                 clave_idempotencia: { $ref: '#/components/schemas/Clave' }
       responses:
         '201': { $ref: '#/components/responses/Producto' }
@@ -83,6 +140,7 @@ paths:
     parameters: [{ $ref: '#/components/parameters/Id' }]
     patch:
       summary: Editar o desactivar una publicación propia
+      description: Con el id de la otra presentación solo cambian precio_centavos y unidad.
       requestBody:
         required: true
         content:
@@ -90,7 +148,7 @@ paths:
             schema:
               type: object
               properties:
-                nombre: { type: string, minLength: 1, maxLength: 120 }
+                nombre: { type: string, minLength: 2, maxLength: 120 }
                 categoria: { $ref: '#/components/schemas/Categoria' }
                 precio_centavos: { type: integer, minimum: 1 }
                 unidad: { type: string, minLength: 1, maxLength: 40 }
@@ -102,18 +160,20 @@ paths:
   /productos/{id}/disponibilidad:
     parameters: [{ $ref: '#/components/parameters/Id' }]
     post:
-      summary: Sumar o restar unidades disponibles
-      description: Se envía la diferencia, no el total, para no pisar un pedido simultáneo.
+      summary: Cambiar las unidades disponibles
+      description: >
+        Se envía lo que la persona veía y el valor nuevo. Si entre tanto cambió (por un pedido),
+        responde 409 con lo disponible. Repetir el mismo envío no cambia nada.
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [diferencia, clave_idempotencia]
+              required: [disponible_visto, disponible_nuevo]
               properties:
-                diferencia: { type: integer }
-                clave_idempotencia: { $ref: '#/components/schemas/Clave' }
+                disponible_visto: { type: integer, minimum: 0 }
+                disponible_nuevo: { type: integer, minimum: 0 }
       responses:
         '200': { $ref: '#/components/responses/Producto' }
         '409': { $ref: '#/components/responses/Error' }
@@ -149,6 +209,7 @@ paths:
   /pedidos/recibidos:
     get:
       summary: Pedidos de los productos propios (productor)
+      description: Cada pedido trae además `comprador`, el nombre de quien pidió (sin su correo).
       responses:
         '200': { $ref: '#/components/responses/Pedidos' }
         '403': { $ref: '#/components/responses/Error' }
@@ -170,6 +231,77 @@ paths:
         '200': { $ref: '#/components/responses/Pedido' }
         '404': { $ref: '#/components/responses/Error' }
         '409': { $ref: '#/components/responses/Error' }
+  /admin/resumen:
+    get:
+      summary: "Totales para el administrador"
+      responses:
+        "200": { description: "Cuentas, productos, pedidos por estado y productos más pedidos" }
+        "401": { description: "Sin sesión" }
+        "403": { description: "La cuenta no es de administrador" }
+  /admin/usuarios:
+    get:
+      summary: "Cuentas y datos del local (sin teléfono ni sector)"
+      responses:
+        "200": { description: "Lista de usuarios" }
+        "403": { description: "La cuenta no es de administrador" }
+  /admin/usuarios/{id}:
+    patch:
+      summary: "Desactivar o reactivar una cuenta"
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [activo]
+              properties:
+                activo: { type: boolean }
+                motivo: { type: string, description: "Obligatorio al desactivar (mínimo 3 letras)" }
+      responses:
+        "200": { description: "Cambio guardado y registrado" }
+        "400": { description: "Falta el motivo" }
+        "403": { description: "No es administrador, o la cuenta a cambiar sí lo es" }
+        "404": { description: "No existe" }
+  /admin/productos:
+    get:
+      summary: "Todos los productos, también ocultos y retirados"
+      responses:
+        "200": { description: "Lista de productos" }
+        "403": { description: "La cuenta no es de administrador" }
+  /admin/productos/{id}:
+    patch:
+      summary: "Ocultar o volver a mostrar un producto (ambas presentaciones)"
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [bloqueado]
+              properties:
+                bloqueado: { type: boolean }
+                motivo: { type: string, description: "Obligatorio al ocultar (mínimo 3 letras)" }
+      responses:
+        "200": { description: "Cambio guardado y registrado" }
+        "400": { description: "Falta el motivo" }
+        "403": { description: "La cuenta no es de administrador" }
+        "404": { description: "No existe" }
+  /admin/pedidos:
+    get:
+      summary: "Pedidos con el nombre de quien compra y de quien vende"
+      responses:
+        "200": { description: "Lista de pedidos" }
+        "403": { description: "La cuenta no es de administrador" }
+  /admin/acciones:
+    get:
+      summary: "Registro de acciones del administrador"
+      responses:
+        "200": { description: "Lista de acciones" }
+        "403": { description: "La cuenta no es de administrador" }
   /demanda:
     get:
       summary: Estimación de demanda de un producto propio
@@ -203,6 +335,8 @@ components:
             type: object
             required: [nombre, correo, rol]
             properties:
+              telefono: { type: string }
+              sector: { type: string }
               nombre: { type: string }
               correo: { type: string, format: email }
               rol: { $ref: '#/components/schemas/Rol' }
@@ -233,7 +367,7 @@ components:
           schema: { $ref: '#/components/schemas/Error' }
   schemas:
     Rol: { type: string, enum: [productor, comprador] }
-    Categoria: { type: string, enum: [hortalizas, tuberculos, cereales, frutas, lacteos, otros] }
+    Categoria: { type: string, enum: [hortalizas, tuberculos, legumbres, cereales, frutas, hierbas, lacteos, huevos, carnes, cafe, dulces, otros] }
     Clave: { type: string, minLength: 8, maxLength: 100, description: Única por cada intento de la persona }
     Error:
       type: object
@@ -256,13 +390,33 @@ components:
         imagen: { type: string, description: Dirección de la foto o cadena vacía }
         cantidad_disponible: { type: integer }
         activo: { type: boolean }
+        productor_id: { type: string, format: uuid }
+        otra_presentacion:
+          type: ['object', 'null']
+          description: Se pide y se edita con su propio id
+          properties:
+            id: { type: string, format: uuid }
+            unidad: { type: string }
+            precio_centavos: { type: integer }
+            cantidad_disponible: { type: integer }
+    Local:
+      type: object
+      required: [nombre_local, tipo, origen]
+      properties:
+        id: { type: string, format: uuid, readOnly: true }
+        nombre_local: { type: string, minLength: 2, maxLength: 28 }
+        tipo: { type: string, enum: [Finca, Hacienda, Granja, Huerto, Otro] }
+        origen: { type: string, minLength: 2, maxLength: 30 }
+        historia: { type: string, maxLength: 240 }
+        telefono: { type: string, maxLength: 16, description: Lo ven los compradores }
     Pedido:
       type: object
-      required: [id, producto, imagen, cantidad, unidad, precio_unitario_centavos, total_centavos, estado, creado_en]
+      required: [id, producto, productor, imagen, cantidad, unidad, precio_unitario_centavos, total_centavos, estado, creado_en]
       properties:
         id: { type: string, format: uuid }
         producto_id: { type: string, format: uuid }
         producto: { type: string }
+        productor: { type: string, description: Nombre del local o de quien vende }
         imagen: { type: string }
         cantidad: { type: integer }
         unidad: { type: string }
@@ -270,6 +424,7 @@ components:
         total_centavos: { type: integer }
         estado: { type: string, enum: [enviado, confirmado, rechazado, entregado] }
         creado_en: { type: string, format: date-time }
+        comprador: { type: string, description: Solo en /pedidos/recibidos }
     Semana:
       type: object
       required: [semana_inicio, cantidad_estimada]

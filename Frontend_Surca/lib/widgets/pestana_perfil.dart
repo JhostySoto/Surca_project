@@ -56,7 +56,8 @@ class PestanaPerfil extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 20),
+        // Deja ver el paisaje del fondo antes de la tarjeta.
+        SizedBox(height: MediaQuery.sizeOf(context).height < 500 ? 20 : 44),
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(

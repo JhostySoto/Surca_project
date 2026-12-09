@@ -30,7 +30,7 @@ class SelectorRol extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tarjetas = [
-      for (final rol in Rol.values)
+      for (final rol in _frases.keys)
         _Tarjeta(
           rol: rol,
           elegido: rol == valor,

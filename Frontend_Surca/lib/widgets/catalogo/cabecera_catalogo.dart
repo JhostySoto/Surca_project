@@ -33,7 +33,7 @@ class CabeceraCatalogo extends StatelessWidget {
         ? 'Bienvenido'
         : 'Bienvenido, $nombre';
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 14, 20, 22),
+      padding: const EdgeInsets.fromLTRB(24, 14, 16, 22),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -89,9 +89,9 @@ class CabeceraCatalogo extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 18),
           BotonFavoritos(filtro: filtro, alVerFavoritos: alVerFavoritos),
-          const SizedBox(width: 8),
+          const SizedBox(width: 4),
           BotonCarrito(carrito: carrito, alPulsar: alVerCarrito),
         ],
       ),
@@ -105,7 +105,10 @@ ButtonStyle _estiloRedondo(ColorScheme colores) => IconButton.styleFrom(
       ? ColoresMarca.blanco
       : colores.surfaceContainerLow,
   foregroundColor: colores.secondary,
-  fixedSize: const Size(48, 48),
+  // Círculo chico; el área para tocar sigue siendo de 48.
+  minimumSize: const Size(40, 40),
+  fixedSize: const Size(40, 40),
+  padding: EdgeInsets.zero,
   side: BorderSide(color: colores.outlineVariant),
   shape: const CircleBorder(),
   elevation: 3,
@@ -130,7 +133,7 @@ class BotonFavoritos extends StatelessWidget {
       listenable: filtro,
       builder: (context, _) => IconButton(
         tooltip: filtro.soloFavoritos ? 'Ver todos' : 'Mis favoritos',
-        iconSize: 26,
+        iconSize: 22,
         style: _estiloRedondo(colores),
         onPressed: filtro.soloFavoritos
             ? filtro.quitarFavoritos
@@ -163,7 +166,7 @@ class BotonCarrito extends StatelessWidget {
       listenable: carrito,
       builder: (context, _) => IconButton(
         tooltip: 'Mi carrito',
-        iconSize: 26,
+        iconSize: 22,
         style: _estiloRedondo(colores),
         onPressed: alPulsar,
         icon: Badge(
@@ -171,7 +174,7 @@ class BotonCarrito extends StatelessWidget {
           label: Text('${carrito.unidades}'),
           backgroundColor: colores.primary,
           textColor: colores.onPrimary,
-          child: const Icon(Icons.shopping_bag_outlined),
+          child: const Icon(Icons.shopping_cart_outlined),
         ),
       ),
     );

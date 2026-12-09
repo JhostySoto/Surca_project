@@ -100,36 +100,125 @@ class _CarritoScreenState extends State<CarritoScreen> {
     final lineas = carrito.lineas;
     final confirma = await confirmarPedido(
       context,
-      detalles: ['Productos: ${lineas.length}'],
+      detalles: [
+        'Productos: ${lineas.length}',
+        if (_porProductor().length > 1)
+          'Productores: ${_porProductor().length}',
+      ],
       totalCentavos: carrito.totalCentavos,
     );
     if (!confirma || !mounted) return;
     setState(() => _enviando = true);
+    // Todos los productos se envían a la vez: la espera es la de uno solo, no
+    // la suma de todos.
+    final resultados = await Future.wait([
+      for (final linea in lineas) _enviar(linea),
+    ]);
+    // Lo que se envió sale del carrito; lo que falló se queda para reintentar.
     final enviados = <Pedido>[];
-    try {
-      // Lo que ya se envió sale del carrito; si algo falla, el resto se queda.
-      for (final linea in lineas) {
-        enviados.add(
-          await widget.api.crearPedido(
-            producto: linea.producto,
-            cantidad: linea.cantidad,
-            claveIdempotencia: linea.clave,
-          ),
-        );
-        carrito.quitar(linea.producto.id);
+    String? error;
+    for (var i = 0; i < lineas.length; i++) {
+      final (:pedido, :fallo) = resultados[i];
+      if (pedido != null) {
+        enviados.add(pedido);
+        carrito.quitar(lineas[i].producto.id);
+      } else {
+        error ??= fallo;
       }
-    } on ApiException catch (e) {
-      if (!mounted) return;
-      setState(() => _enviando = false);
-      mostrarError(context, e.mensaje);
-      return;
     }
     if (!mounted) return;
+    if (error != null) {
+      setState(() => _enviando = false);
+      mostrarError(context, error);
+      return;
+    }
     final navegador = Navigator.of(context);
     final verPedidos = await navegador.push<bool>(
       MaterialPageRoute(builder: (_) => PedidoEnviadoScreen(pedidos: enviados)),
     );
     if (mounted) navegador.pop(verPedidos ?? false);
+  }
+
+  /// Envía un producto y devuelve el pedido o la razón por la que falló.
+  Future<({Pedido? pedido, String? fallo})> _enviar(LineaCarrito linea) async {
+    try {
+      final pedido = await widget.api.crearPedido(
+        producto: linea.producto,
+        cantidad: linea.cantidad,
+        claveIdempotencia: linea.clave,
+      );
+      return (pedido: pedido, fallo: null);
+    } on ApiException catch (e) {
+      return (pedido: null, fallo: e.mensaje);
+    }
+  }
+
+  /// Las líneas juntas por productor, en el orden en que entraron al carrito.
+  Map<String, List<LineaCarrito>> _porProductor() {
+    final grupos = <String, List<LineaCarrito>>{};
+    for (final linea in widget.carrito.lineas) {
+      grupos.putIfAbsent(linea.producto.productor, () => []).add(linea);
+    }
+    return grupos;
+  }
+
+  /// Aviso (si hay varios productores) y un bloque por cada uno: su nombre, sus
+  /// productos y su subtotal.
+  List<Widget> _bloques() {
+    final grupos = _porProductor();
+    final tema = Theme.of(context).textTheme;
+    final colores = Theme.of(context).colorScheme;
+    return [
+      if (grupos.length > 1)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: Text(
+            'Tu compra es a ${grupos.length} productores. '
+            'Cada uno confirma su parte.',
+            textAlign: TextAlign.center,
+            style: tema.bodyMedium!.copyWith(
+              fontSize: 15,
+              color: colores.secondary,
+            ),
+          ),
+        ),
+      for (final MapEntry(key: productor, value: lineas) in grupos.entries) ...[
+        Row(
+          children: [
+            Icon(Icons.storefront_rounded, size: 20, color: colores.primary),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                productor,
+                style: tema.titleMedium!.copyWith(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  color: colores.primary,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        for (final linea in lineas) ...[
+          _linea(linea),
+          const SizedBox(height: 8),
+        ],
+        Align(
+          alignment: Alignment.centerRight,
+          child: Text(
+            'Subtotal: '
+            '${dinero(lineas.fold(0, (s, l) => s + l.producto.precioCentavos * l.cantidad))}',
+            style: tema.bodyLarge!.copyWith(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: colores.secondary,
+            ),
+          ),
+        ),
+        const SizedBox(height: 20),
+      ],
+    ];
   }
 
   @override
@@ -152,25 +241,15 @@ class _CarritoScreenState extends State<CarritoScreen> {
                       if (medidas.maxHeight < 450) {
                         return ListView(
                           padding: const EdgeInsets.all(16),
-                          children: [
-                            for (final linea in carrito.lineas) ...[
-                              _linea(linea),
-                              const SizedBox(height: 12),
-                            ],
-                            _resumen(),
-                          ],
+                          children: [..._bloques(), _resumen()],
                         );
                       }
                       return Column(
                         children: [
                           Expanded(
-                            child: ListView.separated(
+                            child: ListView(
                               padding: const EdgeInsets.all(16),
-                              itemCount: carrito.lineas.length,
-                              separatorBuilder: (_, _) =>
-                                  const SizedBox(height: 12),
-                              itemBuilder: (context, i) =>
-                                  _linea(carrito.lineas[i]),
+                              children: _bloques(),
                             ),
                           ),
                           _resumen(),

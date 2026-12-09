@@ -1,0 +1,154 @@
+﻿lugar,producto,kg_ultimas_4_semanas,kg_estimados_proximas_2_semanas,es_simulado
+Ambato,Papa Súper Chola,331.0,159.5,True
+Ambato,Tomate riñón,235.0,99.2,True
+Ambato,Plátano verde,142.0,91.9,True
+Ambato,Naranja,130.5,60.6,True
+Ambato,Cebolla colorada,101.0,58.9,True
+Ambato,Banano,132.5,56.8,True
+Ambato,Maíz suave choclo,52.0,52.7,True
+Ambato,Zanahoria,95.5,46.4,True
+Ambato,Limón,77.5,42.8,True
+Ambato,Arveja tierna,104.5,41.7,True
+Ambato,Yuca,59.5,39.9,True
+Ambato,Cebolla blanca,64.5,39.1,True
+Ambato,Maracuyá,92.0,39.0,True
+Ambato,Maíz duro choclo,62.0,27.4,True
+Ambato,Haba tierna,46.0,27.3,True
+Ambato,Fréjol tierno,30.0,21.1,True
+Ambato,Mora,36.5,20.3,True
+Cuenca,Plátano verde,446.0,151.0,True
+Cuenca,Papa Súper Chola,334.0,139.8,True
+Cuenca,Tomate riñón,191.0,115.9,True
+Cuenca,Cebolla colorada,144.5,91.0,True
+Cuenca,Zanahoria,149.5,75.1,True
+Cuenca,Banano,124.0,66.9,True
+Cuenca,Yuca,125.0,66.3,True
+Cuenca,Naranja,127.5,63.8,True
+Cuenca,Limón,145.5,59.7,True
+Cuenca,Maracuyá,127.0,57.0,True
+Cuenca,Arveja tierna,97.5,48.8,True
+Cuenca,Maíz suave choclo,80.0,48.3,True
+Cuenca,Fréjol tierno,100.0,47.9,True
+Cuenca,Cebolla blanca,71.5,37.6,True
+Cuenca,Mora,65.5,36.1,True
+Cuenca,Maíz duro choclo,72.5,31.6,True
+Cuenca,Haba tierna,61.5,29.7,True
+Guayaquil,Papa Súper Chola,501.0,285.7,True
+Guayaquil,Tomate riñón,318.5,203.1,True
+Guayaquil,Cebolla colorada,379.0,186.3,True
+Guayaquil,Banano,306.0,163.2,True
+Guayaquil,Limón,206.0,120.2,True
+Guayaquil,Plátano verde,264.0,117.8,True
+Guayaquil,Naranja,225.0,111.2,True
+Guayaquil,Maíz suave choclo,215.5,107.4,True
+Guayaquil,Zanahoria,167.0,86.1,True
+Guayaquil,Maracuyá,153.0,84.1,True
+Guayaquil,Yuca,256.5,84.0,True
+Guayaquil,Arveja tierna,166.0,77.9,True
+Guayaquil,Fréjol tierno,129.5,71.1,True
+Guayaquil,Mora,118.5,65.4,True
+Guayaquil,Cebolla blanca,145.0,65.0,True
+Guayaquil,Haba tierna,126.0,55.0,True
+Guayaquil,Maíz duro choclo,110.0,50.8,True
+Ibarra,Tomate riñón,189.0,83.7,True
+Ibarra,Plátano verde,182.5,77.3,True
+Ibarra,Papa Súper Chola,83.5,68.7,True
+Ibarra,Naranja,89.5,55.5,True
+Ibarra,Banano,95.5,49.3,True
+Ibarra,Yuca,95.5,44.8,True
+Ibarra,Cebolla colorada,104.5,41.1,True
+Ibarra,Maíz suave choclo,59.0,33.2,True
+Ibarra,Limón,48.0,30.5,True
+Ibarra,Cebolla blanca,35.0,25.5,True
+Ibarra,Maíz duro choclo,66.0,24.8,True
+Ibarra,Maracuyá,58.0,23.7,True
+Ibarra,Mora,50.0,23.4,True
+Ibarra,Haba tierna,53.5,21.6,True
+Ibarra,Zanahoria,56.0,21.2,True
+Ibarra,Arveja tierna,41.5,18.8,True
+Ibarra,Fréjol tierno,26.0,16.9,True
+Loja,Tomate riñón,205.5,102.8,True
+Loja,Plátano verde,150.0,71.0,True
+Loja,Papa Súper Chola,122.5,70.0,True
+Loja,Cebolla colorada,121.0,64.3,True
+Loja,Yuca,185.5,63.7,True
+Loja,Naranja,121.5,56.5,True
+Loja,Maíz suave choclo,77.0,47.1,True
+Loja,Banano,74.0,46.8,True
+Loja,Arveja tierna,62.0,36.8,True
+Loja,Cebolla blanca,74.0,36.5,True
+Loja,Maracuyá,98.0,33.3,True
+Loja,Zanahoria,54.5,32.2,True
+Loja,Limón,52.5,31.6,True
+Loja,Mora,48.0,27.3,True
+Loja,Maíz duro choclo,41.5,25.6,True
+Loja,Haba tierna,51.5,23.5,True
+Loja,Fréjol tierno,31.5,21.1,True
+Machala,Papa Súper Chola,283.5,102.8,True
+Machala,Tomate riñón,137.5,68.9,True
+Machala,Cebolla colorada,93.0,60.5,True
+Machala,Limón,142.5,55.2,True
+Machala,Plátano verde,83.5,54.7,True
+Machala,Yuca,76.5,45.1,True
+Machala,Naranja,88.0,42.1,True
+Machala,Cebolla blanca,106.0,40.6,True
+Machala,Zanahoria,89.5,40.3,True
+Machala,Banano,82.0,39.0,True
+Machala,Maíz suave choclo,45.0,38.8,True
+Machala,Arveja tierna,46.5,32.5,True
+Machala,Haba tierna,76.0,30.7,True
+Machala,Maracuyá,62.5,29.9,True
+Machala,Fréjol tierno,57.0,23.8,True
+Machala,Maíz duro choclo,42.5,17.9,True
+Machala,Mora,26.5,17.0,True
+Portoviejo,Papa Súper Chola,148.0,98.5,True
+Portoviejo,Plátano verde,181.0,65.9,True
+Portoviejo,Tomate riñón,126.0,51.7,True
+Portoviejo,Banano,117.5,51.3,True
+Portoviejo,Cebolla colorada,113.5,51.0,True
+Portoviejo,Naranja,76.5,45.1,True
+Portoviejo,Limón,71.5,43.9,True
+Portoviejo,Yuca,104.0,42.7,True
+Portoviejo,Maíz suave choclo,99.5,38.2,True
+Portoviejo,Cebolla blanca,75.5,36.3,True
+Portoviejo,Maracuyá,55.0,30.5,True
+Portoviejo,Fréjol tierno,37.0,29.2,True
+Portoviejo,Arveja tierna,87.5,28.7,True
+Portoviejo,Zanahoria,60.5,28.7,True
+Portoviejo,Mora,37.0,22.4,True
+Portoviejo,Maíz duro choclo,34.0,18.8,True
+Portoviejo,Haba tierna,20.5,12.5,True
+Quito,Tomate riñón,394.5,193.2,True
+Quito,Papa Súper Chola,382.0,187.1,True
+Quito,Plátano verde,297.0,143.1,True
+Quito,Cebolla colorada,240.5,136.7,True
+Quito,Banano,233.5,113.2,True
+Quito,Limón,196.5,109.9,True
+Quito,Yuca,199.5,102.5,True
+Quito,Maíz suave choclo,200.5,101.3,True
+Quito,Cebolla blanca,203.5,100.5,True
+Quito,Naranja,169.0,92.6,True
+Quito,Maracuyá,254.0,89.0,True
+Quito,Zanahoria,133.0,79.8,True
+Quito,Fréjol tierno,121.0,78.3,True
+Quito,Haba tierna,142.5,58.5,True
+Quito,Arveja tierna,117.0,57.1,True
+Quito,Maíz duro choclo,86.5,44.8,True
+Quito,Mora,102.5,44.6,True
+Riobamba,Tomate riñón,180.5,83.6,True
+Riobamba,Papa Súper Chola,196.0,77.9,True
+Riobamba,Cebolla colorada,150.0,68.0,True
+Riobamba,Banano,130.5,63.0,True
+Riobamba,Plátano verde,105.5,60.3,True
+Riobamba,Maíz suave choclo,41.5,46.9,True
+Riobamba,Naranja,90.0,46.6,True
+Riobamba,Limón,103.0,44.0,True
+Riobamba,Yuca,71.5,41.8,True
+Riobamba,Zanahoria,107.5,40.6,True
+Riobamba,Fréjol tierno,44.0,32.4,True
+Riobamba,Cebolla blanca,56.5,29.6,True
+Riobamba,Maracuyá,53.5,28.7,True
+Riobamba,Maíz duro choclo,39.5,19.8,True
+Riobamba,Arveja tierna,20.0,17.5,True
+Riobamba,Mora,21.5,13.6,True
+Riobamba,Haba tierna,21.0,12.4,True

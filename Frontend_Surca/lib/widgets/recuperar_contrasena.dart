@@ -1,17 +1,22 @@
 import 'package:flutter/material.dart';
 
+import '../data/api_simulada.dart';
+import '../data/nube/nube.dart';
 import '../tema/tema_app.dart';
 import '../data/servicio_cuentas.dart';
 import 'formulario_cuenta.dart';
 
-/// Pide el correo para recuperar la contraseña. Mientras no esté conectado
-/// Firebase es una SIMULACIÓN: no se envía ningún correo y se dice claramente.
+/// Pide el correo para recuperar la contraseña. Sin Firebase es una SIMULACIÓN:
+/// no se envía ningún correo y se dice claramente.
 void recuperarContrasena(BuildContext context, {String correo = ''}) {
   showDialog<void>(
     context: context,
     builder: (_) => _DialogoRecuperar(correo: correo),
   );
 }
+
+const _notaDemostracion = 'Demostración: todavía no se envían correos.';
+const _notaEnviado = 'Revisa también la carpeta de correo no deseado.';
 
 class _DialogoRecuperar extends StatefulWidget {
   const _DialogoRecuperar({required this.correo});
@@ -37,7 +42,14 @@ class _DialogoRecuperarState extends State<_DialogoRecuperar> {
   Future<void> _enviar() async {
     if (!_formulario.currentState!.validate()) return;
     setState(() => _enviando = true);
-    await ServicioCuentas.instancia.pedirRecuperacion(_correo.text);
+    try {
+      await ServicioCuentas.instancia.pedirRecuperacion(_correo.text);
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => _enviando = false);
+      mostrarError(context, e.mensaje);
+      return;
+    }
     if (!mounted) return;
     setState(() => _enviado = true);
   }
@@ -50,10 +62,10 @@ class _DialogoRecuperarState extends State<_DialogoRecuperar> {
       title: Text(_enviado ? 'Solicitud recibida' : 'Recuperar contraseña'),
       content: _enviado
           // El mismo mensaje exista o no la cuenta, para no revelarlo.
-          ? const Text(
+          ? Text(
               'Si ese correo está registrado, recibirás los pasos para crear '
               'una contraseña nueva.\n\n'
-              'Demostración: todavía no se envían correos.',
+              '${Nube.instancia == null ? _notaDemostracion : _notaEnviado}',
             )
           : Form(
               key: _formulario,

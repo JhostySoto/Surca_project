@@ -2,12 +2,22 @@
 enum Categoria {
   hortalizas('Hortalizas'),
   tuberculos('Tubérculos'),
+  legumbres('Legumbres'),
   cereales('Cereales y granos'),
   frutas('Frutas'),
+  hierbas('Hierbas y especias'),
   lacteos('Lácteos'),
+  huevos('Huevos'),
+  carnes('Carnes'),
+  cafe('Café y cacao'),
+  dulces('Miel y panela'),
   otros('Otros');
 
   const Categoria(this.etiqueta);
+
+  /// Las que se pueden elegir. [otros] ya no se ofrece; se conserva solo para
+  /// leer productos guardados antes.
+  static final ofrecidas = values.where((c) => c != otros).toList();
 
   /// Texto que ve la persona en la app.
   final String etiqueta;
@@ -119,19 +129,26 @@ class Producto {
     return '\$$dolares por $unidad';
   }
 
-  Producto copyWith({bool? esFavorito}) {
+  Producto copyWith({
+    String? nombre,
+    bool? esFavorito,
+    String? productor,
+    int? precioCentavos,
+    int? cantidadDisponible,
+    Presentacion? otraPresentacion,
+  }) {
     return Producto(
       id: id,
-      nombre: nombre,
+      nombre: nombre ?? this.nombre,
       categoria: categoria,
-      productor: productor,
-      precioCentavos: precioCentavos,
+      productor: productor ?? this.productor,
+      precioCentavos: precioCentavos ?? this.precioCentavos,
       unidad: unidad,
       descripcion: descripcion,
       imagen: imagen,
-      cantidadDisponible: cantidadDisponible,
+      cantidadDisponible: cantidadDisponible ?? this.cantidadDisponible,
       esFavorito: esFavorito ?? this.esFavorito,
-      otraPresentacion: otraPresentacion,
+      otraPresentacion: otraPresentacion ?? this.otraPresentacion,
     );
   }
 }

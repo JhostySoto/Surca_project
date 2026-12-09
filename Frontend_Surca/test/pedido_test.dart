@@ -2,9 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:surca/data/almacen_pedidos.dart';
 import 'package:surca/data/api_simulada.dart';
+import 'package:surca/data/carrito.dart';
+import 'package:surca/models/pedido.dart';
 import 'package:surca/data/productos_ejemplo.dart';
 import 'package:surca/data/servicio_cuentas.dart';
+import 'package:surca/screens/carrito_screen.dart';
 import 'package:surca/screens/detalle_producto_screen.dart';
+import 'package:surca/widgets/avance_pedido.dart';
 
 import 'ayudas.dart';
 
@@ -86,6 +90,59 @@ void main() {
     await pedir(tester);
     expect(find.text('¡Pedido enviado!'), findsOneWidget);
     expect(AlmacenPedidos.instancia.pedidas(papa.id), 1);
+  });
+
+  testWidgets('el carrito envía todos los productos a la vez', (tester) async {
+    final carrito = Carrito();
+    for (final producto in productosEjemplo.take(3)) {
+      carrito.agregar(producto, disponibles: 5);
+    }
+    final api = ApiSimulada(demora: const Duration(seconds: 2));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CarritoScreen(carrito: carrito, api: api),
+      ),
+    );
+    // Cada productor tiene su bloque y se avisa que confirman por separado.
+    final productores = {for (final p in productosEjemplo.take(3)) p.productor};
+    expect(productores.length, greaterThan(1));
+    expect(
+      find.textContaining('Tu compra es a ${productores.length} productores'),
+      findsOneWidget,
+    );
+    expect(find.text(productores.first), findsOneWidget);
+    await tester.tap(find.text('Hacer pedido'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Confirmar'));
+    await tester.pump();
+    // Con una sola espera ya están los tres (en fila harían falta seis segundos).
+    await tester.pump(const Duration(milliseconds: 2100));
+    for (final producto in productosEjemplo.take(3)) {
+      expect(AlmacenPedidos.instancia.pedidas(producto.id), 1);
+    }
+    await tester.pumpAndSettle();
+    expect(find.text('¡Pedido enviado!'), findsOneWidget);
+    expect(
+      find.text('Cada productor revisará y confirmará su parte.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('el avance del pedido explica cada estado', (tester) async {
+    for (final estado in EstadoPedido.values) {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: AvancePedido(estado: estado)),
+        ),
+      );
+      expect(find.text(AvancePedido.explicacion(estado)), findsOneWidget);
+      expect(find.text(estado.etiqueta), findsOneWidget);
+      // Un pedido rechazado no muestra los pasos que ya no van a pasar.
+      expect(
+        find.text('Entregado'),
+        estado == EstadoPedido.rechazado ? findsNothing : findsOneWidget,
+      );
+    }
   });
 
   testWidgets('enviar dos veces el mismo pedido guarda uno solo', (

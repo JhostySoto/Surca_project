@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/api_simulada.dart';
+import 'brote_cargando.dart';
 
 /// Pide datos y muestra el estado que corresponda: carga, error, vacío o con datos.
 /// Para volver a pedirlos desde afuera basta con cambiar la [Key].
@@ -47,7 +48,7 @@ class _CargaDatosState<T> extends State<CargaDatos<T>> {
       builder: (context, respuesta) {
         if (respuesta.connectionState != ConnectionState.done) {
           return _Aviso(
-            icono: const CircularProgressIndicator(),
+            icono: const BroteCargando(),
             titulo: widget.textoCarga,
           );
         }

@@ -1,7 +1,10 @@
 /// Tipo de cuenta. El nombre coincide con el valor guardado en la base de datos.
 enum Rol {
   productor('Productor'),
-  comprador('Comprador');
+  comprador('Comprador'),
+
+  /// Nadie lo elige al registrarse: se asigna en la base de datos.
+  admin('Administrador');
 
   const Rol(this.etiqueta);
 

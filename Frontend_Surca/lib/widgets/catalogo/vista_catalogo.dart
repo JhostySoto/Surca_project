@@ -7,7 +7,6 @@ import '../../models/producto.dart';
 import '../carga_datos.dart';
 import 'cabecera_catalogo.dart';
 import 'campo_busqueda.dart';
-import 'fondo_catalogo.dart';
 import 'lista_catalogo.dart';
 
 /// La sección Catálogo: cabecera, buscador y productos pedidos a la API.
@@ -61,23 +60,17 @@ class VistaCatalogo extends StatelessWidget {
             ),
           )
         else
-          Stack(
+          // El paisaje del fondo lo pone la pantalla de afuera.
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // El paisaje termina a media altura del buscador, que queda
-              // montado sobre él.
-              const Positioned.fill(bottom: 28, child: FondoCatalogo()),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  CabeceraCatalogo(
-                    filtro: filtro,
-                    carrito: carrito,
-                    alVerFavoritos: alVerFavoritos,
-                    alVerCarrito: alVerCarrito,
-                  ),
-                  CampoBusqueda(controlador: filtro.busqueda),
-                ],
+              CabeceraCatalogo(
+                filtro: filtro,
+                carrito: carrito,
+                alVerFavoritos: alVerFavoritos,
+                alVerCarrito: alVerCarrito,
               ),
+              CampoBusqueda(controlador: filtro.busqueda),
             ],
           ),
         SizedBox(height: bajo ? 4 : 12),

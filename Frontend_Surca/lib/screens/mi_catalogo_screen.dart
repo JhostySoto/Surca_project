@@ -1,19 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../data/api_simulada.dart';
-import '../data/servicio_cuentas.dart';
+import '../models/filtro_catalogo.dart';
 import '../models/producto.dart';
-import '../widgets/acceso_prediccion.dart';
-import '../widgets/boton_salir.dart';
-import '../widgets/carga_datos.dart';
-import '../widgets/ilustracion_cultivo.dart';
-import '../widgets/imagen_producto.dart';
-import '../widgets/selector_modo.dart';
+import '../tema/tema_app.dart';
+import '../widgets/barra_liquida.dart';
+import '../widgets/catalogo/riel_catalogo.dart';
+import '../widgets/productor/fondo_acuarela.dart';
+import '../widgets/productor/pestana_catalogo_productor.dart';
+import '../widgets/productor/pestana_estadisticas.dart';
+import '../widgets/productor/pestana_pedidos_productor.dart';
+import '../widgets/productor/pestana_perfil_productor.dart';
 import 'datos_productor_screen.dart';
 import 'demanda_screen.dart';
 import 'publicar_producto_screen.dart';
 
-/// Catálogo del productor: sus productos y el botón para publicar otro.
+/// Inicio del productor: catálogo, estadísticas, pedidos y perfil, con la
+/// barra de abajo y el botón para publicar otro producto.
 class MiCatalogoScreen extends StatefulWidget {
   const MiCatalogoScreen({super.key, this.api});
 
@@ -27,16 +31,47 @@ class MiCatalogoScreen extends StatefulWidget {
 }
 
 class _MiCatalogoScreenState extends State<MiCatalogoScreen> {
-  late final ApiSimulada _api = widget.api ?? ApiSimulada();
+  static const _pestanaCatalogo = 0;
 
-  // Al cambiar este número se vuelve a pedir la lista.
+  static const _secciones = <Seccion>[
+    (icono: Icons.shopping_basket_outlined, texto: 'Catálogo'),
+    (icono: Icons.bar_chart_rounded, texto: 'Estadísticas'),
+    (icono: Icons.assignment_outlined, texto: 'Pedidos'),
+    (icono: Icons.manage_accounts_outlined, texto: 'Perfil'),
+  ];
+
+  late final ApiSimulada _api = widget.api ?? ApiSimulada();
+  final _filtro = FiltroCatalogo();
+
+  int _pestana = _pestanaCatalogo;
+
+  // Al cambiar este número se vuelve a pedir la información.
   int _version = 0;
 
-  void _cambiarModo(ModoSimulado modo) {
-    setState(() {
-      _api.modo = modo;
-      _version++;
-    });
+  @override
+  void dispose() {
+    _filtro.dispose();
+    super.dispose();
+  }
+
+  void _irA(int pestana) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    ScaffoldMessenger.of(context).removeCurrentSnackBar();
+    if (pestana == _pestana) return;
+    setState(() => _pestana = pestana);
+  }
+
+  void _avisar(String mensaje) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(mensaje)));
+  }
+
+  /// Algo cambió en los productos: se vuelve a pedir la lista y se avisa.
+  void _productosCambiaron(String mensaje) {
+    if (!mounted) return;
+    setState(() => _version++);
+    _avisar(mensaje);
   }
 
   Future<void> _publicar() async {
@@ -44,10 +79,7 @@ class _MiCatalogoScreenState extends State<MiCatalogoScreen> {
       MaterialPageRoute(builder: (_) => PublicarProductoScreen(api: _api)),
     );
     if (!mounted || publicado == null) return;
-    setState(() => _version++);
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text('${publicado.nombre} se publicó')));
+    _productosCambiaron('${publicado.nombre} se publicó');
   }
 
   Future<void> _editarLocal() async {
@@ -59,254 +91,90 @@ class _MiCatalogoScreenState extends State<MiCatalogoScreen> {
     if (!mounted || guardado != true) return;
     // Los productos nuevos saldrán con el nombre del local actualizado.
     setState(() {});
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(content: Text('Datos de tu local guardados')),
-      );
+    _avisar('Datos de tu local guardados');
+  }
+
+  void _verPrediccion() {
+    Navigator.of(context).pushNamed(DemandaScreen.ruta);
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Mi catálogo'),
-        actionsIconTheme: IconThemeData(
-          color: Theme.of(context).colorScheme.secondary,
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'Datos de mi local',
-            icon: const Icon(Icons.storefront_outlined),
-            onPressed: _editarLocal,
-          ),
-          SelectorModo(actual: _api.modo, alElegir: _cambiarModo),
-          const BotonSalir(),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _publicar,
-        backgroundColor: Theme.of(context).colorScheme.primary,
-        foregroundColor: Theme.of(context).colorScheme.onPrimary,
-        icon: const Icon(Icons.add_rounded),
-        label: const Text('Publicar producto', style: TextStyle(fontSize: 17)),
-      ),
-      body: SafeArea(
-        // Se mide el alto que le queda al cuerpo con LayoutBuilder, no la
-        // pantalla: así cuenta la barra de arriba, el teléfono acostado y la
-        // letra grande. Con menos de 420 de alto la tarjeta de predicción y la
-        // lista no caben juntas fijas, así que la tarjeta sube al desplazar.
-        child: LayoutBuilder(
-          builder: (context, espacio) {
-            final prediccion = Column(
+    // Se mide el ancho de la ventana con MediaQuery.sizeOf: desde 600 hay
+    // espacio para un riel a un lado y se libera alto, que falta cuando el
+    // teléfono está acostado.
+    final conRiel = MediaQuery.sizeOf(context).width >= 600;
+    return PopScope(
+      // El gesto atrás desde otra sección regresa primero al catálogo.
+      canPop: _pestana == _pestanaCatalogo,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _irA(_pestanaCatalogo);
+      },
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: estiloBarra(Theme.of(context).brightness),
+        child: Scaffold(
+          floatingActionButton: _pestana == _pestanaCatalogo
+              ? FloatingActionButton.extended(
+                  onPressed: _publicar,
+                  backgroundColor: Theme.of(context).colorScheme.primary,
+                  foregroundColor: Theme.of(context).colorScheme.onPrimary,
+                  icon: const Icon(Icons.add_rounded),
+                  label: const Text(
+                    'Publicar producto',
+                    style: TextStyle(fontSize: 17),
+                  ),
+                )
+              : null,
+          body: SafeArea(
+            bottom: conRiel,
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const _Saludo(),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
-                  child: AccesoPrediccion(
-                    alTocar: () =>
-                        Navigator.of(context).pushNamed(DemandaScreen.ruta),
+                if (conRiel)
+                  RielCatalogo(
+                    secciones: _secciones,
+                    actual: _pestana,
+                    alElegir: _irA,
                   ),
-                ),
-              ],
-            );
-            if (espacio.maxHeight < 420) {
-              return NestedScrollView(
-                headerSliverBuilder: (context, _) => [
-                  SliverToBoxAdapter(child: prediccion),
-                ],
-                body: _lista(),
-              );
-            }
-            return Column(
-              children: [
-                prediccion,
-                Expanded(child: _lista()),
-              ],
-            );
-          },
-        ),
-      ),
-    );
-  }
-
-  Widget _lista() => CargaDatos<List<Producto>>(
-    key: ValueKey(_version),
-    cargar: _api.obtenerMisProductos,
-    estaVacio: (productos) => productos.isEmpty,
-    textoCarga: 'Cargando tus productos…',
-    tituloVacio: 'Aún no publicas productos',
-    textoVacio: 'Toca «Publicar producto» para que los compradores te vean.',
-    vacio: (_) => const _CatalogoVacio(),
-    conDatos: (context, productos) => ListView.separated(
-      // El espacio de abajo evita que el botón tape el último producto.
-      padding: const EdgeInsets.fromLTRB(24, 24, 24, 104),
-      itemCount: productos.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 12),
-      itemBuilder: (context, i) => _TarjetaPropia(
-        producto: productos[i],
-        disponibles: _api.disponibles(productos[i]),
-      ),
-    ),
-  );
-}
-
-/// Invitación a publicar el primer producto.
-class _CatalogoVacio extends StatelessWidget {
-  const _CatalogoVacio();
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: SingleChildScrollView(
-        // El espacio de abajo evita que el botón tape el texto.
-        padding: EdgeInsets.fromLTRB(32, 20, 32, 100),
-        child: Column(
-          children: [
-            IlustracionCultivo(),
-            SizedBox(height: 18),
-            Text(
-              '¡Tu catálogo está listo para crecer!',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                fontSize: 25,
-                height: 1.2,
-                fontWeight: FontWeight.w700,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-            ),
-            SizedBox(height: 12),
-            Text(
-              'Aún no publicas productos. Toca «Publicar producto» para que '
-              'los compradores de Loja te vean.',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                fontSize: 17,
-                height: 1.4,
-                color: Theme.of(context).colorScheme.secondary,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _TarjetaPropia extends StatelessWidget {
-  const _TarjetaPropia({required this.producto, required this.disponibles});
-
-  final Producto producto;
-  final int disponibles;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outlineVariant,
-          width: 1.5,
-        ),
-      ),
-      child: Row(
-        children: [
-          ImagenProducto(
-            ruta: producto.imagen,
-            nombre: producto.nombre,
-            ancho: 72,
-            alto: 72,
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  producto.nombre,
-                  style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w600,
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
-                ),
-                Text(
-                  producto.precioTexto,
-                  style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                    fontSize: 17,
-                    color: Theme.of(context).colorScheme.secondary,
-                  ),
-                ),
-                Text(
-                  disponibles > 0 ? 'Disponibles: $disponibles' : 'Agotado',
-                  style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                    fontSize: 15,
-                    color: Theme.of(context).colorScheme.secondary,
+                Expanded(
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      // Paisaje fijo detrás de las cuatro secciones.
+                      const FondoAcuarela(),
+                      // El catálogo se queda vivo para conservar la búsqueda.
+                      Offstage(
+                        offstage: _pestana != _pestanaCatalogo,
+                        child: PestanaCatalogoProductor(
+                          api: _api,
+                          version: _version,
+                          filtro: _filtro,
+                          alCambiar: _productosCambiaron,
+                        ),
+                      ),
+                      if (_pestana == 1)
+                        PestanaEstadisticas(
+                          api: _api,
+                          version: _version,
+                          alVerPrediccion: _verPrediccion,
+                        ),
+                      if (_pestana == 2) PestanaPedidosProductor(api: _api),
+                      if (_pestana == 3)
+                        PestanaPerfilProductor(alEditarLocal: _editarLocal),
+                    ],
                   ),
                 ),
               ],
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Bienvenida al productor con su nombre y el de su local.
-class _Saludo extends StatelessWidget {
-  const _Saludo();
-
-  @override
-  Widget build(BuildContext context) {
-    final colores = Theme.of(context).colorScheme;
-    final usuario = ServicioCuentas.instancia.usuarioActual;
-    final local = ServicioCuentas.instancia.perfilProductor;
-    // Solo el primer nombre, para que quepa en una línea.
-    final nombre = usuario?.nombre.trim().split(' ').first ?? '';
-    final lineas = nombre.isEmpty ? ['Bienvenido'] : ['Bienvenido,', nombre];
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (final linea in lineas)
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(
-                linea,
-                maxLines: 1,
-                style: TextStyle(
-                  fontFamily: 'NotoSerif',
-                  fontSize: 30,
-                  height: 1.12,
-                  fontWeight: FontWeight.w700,
-                  color: colores.primary,
+          bottomNavigationBar: conRiel
+              ? null
+              : BarraLiquida(
+                  secciones: _secciones,
+                  actual: _pestana,
+                  alElegir: _irA,
                 ),
-              ),
-            ),
-          if (local != null) ...[
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Icon(Icons.storefront_rounded, size: 22, color: colores.secondary),
-                const SizedBox(width: 6),
-                Flexible(
-                  child: Text(
-                    '${local.nombreLocal} · ${local.origen}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 17, color: colores.secondary),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ],
+        ),
       ),
     );
   }

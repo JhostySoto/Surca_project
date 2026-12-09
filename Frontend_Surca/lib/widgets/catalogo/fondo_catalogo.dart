@@ -105,7 +105,7 @@ class _PintorFondo extends CustomPainter {
       }
     }
 
-    mata(Offset(8, h * .46), 20);
+    mata(Offset(10, h * .60), 20);
     mata(Offset(w - 26, h * .97), 30);
   }
 

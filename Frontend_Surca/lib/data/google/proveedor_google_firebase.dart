@@ -5,7 +5,9 @@ import 'package:google_sign_in/google_sign_in.dart';
 
 import '../api_simulada.dart';
 import '../nube/nube.dart';
+import '../nube/nube_api.dart';
 import '../nube/nube_firestore.dart';
+import '../servicio_cuentas.dart';
 import 'proveedor_google.dart';
 
 /// Prepara Firebase y deja listo el inicio con Google, solo en Android.
@@ -21,11 +23,16 @@ Future<void> prepararGoogle() async {
       // Los correos de activación llegan en español.
       await FirebaseAuth.instance.setLanguageCode('es');
       ProveedorGoogle.instancia = _GoogleConFirebase();
-      // Con Firebase listo, lo que se registre queda guardado en línea.
-      Nube.instancia = NubeFirestore();
+      // Con Firebase listo, lo que se registre queda guardado en línea: en la
+      // API de Surca si se indicó su dirección, y si no en Firestore.
+      Nube.instancia = direccionApi.isEmpty
+          ? NubeFirestore()
+          : NubeApi(direccionApi);
       return;
     } catch (e) {
       debugPrint('Firebase no está configurado: $e');
+      // En la versión publicada no se guarda nada solo en memoria sin avisar.
+      if (!kDebugMode) ServicioCuentas.instancia.sinServidor = true;
     }
   }
   if (kDebugMode) ProveedorGoogle.instancia = const GoogleSimulado();

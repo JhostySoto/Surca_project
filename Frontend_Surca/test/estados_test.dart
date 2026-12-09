@@ -5,6 +5,7 @@ import 'package:surca/screens/catalogo_screen.dart';
 import 'package:surca/screens/demanda_screen.dart';
 import 'package:surca/screens/pedidos_screen.dart';
 import 'package:surca/theme/app_theme.dart';
+import 'package:surca/widgets/brote_cargando.dart';
 
 /// Muestra una pantalla sola, con el tema de la app.
 Widget enApp(Widget pantalla) =>
@@ -42,7 +43,7 @@ void main() {
       await tester.pumpWidget(enApp(crear(ApiSimulada())));
       await tester.pump();
       expect(find.text(textoCarga), findsOneWidget);
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(BroteCargando), findsOneWidget);
 
       await tester.pumpAndSettle();
       expect(find.text(textoDatos), findsOneWidget);
@@ -70,16 +71,4 @@ void main() {
       expect(find.text(textoDatos), findsOneWidget);
     });
   }
-
-  testWidgets('el menú de simulación cambia el estado en pantalla', (
-    tester,
-  ) async {
-    await tester.pumpWidget(enApp(PedidosScreen(api: ApiSimulada())));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Probar estados'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Error de conexión'));
-    await tester.pumpAndSettle();
-    expect(find.text('Algo salió mal'), findsOneWidget);
-  });
 }

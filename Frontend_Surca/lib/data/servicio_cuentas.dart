@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../models/perfil_productor.dart';
 import '../models/usuario.dart';
 import 'almacen_productores.dart';
+import 'almacen_productos.dart';
 import 'api_simulada.dart';
 import 'cuentas_prueba.dart';
 import 'google/proveedor_google.dart';
@@ -42,6 +43,79 @@ class ServicioCuentas {
     return listo;
   }
 
+  /// El arranque de Firebase y la sesión guardada, mientras está en marcha.
+  /// Entrar o registrarse espera a que termine, para no guardar en memoria lo
+  /// que debe ir en línea.
+  Future<void>? _arranque;
+
+  /// Lo que falta del arranque, o null si ya terminó.
+  Future<void>? get listo => _arranque;
+
+  Future<void> _esperarArranque() async {
+    final pendiente = _arranque;
+    if (pendiente != null) await pendiente;
+  }
+
+  /// Verdadero si la app debía conectarse al servidor y no pudo.
+  bool sinServidor = false;
+
+  /// Recibe el arranque de Firebase y después recupera la sesión.
+  Future<void> preparar(Future<void> inicio) =>
+      _arranque = _arrancar(inicio).whenComplete(() => _arranque = null);
+
+  Future<void> _arrancar(Future<void> inicio) async {
+    try {
+      await inicio;
+      await restaurarSesion();
+    } catch (e) {
+      // Sin sesión recuperada la persona entra como siempre.
+      debugPrint('No se pudo recuperar la sesión: $e');
+    }
+  }
+
+  /// Vuelve a abrir la sesión que quedó guardada en el teléfono.
+  Future<Usuario?> restaurarSesion() async {
+    final nube = _nube;
+    if (nube == null || usuarioActual != null) return usuarioActual;
+    final uid = await nube.sesionGuardada();
+    if (uid == null) return null;
+    final usuario = await nube.leerUsuario(uid);
+    if (usuario == null) return null;
+    final pendiente = !await nube.correoVerificado();
+    await _cargarPerfilNube(nube, uid, usuario);
+    correoPendiente = pendiente;
+    return usuarioActual = usuario;
+  }
+
+  void _exigirServidor() {
+    if (sinServidor) {
+      throw const ApiException(
+        'No pudimos conectar con el servidor. Cierra la app y ábrela otra vez.',
+      );
+    }
+  }
+
+  /// Crea la cuenta en la nube. Si ya existía pero se quedó sin perfil (falló
+  /// la conexión a mitad del registro) la reutiliza para terminarlo.
+  Future<String> _crearCuenta(
+    Nube nube,
+    String correo,
+    String contrasena,
+  ) async {
+    try {
+      return await nube.registrarCorreo(correo, contrasena);
+    } on ApiException {
+      try {
+        final uid = await nube.entrarConCorreo(correo, contrasena);
+        if (await nube.leerUsuario(uid) == null) return uid;
+        await nube.salir();
+      } on ApiException {
+        // Se informa el primer error, el del registro.
+      }
+      rethrow;
+    }
+  }
+
   String _normaliza(String correo) => correo.trim().toLowerCase();
 
   Nube? get _nube => Nube.instancia;
@@ -62,11 +136,13 @@ class ServicioCuentas {
     required String contrasena,
     required Rol rol,
   }) async {
+    await _esperarArranque();
+    _exigirServidor();
     final clave = _normaliza(correo);
     final usuario = Usuario(nombre: nombre.trim(), correo: clave, rol: rol);
     final nube = _nube;
     if (nube != null) {
-      final uid = await nube.registrarCorreo(clave, contrasena);
+      final uid = await _crearCuenta(nube, clave, contrasena);
       await nube.guardarUsuario(uid, usuario);
       // Si el envío falla no se pierde nada: en la pantalla de activación se
       // puede pedir otra vez.
@@ -88,15 +164,18 @@ class ServicioCuentas {
 
   /// POST /api/sesion
   Future<Usuario> iniciarSesion(String correo, String contrasena) async {
-    final nube = _nube;
+    await _esperarArranque();
     final cuenta = _cuentas[_normaliza(correo)];
+    if (cuenta == null) _exigirServidor();
+    final nube = _nube;
     if (cuenta == null && nube != null) {
       final uid = await nube.entrarConCorreo(_normaliza(correo), contrasena);
       final usuario = await nube.leerUsuario(uid);
       if (usuario == null) {
         await nube.salir();
         throw const ApiException(
-          'No encontramos el perfil de esta cuenta. Crea la cuenta otra vez.',
+          'A tu cuenta le falta el perfil. Toca Crear cuenta y usa el mismo '
+          'correo y contraseña para terminarla.',
         );
       }
       correoPendiente = !await nube.correoVerificado();
@@ -118,6 +197,8 @@ class ServicioCuentas {
   /// Si es nuevo devuelve la [CuentaGoogle], para pedir el tipo de cuenta y
   /// terminar con [registrarConGoogle]. Devuelve null si se cerró la ventana.
   Future<({Usuario? usuario, CuentaGoogle? nueva})?> entrarConGoogle() async {
+    await _esperarArranque();
+    _exigirServidor();
     final google = await ProveedorGoogle.instancia.entrar();
     if (google == null) return null;
     final nube = _nube;
@@ -208,8 +289,11 @@ class ServicioCuentas {
     }
     final uid = nube?.uid;
     if (nube != null && uid != null) {
-      // Otro productor pudo registrar el mismo nombre desde su teléfono.
-      for (final otro in await nube.perfiles()) {
+      // Otro productor pudo registrar el mismo nombre desde su teléfono. La API
+      // lo revisa ella misma.
+      for (final otro in [
+        if (nube is! NubeConPedidos) ...await nube.perfiles(),
+      ]) {
         if (otro.uid != uid &&
             otro.perfil.nombreLocal.toLowerCase() ==
                 perfil.nombreLocal.trim().toLowerCase()) {
@@ -219,14 +303,26 @@ class ServicioCuentas {
         }
       }
       await nube.guardarPerfil(uid, perfil);
+      // Los productos guardan el nombre del local: se actualizan con él.
+      await nube.renombrarProductos(uid, perfil.nombreLocal.trim());
     }
     almacen.guardar(actual.correo, perfil);
+    AlmacenProductos.instancia.renombrar(
+      actual.correo,
+      perfil.nombreLocal.trim(),
+    );
     return perfil;
   }
 
-  /// Pide recuperar la contraseña. SIMULADO: no envía ningún correo. Con
-  /// Firebase Authentication será `sendPasswordResetEmail`.
-  Future<void> pedirRecuperacion(String correo) => Future<void>.delayed(demora);
+  /// Pide una contraseña nueva. Con la nube se envía el correo de Firebase; sin
+  /// ella es SIMULADO y no envía nada.
+  Future<void> pedirRecuperacion(String correo) async {
+    await _esperarArranque();
+    _exigirServidor();
+    final nube = _nube;
+    if (nube == null) return Future<void>.delayed(demora);
+    await nube.enviarRecuperacion(_normaliza(correo));
+  }
 
   void cerrarSesion() {
     usuarioActual = null;
@@ -240,6 +336,8 @@ class ServicioCuentas {
     _cuentas.clear();
     usuarioActual = null;
     correoPendiente = false;
+    sinServidor = false;
+    _arranque = null;
     Nube.instancia = null;
     AlmacenProductores.instancia.limpiar();
     _cargarPrueba();

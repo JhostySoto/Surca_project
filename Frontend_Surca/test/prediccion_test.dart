@@ -64,8 +64,28 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Estadísticas'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Predicción de demanda'));
     await tester.pumpAndSettle();
     expect(find.byType(DemandaScreen), findsOneWidget);
+  });
+
+  testWidgets('sin conexión las estadísticas no ofrecen la predicción', (
+    tester,
+  ) async {
+    final api = ApiSimulada()..modo = ModoSimulado.error;
+    await tester.pumpWidget(MaterialApp(home: MiCatalogoScreen(api: api)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Estadísticas'));
+    await tester.pumpAndSettle();
+    expect(find.text('Reintentar'), findsOneWidget);
+    expect(find.text('Predicción de demanda'), findsNothing);
+
+    // Al volver la conexión y reintentar, la tarjeta regresa.
+    api.modo = ModoSimulado.datos;
+    await tester.tap(find.text('Reintentar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Predicción de demanda'), findsOneWidget);
   });
 }

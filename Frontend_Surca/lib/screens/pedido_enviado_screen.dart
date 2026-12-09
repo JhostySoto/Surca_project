@@ -49,6 +49,7 @@ class _PedidoEnviadoScreenState extends State<PedidoEnviadoScreen>
   Widget build(BuildContext context) {
     final tema = Theme.of(context).textTheme;
     final total = widget.pedidos.fold(0, (s, p) => s + p.totalCentavos);
+    final productores = {for (final p in widget.pedidos) p.productor}.length;
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -71,7 +72,9 @@ class _PedidoEnviadoScreenState extends State<PedidoEnviadoScreen>
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              'El productor lo revisará y lo confirmará.',
+                              productores > 1
+                                  ? 'Cada productor revisará y confirmará su parte.'
+                                  : 'El productor lo revisará y lo confirmará.',
                               textAlign: TextAlign.center,
                               style: tema.titleMedium,
                             ),
@@ -127,21 +130,41 @@ class _PedidoEnviadoScreenState extends State<PedidoEnviadoScreen>
       ),
       child: Column(
         children: [
-          for (final p in widget.pedidos)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      '${p.producto} · ${p.cantidad} (${p.unidad})',
-                      style: linea,
+          for (final productor in {
+            for (final p in widget.pedidos) p.productor,
+          }) ...[
+            if (productor.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    productor,
+                    style: linea.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: colores.primary,
                     ),
                   ),
-                  Text(dinero(p.totalCentavos), style: linea),
-                ],
+                ),
               ),
-            ),
+            for (final p in widget.pedidos.where(
+              (p) => p.productor == productor,
+            ))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '${p.producto} · ${p.cantidad} (${p.unidad})',
+                        style: linea,
+                      ),
+                    ),
+                    Text(dinero(p.totalCentavos), style: linea),
+                  ],
+                ),
+              ),
+          ],
           Divider(color: colores.outlineVariant),
           Text(
             'Total ${dinero(total)}',

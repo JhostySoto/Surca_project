@@ -73,7 +73,7 @@ const productosEjemplo = <Producto>[
     cantidadDisponible: 8,
     imagen: 'assets/images/productos/huevos.jpg',
     nombre: 'Huevos de campo',
-    categoria: Categoria.otros,
+    categoria: Categoria.huevos,
     productor: 'Granja El Mirador',
     precioCentavos: 450,
     unidad: 'cubeta',

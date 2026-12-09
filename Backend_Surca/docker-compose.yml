@@ -1,24 +1,25 @@
-# Solo para desarrollo local. MySQL con el esquema inicial cargado.
+# Solo para desarrollo local. PostgreSQL con el esquema inicial cargado.
 services:
   db:
-    image: mysql:8.4
-    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_0900_ai_ci
+    image: postgres:17
     environment:
-      MYSQL_ROOT_PASSWORD: surca_root_dev
-      MYSQL_DATABASE: surca
-      MYSQL_USER: surca
-      MYSQL_PASSWORD: surca_dev
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: surca_root_dev
+      POSTGRES_DB: surca
     ports:
-      # 3307 para no chocar con un MySQL instalado en la computadora (usa el 3306).
-      - "127.0.0.1:${SURCA_DB_PORT:-3307}:3306"
+      # 5433 para no chocar con un PostgreSQL instalado en la computadora (usa el 5432).
+      - "127.0.0.1:${SURCA_DB_PORT:-5433}:5432"
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-psurca_root_dev"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d surca"]
       interval: 5s
       timeout: 5s
       retries: 20
     volumes:
-      - surca_datos:/var/lib/mysql
+      - surca_datos:/var/lib/postgresql/data
       - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./db/002_local_y_presentacion.sql:/docker-entrypoint-initdb.d/02-local.sql:ro
+      - ./db/003_administrador.sql:/docker-entrypoint-initdb.d/03-admin.sql:ro
+      - ./db/004_mas_categorias.sql:/docker-entrypoint-initdb.d/04-categorias.sql:ro
 
 volumes:
   surca_datos:

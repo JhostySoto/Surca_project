@@ -1,11 +1,9 @@
-import mysql from 'mysql2/promise';
+import pg from 'pg';
 import { env } from '../config/env.js';
 
 // Un solo pool de conexiones para toda la API.
-export const pool = mysql.createPool({
-  uri: env.DATABASE_URL,
-  waitForConnections: true,
-  connectionLimit: 10,
-  // Los DECIMAL llegan como texto para no perder precisión.
-  decimalNumbers: false,
+// En la nube la dirección debe terminar en ?sslmode=require para cifrar la conexión.
+export const pool = new pg.Pool({
+  connectionString: env.DATABASE_URL,
+  max: 10,
 });
