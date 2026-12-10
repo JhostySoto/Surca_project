@@ -51,7 +51,7 @@ void main() {
     expect(find.text('Papa chola'), findsNothing);
 
     // La flecha vuelve al catálogo completo.
-    await tester.pageBack();
+    await volver(tester);
     await tester.pumpAndSettle();
     expect(find.text('Papa chola'), findsOneWidget);
   });

@@ -156,7 +156,7 @@ void main() {
 
     await tocar(tester, find.text('Papa chola'));
     await tocar(tester, find.byTooltip('Marcar como favorito'));
-    await tester.pageBack();
+    await volver(tester);
     await tester.pumpAndSettle();
     await tocar(tester, find.text('Perfil'));
     await tocar(tester, find.text('Mis Productos Favoritos'));

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/carrito.dart';
+import '../l10n/textos.dart';
 import '../models/producto.dart';
 import 'imagen_producto.dart';
 
@@ -65,7 +66,9 @@ class TarjetaProducto extends StatelessWidget {
                     Positioned(
                       top: 8,
                       right: 8,
-                      child: _PastillaCategoria(producto.categoria.etiqueta),
+                      child: _PastillaCategoria(
+                        context.textos.categoria(producto.categoria),
+                      ),
                     ),
                     // El corazón aparece cuando se marcó como favorito.
                     if (producto.esFavorito)
@@ -145,7 +148,7 @@ class TarjetaProducto extends StatelessWidget {
                   ),
                   if (alAgregar != null)
                     IconButton.filled(
-                      tooltip: 'Agregar ${producto.nombre} al carrito',
+                      tooltip: context.textos.agregarAlCarrito(producto.nombre),
                       onPressed: alAgregar,
                       // Círculo chico; el área para tocar sigue siendo amplia.
                       iconSize: 20,
@@ -272,7 +275,8 @@ class _TarjetaHorizontal extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      '${producto.productor} · ${producto.categoria.etiqueta}',
+                      '${producto.productor} · '
+                      '${context.textos.categoria(producto.categoria)}',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: texto.bodySmall!.copyWith(
@@ -315,7 +319,9 @@ class _TarjetaHorizontal extends StatelessWidget {
                         ),
                         if (alAgregar != null)
                           IconButton.filled(
-                            tooltip: 'Agregar ${producto.nombre} al carrito',
+                            tooltip: context.textos.agregarAlCarrito(
+                              producto.nombre,
+                            ),
                             onPressed: alAgregar,
                             iconSize: 18,
                             padding: EdgeInsets.zero,

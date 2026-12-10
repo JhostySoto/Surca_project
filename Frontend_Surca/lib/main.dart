@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import 'data/google/proveedor_google_firebase.dart';
 import 'data/servicio_cuentas.dart';
+import 'l10n/textos.dart';
 import 'models/usuario.dart';
 import 'screens/admin_screen.dart';
 import 'screens/catalogo_screen.dart';
@@ -84,6 +85,9 @@ class _SurcaAppState extends State<SurcaApp> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Surca',
+      // Español primero: es el que se usa si el teléfono está en otro idioma.
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       debugShowCheckedModeBanner: false,
       theme: temaClaro,
       darkTheme: temaOscuro,

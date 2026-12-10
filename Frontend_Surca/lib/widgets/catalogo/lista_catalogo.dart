@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/textos.dart';
 import '../../models/filtro_catalogo.dart';
 import '../../models/producto.dart';
 import 'cuadricula_productos.dart';
@@ -41,9 +42,8 @@ class ListaCatalogo extends StatelessWidget {
               child: visibles.isEmpty
                   ? SinResultados(
                       mensaje: filtro.soloFavoritos && favoritos.value.isEmpty
-                          ? 'Aún no tienes favoritos.\n'
-                                'Abre un producto y toca el corazón.'
-                          : 'No encontramos productos',
+                          ? context.textos.sinFavoritos
+                          : context.textos.sinResultados,
                       alVerTodos: filtro.reiniciar,
                     )
                   : CuadriculaProductos(

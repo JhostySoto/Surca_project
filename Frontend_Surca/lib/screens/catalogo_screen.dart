@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../data/api_simulada.dart';
 import '../data/carrito.dart';
 import '../data/servicio_cuentas.dart';
+import '../l10n/textos.dart';
 import '../models/filtro_catalogo.dart';
 import '../models/producto.dart';
 import '../tema/tema_app.dart';
@@ -40,12 +41,18 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
   static const _pestanaCatalogo = 0;
   static const _pestanaPedidos = 2;
 
-  static const _secciones = <Seccion>[
-    (icono: Icons.grid_view_rounded, texto: 'Catálogo'),
-    (icono: Icons.format_list_bulleted_rounded, texto: 'Categorías'),
-    (icono: Icons.receipt_long_outlined, texto: 'Pedidos'),
-    (icono: Icons.person_outline_rounded, texto: 'Perfil'),
-  ];
+  List<Seccion> get _secciones {
+    final textos = context.textos;
+    return [
+      (icono: Icons.grid_view_rounded, texto: textos.seccionCatalogo),
+      (
+        icono: Icons.format_list_bulleted_rounded,
+        texto: textos.seccionCategorias,
+      ),
+      (icono: Icons.receipt_long_outlined, texto: textos.seccionPedidos),
+      (icono: Icons.person_outline_rounded, texto: textos.seccionPerfil),
+    ];
+  }
 
   late final ApiSimulada _api = widget.api ?? ApiSimulada();
   final _carrito = Carrito();
@@ -89,7 +96,7 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
     );
     if (!mounted || guardado != true) return;
     setState(() {}); // para mostrar los datos nuevos
-    _avisar('Perfil actualizado');
+    _avisar(context.textos.perfilActualizado);
   }
 
   void _configurar() {
@@ -113,8 +120,8 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
     );
     _avisar(
       agregado
-          ? '${producto.nombre} en tu carrito'
-          : 'No quedan más unidades de ${producto.nombre}',
+          ? context.textos.enTuCarrito(producto.nombre)
+          : context.textos.sinMasUnidades(producto.nombre),
     );
   }
 
@@ -148,7 +155,7 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
 
     final actualizado = await Navigator.of(context).push<Producto>(
       MaterialPageRoute(
-        builder: (_) => DetalleProductoScreen(producto: producto),
+        builder: (_) => DetalleProductoScreen(producto: producto, api: _api),
       ),
     );
     _abriendo = false;
@@ -172,8 +179,8 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
     if (cambioFavorito) {
       _avisar(
         actualizado.esFavorito
-            ? '${actualizado.nombre} agregado a tus favoritos'
-            : '${actualizado.nombre} quitado de tus favoritos',
+            ? context.textos.favoritoAgregado(actualizado.nombre)
+            : context.textos.favoritoQuitado(actualizado.nombre),
       );
     }
   }

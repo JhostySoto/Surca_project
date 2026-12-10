@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../data/api_simulada.dart';
 import '../../data/carrito.dart';
+import '../../l10n/textos.dart';
 import '../../models/filtro_catalogo.dart';
 import '../../models/producto.dart';
 import '../carga_datos.dart';
@@ -79,9 +80,9 @@ class VistaCatalogo extends StatelessWidget {
             key: ValueKey(version),
             cargar: api.obtenerProductos,
             estaVacio: (productos) => productos.isEmpty,
-            textoCarga: 'Cargando el catálogo…',
-            tituloVacio: 'No hay productos todavía',
-            textoVacio: 'Vuelve pronto: los productores están publicando.',
+            textoCarga: context.textos.cargandoCatalogo,
+            tituloVacio: context.textos.catalogoVacioTitulo,
+            textoVacio: context.textos.catalogoVacioTexto,
             conDatos: (context, productos) => ListaCatalogo(
               productos: productos,
               filtro: filtro,

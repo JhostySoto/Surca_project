@@ -1,0 +1,10 @@
+lib/screens/detalle_producto_screen.dart:112:    final navegador = Navigator.of(context);
+lib/screens/detalle_producto_screen.dart:114:      MaterialPageRoute(builder: (_) => PedidoEnviadoScreen(pedidos: [pedido])),
+lib/screens/detalle_producto_screen.dart:134:        Navigator.of(context).pop(_producto);
+lib/screens/carrito_screen.dart:73:      onPressed: () => Navigator.of(context).pop(false),
+lib/screens/carrito_screen.dart:128:    final navegador = Navigator.of(context);
+lib/screens/carrito_screen.dart:130:      MaterialPageRoute(builder: (_) => PedidoEnviadoScreen(pedidos: enviados)),
+lib/screens/pedido_enviado_screen.dart:94:                    onPressed: () => Navigator.of(context).pop(true),
+lib/screens/pedido_enviado_screen.dart:98:                    onPressed: () => Navigator.of(context).pop(false),
+lib/widgets/dialogo_pedido.dart:73:                  onPressed: () => Navigator.of(context).pop(false),
+lib/widgets/dialogo_pedido.dart:83:                  onPressed: () => Navigator.of(context).pop(true),
