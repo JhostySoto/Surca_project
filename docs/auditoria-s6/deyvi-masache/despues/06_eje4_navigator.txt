@@ -1,0 +1,42 @@
+lib/screens/carrito_screen.dart:73:      onPressed: () => Navigator.of(context).pop(false),
+lib/screens/carrito_screen.dart:128:    final navegador = Navigator.of(context);
+lib/screens/carrito_screen.dart:130:      MaterialPageRoute(builder: (_) => PedidoEnviadoScreen(pedidos: enviados)),
+lib/screens/catalogo_screen.dart:94:    final guardado = await Navigator.of(context).push<bool>(
+lib/screens/catalogo_screen.dart:95:      MaterialPageRoute(builder: (_) => EditarPerfilScreen(usuario: usuario)),
+lib/screens/catalogo_screen.dart:103:    Navigator.of(context).push(
+lib/screens/catalogo_screen.dart:104:      MaterialPageRoute<void>(
+lib/screens/catalogo_screen.dart:108:            Navigator.of(pantalla).pop();
+lib/screens/catalogo_screen.dart:138:    final verPedidos = await Navigator.of(context).push<bool>(
+lib/screens/catalogo_screen.dart:139:      MaterialPageRoute(
+lib/screens/catalogo_screen.dart:164:    final actualizado = await Navigator.of(context).push<Producto>(
+lib/screens/catalogo_screen.dart:165:      MaterialPageRoute(
+lib/screens/catalogo_screen.dart:200:    Navigator.of(context).push<void>(
+lib/screens/catalogo_screen.dart:201:      MaterialPageRoute(
+lib/screens/datos_productor_screen.dart:73:      Navigator.of(context).pop(true);
+lib/screens/datos_productor_screen.dart:75:      Navigator.of(context).pushNamedAndRemoveUntil(
+lib/screens/detalle_producto_screen.dart:117:    final navegador = Navigator.of(context);
+lib/screens/detalle_producto_screen.dart:119:      MaterialPageRoute(builder: (_) => PedidoEnviadoScreen(pedidos: [pedido])),
+lib/screens/detalle_producto_screen.dart:139:        Navigator.of(context).pop(_producto);
+lib/screens/editar_perfil_screen.dart:57:    if (mounted) Navigator.of(context).pop(true);
+lib/screens/mi_catalogo_screen.dart:43:    final publicado = await Navigator.of(context).push<Producto>(
+lib/screens/mi_catalogo_screen.dart:44:      MaterialPageRoute(builder: (_) => PublicarProductoScreen(api: _api)),
+lib/screens/mi_catalogo_screen.dart:54:    final guardado = await Navigator.of(context).push<bool>(
+lib/screens/mi_catalogo_screen.dart:55:      MaterialPageRoute(
+lib/screens/mi_catalogo_screen.dart:109:                        Navigator.of(context).pushNamed(DemandaScreen.ruta),
+lib/screens/pedido_enviado_screen.dart:94:                    onPressed: () => Navigator.of(context).pop(true),
+lib/screens/pedido_enviado_screen.dart:98:                    onPressed: () => Navigator.of(context).pop(false),
+lib/screens/publicar_producto_screen.dart:141:      Navigator.of(context).pop(producto);
+lib/screens/publicar_producto_screen.dart:181:                onTap: () => Navigator.of(context).pop(origen),
+lib/screens/welcome_screen.dart:135:    final navegador = Navigator.of(context);
+lib/widgets/boton_google.dart:169:          onPressed: () => Navigator.of(context).pop(),
+lib/widgets/boton_google.dart:173:          onPressed: _acepta ? () => Navigator.of(context).pop(_rol) : null,
+lib/widgets/boton_salir.dart:23:  Navigator.of(context)
+lib/widgets/confirmar_salida.dart:36:    Navigator.of(context).pop();
+lib/widgets/confirmar_salida.dart:70:          onPressed: () => Navigator.of(context).pop(false),
+lib/widgets/confirmar_salida.dart:74:          onPressed: () => Navigator.of(context).pop(true),
+lib/widgets/dialogo_pedido.dart:73:                  onPressed: () => Navigator.of(context).pop(false),
+lib/widgets/dialogo_pedido.dart:83:                  onPressed: () => Navigator.of(context).pop(true),
+lib/widgets/formulario_cuenta.dart:31:  Navigator.of(context).pushNamedAndRemoveUntil(
+lib/widgets/formulario_cuenta.dart:209:          onPressed: () => Navigator.of(context).pop(),
+lib/widgets/hoja_compartir.dart:28:      void cerrar() => Navigator.of(hoja).pop();
+lib/widgets/recuperar_contrasena.dart:86:          onPressed: () => Navigator.of(context).pop(),

@@ -23,7 +23,7 @@ class DetalleProductoScreen extends StatefulWidget {
   const DetalleProductoScreen({
     super.key,
     required this.producto,
-    this.api,
+    required this.api,
     this.alAgregarCarrito,
     this.barra,
     this.alPedirCuenta,
@@ -34,8 +34,9 @@ class DetalleProductoScreen extends StatefulWidget {
 
   final Producto producto;
 
-  /// Permite pasar otra API en las pruebas.
-  final ApiSimulada? api;
+  /// La API llega desde afuera (la misma del catálogo, o una falsa en las
+  /// pruebas). La pantalla no crea su propio servicio.
+  final ApiSimulada api;
 
   /// Solo en computadora: agrega al carrito lo elegido.
   final void Function(Producto opcion, int cantidad)? alAgregarCarrito;
@@ -49,7 +50,7 @@ class DetalleProductoScreen extends StatefulWidget {
 }
 
 class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
-  late final ApiSimulada _api = widget.api ?? ApiSimulada();
+  ApiSimulada get _api => widget.api;
 
   // El estado que cambia vive aquí, en el widget más bajo que lo necesita.
   late Producto _producto;
@@ -379,12 +380,18 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
                     : null,
                 icon: const Icon(Icons.remove_rounded),
               ),
-              SizedBox(
-                width: 64,
+              // Ancho mínimo y no fijo: con la letra del sistema al 200 % y 10
+              // o más unidades el número crece en lugar de partirse o pisar
+              // los botones; el total de la derecha se achica para dejarle
+              // espacio.
+              ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 64),
                 child: Text(
                   '$_cantidad',
                   key: const Key('cantidad'),
                   textAlign: TextAlign.center,
+                  maxLines: 1,
+                  softWrap: false,
                   style: tema.headlineMedium,
                 ),
               ),

@@ -1,0 +1,10 @@
+Etapa: despues  ·  commit eef5c53  ·  2026-12-04 10:55
+flutter analyze: 0 problemas
+flutter test: +140: All tests passed
+03_eje1_colores_estilos: 199 líneas en todo lib/, 23 en mis archivos
+04_eje2_medidas_mediaquery: 1 líneas en todo lib/, 0 en mis archivos
+05_eje3_red_firebase: 1 líneas en todo lib/, 0 en mis archivos
+06_eje4_navigator: 42 líneas en todo lib/, 10 en mis archivos
+07_eje4_rutas_texto: 0 líneas en todo lib/, 0 en mis archivos
+08_eje5_provider: 0 líneas en todo lib/, 0 en mis archivos
+10_eje7_datos_sensibles: 7 líneas

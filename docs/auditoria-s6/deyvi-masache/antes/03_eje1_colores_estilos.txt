@@ -1,0 +1,199 @@
+lib/main.dart:45:    SurcaColors.oscuro = ControlTema.instancia.esOscuro;
+lib/main.dart:63:    if (oscuro == SurcaColors.oscuro) return;
+lib/main.dart:64:    setState(() => SurcaColors.oscuro = oscuro);
+lib/screens/carrito_screen.dart:30:                fontSize: 22,
+lib/screens/carrito_screen.dart:207:              fontSize: 17,
+lib/screens/carrito_screen.dart:215:              fontSize: 25,
+lib/screens/carrito_screen.dart:261:                    fontSize: 17,
+lib/screens/carrito_screen.dart:269:                    fontSize: 14,
+lib/screens/carrito_screen.dart:289:                fontSize: 18,
+lib/screens/datos_productor_screen.dart:120:                        color: SurcaColors.verdeOscuro,
+lib/screens/datos_productor_screen.dart:129:                          color: SurcaColors.marron,
+lib/screens/detalle_producto_screen.dart:215:      fontSize: 16,
+lib/screens/detalle_producto_screen.dart:230:                    fontSize: 24,
+lib/screens/detalle_producto_screen.dart:270:              fontSize: 18,
+lib/screens/detalle_producto_screen.dart:327:                      fontSize: 20,
+lib/screens/detalle_producto_screen.dart:370:                    fontSize: 17,
+lib/screens/detalle_producto_screen.dart:377:                  style: tema.bodyMedium!.copyWith(fontSize: 15, color: color),
+lib/screens/mi_catalogo_screen.dart:92:        label: const Text('Publicar producto', style: TextStyle(fontSize: 17)),
+lib/screens/mi_catalogo_screen.dart:173:                fontSize: 25,
+lib/screens/mi_catalogo_screen.dart:185:                fontSize: 17,
+lib/screens/mi_catalogo_screen.dart:231:                    fontSize: 20,
+lib/screens/mi_catalogo_screen.dart:239:                    fontSize: 17,
+lib/screens/mi_catalogo_screen.dart:246:                    fontSize: 15,
+lib/screens/mi_catalogo_screen.dart:285:                  fontSize: 30,
+lib/screens/mi_catalogo_screen.dart:303:                    style: TextStyle(fontSize: 17, color: colores.secondary),
+lib/screens/pedidos_screen.dart:98:                    fontSize: 20,
+lib/screens/pedidos_screen.dart:107:                    fontSize: 15,
+lib/screens/pedidos_screen.dart:114:                    fontSize: 17,
+lib/screens/pedido_enviado_screen.dart:101:                      style: TextStyle(fontSize: 18),
+lib/screens/pedido_enviado_screen.dart:117:      fontSize: 16,
+lib/screens/pedido_enviado_screen.dart:149:              fontSize: 24,
+lib/screens/perfil_productor_screen.dart:170:              fontSize: 19,
+lib/screens/publicar_producto_screen.dart:180:                title: Text(texto, style: const TextStyle(fontSize: 18)),
+lib/screens/publicar_producto_screen.dart:326:                              style: const TextStyle(fontSize: 14),
+lib/screens/publicar_producto_screen.dart:341:                fontSize: 13,
+lib/screens/publicar_producto_screen.dart:356:        fontSize: 17,
+lib/screens/publicar_producto_screen.dart:434:                    style: const TextStyle(fontSize: 16),
+lib/screens/publicar_producto_screen.dart:471:                fontSize: 17,
+lib/screens/publicar_producto_screen.dart:539:                          style: const TextStyle(fontSize: 15),
+lib/screens/publicar_producto_screen.dart:549:                        fontSize: 22,
+lib/screens/publicar_producto_screen.dart:629:                          fontSize: 13,
+lib/screens/publicar_producto_screen.dart:755:                  fontSize: 19,
+lib/screens/welcome_screen.dart:352:                  fontSize: 72,
+lib/screens/welcome_screen.dart:370:          style: frase?.copyWith(fontWeight: FontWeight.w700, fontSize: 24),
+lib/tema/tema_app.dart:8:const colorCliente = Color(0xFF1F4D2E);
+lib/tema/tema_app.dart:17:  static const textoBarra = Color(0xFFA8C99C);
+lib/tema/tema_app.dart:18:  static const brilloBarra = Color(0x1FF6F0E4);
+lib/tema/tema_app.dart:19:  static const transparente = Color(0x00000000);
+lib/tema/tema_app.dart:20:  static const tinta = Color(0xFF1B1B18);
+lib/tema/tema_app.dart:24:  static const verdeSuave = Color(0xFF8DB580);
+lib/tema/tema_app.dart:25:  static const marron = Color(0xFF7A5230);
+lib/tema/tema_app.dart:26:  static const crema = Color(0xFFF6F0E4);
+lib/tema/tema_app.dart:27:  static const blanco = Color(0xFFFFFFFF);
+lib/tema/tema_app.dart:28:  static const negro = Color(0xFF000000);
+lib/tema/tema_app.dart:29:  static const bordeCampo = Color(0xFF4E6A55);
+lib/tema/tema_app.dart:30:  static const sombra = Color(0x66000000);
+lib/tema/tema_app.dart:31:  static const sombraSuave = Color(0x33000000);
+lib/tema/tema_app.dart:32:  static const sombraLogo = Color(0x40000000);
+lib/tema/tema_app.dart:33:  static const sombraTitulo = Color(0x99102C1A);
+lib/tema/tema_app.dart:34:  static const hojasTenues = Color(0x1AF6F0E4);
+lib/tema/tema_app.dart:35:  static const fondoBotonFoto = Color(0xCC3A3A33);
+lib/tema/tema_app.dart:36:  static const neblinaClara = Color(0x26FFFFF0);
+lib/tema/tema_app.dart:37:  static const neblinaVerde = Color(0x1F1F4D2E);
+lib/tema/tema_app.dart:38:  static const montanaLejana = Color(0xFFA8C3A2);
+lib/tema/tema_app.dart:39:  static const montanaLejanaBase = Color(0xFF8CAD8C);
+lib/tema/tema_app.dart:40:  static const montanaCercana = Color(0xFF6F9772);
+lib/tema/tema_app.dart:41:  static const montanaCercanaBase = Color(0xFF3F6E4C);
+lib/tema/tema_app.dart:42:  static const sembrio = Color(0xFF3A6B47);
+lib/tema/tema_app.dart:43:  static const rama = Color(0xFF6F9A6C);
+lib/tema/tema_app.dart:44:  static const campoTinta = Color(0xFF133820);
+lib/tema/tema_app.dart:45:  static const campoLuz = Color(0xFF316242);
+lib/tema/tema_app.dart:46:  static const brumaClara = Color(0x3DCFE0C3);
+lib/tema/tema_app.dart:47:  static const brumaTransparente = Color(0x00CFE0C3);
+lib/tema/tema_app.dart:48:  static const veloCampoArriba = Color(0x22487D58);
+lib/tema/tema_app.dart:49:  static const veloCampoMedio = Color(0x00487D58);
+lib/tema/tema_app.dart:50:  static const veloCampoAbajo = Color(0x400C2815);
+lib/tema/tema_app.dart:51:  static const manchaCampoClara = Color(0x14CFE0C3);
+lib/tema/tema_app.dart:52:  static const manchaCampoOscura = Color(0x2208200F);
+lib/tema/tema_app.dart:53:  static const filoCampo = Color(0xFF568C62);
+lib/tema/tema_app.dart:54:  static const plantaHonda = Color(0xFF2C6139);
+lib/tema/tema_app.dart:55:  static const plantaMedia = Color(0xFF447C48);
+lib/tema/tema_app.dart:56:  static const plantaClara = Color(0xFF649A5A);
+lib/tema/tema_app.dart:57:  static const plantaPalida = Color(0xFF8DB478);
+lib/tema/tema_app.dart:58:  static const plantaPaja = Color(0xFFB6BF86);
+lib/tema/tema_app.dart:59:  static const venaHoja = Color(0x66CDE0B0);
+lib/tema/tema_app.dart:60:  static const cultivoClaro = Color(0xFFD3E2C8);
+lib/tema/tema_app.dart:61:  static const cultivoMedio = Color(0xFF5F8F5C);
+lib/tema/tema_app.dart:62:  static const tierraOscura = Color(0xFF5E3D22);
+lib/tema/tema_app.dart:105:        fontSize: 52,
+lib/tema/tema_app.dart:111:        fontSize: 22,
+lib/tema/tema_app.dart:115:      labelLarge: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+lib/theme/app_theme.dart:9:  static const verdeOscuro = Color(0xFF1F4D2E);
+lib/theme/app_theme.dart:10:  static const verdeSuave = Color(0xFF8DB580);
+lib/theme/app_theme.dart:11:  static const marron = Color(0xFF7A5230);
+lib/theme/app_theme.dart:12:  static const crema = Color(0xFFF6F0E4);
+lib/theme/app_theme.dart:13:  static const blanco = Color(0xFFFFFFFF);
+lib/theme/app_theme.dart:27:      _elegir(SurcaFijos.verdeOscuro, const Color(0xFF9FCB8F));
+lib/theme/app_theme.dart:31:      _elegir(SurcaFijos.verdeSuave, const Color(0xFF3F5C39));
+lib/theme/app_theme.dart:35:      _elegir(SurcaFijos.marron, const Color(0xFFD9B48E));
+lib/theme/app_theme.dart:38:  static Color get crema => _elegir(SurcaFijos.crema, const Color(0xFF14150F));
+lib/theme/app_theme.dart:42:      _elegir(SurcaFijos.blanco, const Color(0xFF1F211A));
+lib/theme/app_theme.dart:45:      _elegir(const Color(0xFFE0D5C0), const Color(0xFF3B3E32));
+lib/theme/app_theme.dart:49:      _elegir(const Color(0xFF1B1B18), const Color(0xFFEDE8DC));
+lib/theme/app_theme.dart:53:      _elegir(const Color(0xFFEFE4D2), const Color(0xFF2B2C22));
+lib/theme/app_theme.dart:58:          .copyWith(statusBarColor: Colors.transparent);
+lib/theme/app_theme.dart:66:  static ThemeData get actual => SurcaColors.oscuro ? temaOscuro : temaClaro;
+lib/widgets/acceso_prediccion.dart:37:                          fontSize: 21,
+lib/widgets/acceso_prediccion.dart:47:                          fontSize: 14,
+lib/widgets/adornos_bienvenida.dart:79:      fontSize: 18,
+lib/widgets/adornos_bienvenida.dart:119:                style: TextStyle(fontSize: 12, color: ColoresMarca.verdeOscuro),
+lib/widgets/barra_liquida.dart:152:                  fontSize: 13,
+lib/widgets/boton_google.dart:74:                style: TextStyle(color: colores.secondary, fontSize: 15),
+lib/widgets/boton_google.dart:105:              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+lib/widgets/boton_grande.dart:39:            backgroundColor: SurcaColors.verdeOscuro,
+lib/widgets/boton_grande.dart:40:            foregroundColor: SurcaColors.crema,
+lib/widgets/boton_grande.dart:43:            backgroundColor: SurcaColors.marron,
+lib/widgets/boton_grande.dart:44:            foregroundColor: SurcaColors.crema,
+lib/widgets/boton_grande.dart:77:                  fontSize: pildora ? 23 : 20,
+lib/widgets/cabecera_acceso.dart:129:                fontSize: 30,
+lib/widgets/cabecera_acceso.dart:148:        style: TextStyle(fontSize: 16, color: ColoresMarca.marron),
+lib/widgets/cabecera_acceso.dart:258:          Paint()..color = const Color(0xFFFFFFF0).withValues(alpha: opacidad),
+lib/widgets/cabecera_acceso.dart:308:          Paint()..color = const Color(0x664A3A2A),
+lib/widgets/cabecera_acceso.dart:313:          Paint()..color = const Color(0xCC2F5F37),
+lib/widgets/cabecera_acceso.dart:318:          Paint()..color = const Color(0x886BA05E),
+lib/widgets/carga_datos.dart:121:                fontSize: 22,
+lib/widgets/carga_datos.dart:132:                  fontSize: 17,
+lib/widgets/catalogo/cabecera_catalogo.dart:58:                            fontSize: 26,
+lib/widgets/catalogo/cabecera_catalogo.dart:82:                          fontSize: 17,
+lib/widgets/catalogo/fila_productores.dart:49:                    fontSize: 19,
+lib/widgets/catalogo/fila_productores.dart:124:                    color: const Color(0x00000000),
+lib/widgets/catalogo/fila_productores.dart:143:                  fontSize: 12,
+lib/widgets/catalogo/fila_productores.dart:186:              labelStyle: TextStyle(fontSize: 15, color: colores.onSurface),
+lib/widgets/catalogo/filtros_categoria.dart:105:          fontSize: 15,
+lib/widgets/catalogo/sin_resultados.dart:31:                fontSize: 19,
+lib/widgets/cesta_alimentos.dart:41:const _tinta = Color(0xFF1F3A28);
+lib/widgets/cesta_alimentos.dart:230:        ..color = const Color(0xFF2E8B4F).withValues(alpha: 1 - destello);
+lib/widgets/cesta_alimentos.dart:254:        _borde(6)..color = Colors.white,
+lib/widgets/cesta_alimentos.dart:288:    canvas.drawLine(raiz, punta, _borde(5)..color = const Color(0xFF5AA043));
+lib/widgets/cesta_alimentos.dart:359:      _borde(5)..color = const Color(0xFFFBE6C6),
+lib/widgets/comprobante_pedido.dart:43:                    fontSize: 18,
+lib/widgets/comprobante_pedido.dart:61:                    fontSize: 13,
+lib/widgets/comprobante_pedido.dart:72:            style: texto.bodyMedium!.copyWith(fontSize: 14, color: apagado),
+lib/widgets/comprobante_pedido.dart:88:                            fontSize: 17,
+lib/widgets/comprobante_pedido.dart:97:                            fontSize: 14,
+lib/widgets/comprobante_pedido.dart:108:                      fontSize: 17,
+lib/widgets/comprobante_pedido.dart:122:                fontSize: 24,
+lib/widgets/comprobante_pedido.dart:133:            style: texto.bodySmall!.copyWith(fontSize: 12, color: apagado),
+lib/widgets/confirmar_salida.dart:66:        style: TextStyle(fontSize: 17),
+lib/widgets/confirmar_salida.dart:71:          child: const Text('Seguir editando', style: TextStyle(fontSize: 17)),
+lib/widgets/confirmar_salida.dart:75:          child: const Text('Salir', style: TextStyle(fontSize: 17)),
+lib/widgets/dialogo_pedido.dart:29:                fontSize: 22,
+lib/widgets/dialogo_pedido.dart:49:                        fontSize: 17,
+lib/widgets/dialogo_pedido.dart:58:                      fontSize: 22,
+lib/widgets/dialogo_pedido.dart:77:                      fontSize: 18,
+lib/widgets/dialogo_pedido.dart:91:                    style: TextStyle(fontSize: 18),
+lib/widgets/formulario_cuenta.dart:180:                        fontSize: 20,
+lib/widgets/formulario_ingreso.dart:104:                  style: TextStyle(fontSize: 15),
+lib/widgets/formulario_registro.dart:149:                style: TextStyle(fontSize: 14),
+lib/widgets/hoja_compartir.dart:25:    backgroundColor: SurcaColors.crema,
+lib/widgets/hoja_compartir.dart:42:                  fontSize: 20,
+lib/widgets/hoja_compartir.dart:44:                  color: SurcaColors.verdeOscuro,
+lib/widgets/hoja_compartir.dart:130:                backgroundColor: SurcaColors.verdeOscuro,
+lib/widgets/hoja_compartir.dart:131:                child: Icon(icono, size: 28, color: SurcaColors.crema),
+lib/widgets/hoja_compartir.dart:137:                style: const TextStyle(fontSize: 14),
+lib/widgets/marco_telefono.dart:20:      color: const Color(0xFF2B2B2B),
+lib/widgets/opcion_modo_oscuro.dart:47:              fontSize: 18,
+lib/widgets/pestana_categorias.dart:64:                                  fontSize: 16,
+lib/widgets/pestana_categorias.dart:94:      fontSize: 38,
+lib/widgets/pestana_perfil.dart:52:                fontSize: 26,
+lib/widgets/pestana_perfil.dart:87:                          fontSize: 30,
+lib/widgets/pestana_perfil.dart:134:                        fontSize: 21,
+lib/widgets/pestana_perfil.dart:143:                          fontSize: 15,
+lib/widgets/pestana_perfil.dart:159:                                  fontSize: 14,
+lib/widgets/pestana_perfil.dart:210:              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+lib/widgets/pestana_perfil.dart:272:                      fontSize: 18,
+lib/widgets/resultado_demanda.dart:41:            fontSize: 14,
+lib/widgets/resultado_demanda.dart:104:              fontSize: 17,
+lib/widgets/resultado_demanda.dart:111:              fontSize: 52,
+lib/widgets/resultado_demanda.dart:120:              fontSize: 15,
+lib/widgets/resultado_demanda.dart:144:                      fontSize: 17,
+lib/widgets/resultado_demanda.dart:187:                    fontSize: 17,
+lib/widgets/resultado_demanda.dart:204:                        fontSize: 16,
+lib/widgets/resultado_demanda.dart:214:                      fontSize: 14,
+lib/widgets/resultado_demanda.dart:224:              fontSize: 40,
+lib/widgets/resultado_demanda.dart:248:        .copyWith(fontSize: 12, color: Theme.of(context).colorScheme.secondary);
+lib/widgets/resultado_demanda.dart:256:              fontSize: 17,
+lib/widgets/selector_acceso.dart:87:                    fontSize: 17,
+lib/widgets/selector_rol.dart:104:          fontSize: detalle ? 19 : 18,
+lib/widgets/selector_rol.dart:145:                                fontSize: 14,
+lib/widgets/selector_rol.dart:176:const bordeTarjetaClaro = Color(0xFFB9C7B5);
+lib/widgets/tarjeta_producto.dart:94:                  fontSize: 19,
+lib/widgets/tarjeta_producto.dart:105:                  fontSize: 14,
+lib/widgets/tarjeta_producto.dart:125:                              fontSize: 21,
+lib/widgets/tarjeta_producto.dart:136:                              fontSize: 14,
+lib/widgets/tarjeta_producto.dart:181:          fontSize: 13,
+lib/widgets/tarjeta_producto.dart:260:                        fontSize: 18,
+lib/widgets/tarjeta_producto.dart:271:                        fontSize: 13,
+lib/widgets/tarjeta_producto.dart:290:                                    fontSize: 20,
+lib/widgets/tarjeta_producto.dart:301:                                    fontSize: 13,

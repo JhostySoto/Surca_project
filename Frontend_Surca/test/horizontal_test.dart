@@ -29,7 +29,13 @@ void main() {
 
   for (final (nombre, pantalla) in <(String, Widget)>[
     ('catálogo', const CatalogoScreen()),
-    ('detalle', DetalleProductoScreen(producto: productosEjemplo.first)),
+    (
+      'detalle',
+      DetalleProductoScreen(
+        producto: productosEjemplo.first,
+        api: ApiSimulada(),
+      ),
+    ),
     ('carrito', CarritoScreen(carrito: carrito, api: ApiSimulada())),
     ('pedidos', const PedidosScreen()),
     ('mi catálogo', const MiCatalogoScreen()),

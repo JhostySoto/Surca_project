@@ -1,0 +1,1 @@
+lib/data/nube/nube_firestore.dart:26:  FirebaseFirestore get _bd => FirebaseFirestore.instance;

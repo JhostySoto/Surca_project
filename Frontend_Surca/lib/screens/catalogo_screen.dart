@@ -255,6 +255,7 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
       MaterialPageRoute(
         builder: (_) => DetalleProductoScreen(
           producto: producto,
+          api: _api,
           alAgregarCarrito: _agregarVarias,
           barra: _barra,
           alPedirCuenta: _visitante ? _pedirCuenta : null,
