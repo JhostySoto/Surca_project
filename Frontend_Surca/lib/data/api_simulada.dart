@@ -10,6 +10,7 @@ import 'almacen_productos.dart';
 import 'nube/nube.dart';
 import 'productos_ejemplo.dart';
 import 'servicio_cuentas.dart';
+import '../l10n/traductor.dart';
 
 /// Qué debe responder la API simulada. Sirve para mostrar cada estado en la demo.
 enum ModoSimulado {
@@ -17,9 +18,10 @@ enum ModoSimulado {
   vacio('Sin resultados'),
   error('Error de conexión');
 
-  const ModoSimulado(this.etiqueta);
+  const ModoSimulado(this._etiqueta);
 
-  final String etiqueta;
+  final String _etiqueta;
+  String get etiqueta => _etiqueta.tr;
 }
 
 /// Error que la app le puede explicar a la persona.
@@ -56,8 +58,8 @@ class ApiSimulada {
     await Future<void>.delayed(demora);
     switch (modoPedido) {
       case ModoSimulado.error:
-        throw const ApiException(
-          'No pudimos conectarnos. Revisa tu internet e inténtalo otra vez.',
+        throw ApiException(
+          'No pudimos conectarnos. Revisa tu internet e inténtalo otra vez.'.tr,
         );
       case ModoSimulado.vacio:
         return vacio;
@@ -138,16 +140,17 @@ class ApiSimulada {
     if (servidor != null) return servidor.cambiarProducto(producto);
     await Future<void>.delayed(demora);
     if (modo == ModoSimulado.error) {
-      throw const ApiException(
-        'No pudimos conectarnos. Necesitas internet para guardar los cambios.',
+      throw ApiException(
+        'No pudimos conectarnos. Necesitas internet para guardar los cambios.'
+            .tr,
       );
     }
     if (producto.nombre.trim().length < 2) {
-      throw const ApiException('Escribe el nombre del producto.');
+      throw ApiException('Escribe el nombre del producto.'.tr);
     }
     for (final opcion in producto.opciones) {
       if (opcion.precioCentavos <= 0 || opcion.cantidadDisponible < 0) {
-        throw const ApiException('Revisa el precio y la cantidad.');
+        throw ApiException('Revisa el precio y la cantidad.'.tr);
       }
     }
     final nube = Nube.instancia;
@@ -166,8 +169,8 @@ class ApiSimulada {
     if (servidor != null) return servidor.eliminarProducto(servidor.uid!, id);
     await Future<void>.delayed(demora);
     if (modo == ModoSimulado.error) {
-      throw const ApiException(
-        'No pudimos conectarnos. Necesitas internet para eliminarlo.',
+      throw ApiException(
+        'No pudimos conectarnos. Necesitas internet para eliminarlo.'.tr,
       );
     }
     final nube = Nube.instancia;
@@ -196,12 +199,12 @@ class ApiSimulada {
     if (servidor != null) return servidor.cambiarEstadoPedido(id, estado);
     await Future<void>.delayed(demora);
     if (modo == ModoSimulado.error) {
-      throw const ApiException(
-        'No pudimos conectarnos. Revisa tu internet e inténtalo otra vez.',
+      throw ApiException(
+        'No pudimos conectarnos. Revisa tu internet e inténtalo otra vez.'.tr,
       );
     }
     if (!AlmacenPedidos.instancia.cambiarEstado(id, estado)) {
-      throw const ApiException('No encontramos ese pedido.');
+      throw ApiException('No encontramos ese pedido.'.tr);
     }
   }
 
@@ -233,8 +236,8 @@ class ApiSimulada {
     }
     await Future<void>.delayed(demora);
     if (modo == ModoSimulado.error) {
-      throw const ApiException(
-        'No pudimos conectarnos. Necesitas internet para publicar.',
+      throw ApiException(
+        'No pudimos conectarnos. Necesitas internet para publicar.'.tr,
       );
     }
     final correo = _comprador;
@@ -246,10 +249,10 @@ class ApiSimulada {
 
     // El servidor vuelve a revisar los datos aunque la app ya lo haya hecho.
     if (nombre.trim().isEmpty) {
-      throw const ApiException('Escribe el nombre del producto.');
+      throw ApiException('Escribe el nombre del producto.'.tr);
     }
     if (precioCentavos <= 0 || cantidad < 0) {
-      throw const ApiException('Revisa el precio y la cantidad.');
+      throw ApiException('Revisa el precio y la cantidad.'.tr);
     }
     final producto = Producto(
       id: 'u$claveIdempotencia',
@@ -322,8 +325,8 @@ class ApiSimulada {
     }
     await Future<void>.delayed(demora);
     if (modo == ModoSimulado.error) {
-      throw const ApiException(
-        'No pudimos conectarnos. Revisa tu internet e inténtalo otra vez.',
+      throw ApiException(
+        'No pudimos conectarnos. Revisa tu internet e inténtalo otra vez.'.tr,
       );
     }
     final almacen = AlmacenPedidos.instancia;
@@ -333,10 +336,12 @@ class ApiSimulada {
 
     final quedan = disponibles(producto);
     if (cantidad <= 0) {
-      throw const ApiException('Elige al menos una unidad.');
+      throw ApiException('Elige al menos una unidad.'.tr);
     }
     if (cantidad > quedan) {
-      throw ApiException('Solo quedan $quedan. Cambia la cantidad.');
+      throw ApiException(
+        'Solo quedan {0}. Cambia la cantidad.'.trCon([quedan]),
+      );
     }
     final pedido = Pedido(
       id: claveIdempotencia,
@@ -353,7 +358,7 @@ class ApiSimulada {
     almacen.guardar((
       comprador: comprador,
       compradorNombre:
-          ServicioCuentas.instancia.usuarioActual?.nombre ?? 'Comprador',
+          ServicioCuentas.instancia.usuarioActual?.nombre ?? 'Comprador'.tr,
       productoId: producto.id,
       claveIdempotencia: claveIdempotencia,
       pedido: pedido,

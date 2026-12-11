@@ -1,0 +1,120 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:surca/data/control_repartidor.dart';
+import 'package:surca/screens/registro_repartidor_screen.dart';
+import 'package:surca/screens/repartidor_screen.dart';
+
+void main() {
+  Future<void> abrir(WidgetTester tester, Size tamano) async {
+    tester.view.physicalSize = tamano;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      const MaterialApp(home: RegistroRepartidorScreen()),
+    );
+  }
+
+  Future<void> tocar(WidgetTester tester, String texto) async {
+    final destino = find.text(texto);
+    await tester.ensureVisible(destino);
+    await tester.tap(destino);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> escribir(WidgetTester tester, Map<String, String> datos) async {
+    for (final dato in datos.entries) {
+      await tester.enterText(find.byKey(Key(dato.key)), dato.value);
+    }
+  }
+
+  // Datos inventados solo para la prueba.
+  const personales = {
+    'repartidor_nombre': 'Repartidor Prueba',
+    'repartidor_cedula': '1100000007',
+    'repartidor_correo': 'repartidor@example.com',
+    'repartidor_telefono': '0900000000',
+  };
+
+  test('el control rechaza datos mal escritos', () {
+    expect(controlarCedula('1100000007'), isNull);
+    expect(controlarCedula('1100000008'), isNotNull);
+    expect(controlarCedula('9900000000'), isNotNull);
+    expect(controlarCelular('0900000000'), isNull);
+    expect(controlarCelular('1234567890'), isNotNull);
+    expect(controlarNombre('Solo'), isNotNull);
+    expect(controlarPlaca('LBA-1234'), isNull);
+    expect(controlarPlaca('AB123C'), isNull);
+    expect(controlarPlaca('12-ABC'), isNotNull);
+  });
+
+  testWidgets('no avanza sin datos y la bicicleta no pide placa', (
+    tester,
+  ) async {
+    await abrir(tester, const Size(1280, 700));
+
+    await tocar(tester, 'Continuar');
+    expect(find.text('Escribe tu nombre y apellido'), findsOneWidget);
+    expect(find.byKey(const Key('repartidor_sector')), findsNothing);
+
+    await escribir(tester, personales);
+    await tocar(tester, 'Continuar');
+    expect(find.byKey(const Key('repartidor_placa')), findsOneWidget);
+
+    await tocar(tester, 'Bicicleta');
+    expect(find.byKey(const Key('repartidor_placa')), findsNothing);
+    expect(find.text('Tengo licencia de conducir vigente'), findsNothing);
+  });
+
+  testWidgets('los tres pasos caben sin bajar y entran a su vista', (
+    tester,
+  ) async {
+    await abrir(tester, const Size(1280, 660));
+    double sobra() => tester
+        .state<ScrollableState>(find.byType(Scrollable).first)
+        .position
+        .maxScrollExtent;
+
+    expect(sobra(), 0);
+    await escribir(tester, personales);
+    await tocar(tester, 'Continuar');
+    await escribir(tester, {'repartidor_placa': 'lba-1234'});
+    await tocar(tester, 'Elige tu sector');
+    await tester.tap(find.text('Sucre').last);
+    await tester.pumpAndSettle();
+    await tocar(tester, 'Tengo licencia de conducir vigente');
+    expect(sobra(), 0);
+    await tocar(tester, 'Continuar');
+
+    // Se puede volver tocando un paso hecho, sin perder lo escrito.
+    await tocar(tester, '1. Tus datos');
+    expect(find.text('Repartidor Prueba'), findsOneWidget);
+    await tocar(tester, 'Continuar');
+    await tocar(tester, 'Continuar');
+
+    await tocar(tester, 'Tarde');
+    await tocar(tester, 'Acepto el aviso de datos personales');
+    expect(sobra(), 0);
+    await tocar(tester, 'Registrarme');
+
+    expect(find.byType(RepartidorScreen), findsOneWidget);
+    expect(find.text('Repartidor Prueba'), findsOneWidget);
+    expect(find.byTooltip('Volver'), findsNothing);
+  });
+
+  testWidgets('en el teléfono no se desborda', (tester) async {
+    await abrir(tester, const Size(360, 700));
+    expect(tester.takeException(), isNull);
+    await escribir(tester, personales);
+    await tocar(tester, 'Continuar');
+    expect(find.byKey(const Key('repartidor_sector')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tocar(tester, 'Bicicleta');
+    await tocar(tester, 'Elige tu sector');
+    await tester.tap(find.text('Sucre').last);
+    await tester.pumpAndSettle();
+    await tocar(tester, 'Continuar');
+    expect(find.text('18:00 – 21:00'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}

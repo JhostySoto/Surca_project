@@ -31,10 +31,16 @@ lib/
 
 Las pantallas de comprador y productor funcionan con una **API simulada**: los datos son inventados y se pierden al cerrar la app. Falta conectar la API real, Firebase Authentication y la caché con SQLite.
 
-Para revisar en el navegador:
+Versión web (vista de computadora, con datos simulados):
 
 ```bash
 flutter run -d chrome
+```
+
+Para ver en el navegador la app dentro de un marco de teléfono:
+
+```bash
+flutter run -d chrome --dart-define=SURCA_MARCO=true
 ```
 
 ## Versión para Google Play

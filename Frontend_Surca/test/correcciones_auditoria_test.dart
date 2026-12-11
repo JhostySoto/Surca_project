@@ -123,7 +123,7 @@ void main() {
     });
     await tester.pumpWidget(const SurcaApp());
     await pasarEntrada(tester);
-    await tester.tap(find.text('Iniciar'));
+    await tester.tap(find.text('Iniciar sesión').first);
     await tester.pump();
     await tester.pump(const Duration(seconds: 3));
     expect(find.byType(CatalogoScreen), findsOneWidget);

@@ -12,6 +12,8 @@ import '../widgets/confirmar_salida.dart';
 import '../widgets/formulario_cuenta.dart';
 import '../widgets/icono_alimento.dart';
 import '../widgets/imagen_producto.dart';
+import '../widgets/ancho_maximo.dart';
+import '../l10n/traductor.dart';
 
 const unidadesDeVenta = [
   'libra',
@@ -160,16 +162,16 @@ class _PublicarProductoScreenState extends State<PublicarProductoScreen>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            for (final (origen, icono, texto) in const [
+            for (final (origen, icono, texto) in [
               (
                 ImageSource.camera,
                 Icons.photo_camera_rounded,
-                'Tomar una foto',
+                'Tomar una foto'.tr,
               ),
               (
                 ImageSource.gallery,
                 Icons.photo_library_rounded,
-                'Subir desde mis fotos',
+                'Subir desde mis fotos'.tr,
               ),
             ])
               ListTile(
@@ -195,7 +197,7 @@ class _PublicarProductoScreenState extends State<PublicarProductoScreen>
       if (!mounted) return;
       mostrarError(
         context,
-        'No pudimos abrir la cámara o tus fotos. Revisa los permisos.',
+        'No pudimos abrir la cámara o tus fotos. Revisa los permisos.'.tr,
       );
     }
   }
@@ -217,7 +219,7 @@ class _PublicarProductoScreenState extends State<PublicarProductoScreen>
               Align(
                 alignment: Alignment.centerRight,
                 child: IconButton(
-                  tooltip: 'Cerrar',
+                  tooltip: 'Cerrar'.tr,
                   color: Colors.white,
                   icon: const Icon(Icons.close_rounded),
                   onPressed: () => Navigator.of(dialogo).pop(false),
@@ -230,7 +232,7 @@ class _PublicarProductoScreenState extends State<PublicarProductoScreen>
                     child: Image(
                       image: imagenDeProducto(propia),
                       fit: BoxFit.contain,
-                      semanticLabel: 'Tu foto en grande',
+                      semanticLabel: 'Tu foto en grande'.tr,
                     ),
                   ),
                 ),
@@ -244,7 +246,7 @@ class _PublicarProductoScreenState extends State<PublicarProductoScreen>
                         key: const Key('eliminar_foto'),
                         onPressed: () => Navigator.of(dialogo).pop(true),
                         icon: const Icon(Icons.delete_outline_rounded),
-                        label: const Text('Eliminar'),
+                        label: Text('Eliminar'.tr),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: Colors.white,
                           side: const BorderSide(color: Colors.white70),
@@ -257,7 +259,7 @@ class _PublicarProductoScreenState extends State<PublicarProductoScreen>
                       child: FilledButton.icon(
                         onPressed: () => Navigator.of(dialogo).pop(false),
                         icon: const Icon(Icons.check_rounded),
-                        label: const Text('Usar esta foto'),
+                        label: Text('Usar esta foto'.tr),
                         style: FilledButton.styleFrom(
                           minimumSize: const Size.fromHeight(52),
                         ),
@@ -302,14 +304,14 @@ class _PublicarProductoScreenState extends State<PublicarProductoScreen>
                 _foto(
                   const Key('foto_propia'),
                   propia,
-                  'Tu foto',
+                  'Tu foto'.tr,
                   alTocar: _verFotoPropia,
                 ),
                 Positioned(
                   top: 0,
                   right: 0,
                   child: IconButton.filled(
-                    tooltip: 'Quitar tu foto',
+                    tooltip: 'Quitar tu foto'.tr,
                     onPressed: _quitarFotoPropia,
                     iconSize: 16,
                     padding: EdgeInsets.zero,
@@ -331,7 +333,7 @@ class _PublicarProductoScreenState extends State<PublicarProductoScreen>
             _foto(
               Key('foto_${i + 1}'),
               productosEjemplo[i].imagen,
-              'Foto de ${productosEjemplo[i].nombre}',
+              'Foto de {0}'.trCon([productosEjemplo[i].nombre]),
             ),
         ],
       ),
@@ -376,7 +378,7 @@ class _PublicarProductoScreenState extends State<PublicarProductoScreen>
   /// Cuadros grandes con el símbolo de cada categoría.
   Widget _selectorDeCategoria() {
     return FormField<Categoria>(
-      validator: (_) => _categoria == null ? 'Elige una categoría' : null,
+      validator: (_) => _categoria == null ? 'Elige una categoría'.tr : null,
       builder: (campo) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -406,7 +408,9 @@ class _PublicarProductoScreenState extends State<PublicarProductoScreen>
                           FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Text(
-                              c == Categoria.cereales ? 'Cereales' : c.etiqueta,
+                              c == Categoria.cereales
+                                  ? 'Cereales'.tr
+                                  : c.etiqueta,
                               style: const TextStyle(fontSize: 14),
                             ),
                           ),
@@ -450,7 +454,7 @@ class _PublicarProductoScreenState extends State<PublicarProductoScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _titulo('Elige una foto de tu producto (opcional)'),
+          _titulo('Elige una foto de tu producto (opcional)'.tr),
           _selectorDeFoto(),
           espacio,
           TextFormField(
@@ -460,20 +464,20 @@ class _PublicarProductoScreenState extends State<PublicarProductoScreen>
             textInputAction: TextInputAction.done,
             maxLength: 120,
             validator: (v) => (v?.trim() ?? '').isEmpty
-                ? 'Escribe el nombre del producto'
+                ? 'Escribe el nombre del producto'.tr
                 : null,
             decoration: decoracionCampo(
               context,
-              'Nombre del producto',
+              'Nombre del producto'.tr,
             ).copyWith(counterText: ''),
           ),
           espacio,
-          _titulo('Categoría'),
+          _titulo('Categoría'.tr),
           _selectorDeCategoria(),
           const SizedBox(height: 28),
           _BotonPaso(
             key: const Key('boton_continuar'),
-            texto: 'Continuar',
+            texto: 'Continuar'.tr,
             icono: Icons.chevron_right_rounded,
             alPulsar: _continuar,
           ),
@@ -497,13 +501,13 @@ class _PublicarProductoScreenState extends State<PublicarProductoScreen>
             validator: (v) {
               final centavos = precioEnCentavos(v ?? '');
               return centavos == null || centavos <= 0
-                  ? 'Precio mayor que 0'
+                  ? 'Precio mayor que 0'.tr
                   : null;
             },
-            decoration: decoracionCampo(context, 'Precio \$'),
+            decoration: decoracionCampo(context, 'Precio \$'.tr),
           ),
           espacio,
-          _titulo('Por cada'),
+          _titulo('Por cada'.tr),
           Wrap(
             spacing: 10,
             runSpacing: 10,
@@ -514,7 +518,7 @@ class _PublicarProductoScreenState extends State<PublicarProductoScreen>
                   elegida: _unidad == u,
                   alElegir: () => setState(() => _unidad = u),
                   child: Text(
-                    '${u[0].toUpperCase()}${u.substring(1)}',
+                    '${u.tr[0].toUpperCase()}${u.tr.substring(1)}',
                     style: const TextStyle(fontSize: 16),
                   ),
                 ),
@@ -528,11 +532,11 @@ class _PublicarProductoScreenState extends State<PublicarProductoScreen>
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             maxLength: 6,
             validator: (v) => int.tryParse(v ?? '') == null
-                ? 'Escribe la cantidad. Pon 0 si está agotado'
+                ? 'Escribe la cantidad. Pon 0 si está agotado'.tr
                 : null,
             decoration: decoracionCampo(
               context,
-              'Cantidad disponible',
+              'Cantidad disponible'.tr,
             ).copyWith(counterText: ''),
           ),
           espacio,
@@ -543,7 +547,7 @@ class _PublicarProductoScreenState extends State<PublicarProductoScreen>
             maxLength: 300,
             decoration: decoracionCampo(
               context,
-              'Descripción (opcional)',
+              'Descripción (opcional)'.tr,
             ).copyWith(alignLabelWithHint: true),
           ),
           const SizedBox(height: 16),
@@ -566,7 +570,7 @@ class _PublicarProductoScreenState extends State<PublicarProductoScreen>
           else
             _BotonPaso(
               key: const Key('boton_publicar'),
-              texto: 'Publicar producto',
+              texto: 'Publicar producto'.tr,
               icono: Icons.check_rounded,
               alPulsar: _publicar,
             ),
@@ -588,81 +592,89 @@ class _PublicarProductoScreenState extends State<PublicarProductoScreen>
       // Desde el segundo paso, volver regresa al primero.
       alRetroceder: _paso == 0 ? null : () => _irAlPaso(0),
       child: Scaffold(
-        appBar: AppBar(title: const Text('Publicar producto')),
-        body: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 4, 24, 0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TweenAnimationBuilder<double>(
-                            tween: Tween(end: (_paso + 1) / 2),
-                            duration: const Duration(milliseconds: 450),
-                            curve: Curves.easeInOutCubic,
-                            builder: (context, valor, _) =>
-                                LinearProgressIndicator(
-                                  value: valor,
-                                  minHeight: 9,
-                                  borderRadius: BorderRadius.circular(5),
-                                  backgroundColor: Theme.of(context)
-                                      .colorScheme
-                                      .outlineVariant,
-                                  color: Theme.of(context).colorScheme.primary,
-                                ),
+        appBar: AppBar(title: Text('Publicar producto'.tr)),
+        body: Centrado(
+          ancho: 640,
+          child: SafeArea(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 4, 24, 0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TweenAnimationBuilder<double>(
+                              tween: Tween(end: (_paso + 1) / 2),
+                              duration: const Duration(milliseconds: 450),
+                              curve: Curves.easeInOutCubic,
+                              builder: (context, valor, _) =>
+                                  LinearProgressIndicator(
+                                    value: valor,
+                                    minHeight: 9,
+                                    borderRadius: BorderRadius.circular(5),
+                                    backgroundColor: Theme.of(context)
+                                        .colorScheme
+                                        .outlineVariant,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .primary,
+                                  ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Text(
+                            'Paso {0} de 2'.trCon([_paso + 1]),
+                            style: const TextStyle(fontSize: 15),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      Text(
+                        _paso == 0
+                            ? 'Paso 1: Datos del producto'.tr
+                            : 'Paso 2: Precio y cantidad'.tr,
+                        style: const TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: SingleChildScrollView(
+                    // Cada paso empieza arriba.
+                    key: ValueKey('scroll_$_paso'),
+                    padding: const EdgeInsets.all(24),
+                    child: FadeTransition(
+                      opacity: avance,
+                      child: SlideTransition(
+                        position: avance.drive(
+                          Tween(
+                            begin: Offset(_paso == 0 ? -0.15 : 0.15, 0),
+                            end: Offset.zero,
                           ),
                         ),
-                        const SizedBox(width: 12),
-                        Text(
-                          'Paso ${_paso + 1} de 2',
-                          style: const TextStyle(fontSize: 15),
+                        // Los dos pasos siguen vivos para no borrar lo escrito.
+                        child: Column(
+                          children: [
+                            Offstage(offstage: _paso != 0, child: _pasoDatos()),
+                            Offstage(
+                              offstage: _paso != 1,
+                              child: _pasoPrecio(),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    Text(
-                      _paso == 0
-                          ? 'Paso 1: Datos del producto'
-                          : 'Paso 2: Precio y cantidad',
-                      style: const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: SingleChildScrollView(
-                  // Cada paso empieza arriba.
-                  key: ValueKey('scroll_$_paso'),
-                  padding: const EdgeInsets.all(24),
-                  child: FadeTransition(
-                    opacity: avance,
-                    child: SlideTransition(
-                      position: avance.drive(
-                        Tween(
-                          begin: Offset(_paso == 0 ? -0.15 : 0.15, 0),
-                          end: Offset.zero,
-                        ),
-                      ),
-                      // Los dos pasos siguen vivos para no borrar lo escrito.
-                      child: Column(
-                        children: [
-                          Offstage(offstage: _paso != 0, child: _pasoDatos()),
-                          Offstage(offstage: _paso != 1, child: _pasoPrecio()),
-                        ],
                       ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -695,7 +707,7 @@ class _BotonFoto extends StatelessWidget {
               width: 90,
               height: 86,
               child: Padding(
-                padding: EdgeInsets.all(6),
+                padding: const EdgeInsets.all(6),
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Column(
@@ -705,9 +717,9 @@ class _BotonFoto extends StatelessWidget {
                         color: Theme.of(context).colorScheme.primary,
                         size: 30,
                       ),
-                      SizedBox(height: 2),
+                      const SizedBox(height: 2),
                       Text(
-                        'Tomar o\nsubir foto',
+                        'Tomar o\nsubir foto'.tr,
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.bodyMedium!.copyWith(
                           fontSize: 13,

@@ -1,3 +1,5 @@
+import '../../l10n/traductor.dart';
+
 /// Cuenta que Google entrega al iniciar sesión.
 class CuentaGoogle {
   const CuentaGoogle({required this.nombre, required this.correo, this.uid});
@@ -49,8 +51,8 @@ class GoogleSimulado implements ProveedorGoogle {
   @override
   Future<CuentaGoogle?> entrar() async {
     await Future<void>.delayed(const Duration(milliseconds: 700));
-    return const CuentaGoogle(
-      nombre: 'Persona de Google (simulada)',
+    return CuentaGoogle(
+      nombre: 'Persona de Google (simulada)'.tr,
       correo: 'demo.google@surca.test',
     );
   }

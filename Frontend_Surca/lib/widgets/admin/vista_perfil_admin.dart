@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../data/servicio_cuentas.dart';
 import '../boton_salir.dart';
 import '../opcion_modo_oscuro.dart';
+import '../../l10n/traductor.dart';
+import '../boton_idioma.dart';
 
 /// La sección Perfil del administrador: su cuenta y la salida.
 class VistaPerfilAdmin extends StatelessWidget {
@@ -12,7 +14,7 @@ class VistaPerfilAdmin extends StatelessWidget {
   Widget build(BuildContext context) {
     final colores = Theme.of(context).colorScheme;
     final usuario = ServicioCuentas.instancia.usuarioActual;
-    final nombre = usuario?.nombre ?? 'Sin sesión';
+    final nombre = usuario?.nombre ?? 'Sin sesión'.tr;
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
@@ -50,7 +52,7 @@ class VistaPerfilAdmin extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      'Administrador de Surca',
+                      'Administrador de Surca'.tr,
                       style: TextStyle(fontSize: 15, color: colores.secondary),
                     ),
                     if (usuario != null && usuario.correo.isNotEmpty)
@@ -71,6 +73,7 @@ class VistaPerfilAdmin extends StatelessWidget {
         ),
         const SizedBox(height: 20),
         const OpcionModoOscuro(),
+        const OpcionIdioma(),
         const SizedBox(height: 4),
         OutlinedButton.icon(
           onPressed: () => salirDeLaCuenta(context),
@@ -84,9 +87,9 @@ class VistaPerfilAdmin extends StatelessWidget {
             ),
           ),
           icon: const Icon(Icons.logout_rounded),
-          label: const Text(
-            'Cerrar sesión',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+          label: Text(
+            'Cerrar sesión'.tr,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
           ),
         ),
       ],

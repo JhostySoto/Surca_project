@@ -3,10 +3,14 @@ import 'package:flutter/material.dart';
 import '../data/api_simulada.dart';
 import '../models/demanda.dart';
 import '../models/pedido.dart';
+import '../widgets/amplio/pedidos_amplios.dart';
 import '../widgets/avance_pedido.dart';
+import '../widgets/catalogo/riel_catalogo.dart';
 import '../widgets/carga_datos.dart';
 import '../widgets/imagen_producto.dart';
 import '../widgets/productor/encabezado_productor.dart';
+import '../widgets/ancho_maximo.dart';
+import '../l10n/traductor.dart';
 
 /// Mis pedidos: historial del comprador (GET /api/pedidos).
 class PedidosScreen extends StatefulWidget {
@@ -39,49 +43,56 @@ class _PedidosScreenState extends State<PedidosScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // En computadora el título y las pestañas van dentro de la lista.
+    final amplio = RielCatalogo.deComputadora(context);
     // En la barra de abajo el título va sobre el paisaje del fondo, si hay alto.
     final conPaisaje =
-        widget.enPestana && MediaQuery.sizeOf(context).height >= 500;
+        !amplio && widget.enPestana && MediaQuery.sizeOf(context).height >= 500;
     final lista = CargaDatos<List<Pedido>>(
       key: ValueKey(_version),
       cargar: _api.obtenerPedidos,
       estaVacio: (pedidos) => pedidos.isEmpty,
-      textoCarga: 'Cargando tus pedidos…',
-      tituloVacio: 'Aún no tienes pedidos',
-      textoVacio: 'Cuando hagas uno desde el catálogo, aparecerá aquí.',
+      textoCarga: 'Cargando tus pedidos…'.tr,
+      tituloVacio: 'Aún no tienes pedidos'.tr,
+      textoVacio: 'Cuando hagas uno desde el catálogo, aparecerá aquí.'.tr,
       // Deslizar hacia abajo trae lo que el productor haya confirmado.
-      conDatos: (context, pedidos) => RefreshIndicator(
-        onRefresh: _actualizar,
-        child: ListView.separated(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(24),
-          itemCount: pedidos.length,
-          separatorBuilder: (_, _) => const SizedBox(height: 12),
-          itemBuilder: (context, i) => _TarjetaPedido(pedido: pedidos[i]),
-        ),
-      ),
+      conDatos: (context, pedidos) => amplio
+          ? PedidosAmplios(pedidos: pedidos, alActualizar: _actualizar)
+          : RefreshIndicator(
+              onRefresh: _actualizar,
+              child: ListView.separated(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(24),
+                itemCount: pedidos.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 12),
+                itemBuilder: (context, i) => _TarjetaPedido(pedido: pedidos[i]),
+              ),
+            ),
     );
     return Scaffold(
       backgroundColor: widget.enPestana ? Colors.transparent : null,
-      appBar: conPaisaje
+      appBar: conPaisaje || (amplio && widget.enPestana)
           ? null
           : AppBar(
-              title: const Text('Mis pedidos'),
+              title: Text('Mis pedidos'.tr),
               backgroundColor: widget.enPestana ? Colors.transparent : null,
               automaticallyImplyLeading: !widget.enPestana,
               primary: !widget.enPestana,
             ),
       // SafeArea para que la lista no quede debajo de la muesca ni de la
       // barra de gestos, sobre todo con el teléfono acostado.
-      body: SafeArea(
-        child: conPaisaje
-            ? Column(
-                children: [
-                  const EncabezadoProductor(titulo: 'Mis pedidos'),
-                  Expanded(child: lista),
-                ],
-              )
-            : lista,
+      body: Centrado(
+        ancho: amplio ? double.infinity : 720,
+        child: SafeArea(
+          child: conPaisaje
+              ? Column(
+                  children: [
+                    EncabezadoProductor(titulo: 'Mis pedidos'.tr),
+                    Expanded(child: lista),
+                  ],
+                )
+              : lista,
+        ),
       ),
     );
   }
@@ -131,15 +142,18 @@ class _TarjetaPedido extends StatelessWidget {
                         ),
                       ),
                     Text(
-                      'Cantidad: ${pedido.cantidad} (${pedido.unidad}) · '
-                      '${fechaCorta(pedido.creadoEn)}',
+                      'Cantidad: {0} ({1}) · {2}'.trCon([
+                        pedido.cantidad,
+                        pedido.unidad.tr,
+                        fechaCorta(pedido.creadoEn),
+                      ]),
                       style: tema.bodyMedium!.copyWith(
                         fontSize: 15,
                         color: colores.secondary,
                       ),
                     ),
                     Text(
-                      'Total ${pedido.totalTexto}',
+                      'Total {0}'.trCon([pedido.totalTexto]),
                       style: tema.titleMedium!.copyWith(
                         fontSize: 17,
                         fontWeight: FontWeight.w600,

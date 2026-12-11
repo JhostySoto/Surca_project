@@ -6,6 +6,7 @@ import '../../models/producto.dart';
 import 'cuadricula_productos.dart';
 import 'fila_productores.dart';
 import 'filtros_categoria.dart';
+import 'riel_catalogo.dart';
 import 'sin_resultados.dart';
 
 /// Filtros y productos. Se redibuja cuando cambia el filtro o los favoritos.
@@ -35,9 +36,30 @@ class ListaCatalogo extends StatelessWidget {
       listenable: Listenable.merge([filtro, favoritos]),
       builder: (context, _) {
         final visibles = filtro.aplicar(productos, favoritos.value);
+        // En computadora las categorías van centradas, en varias
+        // líneas, y se desplazan junto con los productos.
+        final amplio = RielCatalogo.deComputadora(context);
+        final categorias = FiltrosCategoria(
+          productos: productos,
+          filtro: filtro,
+          centrados: amplio,
+        );
+        final productores = FilaProductores(
+          productos: productos,
+          alAbrirProductor: alAbrirProductor,
+          compacta: MediaQuery.sizeOf(context).height < 500,
+          amplia: amplio,
+        );
         return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            FiltrosCategoria(productos: productos, filtro: filtro),
+            if (!amplio)
+              categorias
+            else if (visibles.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: categorias,
+              ),
             Expanded(
               child: visibles.isEmpty
                   ? SinResultados(
@@ -49,11 +71,16 @@ class ListaCatalogo extends StatelessWidget {
                   : CuadriculaProductos(
                       productos: visibles,
                       favoritos: favoritos.value,
-                      encabezado: FilaProductores(
-                        productos: productos,
-                        alAbrirProductor: alAbrirProductor,
-                        compacta: MediaQuery.sizeOf(context).height < 500,
-                      ),
+                      encabezado: amplio
+                          ? Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                categorias,
+                                const SizedBox(height: 18),
+                                productores,
+                              ],
+                            )
+                          : productores,
                       disponibles: disponibles,
                       alAbrir: alAbrir,
                       alAgregar: alAgregar,

@@ -7,6 +7,7 @@ import '../data/servicio_cuentas.dart';
 import '../widgets/ancho_maximo.dart';
 import '../widgets/boton_salir.dart';
 import '../widgets/formulario_cuenta.dart';
+import '../l10n/traductor.dart';
 
 /// Pide abrir el enlace que llegó al correo para activar la cuenta. La pantalla
 /// pregunta sola cada pocos segundos y al volver del correo, así que entra sin
@@ -100,7 +101,8 @@ class _VerificarCorreoScreenState extends State<VerificarCorreoScreen>
         setState(() => _comprobando = false);
         mostrarError(
           context,
-          'Todavía no está activada. Abre el enlace del correo y vuelve aquí.',
+          'Todavía no está activada. Abre el enlace del correo y vuelve aquí.'
+              .tr,
         );
       }
     } on ApiException catch (e) {
@@ -118,7 +120,7 @@ class _VerificarCorreoScreenState extends State<VerificarCorreoScreen>
     try {
       await ServicioCuentas.instancia.reenviarVerificacion();
       if (!mounted) return;
-      mostrarError(context, 'Listo, te enviamos otro correo.');
+      mostrarError(context, 'Listo, te enviamos otro correo.'.tr);
       _empezarEspera();
     } on ApiException catch (e) {
       if (!mounted) return;
@@ -138,7 +140,7 @@ class _VerificarCorreoScreenState extends State<VerificarCorreoScreen>
       child: Scaffold(
         appBar: AppBar(
           automaticallyImplyLeading: false,
-          title: const Text('Activa tu cuenta'),
+          title: Text('Activa tu cuenta'.tr),
           actions: const [BotonSalir()],
         ),
         body: AnchoMaximo(
@@ -154,7 +156,7 @@ class _VerificarCorreoScreenState extends State<VerificarCorreoScreen>
                   ),
                   const SizedBox(height: 20),
                   Text(
-                    'Revisa tu correo',
+                    'Revisa tu correo'.tr,
                     textAlign: TextAlign.center,
                     style: tema.headlineSmall!.copyWith(
                       fontFamily: 'NotoSerif',
@@ -164,7 +166,7 @@ class _VerificarCorreoScreenState extends State<VerificarCorreoScreen>
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'Te enviamos un enlace a',
+                    'Te enviamos un enlace a'.tr,
                     textAlign: TextAlign.center,
                     style: tema.bodyLarge,
                   ),
@@ -179,7 +181,8 @@ class _VerificarCorreoScreenState extends State<VerificarCorreoScreen>
                   const SizedBox(height: 12),
                   Text(
                     'Ábrelo para activar tu cuenta: Surca entra sola en unos '
-                    'segundos. Si no lo ves, mira en la carpeta de spam.',
+                            'segundos. Si no lo ves, mira en la carpeta de spam.'
+                        .tr,
                     textAlign: TextAlign.center,
                     style: tema.bodyLarge!.copyWith(
                       color: colores.secondary,
@@ -188,7 +191,7 @@ class _VerificarCorreoScreenState extends State<VerificarCorreoScreen>
                   ),
                   const SizedBox(height: 28),
                   BotonEnviar(
-                    texto: 'Ya activé mi cuenta',
+                    texto: 'Ya activé mi cuenta'.tr,
                     enviando: _comprobando,
                     alPulsar: _comprobar,
                   ),
@@ -197,8 +200,8 @@ class _VerificarCorreoScreenState extends State<VerificarCorreoScreen>
                     onPressed: _faltan > 0 || _reenviando ? null : _reenviar,
                     child: Text(
                       _faltan > 0
-                          ? 'Reenviar el correo en $_faltan s'
-                          : 'Reenviar el correo',
+                          ? 'Reenviar el correo en {0} s'.trCon([_faltan])
+                          : 'Reenviar el correo'.tr,
                     ),
                   ),
                 ],

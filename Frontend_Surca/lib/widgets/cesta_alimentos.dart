@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import '../l10n/traductor.dart';
 
 /// Cesta de compras dibujada para Surca. Con [avance] de 0 a 1 la cesta salta
 /// desde el piso, cae aplastándose, levanta el asa, recibe los alimentos uno
@@ -23,7 +24,7 @@ class CestaAlimentos extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: 'Canasta con tu pedido',
+      label: 'Canasta con tu pedido'.tr,
       image: true,
       child: RepaintBoundary(
         child: CustomPaint(

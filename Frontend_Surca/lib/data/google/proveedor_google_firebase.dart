@@ -9,6 +9,7 @@ import '../nube/nube_api.dart';
 import '../nube/nube_firestore.dart';
 import '../servicio_cuentas.dart';
 import 'proveedor_google.dart';
+import '../../l10n/traductor.dart';
 
 /// Prepara Firebase y deja listo el inicio con Google, solo en Android.
 ///
@@ -30,7 +31,7 @@ Future<void> prepararGoogle() async {
           : NubeApi(direccionApi);
       return;
     } catch (e) {
-      debugPrint('Firebase no está configurado: $e');
+      debugPrint('Firebase no está configurado: {0}'.trCon([e]));
       // En la versión publicada no se guarda nada solo en memoria sin avisar.
       if (!kDebugMode) ServicioCuentas.instancia.sinServidor = true;
     }
@@ -61,13 +62,9 @@ class _GoogleConFirebase implements ProveedorGoogle {
     } on GoogleSignInException catch (e) {
       // Cerrar la ventana no es un error.
       if (e.code == GoogleSignInExceptionCode.canceled) return null;
-      throw const ApiException(
-        'No pudimos entrar con Google. Intenta otra vez.',
-      );
+      throw ApiException('No pudimos entrar con Google. Intenta otra vez.'.tr);
     } on FirebaseAuthException {
-      throw const ApiException(
-        'No pudimos entrar con Google. Intenta otra vez.',
-      );
+      throw ApiException('No pudimos entrar con Google. Intenta otra vez.'.tr);
     }
   }
 

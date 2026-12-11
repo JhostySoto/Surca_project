@@ -15,7 +15,7 @@ Future<void> pasarEntrada(WidgetTester tester) async {
 Future<void> abrirIngreso(WidgetTester tester) async {
   await tester.pumpWidget(const SurcaApp());
   await pasarEntrada(tester);
-  await tester.tap(find.text('Iniciar'));
+  await tester.tap(find.text('Iniciar sesión').first);
   await tester.pumpAndSettle();
 }
 

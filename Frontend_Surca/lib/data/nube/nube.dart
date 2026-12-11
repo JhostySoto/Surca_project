@@ -50,13 +50,15 @@ abstract class Nube {
   /// reintento no lo duplica.
   Future<void> guardarProducto(String uid, Producto producto);
 
-  /// Borra un producto del productor.
+  /// Retira un producto del productor. No se borra: queda guardado, marcado
+  /// como eliminado, y deja de aparecer en [productos].
   Future<void> eliminarProducto(String uid, String id);
 
   /// Pone el nombre actual del local en todos los productos de ese productor.
   Future<void> renombrarProductos(String uid, String nombreLocal);
 
-  /// Todos los productos publicados, del más reciente al más antiguo.
+  /// Todos los productos publicados, del más reciente al más antiguo. No
+  /// incluye los eliminados.
   Future<List<({String uid, Producto producto})>> productos();
 }
 

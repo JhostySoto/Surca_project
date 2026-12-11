@@ -43,7 +43,7 @@ void main() {
     await abrirIngreso(tester);
     await registrar(tester);
     await cerrarSesion(tester);
-    await tester.tap(find.text('Iniciar'));
+    await tester.tap(find.text('Iniciar sesión').first);
     await tester.pumpAndSettle();
     await registrar(tester);
     expect(
@@ -58,7 +58,7 @@ void main() {
     await abrirIngreso(tester);
     await registrar(tester);
     await cerrarSesion(tester);
-    await tester.tap(find.text('Iniciar'));
+    await tester.tap(find.text('Iniciar sesión').first);
     await tester.pumpAndSettle();
 
     await ingresar(tester, contrasena: 'otraclave99');
@@ -116,6 +116,6 @@ void main() {
   testWidgets('la app sigue abriendo en la bienvenida', (tester) async {
     await tester.pumpWidget(const SurcaApp());
     await pasarEntrada(tester);
-    expect(find.text('Iniciar'), findsOneWidget);
+    expect(find.text('Iniciar sesión'), findsOneWidget);
   });
 }

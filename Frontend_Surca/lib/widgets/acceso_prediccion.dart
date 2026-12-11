@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../tema/tema_app.dart';
+import '../l10n/traductor.dart';
 
 /// Tarjeta grande que lleva al productor a la predicción de la demanda.
 class AccesoPrediccion extends StatelessWidget {
@@ -19,37 +20,40 @@ class AccesoPrediccion extends StatelessWidget {
       shadowColor: ColoresMarca.sombra,
       child: InkWell(
         onTap: alTocar,
-        child: const CustomPaint(
-          painter: _PintorHojas(),
+        child: CustomPaint(
+          painter: const _PintorHojas(),
           child: Padding(
-            padding: EdgeInsets.all(16),
+            padding: const EdgeInsets.all(16),
             child: Row(
               children: [
-                CustomPaint(size: Size(84, 84), painter: _PintorGrafico()),
-                SizedBox(width: 14),
+                const CustomPaint(
+                  size: Size(84, 84),
+                  painter: _PintorGrafico(),
+                ),
+                const SizedBox(width: 14),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Predicción de demanda',
-                        style: TextStyle(
+                        'Predicción de demanda'.tr,
+                        style: const TextStyle(
                           fontSize: 21,
                           height: 1.2,
                           fontWeight: FontWeight.w700,
                           color: ColoresMarca.crema,
                         ),
                       ),
-                      SizedBox(height: 4),
+                      const SizedBox(height: 4),
                       Text(
-                        'Mira si te alcanza el producto para vender más',
-                        style: TextStyle(
+                        'Mira si te alcanza el producto para vender más'.tr,
+                        style: const TextStyle(
                           fontSize: 14,
                           color: ColoresMarca.crema,
                         ),
                       ),
-                      SizedBox(height: 8),
-                      CircleAvatar(
+                      const SizedBox(height: 8),
+                      const CircleAvatar(
                         radius: 18,
                         backgroundColor: ColoresMarca.crema,
                         child: Icon(

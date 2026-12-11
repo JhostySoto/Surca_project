@@ -28,14 +28,14 @@ void main() {
     // El logo empieza separado en sus 14 piezas.
     expect(find.byType(Image), findsNWidgets(14));
     await pasarEntrada(tester);
-    expect(find.text('Iniciar'), findsOneWidget);
+    expect(find.text('Iniciar sesión'), findsOneWidget);
     // El botón queda centrado.
     expect(
       tester.getCenter(find.byType(FilledButton)).dx,
       moreOrLessEquals(tester.getSize(find.byType(SurcaApp)).width / 2),
     );
 
-    await tester.tap(find.text('Iniciar'));
+    await tester.tap(find.text('Iniciar sesión').first);
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('campo_correo')), findsOneWidget);
     // Los íconos de la barra de estado se ven sobre el fondo crema.
@@ -52,7 +52,7 @@ void main() {
     expect(tester.takeException(), isNull);
     final centro = tester.getSize(find.byType(SurcaApp)).width / 2;
     expect(tester.getCenter(find.byType(FilledButton)).dx, greaterThan(centro));
-    await tester.tap(find.text('Iniciar'));
+    await tester.tap(find.text('Iniciar sesión').first);
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('campo_correo')), findsOneWidget);
   });
@@ -78,14 +78,14 @@ void main() {
     expect(fase(), isNot(despues));
 
     // Fuera de la bienvenida queda en pausa.
-    await tester.tap(find.text('Iniciar'));
+    await tester.tap(find.text('Iniciar sesión').first);
     await tester.pumpAndSettle();
     final pausado = fase();
     await tester.pump(const Duration(seconds: 3));
     expect(fase(), pausado);
 
     // Al volver, continúa.
-    await volver(tester);
+    await tester.binding.handlePopRoute();
     await tester.pump();
     await tester.pump(const Duration(seconds: 2));
     expect(fase(), isNot(pausado));
@@ -98,7 +98,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 800));
     // La entrada ya terminó (el fondo sigue en movimiento).
-    expect(find.text('Iniciar').hitTestable(), findsOneWidget);
+    expect(find.text('Iniciar sesión').hitTestable().first, findsOneWidget);
   });
 
   testWidgets('un comprador llega al catálogo con imágenes', (tester) async {
@@ -110,16 +110,18 @@ void main() {
     expect(find.text('/ libra'), findsOneWidget);
   });
 
-  testWidgets('la flecha del ingreso vuelve a la bienvenida', (tester) async {
+  testWidgets('el ingreso no lleva flecha y atrás vuelve a la bienvenida', (
+    tester,
+  ) async {
     await abrirIngreso(tester);
     for (final lado in ['Crear cuenta', 'Iniciar sesión']) {
       await tester.tap(find.text(lado));
       await tester.pumpAndSettle();
-      expect(find.byType(BackButton).hitTestable(), findsOneWidget);
+      expect(find.byType(BackButton), findsNothing);
     }
-    await tester.tap(find.byType(BackButton));
+    await tester.binding.handlePopRoute();
     await pasarEntrada(tester);
-    expect(find.text('Iniciar').hitTestable(), findsOneWidget);
+    expect(find.text('Iniciar sesión').hitTestable().first, findsOneWidget);
   });
 
   testWidgets('el ingreso sale primero y el interruptor cambia al registro', (

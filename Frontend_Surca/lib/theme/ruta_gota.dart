@@ -77,7 +77,7 @@ class RutaGota<T> extends PageRoute<T> {
           children: [
             ClipPath(
               clipper: _Circulo(origen, onda.transform(t)),
-              child: ColoredBox(color: SurcaFijos.verdeSuave),
+              child: const ColoredBox(color: SurcaFijos.verdeSuave),
             ),
             // La pantalla nueva se descubre dentro de la gota desde el inicio:
             // nunca hay un círculo vacío esperando.

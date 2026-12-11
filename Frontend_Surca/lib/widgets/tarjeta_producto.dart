@@ -4,6 +4,7 @@ import '../data/carrito.dart';
 import '../l10n/textos.dart';
 import '../models/producto.dart';
 import 'imagen_producto.dart';
+import '../l10n/traductor.dart';
 
 /// Cuadro de un producto en el catálogo. Avisa con [onTap] cuando lo tocan y,
 /// si recibe [alAgregar], muestra el botón para sumarlo al carrito.
@@ -134,7 +135,7 @@ class TarjetaProducto extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          '/ ${producto.unidad}',
+                          '/ ${producto.unidad.tr}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: texto.bodyMedium!.copyWith(
@@ -303,7 +304,7 @@ class _TarjetaHorizontal extends StatelessWidget {
                               const SizedBox(width: 4),
                               Flexible(
                                 child: Text(
-                                  '/ ${producto.unidad}',
+                                  '/ ${producto.unidad.tr}',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: texto.bodySmall!.copyWith(

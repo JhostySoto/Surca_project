@@ -53,6 +53,36 @@
   "buscarSugerencia": "Buscar papa, queso, frutas…",
   "borrarBusqueda": "Borrar búsqueda",
   "productores": "Productores",
+  "filtroMas": "Más",
+  "masCategorias": "Más categorías",
+  "exploraCategorias": "Explora por categorías",
+  "exploraSubtitulo": "Alimentos frescos, directo de productores de Loja",
+  "buscarCategorias": "Buscar dentro de categorías",
+  "explorar": "Explorar",
+  "descripcionCategoria": "{nombre, select, hortalizas{Verduras de hoja, coles, zanahorias y más} tuberculos{Papas, yuca, camote y otras raíces} legumbres{Arvejas, habas y fréjol tierno} cereales{Arroz, maíz y granos secos} frutas{Mangos, plátanos y frutas de temporada} hierbas{Cilantro, perejil y plantas aromáticas} lacteos{Queso fresco, quesillo y leche} huevos{Huevos de campo} carnes{Pollo de campo, cerdo y res} cafe{Café y cacao de la zona} dulces{Miel de abeja, panela y dulces} other{Otros productos}}",
+  "@descripcionCategoria": {
+    "placeholders": {
+      "nombre": {
+        "type": "String"
+      }
+    }
+  },
+  "mostrandoCategorias": "Mostrando {cantidad, plural, =1{1 categoría} other{{cantidad} categorías}}",
+  "@mostrandoCategorias": {
+    "placeholders": {
+      "cantidad": {
+        "type": "int"
+      }
+    }
+  },
+  "numeroProductos": "{cantidad, plural, =1{1 producto} other{{cantidad} productos}}",
+  "@numeroProductos": {
+    "placeholders": {
+      "cantidad": {
+        "type": "int"
+      }
+    }
+  },
   "productorConProductos": "{nombre}, {cantidad, plural, =1{1 producto} other{{cantidad} productos}}",
   "@productorConProductos": {
     "placeholders": {

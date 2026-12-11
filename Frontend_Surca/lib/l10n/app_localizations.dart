@@ -206,6 +206,60 @@ abstract class AppLocalizations {
   /// **'Productores'**
   String get productores;
 
+  /// No description provided for @filtroMas.
+  ///
+  /// In es, this message translates to:
+  /// **'Más'**
+  String get filtroMas;
+
+  /// No description provided for @masCategorias.
+  ///
+  /// In es, this message translates to:
+  /// **'Más categorías'**
+  String get masCategorias;
+
+  /// No description provided for @exploraCategorias.
+  ///
+  /// In es, this message translates to:
+  /// **'Explora por categorías'**
+  String get exploraCategorias;
+
+  /// No description provided for @exploraSubtitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Alimentos frescos, directo de productores de Loja'**
+  String get exploraSubtitulo;
+
+  /// No description provided for @buscarCategorias.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar dentro de categorías'**
+  String get buscarCategorias;
+
+  /// No description provided for @explorar.
+  ///
+  /// In es, this message translates to:
+  /// **'Explorar'**
+  String get explorar;
+
+  /// No description provided for @descripcionCategoria.
+  ///
+  /// In es, this message translates to:
+  /// **'{nombre, select, hortalizas{Verduras de hoja, coles, zanahorias y más} tuberculos{Papas, yuca, camote y otras raíces} legumbres{Arvejas, habas y fréjol tierno} cereales{Arroz, maíz y granos secos} frutas{Mangos, plátanos y frutas de temporada} hierbas{Cilantro, perejil y plantas aromáticas} lacteos{Queso fresco, quesillo y leche} huevos{Huevos de campo} carnes{Pollo de campo, cerdo y res} cafe{Café y cacao de la zona} dulces{Miel de abeja, panela y dulces} other{Otros productos}}'**
+  String descripcionCategoria(String nombre);
+
+  /// No description provided for @mostrandoCategorias.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrando {cantidad, plural, =1{1 categoría} other{{cantidad} categorías}}'**
+  String mostrandoCategorias(int cantidad);
+
+  /// No description provided for @numeroProductos.
+  ///
+  /// In es, this message translates to:
+  /// **'{cantidad, plural, =1{1 producto} other{{cantidad} productos}}'**
+  String numeroProductos(int cantidad);
+
   /// No description provided for @productorConProductos.
   ///
   /// In es, this message translates to:

@@ -4,17 +4,21 @@ import '../../l10n/textos.dart';
 import '../../models/filtro_catalogo.dart';
 import '../../models/producto.dart';
 import '../icono_alimento.dart';
+import 'filtros_centrados.dart';
 
-/// Fila de pastillas para filtrar por categoría.
+/// Pastillas para filtrar por categoría: en una fila que se desliza o, con
+/// [centrados], las de computadora, con un botón "Más".
 class FiltrosCategoria extends StatelessWidget {
   const FiltrosCategoria({
     super.key,
     required this.productos,
     required this.filtro,
+    this.centrados = false,
   });
 
   final List<Producto> productos;
   final FiltroCatalogo filtro;
+  final bool centrados;
 
   @override
   Widget build(BuildContext context) {
@@ -25,39 +29,41 @@ class FiltrosCategoria extends StatelessWidget {
       ...Categoria.ofrecidas.where(conProductos),
       ...Categoria.ofrecidas.where((c) => !conProductos(c)),
     ];
+    if (centrados) {
+      return FiltrosCentrados(categorias: categorias, filtro: filtro);
+    }
+    final pastillas = <Widget>[
+      PastillaFiltro(
+        // No es un carrito, para no confundirlo con el botón de arriba.
+        icono: Icons.grid_view_rounded,
+        texto: context.textos.filtroTodos,
+        elegido:
+            !soloFavoritos &&
+            filtro.categoria == null &&
+            filtro.productor == null,
+        alElegir: filtro.verTodo,
+      ),
+      if (soloFavoritos)
+        PastillaFiltro(
+          icono: Icons.favorite_rounded,
+          texto: context.textos.filtroFavoritos,
+          elegido: true,
+          alElegir: () {},
+        ),
+      for (final c in categorias)
+        PastillaFiltro(
+          alimento: iconoCategoria(c),
+          texto: context.textos.categoria(c),
+          elegido: !soloFavoritos && filtro.categoria == c,
+          alElegir: () => filtro.elegirCategoria(c),
+        ),
+    ];
     return SizedBox(
       height: 48,
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 24),
-        child: Row(
-          children: [
-            PastillaFiltro(
-              // No es un carrito, para no confundirlo con el botón de arriba.
-              icono: Icons.grid_view_rounded,
-              texto: context.textos.filtroTodos,
-              elegido:
-                  !soloFavoritos &&
-                  filtro.categoria == null &&
-                  filtro.productor == null,
-              alElegir: filtro.verTodo,
-            ),
-            if (soloFavoritos)
-              PastillaFiltro(
-                icono: Icons.favorite_rounded,
-                texto: context.textos.filtroFavoritos,
-                elegido: true,
-                alElegir: () {},
-              ),
-            for (final c in categorias)
-              PastillaFiltro(
-                alimento: iconoCategoria(c),
-                texto: context.textos.categoria(c),
-                elegido: !soloFavoritos && filtro.categoria == c,
-                alElegir: () => filtro.elegirCategoria(c),
-              ),
-          ],
-        ),
+        child: Row(children: pastillas),
       ),
     );
   }

@@ -12,9 +12,11 @@ import '../widgets/productor/pestana_catalogo_productor.dart';
 import '../widgets/productor/pestana_estadisticas.dart';
 import '../widgets/productor/pestana_pedidos_productor.dart';
 import '../widgets/productor/pestana_perfil_productor.dart';
+import '../widgets/ancho_maximo.dart';
 import 'datos_productor_screen.dart';
 import 'demanda_screen.dart';
 import 'publicar_producto_screen.dart';
+import '../l10n/traductor.dart';
 
 /// Inicio del productor: catálogo, estadísticas, pedidos y perfil, con la
 /// barra de abajo y el botón para publicar otro producto.
@@ -33,11 +35,11 @@ class MiCatalogoScreen extends StatefulWidget {
 class _MiCatalogoScreenState extends State<MiCatalogoScreen> {
   static const _pestanaCatalogo = 0;
 
-  static const _secciones = <Seccion>[
-    (icono: Icons.shopping_basket_outlined, texto: 'Catálogo'),
-    (icono: Icons.bar_chart_rounded, texto: 'Estadísticas'),
-    (icono: Icons.assignment_outlined, texto: 'Pedidos'),
-    (icono: Icons.manage_accounts_outlined, texto: 'Perfil'),
+  static List<Seccion> get _secciones => <Seccion>[
+    (icono: Icons.shopping_basket_outlined, texto: 'Catálogo'.tr),
+    (icono: Icons.bar_chart_rounded, texto: 'Estadísticas'.tr),
+    (icono: Icons.assignment_outlined, texto: 'Pedidos'.tr),
+    (icono: Icons.manage_accounts_outlined, texto: 'Perfil'.tr),
   ];
 
   late final ApiSimulada _api = widget.api ?? ApiSimulada();
@@ -79,7 +81,7 @@ class _MiCatalogoScreenState extends State<MiCatalogoScreen> {
       MaterialPageRoute(builder: (_) => PublicarProductoScreen(api: _api)),
     );
     if (!mounted || publicado == null) return;
-    _productosCambiaron('${publicado.nombre} se publicó');
+    _productosCambiaron('{0} se publicó'.trCon([publicado.nombre]));
   }
 
   Future<void> _editarLocal() async {
@@ -91,7 +93,7 @@ class _MiCatalogoScreenState extends State<MiCatalogoScreen> {
     if (!mounted || guardado != true) return;
     // Los productos nuevos saldrán con el nombre del local actualizado.
     setState(() {});
-    _avisar('Datos de tu local guardados');
+    _avisar('Datos de tu local guardados'.tr);
   }
 
   void _verPrediccion() {
@@ -119,9 +121,9 @@ class _MiCatalogoScreenState extends State<MiCatalogoScreen> {
                   backgroundColor: Theme.of(context).colorScheme.primary,
                   foregroundColor: Theme.of(context).colorScheme.onPrimary,
                   icon: const Icon(Icons.add_rounded),
-                  label: const Text(
-                    'Publicar producto',
-                    style: TextStyle(fontSize: 17),
+                  label: Text(
+                    'Publicar producto'.tr,
+                    style: const TextStyle(fontSize: 17),
                   ),
                 )
               : null,
@@ -153,14 +155,26 @@ class _MiCatalogoScreenState extends State<MiCatalogoScreen> {
                         ),
                       ),
                       if (_pestana == 1)
-                        PestanaEstadisticas(
-                          api: _api,
-                          version: _version,
-                          alVerPrediccion: _verPrediccion,
+                        Centrado(
+                          ancho: 720,
+                          child: PestanaEstadisticas(
+                            api: _api,
+                            version: _version,
+                            alVerPrediccion: _verPrediccion,
+                          ),
                         ),
-                      if (_pestana == 2) PestanaPedidosProductor(api: _api),
+                      if (_pestana == 2)
+                        Centrado(
+                          ancho: 720,
+                          child: PestanaPedidosProductor(api: _api),
+                        ),
                       if (_pestana == 3)
-                        PestanaPerfilProductor(alEditarLocal: _editarLocal),
+                        Centrado(
+                          ancho: 720,
+                          child: PestanaPerfilProductor(
+                            alEditarLocal: _editarLocal,
+                          ),
+                        ),
                     ],
                   ),
                 ),

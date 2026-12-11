@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/traductor.dart';
+
 /// Cuida la flecha del AppBar y el gesto atrás de un formulario: si hay cambios
 /// sin guardar, pregunta antes de salir.
 class ConfirmarSalida extends StatelessWidget {
@@ -60,19 +62,22 @@ class _DialogoSalir extends StatelessWidget {
   Widget build(BuildContext context) {
     return AlertDialog(
       backgroundColor: Theme.of(context).colorScheme.surface,
-      title: const Text('¿Salir sin guardar?'),
-      content: const Text(
-        'Se perderá lo que escribiste.',
-        style: TextStyle(fontSize: 17),
+      title: Text('¿Salir sin guardar?'.tr),
+      content: Text(
+        'Se perderá lo que escribiste.'.tr,
+        style: const TextStyle(fontSize: 17),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Seguir editando', style: TextStyle(fontSize: 17)),
+          child: Text(
+            'Seguir editando'.tr,
+            style: const TextStyle(fontSize: 17),
+          ),
         ),
         FilledButton(
           onPressed: () => Navigator.of(context).pop(true),
-          child: const Text('Salir', style: TextStyle(fontSize: 17)),
+          child: Text('Salir'.tr, style: const TextStyle(fontSize: 17)),
         ),
       ],
     );

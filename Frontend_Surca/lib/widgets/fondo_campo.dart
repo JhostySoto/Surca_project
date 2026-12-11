@@ -297,6 +297,9 @@ class _Escena {
 
   /// Espacio de más a los lados para el vaivén.
   static const margen = 18.0;
+
+  /// En ventanas de computadora sobra espacio y se dibuja más paisaje.
+  static bool _esAmplio(double w, double h) => w >= 600 && h >= 500;
   final List<(Offset, ui.Picture)> ramas = [];
 
   static const _fondo = ColoresMarca.verdeOscuro;
@@ -440,7 +443,12 @@ class _Escena {
             const [0, .55, 1],
           ),
       );
-    _montanas(canvas, w, h);
+    final amplio = _esAmplio(w, h);
+    if (amplio) {
+      _cielo(canvas, w, h);
+      _cordilleraLejana(canvas, w, h);
+    }
+    _montanas(canvas, w, h, amplio);
     // Grano de papel.
     for (var i = 0; i < 2600; i++) {
       canvas.drawCircle(
@@ -455,10 +463,13 @@ class _Escena {
   }
 
   /// Cordillera a cada lado: el filo y las sombras con rayas.
-  static void _montanas(Canvas canvas, double w, double h) {
+  static void _montanas(Canvas canvas, double w, double h, bool amplio) {
     final filo = _trazo(_tinta, 1.8);
     final sombra = _trazo(_tinta.withValues(alpha: .75), 1);
-    for (final puntos in const [
+    for (final puntos in [
+      // Une las dos cordilleras: sin ella queda un hueco al medio.
+      if (amplio)
+        [.30, .465, .38, .405, .43, .430, .52, .385, .60, .435, .70, .460],
       [-.05, .425, .09, .365, .15, .385, .22, .355, .33, .41, .42, .445],
       [-.05, .465, .04, .420, .12, .440, .20, .415, .30, .455],
       [.60, .440, .70, .385, .75, .400, .86, .325, .93, .370, 1.05, .340],
@@ -508,6 +519,93 @@ class _Escena {
           );
         }
       }
+    }
+  }
+
+  /// El cielo de la computadora: nubes y aves.
+  static void _cielo(Canvas canvas, double w, double h) {
+    final nube = _trazo(ColoresMarca.crema.withValues(alpha: .16), 1.4);
+    for (final (x, y, ancho) in const [
+      (.25, .13, 130.0),
+      (.74, .11, 110.0),
+      (.13, .27, 100.0),
+      (.84, .25, 150.0),
+      (.33, .31, 70.0),
+      (.67, .33, 80.0),
+    ]) {
+      final a = ancho / 100;
+      canvas
+        ..save()
+        ..translate(w * x - ancho / 2, h * y)
+        ..scale(a)
+        ..drawPath(
+          Path()
+            ..moveTo(0, 0)
+            ..quadraticBezierTo(4, -16, 24, -12)
+            ..quadraticBezierTo(34, -32, 56, -23)
+            ..quadraticBezierTo(76, -30, 80, -11)
+            ..quadraticBezierTo(98, -12, 100, 0)
+            ..close(),
+          nube,
+        )
+        ..drawLine(const Offset(12, 7), const Offset(72, 7), nube)
+        ..drawLine(const Offset(34, 13), const Offset(94, 13), nube)
+        ..restore();
+    }
+
+    final ave = _trazo(ColoresMarca.crema.withValues(alpha: .45), 1.5);
+    for (final (x, y, r) in const [
+      (.300, .200, 9.0),
+      (.322, .180, 7.0),
+      (.337, .212, 6.0),
+      (.680, .230, 8.0),
+      (.702, .250, 6.0),
+      (.718, .214, 5.0),
+      (.180, .170, 6.0),
+    ]) {
+      final p = Offset(w * x, h * y);
+      canvas.drawPath(
+        Path()
+          ..moveTo(p.dx - r, p.dy)
+          ..quadraticBezierTo(p.dx - r * .4, p.dy - r * .7, p.dx, p.dy)
+          ..quadraticBezierTo(p.dx + r * .4, p.dy - r * .7, p.dx + r, p.dy),
+        ave,
+      );
+    }
+  }
+
+  /// Montañas del fondo, de lado a lado y apenas marcadas.
+  static void _cordilleraLejana(Canvas canvas, double w, double h) {
+    for (final (puntos, tono) in const [
+      (
+        [
+          -.05, .340, .07, .290, .17, .345, .27, .275, .37, .350, .46, .305,
+          .55, .355, .66, .280, .76, .335, .88, .255, .96, .305, 1.05, .270, //
+        ],
+        .20,
+      ),
+      (
+        [
+          -.05, .395, .10, .345, .22, .400, .34, .355, .47, .405, .58, .350,
+          .70, .400, .81, .345, .92, .385, 1.05, .340, //
+        ],
+        .30,
+      ),
+    ]) {
+      final linea = [
+        for (var i = 0; i < puntos.length; i += 2)
+          Offset(w * puntos[i], h * puntos[i + 1]),
+      ];
+      final filo = Path()..addPolygon(linea, false);
+      canvas
+        ..drawPath(
+          Path.from(filo)
+            ..lineTo(linea.last.dx, h * .50)
+            ..lineTo(linea.first.dx, h * .50)
+            ..close(),
+          Paint()..color = _luz.withValues(alpha: tono),
+        )
+        ..drawPath(filo, _trazo(_luz.withValues(alpha: .8), 1.4));
     }
   }
 

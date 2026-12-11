@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/pedido.dart';
+import '../l10n/traductor.dart';
 
 /// En qué va un pedido: sus pasos (enviado, confirmado, entregado) y una frase
 /// que lo explica. Si el productor lo rechaza, el camino termina ahí.
@@ -10,10 +11,10 @@ class AvancePedido extends StatelessWidget {
   final EstadoPedido estado;
 
   static String explicacion(EstadoPedido estado) => switch (estado) {
-    EstadoPedido.enviado => 'Esperando que el productor lo confirme.',
-    EstadoPedido.confirmado => 'El productor confirmó tu pedido.',
-    EstadoPedido.rechazado => 'El productor no pudo aceptar tu pedido.',
-    EstadoPedido.entregado => 'Ya recibiste este pedido.',
+    EstadoPedido.enviado => 'Esperando que el productor lo confirme.'.tr,
+    EstadoPedido.confirmado => 'El productor confirmó tu pedido.'.tr,
+    EstadoPedido.rechazado => 'El productor no pudo aceptar tu pedido.'.tr,
+    EstadoPedido.entregado => 'Ya recibiste este pedido.'.tr,
   };
 
   @override
@@ -47,7 +48,7 @@ class AvancePedido extends StatelessWidget {
     );
 
     return Semantics(
-      label: 'Estado: ${estado.etiqueta}. ${explicacion(estado)}',
+      label: 'Estado: {0}. {1}'.trCon([estado.etiqueta, explicacion(estado)]),
       excludeSemantics: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

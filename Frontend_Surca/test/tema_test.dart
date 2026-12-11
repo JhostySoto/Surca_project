@@ -24,9 +24,9 @@ void main() {
 
     await tester.pumpWidget(const SurcaApp());
     await pasarEntrada(tester);
-    expect(brillo(find.text('Iniciar')), Brightness.light);
+    expect(brillo(find.text('Iniciar sesión').first), Brightness.light);
 
-    await tester.tap(find.text('Iniciar'));
+    await tester.tap(find.text('Iniciar sesión').first);
     await tester.pumpAndSettle();
     expect(brillo(find.text('Entrar')), Brightness.light);
 
@@ -40,7 +40,7 @@ void main() {
     await registrar(tester);
     await tester.tap(find.text('Perfil'));
     await tester.pumpAndSettle();
-    final interruptor = find.byType(SwitchListTile);
+    final interruptor = find.widgetWithText(SwitchListTile, 'Modo oscuro');
     await tester.ensureVisible(interruptor);
     await tester.pumpAndSettle();
     Color? colorTitulo() =>

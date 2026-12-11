@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../data/api_admin.dart';
 import '../data/api_simulada.dart';
+import '../widgets/catalogo/riel_catalogo.dart';
 import '../widgets/admin/vista_perfil_admin.dart';
 import '../widgets/admin/vistas_admin.dart';
 import '../widgets/marco_telefono.dart';
+import '../l10n/traductor.dart';
 
 /// Panel del administrador. En pantallas anchas (computadora o teléfono
 /// acostado) las secciones van a un lado; en el teléfono, abajo.
@@ -28,13 +30,13 @@ class _AdminScreenState extends State<AdminScreen> {
   // Al cambiar este número se vuelve a pedir la información.
   int _version = 0;
 
-  static const _secciones = [
-    (titulo: 'Resumen', icono: Icons.dashboard_outlined),
-    (titulo: 'Usuarios', icono: Icons.people_outline_rounded),
-    (titulo: 'Productos', icono: Icons.storefront_outlined),
-    (titulo: 'Pedidos', icono: Icons.receipt_long_outlined),
-    (titulo: 'Registro', icono: Icons.history_rounded),
-    (titulo: 'Perfil', icono: Icons.person_outline_rounded),
+  static List<({String titulo, IconData icono})> get _secciones => [
+    (titulo: 'Resumen'.tr, icono: Icons.dashboard_outlined),
+    (titulo: 'Usuarios'.tr, icono: Icons.people_outline_rounded),
+    (titulo: 'Productos'.tr, icono: Icons.storefront_outlined),
+    (titulo: 'Pedidos'.tr, icono: Icons.receipt_long_outlined),
+    (titulo: 'Registro'.tr, icono: Icons.history_rounded),
+    (titulo: 'Perfil'.tr, icono: Icons.person_outline_rounded),
   ];
 
   @override
@@ -68,7 +70,7 @@ class _AdminScreenState extends State<AdminScreen> {
         : '';
     if (motivo == null || !mounted) return;
     final avisos = ScaffoldMessenger.of(context);
-    String mensaje = 'Listo';
+    String mensaje = 'Listo'.tr;
     try {
       await accion(motivo);
     } on ApiException catch (e) {
@@ -88,7 +90,7 @@ class _AdminScreenState extends State<AdminScreen> {
       alCambiar: (cuenta) {
         final activo = cuenta['activo'] == true;
         _cambiar(
-          titulo: 'Desactivar a ${cuenta['nombre']}',
+          titulo: 'Desactivar a {0}'.trCon([cuenta['nombre']]),
           pideMotivo: activo,
           accion: (motivo) =>
               _api.cambiarCuenta(cuenta['id'] as String, !activo, motivo),
@@ -100,7 +102,7 @@ class _AdminScreenState extends State<AdminScreen> {
       alCambiar: (producto) {
         final bloqueado = producto['bloqueado'] == true;
         _cambiar(
-          titulo: 'Ocultar ${producto['nombre']}',
+          titulo: 'Ocultar {0}'.trCon([producto['nombre']]),
           pideMotivo: !bloqueado,
           accion: (motivo) => _api.bloquearProducto(
             producto['id'] as String,
@@ -127,7 +129,7 @@ class _AdminScreenState extends State<AdminScreen> {
             color: colores.secondaryContainer,
             padding: const EdgeInsets.symmetric(vertical: 6),
             child: Text(
-              'Datos simulados de ejemplo',
+              'Datos simulados de ejemplo'.tr,
               textAlign: TextAlign.center,
               style: TextStyle(color: colores.onSecondaryContainer),
             ),
@@ -158,7 +160,7 @@ class _AdminScreenState extends State<AdminScreen> {
         // En el teléfono no entra el título completo.
         title: Text(
           ancho
-              ? 'Administración · ${_secciones[_seccion].titulo}'
+              ? 'Administración · {0}'.trCon([_secciones[_seccion].titulo])
               : _secciones[_seccion].titulo,
         ),
       ),
@@ -178,7 +180,11 @@ class _AdminScreenState extends State<AdminScreen> {
                             selectedIndex: _seccion,
                             onDestinationSelected: (i) =>
                                 setState(() => _seccion = i),
-                            labelType: NavigationRailLabelType.all,
+                            extended: RielCatalogo.deComputadora(context),
+                            minExtendedWidth: 220,
+                            labelType: RielCatalogo.deComputadora(context)
+                                ? NavigationRailLabelType.none
+                                : NavigationRailLabelType.all,
                             destinations: [
                               for (final s in _secciones)
                                 NavigationRailDestination(
@@ -255,19 +261,19 @@ class _DialogoMotivoState extends State<_DialogoMotivo> {
       controller: _texto,
       autofocus: true,
       maxLength: 200,
-      decoration: const InputDecoration(labelText: 'Motivo'),
+      decoration: InputDecoration(labelText: 'Motivo'.tr),
       onChanged: (_) => setState(() {}),
     ),
     actions: [
       TextButton(
         onPressed: () => Navigator.of(context).pop(),
-        child: const Text('Cancelar'),
+        child: Text('Cancelar'.tr),
       ),
       FilledButton(
         onPressed: _texto.text.trim().length < 3
             ? null
             : () => Navigator.of(context).pop(_texto.text.trim()),
-        child: const Text('Confirmar'),
+        child: Text('Confirmar'.tr),
       ),
     ],
   );

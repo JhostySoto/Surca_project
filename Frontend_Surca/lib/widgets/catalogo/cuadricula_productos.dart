@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/producto.dart';
 import '../tarjeta_producto.dart';
+import 'riel_catalogo.dart';
 
 /// Dos columnas en el teléfono; más si la pantalla es ancha.
 class CuadriculaProductos extends StatelessWidget {
@@ -33,7 +34,9 @@ class CuadriculaProductos extends StatelessWidget {
         final ancho = espacio.maxWidth - margen * 2;
         // Acostado entran más columnas, así cada tarjeta es más baja.
         final bajo = MediaQuery.sizeOf(context).height < 500;
-        final columnas = (ancho / 190).ceil().clamp(2, 6);
+        // En computadora las tarjetas son más anchas y los nombres no se cortan.
+        final tarjeta = RielCatalogo.deComputadora(context) ? 220 : 190;
+        final columnas = (ancho / tarjeta).ceil().clamp(2, 6);
         final anchoTarjeta = (ancho - hueco * (columnas - 1)) / columnas;
         final escala = MediaQuery.textScalerOf(context);
         // Acostado las tarjetas van en horizontal, con la foto al lado de los

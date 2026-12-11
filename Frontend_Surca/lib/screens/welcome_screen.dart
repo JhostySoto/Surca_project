@@ -6,12 +6,18 @@ import 'package:flutter/services.dart';
 import '../data/servicio_cuentas.dart';
 import '../tema/tema_app.dart';
 import '../widgets/adornos_bienvenida.dart';
+import '../widgets/amplio/columna_entrar.dart';
 import '../widgets/boton_grande.dart';
 import '../widgets/fondo_campo.dart';
 import '../widgets/fondo_gota.dart';
 import '../widgets/formulario_cuenta.dart';
 import '../widgets/logo_en_circulo.dart';
+import '../theme/app_theme.dart';
+import 'catalogo_screen.dart';
 import 'login_screen.dart';
+import 'registro_repartidor_screen.dart';
+import '../l10n/traductor.dart';
+import '../widgets/boton_idioma.dart';
 
 /// Bienvenida animada: cae un punto verde al centro, se expande hasta llenar la
 /// pantalla, el logo se arma pieza por pieza y aparece el botón para iniciar.
@@ -131,6 +137,20 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     }
   }
 
+  /// Abre el catálogo en la vista pública.
+  Future<void> _explorar() async {
+    _vaiven.pausar();
+    await Navigator.of(context).pushNamed(CatalogoScreen.rutaPublica);
+    if (mounted) _vaiven.seguir();
+  }
+
+  /// El repartidor tiene su propio registro, con otros datos.
+  Future<void> _repartidor() async {
+    _vaiven.pausar();
+    await Navigator.of(context).pushNamed(RegistroRepartidorScreen.ruta);
+    if (mounted) _vaiven.seguir();
+  }
+
   /// Abre el ingreso haciendo crecer la gota desde el centro del botón.
   Future<void> _iniciar(BuildContext boton) async {
     final caja = boton.findRenderObject()! as RenderBox;
@@ -177,157 +197,326 @@ class _WelcomeScreenState extends State<WelcomeScreen>
         body: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: _adelantar,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              FondoGota(caida: _caida, rebote: _rebote, expansion: _expansion),
-              FadeTransition(
-                opacity: _fondo,
-                child: FondoCampo(vaiven: _vaiven),
-              ),
-              // En capa propia: el fondo se mueve sin volver a dibujar esto.
-              RepaintBoundary(
-                child: SafeArea(
-                  top: false,
-                  child: LayoutBuilder(
-                    builder: (context, espacio) {
-                      final ancho = espacio.maxWidth - 48;
-                      // Se mide el espacio libre, no el tipo de equipo. Si es
-                      // más ancho que alto (teléfono acostado o tableta
-                      // girada) el logo va a un lado y el texto con el botón
-                      // al otro, para aprovechar el ancho.
-                      final apaisado = espacio.maxWidth > espacio.maxHeight;
-                      final boton = SizeTransition(
-                        sizeFactor: _espacioBoton,
-                        child: FadeTransition(
-                          opacity: _botonOpacidad,
-                          child: SlideTransition(
-                            position: _botonDesliza,
-                            child: Padding(
-                              // En vertical se separa del borde para que el
-                              // pulgar llegue sin esfuerzo.
-                              padding: apaisado
-                                  ? const EdgeInsets.only(top: 16)
-                                  : EdgeInsets.fromLTRB(
-                                      28,
-                                      0,
-                                      28,
-                                      espacio.maxHeight * 0.065,
-                                    ),
-                              child: Center(
-                                heightFactor: 1,
-                                child: MarcoDeRamas(
-                                  child: Builder(
-                                    builder: (boton) => BotonGrande(
-                                      texto: 'Iniciar',
-                                      claro: true,
-                                      pildora: true,
-                                      icono: Icons.arrow_forward_rounded,
-                                      onPressed: () => _iniciar(boton),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      );
-                      final texto = SizeTransition(
-                        sizeFactor: _espacioTexto,
-                        child: FadeTransition(
-                          opacity: _textoOpacidad,
-                          child: _nombreYFrase(tema),
-                        ),
-                      );
-                      if (apaisado) {
-                        // Izquierda: la etiqueta cuelga y debajo va el logo.
-                        // Derecha: el texto y el botón, centrados.
-                        final logo = (espacio.maxHeight - 120).clamp(
-                          100.0,
-                          280.0,
-                        );
-                        return Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                children: [
-                                  SlideTransition(
-                                    position: _etiqueta,
-                                    child: const EtiquetaLocal(compacta: true),
-                                  ),
-                                  Expanded(child: Center(child: _logo(logo))),
-                                ],
-                              ),
-                            ),
-                            Expanded(
-                              child: Padding(
-                                padding: const EdgeInsets.fromLTRB(8, 8, 24, 8),
-                                child: Center(
-                                  child: FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    child: SizedBox(
-                                      width: espacio.maxWidth / 2 - 32,
-                                      child: Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [texto, boton],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        );
-                      }
-                      return Column(
-                        children: [
-                          SlideTransition(
-                            position: _etiqueta,
-                            child: const EtiquetaLocal(),
-                          ),
-                          // Con letra grande o pantalla chica se achica para
-                          // que todo entre.
-                          Expanded(
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 24,
-                                vertical: 8,
-                              ),
-                              child: Center(
-                                child: FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: SizedBox(
-                                    width: ancho,
+          child: LayoutBuilder(
+            builder: (context, ventana) {
+              // En computadora: a la izquierda el logo sobre el campo y a la
+              // derecha las formas de entrar.
+              final columnas =
+                  ventana.maxWidth >= 1000 && ventana.maxHeight >= 600;
+              final panel = columnas
+                  ? (ventana.maxWidth * 0.38).clamp(420.0, 600.0)
+                  : 0.0;
+              return Stack(
+                fit: StackFit.expand,
+                children: [
+                  Positioned(
+                    left: 0,
+                    top: 0,
+                    bottom: 0,
+                    right: panel,
+                    child: FondoGota(
+                      caida: _caida,
+                      rebote: _rebote,
+                      expansion: _expansion,
+                    ),
+                  ),
+                  Positioned(
+                    left: 0,
+                    top: 0,
+                    bottom: 0,
+                    right: panel,
+                    child: FadeTransition(
+                      opacity: _fondo,
+                      child: FondoCampo(vaiven: _vaiven),
+                    ),
+                  ),
+                  if (columnas) ...[
+                    Positioned(
+                      left: 0,
+                      top: 0,
+                      bottom: 0,
+                      right: panel,
+                      child: RepaintBoundary(child: _columnaMarca(tema)),
+                    ),
+                    Positioned(
+                      top: 0,
+                      bottom: 0,
+                      right: 0,
+                      width: panel,
+                      child: ColumnaEntrar(
+                        entrada: _fondo,
+                        alIniciar: _iniciar,
+                        alExplorar: _explorar,
+                        alRepartidor: _repartidor,
+                      ),
+                    ),
+                  ] else
+                    // En capa propia: el fondo se mueve sin volver a dibujar esto.
+                    RepaintBoundary(
+                      child: SafeArea(
+                        top: false,
+                        child: LayoutBuilder(
+                          builder: (context, espacio) {
+                            final ancho = espacio.maxWidth - 48;
+                            // Se mide el espacio libre, no el tipo de equipo. Solo
+                            // si falta alto (teléfono acostado) el logo va a un lado
+                            // y el texto con el botón al otro. En computadora y
+                            // tableta todo va al centro.
+                            final apaisado =
+                                espacio.maxWidth > espacio.maxHeight &&
+                                espacio.maxHeight < 500;
+                            final boton = SizeTransition(
+                              sizeFactor: _espacioBoton,
+                              child: FadeTransition(
+                                opacity: _botonOpacidad,
+                                child: SlideTransition(
+                                  position: _botonDesliza,
+                                  child: Padding(
+                                    // En vertical se separa del borde para que el
+                                    // pulgar llegue sin esfuerzo.
+                                    padding: apaisado
+                                        ? const EdgeInsets.only(top: 16)
+                                        : EdgeInsets.fromLTRB(
+                                            28,
+                                            0,
+                                            28,
+                                            espacio.maxHeight * 0.03,
+                                          ),
                                     child: Column(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        _logo(
-                                          math.min(
-                                            ancho >= 500 ? 300 : 214,
-                                            math.min(
-                                              ancho,
-                                              espacio.maxHeight * 0.30,
+                                        Center(
+                                          heightFactor: 1,
+                                          child: MarcoDeRamas(
+                                            child: Builder(
+                                              builder: (boton) => BotonGrande(
+                                                texto: 'Iniciar sesión'.tr,
+                                                claro: true,
+                                                pildora: true,
+                                                icono:
+                                                    Icons.arrow_forward_rounded,
+                                                onPressed: () =>
+                                                    _iniciar(boton),
+                                              ),
                                             ),
                                           ),
                                         ),
-                                        texto,
+                                        SizedBox(height: apaisado ? 6 : 14),
+                                        _botonExplorar(),
+                                        SizedBox(height: apaisado ? 0 : 4),
+                                        _enlaceRepartidor(),
                                       ],
                                     ),
                                   ),
                                 ),
                               ),
+                            );
+                            final texto = SizeTransition(
+                              sizeFactor: _espacioTexto,
+                              child: FadeTransition(
+                                opacity: _textoOpacidad,
+                                // A todo el ancho: sin esto queda pegado a la
+                                // izquierda en ventanas grandes.
+                                child: SizedBox(
+                                  width: double.infinity,
+                                  child: _nombreYFrase(tema),
+                                ),
+                              ),
+                            );
+                            if (apaisado) {
+                              // Izquierda: la etiqueta cuelga y debajo va el logo.
+                              // Derecha: el texto y el botón, centrados.
+                              final logo = (espacio.maxHeight - 120).clamp(
+                                100.0,
+                                280.0,
+                              );
+                              return Row(
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      children: [
+                                        SlideTransition(
+                                          position: _etiqueta,
+                                          child: const EtiquetaLocal(
+                                            compacta: true,
+                                          ),
+                                        ),
+                                        Expanded(
+                                          child: Center(child: _logo(logo)),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: Padding(
+                                      padding: const EdgeInsets.fromLTRB(
+                                        8,
+                                        8,
+                                        24,
+                                        8,
+                                      ),
+                                      child: Center(
+                                        child: FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          child: SizedBox(
+                                            width: espacio.maxWidth / 2 - 32,
+                                            child: Column(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [texto, boton],
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              );
+                            }
+                            return Column(
+                              children: [
+                                SlideTransition(
+                                  position: _etiqueta,
+                                  child: const EtiquetaLocal(),
+                                ),
+                                // Con letra grande o pantalla chica se achica para
+                                // que todo entre.
+                                Expanded(
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 24,
+                                      vertical: 8,
+                                    ),
+                                    child: Center(
+                                      child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: SizedBox(
+                                          width: ancho,
+                                          child: Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              _logo(
+                                                math.min(
+                                                  ancho >= 500 ? 300 : 214,
+                                                  math.min(
+                                                    ancho,
+                                                    espacio.maxHeight * 0.30,
+                                                  ),
+                                                ),
+                                              ),
+                                              texto,
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                boton,
+                              ],
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                  // Aparece junto con el resto de la bienvenida.
+                  Positioned(
+                    top: 0,
+                    right: 0,
+                    child: SafeArea(
+                      child: FadeTransition(
+                        opacity: _fondo,
+                        child: const Padding(
+                          padding: EdgeInsets.all(8),
+                          child: BotonIdioma(),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Izquierda: la etiqueta cuelga arriba y debajo van el logo y el nombre.
+  Widget _columnaMarca(TextTheme tema) {
+    return LayoutBuilder(
+      builder: (context, espacio) => Column(
+        children: [
+          SlideTransition(position: _etiqueta, child: const EtiquetaLocal()),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Center(
+                // Con la ventana baja se achica para que todo entre.
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: SizedBox(
+                    width: math.min(560, espacio.maxWidth - 48),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _logo(math.min(240, espacio.maxHeight * 0.29)),
+                        SizeTransition(
+                          sizeFactor: _espacioTexto,
+                          child: FadeTransition(
+                            opacity: _textoOpacidad,
+                            child: SizedBox(
+                              width: double.infinity,
+                              child: _nombreYFrase(tema),
                             ),
                           ),
-                          boton,
-                        ],
-                      );
-                    },
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ],
+            ),
           ),
-        ),
+        ],
+      ),
+    );
+  }
+
+  /// Primero mirar: no pide cuenta. Va en marrón tierra para no confundirlo
+  /// con "Iniciar sesión".
+  Widget _botonExplorar() {
+    return OutlinedButton.icon(
+      onPressed: _explorar,
+      style: OutlinedButton.styleFrom(
+        backgroundColor: ColoresMarca.marron,
+        foregroundColor: SurcaFijos.crema,
+        elevation: 3,
+        side: BorderSide(color: SurcaFijos.crema.withValues(alpha: 0.45)),
+        shape: const StadiumBorder(),
+        minimumSize: const Size(236, 56),
+      ),
+      icon: const Icon(Icons.storefront_rounded),
+      label: Text(
+        'Explorar productos'.tr,
+        style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700),
+      ),
+    );
+  }
+
+  /// El repartidor se registra aparte.
+  Widget _enlaceRepartidor() {
+    return TextButton.icon(
+      onPressed: _repartidor,
+      style: TextButton.styleFrom(
+        foregroundColor: SurcaFijos.crema,
+        // Sobre las hojas: un fondo oscuro suave para que se lea.
+        backgroundColor: SurcaFijos.verdeOscuro.withValues(alpha: 0.72),
+        minimumSize: const Size(48, 44),
+      ),
+      icon: const Icon(Icons.pedal_bike_rounded, size: 20),
+      label: Text(
+        '¿Eres repartidor? Regístrate'.tr,
+        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
       ),
     );
   }
@@ -375,12 +564,12 @@ class _WelcomeScreenState extends State<WelcomeScreen>
         const SeparadorHojas(),
         const SizedBox(height: 14),
         Text(
-          'Del surco a tu mesa.',
+          'Del surco a tu mesa.'.tr,
           textAlign: TextAlign.center,
           style: frase?.copyWith(fontWeight: FontWeight.w700, fontSize: 24),
         ),
         Text(
-          'Productores de Loja, directo contigo.',
+          'Productores de Loja, directo contigo.'.tr,
           textAlign: TextAlign.center,
           style: frase,
         ),

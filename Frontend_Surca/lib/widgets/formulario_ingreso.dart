@@ -8,6 +8,7 @@ import 'boton_google.dart';
 import 'escalonado.dart';
 import 'formulario_cuenta.dart';
 import 'recuperar_contrasena.dart';
+import '../l10n/traductor.dart';
 
 /// Campos para entrar con correo y contraseña.
 class FormularioIngreso extends StatefulWidget {
@@ -74,7 +75,7 @@ class _FormularioIngresoState extends State<FormularioIngreso> {
               decoration: decoracionCampo(
                 context,
                 siempreClaro: true,
-                'Correo',
+                'Correo'.tr,
                 icono: Icons.mail_outline_rounded,
               ),
             ),
@@ -86,7 +87,7 @@ class _FormularioIngresoState extends State<FormularioIngreso> {
               key: const Key('campo_contrasena'),
               controlador: _contrasena,
               validar: (v) =>
-                  (v ?? '').isEmpty ? 'Escribe tu contraseña' : null,
+                  (v ?? '').isEmpty ? 'Escribe tu contraseña'.tr : null,
             ),
           ),
           _entra(
@@ -99,9 +100,9 @@ class _FormularioIngresoState extends State<FormularioIngreso> {
                 ),
                 onPressed: () =>
                     recuperarContrasena(context, correo: _correo.text.trim()),
-                child: const Text(
-                  '¿Olvidaste tu contraseña?',
-                  style: TextStyle(fontSize: 15),
+                child: Text(
+                  '¿Olvidaste tu contraseña?'.tr,
+                  style: const TextStyle(fontSize: 15),
                 ),
               ),
             ),
@@ -110,7 +111,7 @@ class _FormularioIngresoState extends State<FormularioIngreso> {
             3,
             MarcoDeRamas(
               child: BotonEnviar(
-                texto: 'Entrar',
+                texto: 'Entrar'.tr,
                 icono: Icons.arrow_forward_rounded,
                 enviando: _enviando,
                 alPulsar: _entrar,

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../widgets/formulario_cuenta.dart';
 import '../widgets/ancho_maximo.dart';
 import '../widgets/pestana_perfil.dart';
+import '../l10n/traductor.dart';
 
 /// Ajustes: datos personales.
 class ConfiguracionScreen extends StatelessWidget {
@@ -11,7 +12,7 @@ class ConfiguracionScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Configuración')),
+      appBar: AppBar(title: Text('Configuración'.tr)),
       body: AnchoMaximo(
         child: SafeArea(
           top: false,
@@ -20,7 +21,7 @@ class ConfiguracionScreen extends StatelessWidget {
             children: [
               OpcionMenu(
                 icono: Icons.shield_outlined,
-                texto: 'Tus datos personales',
+                texto: 'Tus datos personales'.tr,
                 alPulsar: () => verAvisoDatos(context),
               ),
             ],

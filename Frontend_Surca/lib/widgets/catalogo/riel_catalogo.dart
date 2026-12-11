@@ -12,6 +12,25 @@ class RielCatalogo extends StatelessWidget {
     required this.alElegir,
   });
 
+  /// Ventana de computadora: el menú se abre, con el nombre junto al ícono.
+  static bool deComputadora(BuildContext context) {
+    final ventana = MediaQuery.sizeOf(context);
+    return ventana.width >= 1000 && ventana.height >= 600;
+  }
+
+  /// Nombre de la app arriba del menú abierto.
+  static Widget marca(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(12, 16, 12, 20),
+    child: Text(
+      'Surca',
+      style: Theme.of(context).textTheme.headlineMedium!.copyWith(
+        fontFamily: 'NotoSerif',
+        fontWeight: FontWeight.w700,
+        color: Theme.of(context).colorScheme.primary,
+      ),
+    ),
+  );
+
   final List<Seccion> secciones;
   final int actual;
   final ValueChanged<int> alElegir;
@@ -19,6 +38,7 @@ class RielCatalogo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colores = Theme.of(context).colorScheme;
+    final abierto = deComputadora(context);
     return LayoutBuilder(
       builder: (context, espacio) => SingleChildScrollView(
         child: ConstrainedBox(
@@ -27,7 +47,12 @@ class RielCatalogo extends StatelessWidget {
             child: NavigationRail(
               backgroundColor: colores.surfaceContainerLow,
               indicatorColor: colores.primaryContainer,
-              labelType: NavigationRailLabelType.all,
+              extended: abierto,
+              minExtendedWidth: 220,
+              leading: abierto ? marca(context) : null,
+              labelType: abierto
+                  ? NavigationRailLabelType.none
+                  : NavigationRailLabelType.all,
               selectedIndex: actual,
               onDestinationSelected: alElegir,
               destinations: [
