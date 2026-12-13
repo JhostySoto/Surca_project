@@ -9,6 +9,7 @@ import 'escalonado.dart';
 import 'formulario_cuenta.dart';
 import 'recuperar_contrasena.dart';
 import '../l10n/traductor.dart';
+import 'estilo_acceso.dart';
 
 /// Campos para entrar con correo y contraseña.
 class FormularioIngreso extends StatefulWidget {
@@ -60,27 +61,39 @@ class _FormularioIngresoState extends State<FormularioIngreso> {
 
   @override
   Widget build(BuildContext context) {
+    final tarjeta = EstiloAcceso.enTarjeta(context);
+    final entrar = BotonEnviar(
+      texto: 'Entrar'.tr,
+      icono: Icons.arrow_forward_rounded,
+      enviando: _enviando,
+      alPulsar: _entrar,
+    );
     return Form(
       key: _formulario,
       child: Column(
         children: [
           _entra(
             0,
-            TextFormField(
-              key: const Key('campo_correo'),
-              controller: _correo,
-              keyboardType: TextInputType.emailAddress,
-              textInputAction: TextInputAction.next,
-              validator: validarCorreo,
-              decoration: decoracionCampo(
-                context,
-                siempreClaro: true,
-                'Correo'.tr,
-                icono: Icons.mail_outline_rounded,
+            conEtiqueta(
+              context,
+              'Correo electrónico'.tr,
+              TextFormField(
+                key: const Key('campo_correo'),
+                controller: _correo,
+                keyboardType: TextInputType.emailAddress,
+                textInputAction: TextInputAction.next,
+                validator: validarCorreo,
+                decoration: decoracionCampo(
+                  context,
+                  siempreClaro: true,
+                  'Correo'.tr,
+                  pista: 'ejemplo@correo.com'.tr,
+                  icono: Icons.mail_outline_rounded,
+                ),
               ),
             ),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: tarjeta ? 12 : 16),
           _entra(
             1,
             CampoContrasena(
@@ -96,28 +109,28 @@ class _FormularioIngresoState extends State<FormularioIngreso> {
               alignment: Alignment.centerRight,
               child: TextButton(
                 style: TextButton.styleFrom(
-                  foregroundColor: ColoresMarca.marron,
+                  foregroundColor: tarjeta
+                      ? EstiloAcceso.marron
+                      : ColoresMarca.marron,
+                  padding: tarjeta ? EdgeInsets.zero : null,
                 ),
                 onPressed: () =>
                     recuperarContrasena(context, correo: _correo.text.trim()),
                 child: Text(
                   '¿Olvidaste tu contraseña?'.tr,
-                  style: const TextStyle(fontSize: 15),
+                  style: TextStyle(
+                    fontSize: tarjeta ? 13 : 15,
+                    decoration: tarjeta ? TextDecoration.underline : null,
+                    decorationColor: tarjeta
+                        ? EstiloAcceso.marron.withValues(alpha: .45)
+                        : null,
+                  ),
                 ),
               ),
             ),
           ),
-          _entra(
-            3,
-            MarcoDeRamas(
-              child: BotonEnviar(
-                texto: 'Entrar'.tr,
-                icono: Icons.arrow_forward_rounded,
-                enviando: _enviando,
-                alPulsar: _entrar,
-              ),
-            ),
-          ),
+          // Las ramitas alrededor del botón son solo del teléfono.
+          _entra(3, tarjeta ? entrar : MarcoDeRamas(child: entrar)),
           _entra(4, const BotonGoogle()),
         ],
       ),

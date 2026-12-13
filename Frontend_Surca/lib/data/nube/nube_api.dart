@@ -33,6 +33,9 @@ class NubeApi extends NubeFirestore implements NubeConPedidos {
       FirebaseAuth.instance.currentUser?.getIdToken();
 
   static const _espera = Duration(seconds: 15);
+
+  /// Se llama cuando el servidor da la sesión por vencida.
+  static void Function()? alVencer;
   static ApiException get _sinConexion => ApiException(
     'No pudimos conectarnos. Revisa tu internet e inténtalo otra vez.'.tr,
   );
@@ -52,10 +55,12 @@ class NubeApi extends NubeFirestore implements NubeConPedidos {
     Set<int> nulos = const {},
   }) async {
     final http.Response respuesta;
+    var conSesion = false;
     try {
       final pedido = http.Request(metodo, Uri.parse('$base$ruta'));
       final token = await _token().timeout(_espera);
       if (token != null) pedido.headers['authorization'] = 'Bearer $token';
+      conSesion = token != null;
       if (cuerpo != null) {
         pedido.headers['content-type'] = 'application/json';
         pedido.body = jsonEncode(cuerpo);
@@ -73,9 +78,10 @@ class NubeApi extends NubeFirestore implements NubeConPedidos {
     } catch (_) {
       throw _sinConexion;
     }
+    if (respuesta.statusCode == 401 && conSesion) alVencer?.call();
     if (respuesta.statusCode >= 300) {
       final mensaje = datos is Map ? datos['mensaje'] : null;
-      throw mensaje is String ? ApiException(mensaje) : _sinConexion;
+      throw mensaje is String ? ApiException(mensaje.tr) : _sinConexion;
     }
     return datos;
   }
@@ -89,6 +95,26 @@ class NubeApi extends NubeFirestore implements NubeConPedidos {
       _idsSegunda['${producto.id}#${otra['unidad']}'] = otra['id'] as String;
     }
     return producto;
+  }
+
+  @override
+  Future<void> anularSesion() async {
+    try {
+      // El token se toma ya; la respuesta no se espera para no frenar la salida.
+      final token = await _token().timeout(const Duration(seconds: 3));
+      if (token == null) return;
+      unawaited(
+        _cliente
+            .post(
+              Uri.parse('$base/usuarios/salir'),
+              headers: {'authorization': 'Bearer $token'},
+            )
+            .timeout(_espera)
+            .then<void>((_) {}, onError: (_) {}),
+      );
+    } catch (_) {
+      // Sin conexión la sesión vence sola a la hora.
+    }
   }
 
   /// Rutas /admin/... El servidor revisa en cada una que la cuenta sea de

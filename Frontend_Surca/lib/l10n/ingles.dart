@@ -600,4 +600,47 @@ const ingles = <String, String>{
   'Mapa de la ruta, a {0}, unos {1} minutos':
       'Route map, {0} away, about {1} minutes',
   'A {0} ({1} min)': '{0} away ({1} min)',
+  'ejemplo@correo.com': 'example@email.com',
+  'o continúa con': 'or continue with',
+  'Regístrate como repartidor': 'Sign up as a courier',
+  '¿Aún no tienes cuenta?': 'Don\'t have an account yet?',
+  '¿Ya tienes cuenta?': 'Already have an account?',
+  'Entra y sigue donde lo dejaste.': 'Sign in and pick up where you left off.',
+  'Crea la tuya y conéctate con los productores de Loja.':
+      'Create yours and connect with producers from Loja.',
+  // Mensajes que llegan del servidor.
+  'Algo salió mal. Intenta de nuevo.': 'Something went wrong. Try again.',
+  'Clave desconocida': 'Unknown key',
+  'Demasiadas peticiones. Espere un momento e intente de nuevo.':
+      'Too many requests. Wait a moment and try again.',
+  'El pedido es demasiado grande. Baja la cantidad.':
+      'The order is too large. Lower the quantity.',
+  'El precio cambió. Revísalo y confirma otra vez.':
+      'The price changed. Check it and confirm again.',
+  'El teléfono solo lleva números.': 'The phone number can only have digits.',
+  'Esa cuenta ya tiene productos o pedidos. Use una cuenta aparte.':
+      'That account already has products or orders. Use a separate account.',
+  'Escribe el motivo.': 'Write the reason.',
+  'Ese dato se cambia en el producto principal.':
+      'That is changed on the main product.',
+  'Ese producto ya no está disponible.': 'That product is no longer available.',
+  'Las dos presentaciones no pueden ser iguales.':
+      'The two presentations cannot be the same.',
+  'No encontramos esa cuenta.': 'We could not find that account.',
+  'No hay nada que cambiar.': 'There is nothing to change.',
+  'No hay una cuenta con ese correo. Primero regístrela en la app.':
+      'There is no account with that email. Sign up in the app first.',
+  'Revisa los datos enviados.': 'Check the data you sent.',
+  'Todavía no has creado tu perfil.': 'You have not created your profile yet.',
+  'Todavía no has llenado los datos de tu local.':
+      'You have not filled in your business details yet.',
+  'Token incompleto': 'Incomplete token',
+  'Tu cuenta está desactivada.': 'Your account is deactivated.',
+  'Tu sesión venció. Vuelve a iniciar sesión.':
+      'Your session expired. Sign in again.',
+  'Verifica tu correo para continuar.': 'Verify your email to continue.',
+  'Ya existe una cuenta con ese correo.':
+      'There is already an account with that email.',
+  'Demasiados intentos. Espera unos minutos e inténtalo otra vez.':
+      'Too many attempts. Wait a few minutes and try again.',
 };

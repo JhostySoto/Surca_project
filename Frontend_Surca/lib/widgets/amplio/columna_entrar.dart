@@ -8,8 +8,8 @@ import '../../l10n/traductor.dart';
 /// Columna derecha de la bienvenida en computadora: entrar con cuenta, mirar
 /// sin ella o registrarse como repartidor.
 ///
-/// El fondo crema está desde el primer momento; solo el contenido aparece
-/// siguiendo [entrada], a la par del paisaje de la izquierda.
+/// Toda la columna aparece siguiendo [entrada], a la par del paisaje de la
+/// izquierda: antes deja ver la gota que cae al centro de la página.
 class ColumnaEntrar extends StatelessWidget {
   const ColumnaEntrar({
     super.key,
@@ -21,22 +21,21 @@ class ColumnaEntrar extends StatelessWidget {
 
   final Animation<double> entrada;
 
-  /// Recibe el contexto del botón: la gota del ingreso nace desde él.
-  final ValueChanged<BuildContext> alIniciar;
+  final VoidCallback alIniciar;
   final VoidCallback alExplorar;
   final VoidCallback alRepartidor;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: SurcaFijos.crema,
-      child: AnimatedBuilder(
-        animation: entrada,
-        // Mientras no se ve, tampoco se puede tocar.
-        builder: (context, child) =>
-            IgnorePointer(ignoring: entrada.value < 0.5, child: child),
-        child: FadeTransition(
-          opacity: entrada,
+    return AnimatedBuilder(
+      animation: entrada,
+      // Mientras no se ve, tampoco se puede tocar.
+      builder: (context, child) =>
+          IgnorePointer(ignoring: entrada.value < 0.5, child: child),
+      child: FadeTransition(
+        opacity: entrada,
+        child: Material(
+          color: SurcaFijos.crema,
           child: Center(
             child: Padding(
               padding: const EdgeInsets.all(24),
@@ -84,14 +83,12 @@ class ColumnaEntrar extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 26),
-        Builder(
-          builder: (boton) => _Boton(
-            color: SurcaFijos.verdeOscuro,
-            icono: Icons.person_outline_rounded,
-            texto: 'Iniciar sesión'.tr,
-            conFlecha: true,
-            alPulsar: () => alIniciar(boton),
-          ),
+        _Boton(
+          color: SurcaFijos.verdeOscuro,
+          icono: Icons.person_outline_rounded,
+          texto: 'Iniciar sesión'.tr,
+          conFlecha: true,
+          alPulsar: alIniciar,
         ),
         const SizedBox(height: 18),
         Row(

@@ -10,6 +10,7 @@ import '../screens/verificar_correo_screen.dart';
 import '../screens/mi_catalogo_screen.dart';
 import '../screens/welcome_screen.dart';
 import '../l10n/traductor.dart';
+import 'estilo_acceso.dart';
 
 /// Lleva a la pantalla principal según el tipo de cuenta, dejando la bienvenida
 /// debajo para poder volver.
@@ -50,7 +51,29 @@ InputDecoration decoracionCampo(
   IconData? icono,
   bool siempreClaro = false,
   bool pildora = false,
+  String? pista,
 }) {
+  if (EstiloAcceso.enTarjeta(context)) {
+    OutlineInputBorder linea(Color color, [double ancho = 1]) =>
+        OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: color, width: ancho),
+        );
+    // La etiqueta va arriba (ver [conEtiqueta]); aquí solo la pista.
+    return InputDecoration(
+      hintText: pista,
+      helperText: ayuda,
+      prefixIcon: icono == null ? null : Icon(icono, size: 20),
+      suffixIcon: sufijo,
+      isDense: true,
+      filled: true,
+      fillColor: ColoresMarca.blanco,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+      border: linea(EstiloAcceso.borde),
+      enabledBorder: linea(EstiloAcceso.borde),
+      focusedBorder: linea(EstiloAcceso.verde, 1.6),
+    );
+  }
   return InputDecoration(
     labelText: etiqueta,
     helperText: ayuda,
@@ -82,6 +105,25 @@ InputDecoration decoracionCampo(
   );
 }
 
+/// En la tarjeta de computadora el nombre del campo va encima; en el teléfono
+/// el campo ya lo trae dentro y se devuelve igual.
+Widget conEtiqueta(BuildContext context, String etiqueta, Widget campo) {
+  if (!EstiloAcceso.enTarjeta(context)) return campo;
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Padding(
+        padding: const EdgeInsets.only(bottom: 5),
+        child: Text(
+          etiqueta,
+          style: const TextStyle(fontSize: 13.5, color: EstiloAcceso.texto),
+        ),
+      ),
+      campo,
+    ],
+  );
+}
+
 /// Campo de contraseña con el botón para verla u ocultarla.
 class CampoContrasena extends StatefulWidget {
   const CampoContrasena({
@@ -104,22 +146,29 @@ class _CampoContrasenaState extends State<CampoContrasena> {
 
   @override
   Widget build(BuildContext context) {
-    return TextFormField(
-      controller: widget.controlador,
-      obscureText: _oculta,
-      validator: widget.validar,
-      decoration: decoracionCampo(
-        context,
-        siempreClaro: true,
-        'Contraseña'.tr,
-        icono: Icons.lock_outline_rounded,
-        ayuda: widget.ayuda,
-        sufijo: IconButton(
-          tooltip: _oculta ? 'Ver contraseña'.tr : 'Ocultar contraseña'.tr,
-          icon: Icon(
-            _oculta ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+    return conEtiqueta(
+      context,
+      'Contraseña'.tr,
+      TextFormField(
+        controller: widget.controlador,
+        obscureText: _oculta,
+        validator: widget.validar,
+        decoration: decoracionCampo(
+          context,
+          siempreClaro: true,
+          'Contraseña'.tr,
+          pista: '••••••••',
+          icono: Icons.lock_outline_rounded,
+          ayuda: widget.ayuda,
+          sufijo: IconButton(
+            tooltip: _oculta ? 'Ver contraseña'.tr : 'Ocultar contraseña'.tr,
+            icon: Icon(
+              _oculta
+                  ? Icons.visibility_outlined
+                  : Icons.visibility_off_outlined,
+            ),
+            onPressed: () => setState(() => _oculta = !_oculta),
           ),
-          onPressed: () => setState(() => _oculta = !_oculta),
         ),
       ),
     );
@@ -158,15 +207,28 @@ class BotonEnviar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tarjeta = EstiloAcceso.enTarjeta(context);
     return SizedBox(
       width: double.infinity,
-      height: pildora ? 56 : 60,
+      height: tarjeta
+          ? 48
+          : pildora
+          ? 56
+          : 60,
       child: FilledButton(
         onPressed: enviando ? null : alPulsar,
         style: FilledButton.styleFrom(
-          elevation: 4,
+          backgroundColor: tarjeta ? EstiloAcceso.verde : null,
+          foregroundColor: tarjeta ? ColoresMarca.blanco : null,
+          elevation: tarjeta ? 1 : 4,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(pildora ? 30 : 18),
+            borderRadius: BorderRadius.circular(
+              tarjeta
+                  ? 12
+                  : pildora
+                  ? 30
+                  : 18,
+            ),
           ),
         ),
         child: enviando
@@ -180,9 +242,9 @@ class BotonEnviar extends StatelessWidget {
                   Flexible(
                     child: Text(
                       texto,
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
+                      style: TextStyle(
+                        fontSize: tarjeta ? 16 : 20,
+                        fontWeight: tarjeta ? FontWeight.w600 : FontWeight.w700,
                       ),
                     ),
                   ),

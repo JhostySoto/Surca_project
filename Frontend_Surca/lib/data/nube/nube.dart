@@ -65,6 +65,9 @@ abstract class Nube {
 /// Una nube que habla con la API de Surca: además publica sin duplicar y
 /// maneja los pedidos. El servidor decide precios y existencias.
 abstract class NubeConPedidos implements Nube {
+  /// Avisa al servidor que se cerró la sesión, antes de borrarla del equipo.
+  Future<void> anularSesion();
+
   Future<List<Producto>> misProductos();
 
   /// Repetir la misma [claveIdempotencia] devuelve el producto ya publicado.

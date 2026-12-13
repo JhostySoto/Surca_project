@@ -46,7 +46,7 @@ class NubeFirestore implements Nube {
         ),
         'invalid-email' => ApiException('Revisa tu correo.'.tr),
         'wrong-password' || 'user-not-found' || 'invalid-credential' =>
-          ApiException('Correo o contraseña incorrectos.'.tr),
+          CredencialesInvalidas('Correo o contraseña incorrectos.'.tr),
         'too-many-requests' => ApiException(
           'Demasiados intentos. Espera un momento e inténtalo otra vez.'.tr,
         ),

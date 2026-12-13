@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:surca/widgets/fondo_gota.dart';
-import 'package:surca/widgets/amplio/columna_entrar.dart';
 import 'package:surca/screens/welcome_screen.dart';
 import 'package:surca/widgets/ancho_maximo.dart';
 import 'package:surca/widgets/catalogo/riel_catalogo.dart';
@@ -86,10 +85,10 @@ void pruebasDeBienvenida() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(const MaterialApp(home: WelcomeScreen()));
     await tester.pump();
-    // La gota verde del inicio no pisa la columna crema en ningún momento.
+    // La gota del inicio cae al centro de toda la página.
     expect(
-      tester.getRect(find.byType(FondoGota)).right,
-      tester.getRect(find.byType(ColumnaEntrar)).left,
+      tester.getCenter(find.byType(FondoGota)),
+      Offset(ventana.width / 2, ventana.height / 2),
     );
     await tester.pump(const Duration(seconds: 5));
 

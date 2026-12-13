@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../tema/tema_app.dart';
 import 'adornos_bienvenida.dart';
+import 'estilo_acceso.dart';
 import 'logo_en_circulo.dart';
 import '../l10n/traductor.dart';
 
@@ -88,9 +89,16 @@ class CabeceraAcceso extends StatelessWidget {
 
 /// Saludo del ingreso o del registro; al cambiar, uno releva al otro.
 class TituloAcceso extends StatelessWidget {
-  const TituloAcceso({super.key, required this.registro});
+  const TituloAcceso({
+    super.key,
+    required this.registro,
+    this.sencillo = false,
+  });
 
   final bool registro;
+
+  /// Más pequeño y sin hojas, para la tarjeta de computadora.
+  final bool sencillo;
 
   @override
   Widget build(BuildContext context) => AnimatedSwitcher(
@@ -110,7 +118,12 @@ class TituloAcceso extends StatelessWidget {
     ),
     child: _Titulo(
       key: ValueKey(registro),
-      titulo: registro ? 'Únete a Surca'.tr : 'Hola de nuevo'.tr,
+      sencillo: sencillo,
+      titulo: registro
+          ? 'Únete a Surca'.tr
+          : sencillo
+          ? '¡Hola de nuevo!'.tr
+          : 'Hola de nuevo'.tr,
       frase: registro
           ? 'Sé parte de nuestra comunidad'.tr
           : '¡Qué bueno tenerte de vuelta!'.tr,
@@ -119,10 +132,16 @@ class TituloAcceso extends StatelessWidget {
 }
 
 class _Titulo extends StatelessWidget {
-  const _Titulo({super.key, required this.titulo, required this.frase});
+  const _Titulo({
+    super.key,
+    required this.titulo,
+    required this.frase,
+    required this.sencillo,
+  });
 
   final String titulo;
   final String frase;
+  final bool sencillo;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -132,28 +151,32 @@ class _Titulo extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const HojaSuelta(
-              angulo: 3.9,
-              tamano: 22,
-              color: ColoresMarca.verdeOscuro,
-            ),
-            const SizedBox(width: 10),
-            Text(
-              titulo,
-              style: const TextStyle(
-                fontFamily: 'NotoSerif',
-                fontSize: 30,
-                height: 1.2,
-                fontWeight: FontWeight.w700,
+            if (!sencillo) ...const [
+              HojaSuelta(
+                angulo: 3.9,
+                tamano: 22,
                 color: ColoresMarca.verdeOscuro,
               ),
+              SizedBox(width: 10),
+            ],
+            Text(
+              titulo,
+              style: TextStyle(
+                fontFamily: 'NotoSerif',
+                fontSize: sencillo ? 23 : 30,
+                height: 1.2,
+                fontWeight: FontWeight.w700,
+                color: sencillo ? EstiloAcceso.verde : ColoresMarca.verdeOscuro,
+              ),
             ),
-            const SizedBox(width: 10),
-            const HojaSuelta(
-              angulo: -0.75,
-              tamano: 22,
-              color: ColoresMarca.verdeOscuro,
-            ),
+            if (!sencillo) ...const [
+              SizedBox(width: 10),
+              HojaSuelta(
+                angulo: -0.75,
+                tamano: 22,
+                color: ColoresMarca.verdeOscuro,
+              ),
+            ],
           ],
         ),
       ),
@@ -161,7 +184,10 @@ class _Titulo extends StatelessWidget {
       Text(
         frase,
         textAlign: TextAlign.center,
-        style: const TextStyle(fontSize: 16, color: ColoresMarca.marron),
+        style: TextStyle(
+          fontSize: sencillo ? 14 : 16,
+          color: sencillo ? EstiloAcceso.marron : ColoresMarca.marron,
+        ),
       ),
     ],
   );

@@ -151,14 +151,9 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     if (mounted) _vaiven.seguir();
   }
 
-  /// Abre el ingreso haciendo crecer la gota desde el centro del botón.
-  Future<void> _iniciar(BuildContext boton) async {
-    final caja = boton.findRenderObject()! as RenderBox;
+  /// Abre el ingreso, o entra directo si la sesión está guardada.
+  Future<void> _iniciar() async {
     final navegador = Navigator.of(context);
-    final origen = caja.localToGlobal(
-      caja.size.center(Offset.zero),
-      ancestor: navegador.context.findRenderObject(),
-    );
     final cuentas = ServicioCuentas.instancia;
     final pendiente = cuentas.listo;
     if (pendiente != null) await pendiente;
@@ -170,7 +165,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
       entrarSegunRol(context, usuario.rol);
       return;
     }
-    await navegador.pushNamed(LoginScreen.ruta, arguments: origen);
+    await navegador.pushNamed(LoginScreen.ruta);
     // Al regresar con la flecha, el fondo vuelve a moverse.
     if (mounted) _vaiven.seguir();
   }
@@ -209,11 +204,8 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               return Stack(
                 fit: StackFit.expand,
                 children: [
-                  Positioned(
-                    left: 0,
-                    top: 0,
-                    bottom: 0,
-                    right: panel,
+                  // La gota cae al centro de toda la página.
+                  Positioned.fill(
                     child: FondoGota(
                       caida: _caida,
                       rebote: _rebote,
@@ -288,16 +280,13 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                         Center(
                                           heightFactor: 1,
                                           child: MarcoDeRamas(
-                                            child: Builder(
-                                              builder: (boton) => BotonGrande(
-                                                texto: 'Iniciar sesión'.tr,
-                                                claro: true,
-                                                pildora: true,
-                                                icono:
-                                                    Icons.arrow_forward_rounded,
-                                                onPressed: () =>
-                                                    _iniciar(boton),
-                                              ),
+                                            child: BotonGrande(
+                                              texto: 'Iniciar sesión'.tr,
+                                              claro: true,
+                                              pildora: true,
+                                              icono:
+                                                  Icons.arrow_forward_rounded,
+                                              onPressed: _iniciar,
                                             ),
                                           ),
                                         ),

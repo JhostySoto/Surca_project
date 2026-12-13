@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../models/perfil_productor.dart';
@@ -8,6 +10,7 @@ import 'api_simulada.dart';
 import 'cuentas_prueba.dart';
 import 'google/proveedor_google.dart';
 import 'nube/nube.dart';
+import 'registro_salida.dart';
 import '../l10n/traductor.dart';
 
 /// Registro e inicio de sesión.
@@ -27,6 +30,59 @@ class ServicioCuentas {
   final Map<String, ({Usuario usuario, String contrasena})> _cuentas = {};
 
   Usuario? usuarioActual;
+
+  /// Tiempo fuera de la app tras el que se pide ingresar otra vez.
+  static const inactividad = Duration(hours: 1);
+
+  /// Contraseñas equivocadas seguidas que se admiten por correo.
+  static const maxIntentos = 5;
+  static const esperaTrasFallos = Duration(minutes: 5);
+
+  RegistroSalida salida = RegistroSalidaMemoria();
+
+  /// El reloj. Las pruebas lo adelantan.
+  DateTime Function() ahora = DateTime.now;
+
+  final Map<String, ({int fallos, DateTime desde})> _intentos = {};
+
+  Future<void> anotarSalida() async {
+    if (usuarioActual != null) await salida.guardar(ahora());
+  }
+
+  Future<bool> _caducada() async {
+    final cuando = await salida.leer();
+    return cuando != null && ahora().difference(cuando) > inactividad;
+  }
+
+  /// Al volver a la app. Si pasó más de una hora cierra la sesión y devuelve
+  /// verdadero.
+  Future<bool> volver() async {
+    if (usuarioActual == null) return false;
+    if (await _caducada()) {
+      // El servidor ya la da por vencida: no hace falta cerrar otros equipos.
+      cerrarSesion(anular: false);
+      return true;
+    }
+    await salida.guardar(ahora());
+    return false;
+  }
+
+  void _exigirIntentos(String clave) {
+    final previo = _intentos[clave];
+    if (previo == null) return;
+    if (ahora().difference(previo.desde) >= esperaTrasFallos) {
+      _intentos.remove(clave);
+    } else if (previo.fallos >= maxIntentos) {
+      throw ApiException(
+        'Demasiados intentos. Espera unos minutos e inténtalo otra vez.'.tr,
+      );
+    }
+  }
+
+  void _anotarFallo(String clave) => _intentos[clave] = (
+    fallos: (_intentos[clave]?.fallos ?? 0) + 1,
+    desde: ahora(),
+  );
 
   /// La cuenta con correo todavía no abrió el enlace de activación. Mientras
   /// sea verdadero no se entra a la app.
@@ -80,6 +136,12 @@ class ServicioCuentas {
     if (nube == null || usuarioActual != null) return usuarioActual;
     final uid = await nube.sesionGuardada();
     if (uid == null) return null;
+    if (await _caducada()) {
+      await nube.salir();
+      await ProveedorGoogle.instancia.salir();
+      await salida.guardar(null);
+      return null;
+    }
     final usuario = await nube.leerUsuario(uid);
     if (usuario == null) return null;
     final pendiente = !await nube.correoVerificado();
@@ -166,6 +228,19 @@ class ServicioCuentas {
 
   /// POST /api/sesion
   Future<Usuario> iniciarSesion(String correo, String contrasena) async {
+    final clave = _normaliza(correo);
+    _exigirIntentos(clave);
+    try {
+      final usuario = await _iniciarSesion(correo, contrasena);
+      _intentos.remove(clave);
+      return usuario;
+    } on CredencialesInvalidas {
+      _anotarFallo(clave);
+      rethrow;
+    }
+  }
+
+  Future<Usuario> _iniciarSesion(String correo, String contrasena) async {
     await _esperarArranque();
     final cuenta = _cuentas[_normaliza(correo)];
     if (cuenta == null) _exigirServidor();
@@ -191,7 +266,7 @@ class ServicioCuentas {
     }
     // El mensaje es el mismo en los dos casos para no revelar si el correo existe.
     if (cuenta == null || cuenta.contrasena != contrasena) {
-      throw ApiException('Correo o contraseña incorrectos.'.tr);
+      throw CredencialesInvalidas('Correo o contraseña incorrectos.'.tr);
     }
     return usuarioActual = cuenta.usuario;
   }
@@ -325,11 +400,20 @@ class ServicioCuentas {
     await nube.enviarRecuperacion(_normaliza(correo));
   }
 
-  void cerrarSesion() {
+  /// Con [anular], el servidor rechaza desde ahora los tokens de la sesión.
+  void cerrarSesion({bool anular = true}) {
     usuarioActual = null;
     correoPendiente = false;
-    _nube?.salir();
+    unawaited(salida.guardar(null));
+    unawaited(_salirDeLaNube(anular));
     ProveedorGoogle.instancia.salir();
+  }
+
+  Future<void> _salirDeLaNube(bool anular) async {
+    final nube = _nube;
+    if (nube == null) return;
+    if (anular && nube is NubeConPedidos) await nube.anularSesion();
+    await nube.salir();
   }
 
   /// Deja el servicio como al abrir la app. Lo usan las pruebas.
@@ -339,6 +423,9 @@ class ServicioCuentas {
     correoPendiente = false;
     sinServidor = false;
     _arranque = null;
+    _intentos.clear();
+    salida = RegistroSalidaMemoria();
+    ahora = DateTime.now;
     Nube.instancia = null;
     AlmacenProductores.instancia.limpiar();
     _cargarPrueba();

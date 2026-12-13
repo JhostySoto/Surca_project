@@ -101,7 +101,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(const SurcaApp());
     await tester.pump(const Duration(seconds: 5));
-    final enlace = find.text('Registrarme como repartidor');
+    final enlace = find.text('Regístrate como repartidor');
 
     tester
         .state<NavigatorState>(find.byType(Navigator).first)
@@ -131,6 +131,8 @@ void main() {
     await tester.tap(find.text('Explorar productos'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 3));
+    // La gota del catálogo arranca un cuadro después; aquí ya termina.
+    await tester.pump(const Duration(seconds: 1));
 
     final foto = find.descendant(
       of: find.byType(FundidoTema),
@@ -161,6 +163,8 @@ void main() {
     await tester.tap(find.text('Explorar productos'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 3));
+    // La gota del catálogo arranca un cuadro después; aquí ya termina.
+    await tester.pump(const Duration(seconds: 1));
 
     expect(find.byType(CatalogoScreen), findsOneWidget);
     expect(find.text('Mango'), findsWidgets);

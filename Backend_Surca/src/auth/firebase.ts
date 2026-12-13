@@ -8,6 +8,8 @@ export interface Sesion {
   uid: string;
   correo: string;
   correoVerificado: boolean;
+  /** Cuándo escribió sus credenciales (segundos). No cambia al renovar el token. */
+  ingresadoEn?: number;
 }
 
 export type VerificarToken = (token: string) => Promise<Sesion>;
@@ -50,6 +52,11 @@ export function crearVerificador(proyecto: string, obtenerClaves = clavesDeGoogl
     if (!datos.sub || typeof datos.exp !== 'number' || typeof datos.email !== 'string') {
       throw new Error('Token incompleto');
     }
-    return { uid: datos.sub, correo: datos.email, correoVerificado: datos.email_verified === true };
+    return {
+      uid: datos.sub,
+      correo: datos.email,
+      correoVerificado: datos.email_verified === true,
+      ...(typeof datos.auth_time === 'number' ? { ingresadoEn: datos.auth_time } : {}),
+    };
   };
 }

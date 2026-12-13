@@ -9,6 +9,7 @@ import 'escalonado.dart';
 import 'formulario_cuenta.dart';
 import 'selector_rol.dart';
 import '../l10n/traductor.dart';
+import 'estilo_acceso.dart';
 
 /// Campos para crear una cuenta de productor o comprador, con consentimiento de
 /// datos personales.
@@ -90,35 +91,44 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
           const SizedBox(height: 12),
           _entra(
             1,
-            TextFormField(
-              key: const Key('campo_nombre'),
-              controller: _nombre,
-              textCapitalization: TextCapitalization.words,
-              textInputAction: TextInputAction.next,
-              validator: (v) =>
-                  (v?.trim() ?? '').isEmpty ? 'Escribe tu nombre'.tr : null,
-              decoration: decoracionCampo(
-                context,
-                siempreClaro: true,
-                'Nombre'.tr,
-                icono: Icons.person_outline_rounded,
+            conEtiqueta(
+              context,
+              'Nombre'.tr,
+              TextFormField(
+                key: const Key('campo_nombre'),
+                controller: _nombre,
+                textCapitalization: TextCapitalization.words,
+                textInputAction: TextInputAction.next,
+                validator: (v) =>
+                    (v?.trim() ?? '').isEmpty ? 'Escribe tu nombre'.tr : null,
+                decoration: decoracionCampo(
+                  context,
+                  siempreClaro: true,
+                  'Nombre'.tr,
+                  icono: Icons.person_outline_rounded,
+                ),
               ),
             ),
           ),
           const SizedBox(height: 10),
           _entra(
             2,
-            TextFormField(
-              key: const Key('campo_correo'),
-              controller: _correo,
-              keyboardType: TextInputType.emailAddress,
-              textInputAction: TextInputAction.next,
-              validator: validarCorreo,
-              decoration: decoracionCampo(
-                context,
-                siempreClaro: true,
-                'Correo'.tr,
-                icono: Icons.mail_outline_rounded,
+            conEtiqueta(
+              context,
+              'Correo electrónico'.tr,
+              TextFormField(
+                key: const Key('campo_correo'),
+                controller: _correo,
+                keyboardType: TextInputType.emailAddress,
+                textInputAction: TextInputAction.next,
+                validator: validarCorreo,
+                decoration: decoracionCampo(
+                  context,
+                  siempreClaro: true,
+                  'Correo'.tr,
+                  pista: 'ejemplo@correo.com'.tr,
+                  icono: Icons.mail_outline_rounded,
+                ),
               ),
             ),
           ),
@@ -157,7 +167,18 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
               alignment: Alignment.centerLeft,
               child: TextButton(
                 onPressed: () => verAvisoDatos(context),
-                child: Text('Leer el aviso'.tr),
+                style: EstiloAcceso.enTarjeta(context)
+                    ? TextButton.styleFrom(
+                        minimumSize: const Size(48, 28),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      )
+                    : null,
+                child: Text(
+                  'Leer el aviso'.tr,
+                  style: EstiloAcceso.enTarjeta(context)
+                      ? const TextStyle(fontSize: 13.5)
+                      : null,
+                ),
               ),
             ),
           ),

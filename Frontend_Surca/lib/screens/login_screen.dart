@@ -1,12 +1,14 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../tema/tema_app.dart';
 import '../theme/app_theme.dart';
-import '../widgets/amplio/fondo_valle.dart';
+import '../widgets/amplio/puerta_corrediza.dart';
 import '../widgets/cabecera_acceso.dart';
+import '../widgets/estilo_acceso.dart';
 import '../widgets/catalogo/riel_catalogo.dart';
-import '../widgets/logo_en_circulo.dart';
 import '../widgets/formulario_ingreso.dart';
 import '../widgets/formulario_registro.dart';
 import '../widgets/selector_acceso.dart';
@@ -51,8 +53,9 @@ class _LoginScreenState extends State<LoginScreen>
 
   late bool _enRegistro = widget.registro;
 
-  /// Conserva lo escrito si la ventana cambia de tamaño.
-  final _formularios = GlobalKey();
+  /// Conservan lo escrito si la ventana cambia de tamaño.
+  final _ingreso = GlobalKey();
+  final _registro = GlobalKey();
 
   @override
   void dispose() {
@@ -70,18 +73,20 @@ class _LoginScreenState extends State<LoginScreen>
       _cambio.value = registro ? 1 : 0;
       return;
     }
-    // Los campos nuevos entran de inmediato, sin esperar a que salgan los otros.
-    _entrada.forward(from: 0);
-    if (registro) {
-      _cambio.forward();
-    } else {
-      _cambio.reverse();
-    }
+    // En computadora corre la puerta; los campos ya están detrás.
+    final puerta = RielCatalogo.deComputadora(context);
+    // En el teléfono los campos nuevos entran de inmediato, sin esperar a que
+    // salgan los otros.
+    if (!puerta) _entrada.forward(from: 0);
+    _cambio.animateTo(
+      registro ? 1 : 0,
+      duration: Duration(milliseconds: puerta ? 700 : 300),
+    );
   }
 
-  /// El interruptor, los dos formularios y el acceso del repartidor.
+  /// En el teléfono: el interruptor, los dos formularios y el acceso del
+  /// repartidor.
   Widget _contenido() => Column(
-    key: _formularios,
     mainAxisSize: MainAxisSize.min,
     children: [
       SelectorAcceso(
@@ -104,11 +109,11 @@ class _LoginScreenState extends State<LoginScreen>
           children: [
             Offstage(
               offstage: _enRegistro,
-              child: FormularioIngreso(presencia: _entrada),
+              child: FormularioIngreso(key: _ingreso, presencia: _entrada),
             ),
             Offstage(
               offstage: !_enRegistro,
-              child: FormularioRegistro(presencia: _entrada),
+              child: FormularioRegistro(key: _registro, presencia: _entrada),
             ),
           ],
         ),
@@ -121,8 +126,7 @@ class _LoginScreenState extends State<LoginScreen>
       ),
       // El repartidor tiene su propio registro.
       TextButton.icon(
-        onPressed: () =>
-            Navigator.of(context).pushNamed(RegistroRepartidorScreen.ruta),
+        onPressed: _repartidor,
         style: TextButton.styleFrom(
           foregroundColor: ColoresMarca.marron,
           minimumSize: const Size(48, 40),
@@ -131,6 +135,59 @@ class _LoginScreenState extends State<LoginScreen>
         icon: const Icon(Icons.pedal_bike_rounded),
         label: Text('Registrarme como repartidor'.tr),
       ),
+    ],
+  );
+
+  void _repartidor() =>
+      Navigator.of(context).pushNamed(RegistroRepartidorScreen.ruta);
+
+  /// El lado de entrar, en computadora.
+  Widget _ladoIngreso() => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      const TituloAcceso(registro: false, sencillo: true),
+      const SizedBox(height: 18),
+      FormularioIngreso(key: _ingreso, presencia: kAlwaysCompleteAnimation),
+      const SizedBox(height: 14),
+      Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(
+            Icons.two_wheeler_rounded,
+            size: 18,
+            color: EstiloAcceso.marron,
+          ),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              '¿Quieres repartir con nosotros?'.tr,
+              style: const TextStyle(fontSize: 13, color: ColoresMarca.marron),
+            ),
+          ),
+        ],
+      ),
+      TextButton(
+        onPressed: _repartidor,
+        style: TextButton.styleFrom(
+          foregroundColor: EstiloAcceso.verde,
+          minimumSize: const Size(48, 32),
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        ),
+        child: Text(
+          'Regístrate como repartidor'.tr,
+          style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700),
+        ),
+      ),
+    ],
+  );
+
+  /// El lado de crear cuenta, en computadora.
+  Widget _ladoRegistro() => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      const TituloAcceso(registro: true, sencillo: true),
+      const SizedBox(height: 16),
+      FormularioRegistro(key: _registro, presencia: kAlwaysCompleteAnimation),
     ],
   );
 
@@ -162,54 +219,30 @@ class _LoginScreenState extends State<LoginScreen>
     ),
   );
 
-  /// En computadora: el valle de fondo y todo dentro de una tarjeta, con el
-  /// logo montado sobre su borde.
+  /// En computadora: sobre crema liso, una tarjeta ancha con la puerta
+  /// corrediza.
   Widget _amplio() {
-    const diametro = 92.0;
+    final ventana = MediaQuery.sizeOf(context);
     return Stack(
       children: [
-        const Positioned.fill(child: FondoValle()),
+        const Positioned.fill(child: ColoredBox(color: SurcaFijos.crema)),
         SafeArea(
           child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Column(
-                children: [
-                  TituloAcceso(registro: _enRegistro),
-                  const SizedBox(height: 4),
-                  SizedBox(
-                    width: 440,
-                    child: Stack(
-                      alignment: Alignment.topCenter,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.only(top: diametro / 2),
-                          child: Material(
-                            color: SurcaFijos.crema,
-                            elevation: 10,
-                            shadowColor: SurcaFijos.marron.withValues(
-                              alpha: .35,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(24),
-                              side: const BorderSide(color: Color(0xFFDDD6C4)),
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.fromLTRB(
-                                22,
-                                diametro / 2 + 6,
-                                22,
-                                6,
-                              ),
-                              child: _contenido(),
-                            ),
-                          ),
-                        ),
-                        const LogoEnCirculo(diametro: diametro),
-                      ],
-                    ),
-                  ),
-                ],
+            child: SizedBox(
+              width: math.min(900, ventana.width - 48),
+              height: math.min(660, ventana.height - 32),
+              child: Material(
+                color: ColoresMarca.blanco,
+                elevation: 12,
+                shadowColor: SurcaFijos.marron.withValues(alpha: .4),
+                borderRadius: BorderRadius.circular(24),
+                clipBehavior: Clip.antiAlias,
+                child: PuertaCorrediza(
+                  avance: _cambio,
+                  ingreso: _ladoIngreso(),
+                  registro: _ladoRegistro(),
+                  alCambiar: _cambiar,
+                ),
               ),
             ),
           ),

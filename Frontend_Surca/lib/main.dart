@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'data/google/proveedor_google_firebase.dart';
+import 'data/nube/nube_api.dart';
+import 'data/registro_salida.dart';
 import 'data/servicio_cuentas.dart';
 import 'l10n/textos.dart';
 import 'l10n/traductor.dart';
@@ -37,6 +39,8 @@ Future<void> main() async {
   // Firebase y Google, si el teléfono tiene google-services.json. No se espera:
   // el botón de Google aparece cuando esté listo y la bienvenida no se retrasa.
   // Al terminar se recupera la sesión que quedó guardada.
+  // En el teléfono, la hora de salida se recuerda aunque se cierre la app.
+  if (!kIsWeb) ServicioCuentas.instancia.salida = RegistroSalidaArchivo();
   unawaited(ServicioCuentas.instancia.preparar(prepararGoogle()));
   runApp(const SurcaApp());
 }
@@ -50,6 +54,49 @@ class SurcaApp extends StatefulWidget {
 
 class _SurcaAppState extends State<SurcaApp> with WidgetsBindingObserver {
   final _fundido = GlobalKey<FundidoTemaState>();
+  final _navegador = GlobalKey<NavigatorState>();
+  final _avisos = GlobalKey<ScaffoldMessengerState>();
+
+  /// La app quedó oculta y todavía no se ha vuelto.
+  bool _fuera = false;
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    switch (state) {
+      case AppLifecycleState.hidden || AppLifecycleState.paused:
+        // Al volver se repiten estos estados: vale la primera hora anotada.
+        if (_fuera) return;
+        _fuera = true;
+        unawaited(ServicioCuentas.instancia.anotarSalida());
+      case AppLifecycleState.resumed || AppLifecycleState.inactive:
+        if (!_fuera) return;
+        _fuera = false;
+        unawaited(_alVolver());
+      case AppLifecycleState.detached:
+        return;
+    }
+  }
+
+  Future<void> _alVolver() async {
+    if (await ServicioCuentas.instancia.volver()) _pedirIngreso();
+  }
+
+  /// El servidor rechazó la sesión mientras la app estaba abierta.
+  void _vencida() {
+    if (ServicioCuentas.instancia.usuarioActual == null) return;
+    ServicioCuentas.instancia.cerrarSesion(anular: false);
+    _pedirIngreso();
+  }
+
+  void _pedirIngreso() {
+    _navegador.currentState?.pushNamedAndRemoveUntil(
+      WelcomeScreen.ruta,
+      (_) => false,
+    );
+    _avisos.currentState?.showSnackBar(
+      SnackBar(content: Text('Tu sesión venció. Vuelve a iniciar sesión.'.tr)),
+    );
+  }
 
   @override
   void initState() {
@@ -58,6 +105,7 @@ class _SurcaAppState extends State<SurcaApp> with WidgetsBindingObserver {
     ControlTema.instancia.addListener(_aplicarModo);
     ControlIdioma.instancia.addListener(_aplicarIdioma);
     WidgetsBinding.instance.addObserver(this);
+    NubeApi.alVencer = _vencida;
   }
 
   @override
@@ -65,6 +113,7 @@ class _SurcaAppState extends State<SurcaApp> with WidgetsBindingObserver {
     ControlTema.instancia.removeListener(_aplicarModo);
     ControlIdioma.instancia.removeListener(_aplicarIdioma);
     WidgetsBinding.instance.removeObserver(this);
+    NubeApi.alVencer = null;
     super.dispose();
   }
 
@@ -105,6 +154,8 @@ class _SurcaAppState extends State<SurcaApp> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Surca',
+      navigatorKey: _navegador,
+      scaffoldMessengerKey: _avisos,
       // El idioma lo elige la persona con su botón; empieza en español.
       locale: ControlIdioma.instancia.value,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -124,19 +175,25 @@ class _SurcaAppState extends State<SurcaApp> with WidgetsBindingObserver {
             ? MarcoTelefono(child: child!)
             : child!,
       ),
-      // El ingreso se abre como una gota desde el botón tocado.
-      onGenerateRoute: (ajustes) => ajustes.name == LoginScreen.ruta
-          ? RutaGota<void>(
-              settings: ajustes,
-              origen: ajustes.arguments as Offset?,
-              constructor: (_) => const SiempreClaro(child: LoginScreen()),
-            )
-          : null,
+      // El ingreso, el catálogo y el registro de repartidor se abren como una
+      // gota desde el centro.
+      onGenerateRoute: (ajustes) {
+        final pantalla = switch (ajustes.name) {
+          LoginScreen.ruta => const SiempreClaro(child: LoginScreen()),
+          // Se puede mirar sin cuenta; pedir sigue pidiendo iniciar sesión.
+          CatalogoScreen.rutaPublica => const CatalogoScreen(publico: true),
+          RegistroRepartidorScreen.ruta => const SiempreClaro(
+            child: RegistroRepartidorScreen(),
+          ),
+          _ => null,
+        };
+        return pantalla == null
+            ? null
+            : RutaGota<void>(settings: ajustes, constructor: (_) => pantalla);
+      },
       routes: {
         WelcomeScreen.ruta: (_) => const SiempreClaro(child: WelcomeScreen()),
         CatalogoScreen.ruta: (_) => const RutaPrivada(child: CatalogoScreen()),
-        // Se puede mirar sin cuenta; pedir sigue pidiendo iniciar sesión.
-        CatalogoScreen.rutaPublica: (_) => const CatalogoScreen(publico: true),
         PedidosScreen.ruta: (context) =>
             RutaPrivada(child: PedidosScreen.desdeRuta(context)),
         DemandaScreen.ruta: (_) =>
@@ -152,8 +209,6 @@ class _SurcaAppState extends State<SurcaApp> with WidgetsBindingObserver {
         VerificarCorreoScreen.ruta: (_) => const VerificarCorreoScreen(),
         // Vista de prueba con datos simulados, sin cuenta de repartidor.
         RepartidorScreen.ruta: (_) => const RepartidorScreen(),
-        RegistroRepartidorScreen.ruta: (_) =>
-            const SiempreClaro(child: RegistroRepartidorScreen()),
         PlaceholderScreen.ruta: (context) => PlaceholderScreen(
           titulo:
               ModalRoute.of(context)?.settings.arguments as String? ?? 'Surca',

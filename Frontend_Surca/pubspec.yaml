@@ -44,6 +44,7 @@ dependencies:
   google_sign_in: ^7.2.0
   cloud_firestore: ^7.2.0
   http: ^1.6.0
+  path_provider: ^2.1.6
 
 dev_dependencies:
   flutter_test:
@@ -72,6 +73,9 @@ flutter:
 
   assets:
     - assets/images/logo_surca.png
+    - assets/images/campo_tierra.webp
+    - assets/images/campo_nubes.webp
+    - assets/images/campo_gente.webp
     - assets/images/logo/
     - assets/images/productos/
 

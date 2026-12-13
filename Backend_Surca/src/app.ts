@@ -10,11 +10,13 @@ import { pedidosRouter } from './routes/pedidos.js';
 import { productosRouter } from './routes/productos.js';
 import { usuariosRouter } from './routes/usuarios.js';
 import { healthRouter } from './routes/health.js';
-import { limiteGeneral } from './middleware/limites.js';
+import { limiteGeneral, limiteFallosSesion } from './middleware/limites.js';
 
 interface OpcionesApp {
   // Peticiones por minuto y por IP en toda la API.
   limitePorMinuto?: number;
+  /** Respuestas 401 que admite una IP en 15 minutos. */
+  fallosDeSesion?: number;
   // Cantidad de proxies de confianza delante de la API (Render, servidor de la universidad).
   proxies?: number;
   // Sin base ni verificador solo responde /salud (así se prueba sin PostgreSQL).
@@ -31,6 +33,7 @@ export function crearApp(opciones: OpcionesApp = {}) {
   app.use(helmet());
   app.use(cors());
   app.use(limiteGeneral(opciones.limitePorMinuto));
+  app.use(limiteFallosSesion(opciones.fallosDeSesion));
   app.use(express.json());
 
   app.use('/api', healthRouter);

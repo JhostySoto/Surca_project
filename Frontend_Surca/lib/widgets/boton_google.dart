@@ -7,6 +7,8 @@ import '../models/usuario.dart';
 import 'formulario_cuenta.dart';
 import 'selector_rol.dart';
 import '../l10n/traductor.dart';
+import 'estilo_acceso.dart';
+import 'logo_google.dart';
 
 /// Separador "o" y botón para continuar con Google. No aparece si Google no
 /// está disponible en este teléfono.
@@ -62,35 +64,42 @@ class _BotonGoogleState extends State<BotonGoogle> {
   Widget build(BuildContext context) {
     if (!ProveedorGoogle.instancia.disponible) return const SizedBox.shrink();
     final colores = Theme.of(context).colorScheme;
+    final tarjeta = EstiloAcceso.enTarjeta(context);
+    final linea = tarjeta ? EstiloAcceso.borde : colores.outlineVariant;
     return Column(
       children: [
         const SizedBox(height: 14),
         Row(
           children: [
-            Expanded(child: Divider(color: colores.outlineVariant)),
+            Expanded(child: Divider(color: linea)),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Text(
-                'o'.tr,
-                style: TextStyle(color: colores.secondary, fontSize: 15),
+                tarjeta ? 'o continúa con'.tr : 'o'.tr,
+                style: TextStyle(
+                  color: colores.secondary,
+                  fontSize: tarjeta ? 13 : 15,
+                ),
               ),
             ),
-            Expanded(child: Divider(color: colores.outlineVariant)),
+            Expanded(child: Divider(color: linea)),
           ],
         ),
         const SizedBox(height: 14),
         SizedBox(
           width: double.infinity,
-          height: 56,
+          height: tarjeta ? 46 : 56,
           child: OutlinedButton.icon(
             key: const Key('boton_google'),
             onPressed: _enviando ? null : _entrar,
             style: OutlinedButton.styleFrom(
-              backgroundColor: colores.surfaceContainerLow,
-              foregroundColor: colores.onSurface,
-              side: BorderSide(color: colores.outline),
+              backgroundColor: tarjeta
+                  ? const Color(0xFFFFFFFF)
+                  : colores.surfaceContainerLow,
+              foregroundColor: tarjeta ? EstiloAcceso.texto : colores.onSurface,
+              side: BorderSide(color: tarjeta ? linea : colores.outline),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(tarjeta ? 12 : 18),
               ),
             ),
             icon: _enviando
@@ -98,12 +107,17 @@ class _BotonGoogleState extends State<BotonGoogle> {
                     dimension: 22,
                     child: CircularProgressIndicator(strokeWidth: 3),
                   )
+                : tarjeta
+                ? const LogoGoogle()
                 : const Icon(Icons.g_mobiledata_rounded, size: 34),
             label: Text(
               ProveedorGoogle.instancia is GoogleSimulado
                   ? 'Continuar con Google (simulado)'.tr
                   : 'Continuar con Google'.tr,
-              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+              style: TextStyle(
+                fontSize: tarjeta ? 14.5 : 17,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ),

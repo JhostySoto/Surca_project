@@ -65,6 +65,12 @@ export function usuariosRouter(pool: Pool, verificar: VerificarToken) {
     res.json(publico(usuarioDe(req)));
   });
 
+  // Al cerrar sesión, los tokens de ese ingreso y de los anteriores dejan de servir.
+  router.post('/usuarios/salir', sesionNueva, async (req, res) => {
+    await pool.query('UPDATE usuarios SET sesion_cerrada_en = now() WHERE firebase_uid = $1', [req.sesion!.uid]);
+    res.status(204).end();
+  });
+
   router.patch('/usuarios/yo', sesion, requierePerfil(pool), limiteEstricto(20), async (req, res) => {
     const datos = Object.entries(cambios.parse(req.body));
     if (datos.length === 0) throw new ErrorApi(400, 'No hay nada que cambiar.');

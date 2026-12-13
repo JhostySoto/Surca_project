@@ -1,19 +1,14 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
 import 'app_theme.dart';
 
-/// Cambio de pantalla en forma de gota: desde el punto tocado crece una onda
-/// verde suave y detrás de ella la pantalla nueva. Al volver, se recoge hacia
-/// el mismo punto.
+/// Cambio de pantalla en forma de gota: desde el centro crece una onda verde
+/// suave y detrás de ella la pantalla nueva. Al volver, se recoge hacia el
+/// centro.
 class RutaGota<T> extends PageRoute<T> {
-  RutaGota({required this.constructor, this.origen, super.settings});
+  RutaGota({required this.constructor, super.settings});
 
   final WidgetBuilder constructor;
-
-  /// Punto de la pantalla desde donde crece. Sin él, sale desde abajo.
-  final Offset? origen;
 
   @override
   Duration get transitionDuration => const Duration(milliseconds: 520);
@@ -76,13 +71,13 @@ class RutaGota<T> extends PageRoute<T> {
           fit: StackFit.expand,
           children: [
             ClipPath(
-              clipper: _Circulo(origen, onda.transform(t)),
+              clipper: _Circulo(onda.transform(t)),
               child: const ColoredBox(color: SurcaFijos.verdeSuave),
             ),
             // La pantalla nueva se descubre dentro de la gota desde el inicio:
             // nunca hay un círculo vacío esperando.
             ClipPath(
-              clipper: _Circulo(origen, pantalla.transform(t)),
+              clipper: _Circulo(pantalla.transform(t)),
               child: ColoredBox(color: SurcaFijos.crema, child: child),
             ),
           ],
@@ -92,26 +87,21 @@ class RutaGota<T> extends PageRoute<T> {
   }
 }
 
-/// Círculo que crece desde [origen] hasta cubrir toda la pantalla.
+/// Círculo que crece desde el centro hasta cubrir toda la pantalla.
 class _Circulo extends CustomClipper<Path> {
-  const _Circulo(this.origen, this.avance);
+  const _Circulo(this.avance);
 
-  final Offset? origen;
   final double avance;
 
   @override
   Path getClip(Size size) {
-    final centro = origen ?? Offset(size.width / 2, size.height);
-    // La distancia a la esquina más lejana.
-    final total = Offset(
-      math.max(centro.dx, size.width - centro.dx),
-      math.max(centro.dy, size.height - centro.dy),
-    ).distance;
+    final centro = size.center(Offset.zero);
+    // La distancia del centro a las esquinas.
+    final total = centro.distance;
     return Path()
       ..addOval(Rect.fromCircle(center: centro, radius: total * avance));
   }
 
   @override
-  bool shouldReclip(_Circulo anterior) =>
-      anterior.avance != avance || anterior.origen != origen;
+  bool shouldReclip(_Circulo anterior) => anterior.avance != avance;
 }

@@ -28,6 +28,7 @@ describe.skipIf(!url)('rutas de usuarios, productos y pedidos', () => {
     await pool.query(leer('../db/002_local_y_presentacion.sql'));
     await pool.query(leer('../db/003_administrador.sql'));
     await pool.query(leer('../db/004_mas_categorias.sql'));
+    await pool.query(leer('../db/005_sesiones.sql'));
     // En las pruebas el "token" es directamente el nombre de la persona.
     app = crearApp({
       pool,

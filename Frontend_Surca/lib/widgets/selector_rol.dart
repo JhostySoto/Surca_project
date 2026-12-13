@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/usuario.dart';
 import '../theme/app_theme.dart';
 import '../l10n/traductor.dart';
+import 'estilo_acceso.dart';
 
 /// Dos tarjetas para elegir cómo se va a usar Surca: como productor o como
 /// comprador. Con [detalle] cada una lleva una frase que lo explica y van una
@@ -113,23 +114,49 @@ class _Tarjeta extends StatelessWidget {
       size: 24,
       color: elegido ? verde : borde,
     );
+    final compacta = EstiloAcceso.enTarjeta(context);
+    final radio = BorderRadius.circular(compacta ? 12 : 18);
     return Semantics(
       button: true,
       selected: elegido,
       child: Material(
         color: elegido ? fondoElegido : fondo,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: radio,
           side: BorderSide(color: elegido ? verde : borde, width: 2),
         ),
         child: InkWell(
           onTap: alTocar,
-          customBorder: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-          ),
+          customBorder: RoundedRectangleBorder(borderRadius: radio),
           child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: detalle
+            padding: compacta
+                ? const EdgeInsets.symmetric(horizontal: 10, vertical: 7)
+                : const EdgeInsets.all(14),
+            child: compacta
+                ? Row(
+                    children: [
+                      Icon(icono.icon, size: 20, color: verde),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              rol.etiqueta,
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w800,
+                                color: verde,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Icon(marca.icon, size: 19, color: marca.color),
+                    ],
+                  )
+                : detalle
                 ? Row(
                     children: [
                       icono,

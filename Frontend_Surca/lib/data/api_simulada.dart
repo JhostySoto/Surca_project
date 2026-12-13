@@ -34,6 +34,11 @@ class ApiException implements Exception {
   String toString() => mensaje;
 }
 
+/// El correo o la contraseña no coinciden. Cuenta para el límite de intentos.
+class CredencialesInvalidas extends ApiException {
+  const CredencialesInvalidas(super.mensaje);
+}
+
 /// API SIMULADA: devuelve JSON de ejemplo después de una espera, como lo haría
 /// la API real. Todos los datos son inventados y se muestran como simulados.
 class ApiSimulada {
