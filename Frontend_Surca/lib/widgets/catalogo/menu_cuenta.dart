@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/textos.dart';
 import '../../data/servicio_cuentas.dart';
 import '../boton_salir.dart';
-import '../../l10n/traductor.dart';
 
 /// Todo lo del perfil en un panel que se despliega desde el botón de la cuenta,
 /// sin salir de la pantalla en la que se está.
@@ -75,9 +75,7 @@ class MenuCuenta extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        'Cuenta de {0}'.trCon([
-                          usuario.rol.etiqueta.toLowerCase(),
-                        ]),
+                        context.textos.cuentaDe(usuario.rol.name),
                         style: secundario,
                       ),
                       if (usuario.correo.isNotEmpty)
@@ -91,7 +89,7 @@ class MenuCuenta extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Editar perfil'.tr,
+                  tooltip: context.textos.editarPerfil,
                   onPressed: () => _ir(alEditar),
                   icon: Icon(Icons.edit_rounded, color: colores.primary),
                 ),
@@ -101,23 +99,23 @@ class MenuCuenta extends StatelessWidget {
           const Divider(height: 1),
           _Opcion(
             Icons.history_rounded,
-            'Historial de Pedidos'.tr,
+            context.textos.historialPedidos,
             () => _ir(alVerPedidos),
           ),
           _Opcion(
             Icons.favorite_rounded,
-            'Mis Productos Favoritos'.tr,
+            context.textos.misProductosFavoritos,
             () => _ir(alVerFavoritos),
           ),
           _Opcion(
             Icons.settings_rounded,
-            'Configuración'.tr,
+            context.textos.configuracion,
             () => _ir(alConfigurar),
           ),
           const Divider(height: 1),
           _Opcion(
             Icons.logout_rounded,
-            'Cerrar sesión'.tr,
+            context.textos.cerrarSesion,
             () => _ir(() => salirDeLaCuenta(context)),
           ),
         ],

@@ -213,4 +213,99 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get categoriaOtros => 'Otros';
+
+  @override
+  String get logoSurca => 'Logotipo de Surca';
+
+  @override
+  String get ingresar => 'Ingresar';
+
+  @override
+  String get creaCuentaContinuar => 'Crea tu cuenta para continuar';
+
+  @override
+  String get modoClaro => 'Modo claro';
+
+  @override
+  String get modoOscuro => 'Modo oscuro';
+
+  @override
+  String cuentaDe(String rol) {
+    String _temp0 = intl.Intl.selectLogic(rol, {
+      'productor': 'productor',
+      'comprador': 'comprador',
+      'admin': 'administrador',
+      'other': '$rol',
+    });
+    return 'Cuenta de $_temp0';
+  }
+
+  @override
+  String get editarPerfil => 'Editar perfil';
+
+  @override
+  String get historialPedidos => 'Historial de Pedidos';
+
+  @override
+  String get misProductosFavoritos => 'Mis Productos Favoritos';
+
+  @override
+  String get configuracion => 'Configuración';
+
+  @override
+  String get cerrarSesion => 'Cerrar sesión';
+
+  @override
+  String unidadDeVenta(String unidad) {
+    String _temp0 = intl.Intl.selectLogic(unidad, {
+      'libra': 'libra',
+      'kilo': 'kilo',
+      'unidad': 'unidad',
+      'atado': 'atado',
+      'cubeta': 'cubeta',
+      'litro': 'litro',
+      'quintal': 'quintal',
+      'other': '$unidad',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String cantidadResultados(int cantidad) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cantidad,
+      locale: localeName,
+      other: '$cantidad resultados',
+      one: '1 resultado',
+      zero: 'Sin resultados',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get algoSalioMal => 'Algo salió mal';
+
+  @override
+  String get problemaInesperado => 'Ocurrió un problema inesperado.';
+
+  @override
+  String get reintentar => 'Reintentar';
+
+  @override
+  String get actualizar => 'Actualizar';
+
+  @override
+  String get muestraTipografica => 'Muestra tipográfica';
+
+  @override
+  String get muestraFrase => 'Fresco de Loja: piña, plátano y café a \$1,50.';
+
+  @override
+  String get pesoRegular => 'Normal (400)';
+
+  @override
+  String get pesoSeminegrita => 'Seminegrita (600)';
+
+  @override
+  String get pesoNegrita => 'Negrita (700)';
 }

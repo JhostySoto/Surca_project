@@ -4,6 +4,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../../recursos/imagenes.dart';
+
 /// La ilustración del campo con viento. Va por capas: el cielo, las nubes que
 /// lo cruzan, la tierra (donde las ráfagas doblan los maizales) y los
 /// agricultores trabajando.
@@ -17,9 +19,9 @@ class CampoAnimado extends StatefulWidget {
   /// `pumpAndSettle`.
   static bool animar = true;
 
-  static const tierra = 'assets/images/campo_tierra.webp';
-  static const nubes = 'assets/images/campo_nubes.webp';
-  static const gente = 'assets/images/campo_gente.webp';
+  static const tierra = Imagenes.campoTierra;
+  static const nubes = Imagenes.campoNubes;
+  static const gente = Imagenes.campoGente;
 
   @override
   State<CampoAnimado> createState() => _CampoAnimadoState();

@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'ingles.dart';
 
-/// Idioma elegido con el botón. La app abre en español y se recuerda mientras
-/// está abierta.
+/// Idioma de la app. Sigue al del teléfono hasta que se usa el botón; lo
+/// elegido se recuerda mientras está abierta.
 class ControlIdioma extends ValueNotifier<Locale> {
   ControlIdioma._() : super(const Locale('es'));
 
@@ -11,7 +11,18 @@ class ControlIdioma extends ValueNotifier<Locale> {
 
   bool get esIngles => value.languageCode == 'en';
 
-  void alternar() => value = Locale(esIngles ? 'es' : 'en');
+  bool _aMano = false;
+
+  void alternar() {
+    _aMano = true;
+    value = Locale(esIngles ? 'es' : 'en');
+  }
+
+  /// El idioma del teléfono (o el de la app en Android 13+). Con cualquier otro
+  /// que no sea inglés se usa el español.
+  void delTelefono(Locale idioma) {
+    if (!_aMano) value = Locale(idioma.languageCode == 'en' ? 'en' : 'es');
+  }
 }
 
 /// Traduce un texto escrito en español al idioma elegido.

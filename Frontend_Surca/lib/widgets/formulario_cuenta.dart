@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'aviso_flotante.dart';
+
 import '../tema/tema_app.dart';
 import '../models/usuario.dart';
 import '../data/servicio_cuentas.dart';
@@ -281,9 +283,6 @@ void verAvisoDatos(BuildContext context) {
   );
 }
 
-/// Muestra un error en la parte baja de la pantalla.
-void mostrarError(BuildContext context, String mensaje) {
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(mensaje)));
-}
+/// Muestra un error como aviso arriba de la pantalla.
+void mostrarError(BuildContext context, String mensaje) =>
+    mostrarAvisoFlotante(context, mensaje, tipo: TipoAviso.error);

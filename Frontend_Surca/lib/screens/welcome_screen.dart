@@ -272,14 +272,18 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                             28,
                                             0,
                                             28,
-                                            espacio.maxHeight * 0.03,
+                                            // Más arriba, lejos del borde.
+                                            espacio.maxHeight * 0.09,
                                           ),
                                     child: Column(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         Center(
                                           heightFactor: 1,
+                                          // Ramas solo arriba: así los tres
+                                          // botones quedan a la misma distancia.
                                           child: MarcoDeRamas(
+                                            abajo: false,
                                             child: BotonGrande(
                                               texto: 'Iniciar sesión'.tr,
                                               claro: true,
@@ -290,9 +294,9 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                             ),
                                           ),
                                         ),
-                                        SizedBox(height: apaisado ? 6 : 14),
+                                        SizedBox(height: apaisado ? 8 : 16),
                                         _botonExplorar(),
-                                        SizedBox(height: apaisado ? 0 : 4),
+                                        SizedBox(height: apaisado ? 8 : 16),
                                         _enlaceRepartidor(),
                                       ],
                                     ),
@@ -385,10 +389,10 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                             children: [
                                               _logo(
                                                 math.min(
-                                                  ancho >= 500 ? 300 : 214,
+                                                  ancho >= 500 ? 300 : 178,
                                                   math.min(
                                                     ancho,
-                                                    espacio.maxHeight * 0.30,
+                                                    espacio.maxHeight * 0.25,
                                                   ),
                                                 ),
                                               ),
@@ -482,7 +486,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
         elevation: 3,
         side: BorderSide(color: SurcaFijos.crema.withValues(alpha: 0.45)),
         shape: const StadiumBorder(),
-        minimumSize: const Size(236, 56),
+        minimumSize: const Size(236, 52),
       ),
       icon: const Icon(Icons.storefront_rounded),
       label: Text(
@@ -537,7 +541,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                 'Surca',
                 style: TextStyle(
                   fontFamily: 'NotoSerif',
-                  fontSize: 72,
+                  fontSize: 60,
                   height: 1.15,
                   fontWeight: FontWeight.w700,
                   color: ColoresMarca.crema,
@@ -555,12 +559,12 @@ class _WelcomeScreenState extends State<WelcomeScreen>
         Text(
           'Del surco a tu mesa.'.tr,
           textAlign: TextAlign.center,
-          style: frase?.copyWith(fontWeight: FontWeight.w700, fontSize: 24),
+          style: frase?.copyWith(fontWeight: FontWeight.w700, fontSize: 20),
         ),
         Text(
           'Productores de Loja, directo contigo.'.tr,
           textAlign: TextAlign.center,
-          style: frase,
+          style: frase?.copyWith(fontSize: 17),
         ),
       ],
     );

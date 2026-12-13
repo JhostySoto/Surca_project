@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../widgets/aviso_flotante.dart';
+
 import 'package:flutter/services.dart';
 
 import '../data/api_simulada.dart';
@@ -58,15 +61,13 @@ class _MiCatalogoScreenState extends State<MiCatalogoScreen> {
 
   void _irA(int pestana) {
     FocusManager.instance.primaryFocus?.unfocus();
-    ScaffoldMessenger.of(context).removeCurrentSnackBar();
+    quitarAviso();
     if (pestana == _pestana) return;
     setState(() => _pestana = pestana);
   }
 
   void _avisar(String mensaje) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(mensaje)));
+    mostrarAvisoFlotante(context, mensaje);
   }
 
   /// Algo cambió en los productos: se vuelve a pedir la lista y se avisa.

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../recursos/rutas.dart';
+import '../../recursos/imagenes.dart';
 import '../../tema/tema_app.dart';
 import '../../theme/app_theme.dart';
 import '../../l10n/traductor.dart';
@@ -175,7 +175,7 @@ class _Canasta extends StatelessWidget {
               children: [
                 for (final pieza in _piezas)
                   Image.asset(
-                    Rutas.piezaLogo(pieza),
+                    Imagenes.piezaLogo(pieza),
                     filterQuality: FilterQuality.medium,
                   ),
               ],

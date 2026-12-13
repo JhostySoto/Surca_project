@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import 'aviso_flotante.dart';
+
 import 'package:flutter/services.dart';
 
 import '../data/compartir/compartidor.dart';
@@ -9,15 +12,11 @@ import '../l10n/traductor.dart';
 Future<void> mostrarHojaCompartir(BuildContext context, String texto) {
   final compartidor = Compartidor.instancia;
   // El aviso se muestra en la pantalla de atrás, que sigue viva.
-  final avisos = ScaffoldMessenger.of(context);
+  final capa = Overlay.of(context, rootOverlay: true);
 
   Future<void> copiar() async {
     await Clipboard.setData(ClipboardData(text: texto));
-    avisos
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text('Texto copiado para compartir'.tr)),
-      );
+    mostrarAvisoEn(capa, 'Texto copiado para compartir'.tr);
   }
 
   final codificado = Uri.encodeComponent(texto);

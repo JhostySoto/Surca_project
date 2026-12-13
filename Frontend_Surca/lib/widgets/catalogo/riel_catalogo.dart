@@ -24,7 +24,6 @@ class RielCatalogo extends StatelessWidget {
     child: Text(
       'Surca',
       style: Theme.of(context).textTheme.headlineMedium!.copyWith(
-        fontFamily: 'NotoSerif',
         fontWeight: FontWeight.w700,
         color: Theme.of(context).colorScheme.primary,
       ),

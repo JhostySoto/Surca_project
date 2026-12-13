@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../recursos/imagenes.dart';
 import '../../l10n/textos.dart';
 
 import '../../data/carrito.dart';
@@ -8,7 +9,6 @@ import '../../models/filtro_catalogo.dart';
 import '../../tema/tema_app.dart';
 import '../../theme/control_tema.dart';
 import '../../l10n/traductor.dart';
-import '../boton_idioma.dart';
 
 /// Saludo con el nombre de la persona y los accesos a favoritos y al carrito.
 class CabeceraCatalogo extends StatelessWidget {
@@ -54,26 +54,42 @@ class CabeceraCatalogo extends StatelessWidget {
                   children: [
                     // Con un nombre largo o letra grande se achica para quedar en
                     // una línea junto a los botones.
-                    SizedBox(
-                      height: 46,
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Row(
-                          children: [
-                            Text(
-                              saludo,
-                              maxLines: 1,
-                              style: texto.headlineMedium!.copyWith(
-                                fontFamily: 'NotoSerif',
-                                fontSize: 26,
-                                fontWeight: FontWeight.w700,
-                                color: colores.primary,
+                    Row(
+                      children: [
+                        // En computadora el logotipo ya está en la barra.
+                        if (conAcciones) ...[
+                          // Flutter elige la variante de densidad; el tema,
+                          // la del modo.
+                          Image.asset(
+                            Imagenes.marcaPara(Theme.of(context).brightness),
+                            width: 40,
+                            semanticLabel: context.textos.logoSurca,
+                          ),
+                          const SizedBox(width: 8),
+                        ],
+                        Expanded(
+                          child: SizedBox(
+                            height: 46,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Row(
+                                children: [
+                                  Text(
+                                    saludo,
+                                    maxLines: 1,
+                                    style: texto.headlineMedium!.copyWith(
+                                      fontSize: 26,
+                                      fontWeight: FontWeight.w700,
+                                      color: colores.primary,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                          ],
+                          ),
                         ),
-                      ),
+                      ],
                     ),
                     const SizedBox(height: 4),
                     Row(
@@ -102,7 +118,9 @@ class CabeceraCatalogo extends StatelessWidget {
               ),
               if (conAcciones) ...[
                 const SizedBox(width: 10),
-                const BotonModoOscuro(),
+                // El idioma ocupa el lugar que tenía el cambio de tema, que por
+                // ahora sale de la cabecera.
+                const BotonIdiomaRedondo(),
                 const SizedBox(width: 4),
                 BotonFavoritos(filtro: filtro, alVerFavoritos: alVerFavoritos),
                 const SizedBox(width: 4),
@@ -110,10 +128,6 @@ class CabeceraCatalogo extends StatelessWidget {
               ],
             ],
           ),
-          // En el teléfono el idioma va debajo de los botones, para no apretar
-          // el saludo.
-          if (conAcciones)
-            const Positioned(right: 0, bottom: -8, child: BotonIdioma()),
         ],
       ),
     );
@@ -135,6 +149,27 @@ ButtonStyle _estiloRedondo(ColorScheme colores) => IconButton.styleFrom(
   elevation: 3,
   shadowColor: ColoresMarca.sombraSuave,
 );
+
+/// Idioma en un círculo, del mismo tamaño que el corazón y el carrito. Muestra
+/// el idioma al que se va a pasar.
+class BotonIdiomaRedondo extends StatelessWidget {
+  const BotonIdiomaRedondo({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final colores = Theme.of(context).colorScheme;
+    final ingles = ControlIdioma.instancia.esIngles;
+    return IconButton(
+      tooltip: ingles ? 'Cambiar a español' : 'Switch to English',
+      style: _estiloRedondo(colores),
+      onPressed: ControlIdioma.instancia.alternar,
+      icon: Text(
+        ingles ? 'ES' : 'EN',
+        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+      ),
+    );
+  }
+}
 
 /// Corazón de la cabecera: alterna entre favoritos y todos los productos.
 class BotonFavoritos extends StatelessWidget {
@@ -180,7 +215,7 @@ class BotonModoOscuro extends StatelessWidget {
     final tema = Theme.of(context);
     final oscuro = tema.brightness == Brightness.dark;
     return IconButton(
-      tooltip: oscuro ? 'Modo claro'.tr : 'Modo oscuro'.tr,
+      tooltip: oscuro ? context.textos.modoClaro : context.textos.modoOscuro,
       iconSize: 22,
       style: _estiloRedondo(tema.colorScheme),
       onPressed: () => ControlTema.instancia.value = oscuro

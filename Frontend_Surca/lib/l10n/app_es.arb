@@ -1,12 +1,28 @@
 {
   "@@locale": "es",
   "seccionCatalogo": "Catálogo",
+  "@seccionCatalogo": {
+    "description": "Nombre de la sección del catálogo en el menú."
+  },
   "seccionCategorias": "Categorías",
+  "@seccionCategorias": {
+    "description": "Nombre de la sección de categorías en el menú."
+  },
   "seccionPedidos": "Pedidos",
+  "@seccionPedidos": {
+    "description": "Nombre de la sección de pedidos en el menú."
+  },
   "seccionPerfil": "Perfil",
+  "@seccionPerfil": {
+    "description": "Nombre de la sección del perfil en el menú."
+  },
   "perfilActualizado": "Perfil actualizado",
+  "@perfilActualizado": {
+    "description": "Aviso al guardar los cambios del perfil."
+  },
   "enTuCarrito": "{producto} en tu carrito",
   "@enTuCarrito": {
+    "description": "Aviso al agregar un producto al carrito.",
     "placeholders": {
       "producto": {
         "type": "String"
@@ -15,6 +31,7 @@
   },
   "sinMasUnidades": "No quedan más unidades de {producto}",
   "@sinMasUnidades": {
+    "description": "Aviso cuando no quedan unidades para agregar.",
     "placeholders": {
       "producto": {
         "type": "String"
@@ -23,6 +40,7 @@
   },
   "favoritoAgregado": "{producto} agregado a tus favoritos",
   "@favoritoAgregado": {
+    "description": "Aviso al marcar un favorito.",
     "placeholders": {
       "producto": {
         "type": "String"
@@ -31,6 +49,7 @@
   },
   "favoritoQuitado": "{producto} quitado de tus favoritos",
   "@favoritoQuitado": {
+    "description": "Aviso al quitar un favorito.",
     "placeholders": {
       "producto": {
         "type": "String"
@@ -38,8 +57,12 @@
     }
   },
   "bienvenido": "Bienvenido",
+  "@bienvenido": {
+    "description": "Saludo sin nombre, para quien no ha ingresado."
+  },
   "bienvenidoNombre": "Bienvenido, {nombre}",
   "@bienvenidoNombre": {
+    "description": "Saludo con el primer nombre.",
     "placeholders": {
       "nombre": {
         "type": "String"
@@ -47,20 +70,60 @@
     }
   },
   "frescoDeLoja": "Fresco de Loja",
+  "@frescoDeLoja": {
+    "description": "Frase bajo el saludo."
+  },
   "verTodos": "Ver todos",
+  "@verTodos": {
+    "description": "Botón para quitar los filtros."
+  },
   "misFavoritos": "Mis favoritos",
+  "@misFavoritos": {
+    "description": "Ayuda del botón que muestra los favoritos."
+  },
   "miCarrito": "Mi carrito",
+  "@miCarrito": {
+    "description": "Ayuda del botón del carrito."
+  },
   "buscarSugerencia": "Buscar papa, queso, frutas…",
+  "@buscarSugerencia": {
+    "description": "Texto de ejemplo dentro del buscador."
+  },
   "borrarBusqueda": "Borrar búsqueda",
+  "@borrarBusqueda": {
+    "description": "Ayuda del botón que limpia el buscador."
+  },
   "productores": "Productores",
+  "@productores": {
+    "description": "Título de la fila de productores."
+  },
   "filtroMas": "Más",
+  "@filtroMas": {
+    "description": "Botón que abre más categorías."
+  },
   "masCategorias": "Más categorías",
+  "@masCategorias": {
+    "description": "Título de las demás categorías."
+  },
   "exploraCategorias": "Explora por categorías",
+  "@exploraCategorias": {
+    "description": "Título de la sección de categorías."
+  },
   "exploraSubtitulo": "Alimentos frescos, directo de productores de Loja",
+  "@exploraSubtitulo": {
+    "description": "Explicación bajo ese título."
+  },
   "buscarCategorias": "Buscar dentro de categorías",
+  "@buscarCategorias": {
+    "description": "Texto de ejemplo del buscador de categorías."
+  },
   "explorar": "Explorar",
+  "@explorar": {
+    "description": "Botón para ver una categoría."
+  },
   "descripcionCategoria": "{nombre, select, hortalizas{Verduras de hoja, coles, zanahorias y más} tuberculos{Papas, yuca, camote y otras raíces} legumbres{Arvejas, habas y fréjol tierno} cereales{Arroz, maíz y granos secos} frutas{Mangos, plátanos y frutas de temporada} hierbas{Cilantro, perejil y plantas aromáticas} lacteos{Queso fresco, quesillo y leche} huevos{Huevos de campo} carnes{Pollo de campo, cerdo y res} cafe{Café y cacao de la zona} dulces{Miel de abeja, panela y dulces} other{Otros productos}}",
   "@descripcionCategoria": {
+    "description": "Descripción corta de cada categoría.",
     "placeholders": {
       "nombre": {
         "type": "String"
@@ -69,6 +132,7 @@
   },
   "mostrandoCategorias": "Mostrando {cantidad, plural, =1{1 categoría} other{{cantidad} categorías}}",
   "@mostrandoCategorias": {
+    "description": "Cuántas categorías se ven, con plural.",
     "placeholders": {
       "cantidad": {
         "type": "int"
@@ -77,6 +141,7 @@
   },
   "numeroProductos": "{cantidad, plural, =1{1 producto} other{{cantidad} productos}}",
   "@numeroProductos": {
+    "description": "Cuántos productos tiene algo, con plural.",
     "placeholders": {
       "cantidad": {
         "type": "int"
@@ -85,6 +150,7 @@
   },
   "productorConProductos": "{nombre}, {cantidad, plural, =1{1 producto} other{{cantidad} productos}}",
   "@productorConProductos": {
+    "description": "Lectura de un productor y cuántos productos tiene.",
     "placeholders": {
       "nombre": {
         "type": "String"
@@ -95,16 +161,44 @@
     }
   },
   "filtroTodos": "Todos",
+  "@filtroTodos": {
+    "description": "Filtro sin categoría."
+  },
   "filtroFavoritos": "Favoritos",
+  "@filtroFavoritos": {
+    "description": "Filtro de favoritos."
+  },
   "sinFavoritos": "Aún no tienes favoritos.\nAbre un producto y toca el corazón.",
+  "@sinFavoritos": {
+    "description": "Estado vacío de favoritos."
+  },
   "sinResultados": "No encontramos productos",
+  "@sinResultados": {
+    "description": "Estado vacío de la búsqueda."
+  },
   "cargandoCatalogo": "Cargando el catálogo…",
+  "@cargandoCatalogo": {
+    "description": "Mensaje mientras carga el catálogo."
+  },
   "catalogoVacioTitulo": "No hay productos todavía",
+  "@catalogoVacioTitulo": {
+    "description": "Título cuando no hay productos."
+  },
   "catalogoVacioTexto": "Vuelve pronto: los productores están publicando.",
+  "@catalogoVacioTexto": {
+    "description": "Explicación cuando no hay productos."
+  },
   "mostrarTodo": "Mostrar todo",
+  "@mostrarTodo": {
+    "description": "Botón para ver todas las categorías."
+  },
   "mostrarMenos": "Mostrar menos",
+  "@mostrarMenos": {
+    "description": "Botón para ver menos categorías."
+  },
   "agregarAlCarrito": "Agregar {producto} al carrito",
   "@agregarAlCarrito": {
+    "description": "Ayuda del botón de agregar de cada producto.",
     "placeholders": {
       "producto": {
         "type": "String"
@@ -112,15 +206,154 @@
     }
   },
   "categoriaHortalizas": "Hortalizas",
+  "@categoriaHortalizas": {
+    "description": "Nombre de la categoría Hortalizas."
+  },
   "categoriaTuberculos": "Tubérculos",
+  "@categoriaTuberculos": {
+    "description": "Nombre de la categoría Tubérculos."
+  },
   "categoriaLegumbres": "Legumbres",
+  "@categoriaLegumbres": {
+    "description": "Nombre de la categoría Legumbres."
+  },
   "categoriaCereales": "Cereales y granos",
+  "@categoriaCereales": {
+    "description": "Nombre de la categoría Cereales y granos."
+  },
   "categoriaFrutas": "Frutas",
+  "@categoriaFrutas": {
+    "description": "Nombre de la categoría Frutas."
+  },
   "categoriaHierbas": "Hierbas y especias",
+  "@categoriaHierbas": {
+    "description": "Nombre de la categoría Hierbas y especias."
+  },
   "categoriaLacteos": "Lácteos",
+  "@categoriaLacteos": {
+    "description": "Nombre de la categoría Lácteos."
+  },
   "categoriaHuevos": "Huevos",
+  "@categoriaHuevos": {
+    "description": "Nombre de la categoría Huevos."
+  },
   "categoriaCarnes": "Carnes",
+  "@categoriaCarnes": {
+    "description": "Nombre de la categoría Carnes."
+  },
   "categoriaCafe": "Café y cacao",
+  "@categoriaCafe": {
+    "description": "Nombre de la categoría Café y cacao."
+  },
   "categoriaDulces": "Miel y panela",
-  "categoriaOtros": "Otros"
+  "@categoriaDulces": {
+    "description": "Nombre de la categoría Miel y panela."
+  },
+  "categoriaOtros": "Otros",
+  "@categoriaOtros": {
+    "description": "Nombre de la categoría Otros."
+  },
+  "logoSurca": "Logotipo de Surca",
+  "@logoSurca": {
+    "description": "Descripción del logotipo para el lector de pantalla."
+  },
+  "ingresar": "Ingresar",
+  "@ingresar": {
+    "description": "Botón de la cuenta para quien no ha ingresado."
+  },
+  "creaCuentaContinuar": "Crea tu cuenta para continuar",
+  "@creaCuentaContinuar": {
+    "description": "Aviso cuando un visitante intenta comprar."
+  },
+  "modoClaro": "Modo claro",
+  "@modoClaro": {
+    "description": "Ayuda del botón que pasa al modo claro."
+  },
+  "modoOscuro": "Modo oscuro",
+  "@modoOscuro": {
+    "description": "Ayuda del botón que pasa al modo oscuro."
+  },
+  "cuentaDe": "Cuenta de {rol, select, productor{productor} comprador{comprador} admin{administrador} other{{rol}}}",
+  "@cuentaDe": {
+    "description": "Tipo de cuenta en el menú de la persona.",
+    "placeholders": {
+      "rol": {
+        "type": "String"
+      }
+    }
+  },
+  "editarPerfil": "Editar perfil",
+  "@editarPerfil": {
+    "description": "Ayuda del botón para editar el perfil."
+  },
+  "historialPedidos": "Historial de Pedidos",
+  "@historialPedidos": {
+    "description": "Opción del menú de la cuenta."
+  },
+  "misProductosFavoritos": "Mis Productos Favoritos",
+  "@misProductosFavoritos": {
+    "description": "Opción del menú de la cuenta."
+  },
+  "configuracion": "Configuración",
+  "@configuracion": {
+    "description": "Opción y título de los ajustes."
+  },
+  "cerrarSesion": "Cerrar sesión",
+  "@cerrarSesion": {
+    "description": "Opción para salir de la cuenta."
+  },
+  "unidadDeVenta": "{unidad, select, libra{libra} kilo{kilo} unidad{unidad} atado{atado} cubeta{cubeta} litro{litro} quintal{quintal} other{{unidad}}}",
+  "@unidadDeVenta": {
+    "description": "Unidad en que se vende un producto, junto al precio.",
+    "placeholders": {
+      "unidad": {
+        "type": "String"
+      }
+    }
+  },
+  "cantidadResultados": "{cantidad, plural, =0{Sin resultados} =1{1 resultado} other{{cantidad} resultados}}",
+  "@cantidadResultados": {
+    "description": "Cuántos productos muestra el catálogo con el filtro actual.",
+    "placeholders": {
+      "cantidad": {
+        "type": "int"
+      }
+    }
+  },
+  "algoSalioMal": "Algo salió mal",
+  "@algoSalioMal": {
+    "description": "Título del estado de error."
+  },
+  "problemaInesperado": "Ocurrió un problema inesperado.",
+  "@problemaInesperado": {
+    "description": "Explicación de un error desconocido."
+  },
+  "reintentar": "Reintentar",
+  "@reintentar": {
+    "description": "Botón para volver a cargar tras un error."
+  },
+  "actualizar": "Actualizar",
+  "@actualizar": {
+    "description": "Botón para volver a cargar cuando no hay nada."
+  },
+  "muestraTipografica": "Muestra tipográfica",
+  "@muestraTipografica": {
+    "description": "Título de la pantalla que enseña la letra."
+  },
+  "muestraFrase": "Fresco de Loja: piña, plátano y café a $1,50.",
+  "@muestraFrase": {
+    "description": "Frase de ejemplo con tildes, ñ y un monto."
+  },
+  "pesoRegular": "Normal (400)",
+  "@pesoRegular": {
+    "description": "Nombre del peso 400."
+  },
+  "pesoSeminegrita": "Seminegrita (600)",
+  "@pesoSeminegrita": {
+    "description": "Nombre del peso 600."
+  },
+  "pesoNegrita": "Negrita (700)",
+  "@pesoNegrita": {
+    "description": "Nombre del peso 700."
+  }
 }

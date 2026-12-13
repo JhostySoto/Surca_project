@@ -1,5 +1,5 @@
 import '../models/producto.dart';
-import '../recursos/rutas.dart';
+import '../recursos/imagenes.dart';
 
 /// Datos de muestra para trabajar sin la API: no son productos ni productores
 /// reales. Los nombres de fincas y granjas son inventados (simulados).
@@ -8,7 +8,7 @@ const productosEjemplo = <Producto>[
   Producto(
     id: 'p1',
     cantidadDisponible: 50,
-    imagen: Rutas.papa,
+    imagen: Imagenes.papa,
     nombre: 'Papa chola',
     categoria: Categoria.tuberculos,
     productor: 'Finca La Esperanza',
@@ -24,7 +24,7 @@ const productosEjemplo = <Producto>[
   Producto(
     id: 'p2',
     cantidadDisponible: 40,
-    imagen: Rutas.mango,
+    imagen: Imagenes.mango,
     nombre: 'Mango',
     categoria: Categoria.frutas,
     productor: 'Hacienda San Pedro',
@@ -40,7 +40,7 @@ const productosEjemplo = <Producto>[
   Producto(
     id: 'p3',
     cantidadDisponible: 100,
-    imagen: Rutas.platano,
+    imagen: Imagenes.platano,
     nombre: 'Plátano verde',
     categoria: Categoria.frutas,
     productor: 'Hacienda San Pedro',
@@ -56,7 +56,7 @@ const productosEjemplo = <Producto>[
   Producto(
     id: 'p4',
     cantidadDisponible: 12,
-    imagen: Rutas.queso,
+    imagen: Imagenes.queso,
     nombre: 'Queso fresco',
     categoria: Categoria.lacteos,
     productor: 'Granja El Mirador',
@@ -72,7 +72,7 @@ const productosEjemplo = <Producto>[
   Producto(
     id: 'p5',
     cantidadDisponible: 8,
-    imagen: Rutas.huevos,
+    imagen: Imagenes.huevos,
     nombre: 'Huevos de campo',
     categoria: Categoria.huevos,
     productor: 'Granja El Mirador',

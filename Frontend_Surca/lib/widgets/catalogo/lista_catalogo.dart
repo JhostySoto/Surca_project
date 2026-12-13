@@ -50,6 +50,14 @@ class ListaCatalogo extends StatelessWidget {
           compacta: MediaQuery.sizeOf(context).height < 500,
           amplia: amplio,
         );
+        // Con 0, 1 o varios, según el mensaje plural.
+        final resultados = Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
+          child: Text(
+            context.textos.cantidadResultados(visibles.length),
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        );
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -60,6 +68,7 @@ class ListaCatalogo extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 24),
                 child: categorias,
               ),
+            if (!amplio || visibles.isEmpty) resultados,
             Expanded(
               child: visibles.isEmpty
                   ? SinResultados(
@@ -78,6 +87,7 @@ class ListaCatalogo extends StatelessWidget {
                                 categorias,
                                 const SizedBox(height: 18),
                                 productores,
+                                resultados,
                               ],
                             )
                           : productores,

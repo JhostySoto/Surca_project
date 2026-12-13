@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../tema/tema_app.dart';
 import '../theme/app_theme.dart';
+import '../widgets/aviso_flotante.dart';
 import '../widgets/amplio/puerta_corrediza.dart';
 import '../widgets/cabecera_acceso.dart';
 import '../widgets/estilo_acceso.dart';
@@ -67,7 +68,7 @@ class _LoginScreenState extends State<LoginScreen>
   void _cambiar(bool registro) {
     if (registro == _enRegistro) return;
     FocusScope.of(context).unfocus();
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    quitarAviso();
     setState(() => _enRegistro = registro);
     if (MediaQuery.disableAnimationsOf(context)) {
       _cambio.value = registro ? 1 : 0;
@@ -124,16 +125,34 @@ class _LoginScreenState extends State<LoginScreen>
         '¿Quieres repartir con nosotros?'.tr,
         style: const TextStyle(fontSize: 14, color: ColoresMarca.marron),
       ),
-      // El repartidor tiene su propio registro.
-      TextButton.icon(
+      // El repartidor tiene su propio registro. Va en una sola línea: si el
+      // texto no cabe (el español es más largo) se achica en vez de partirse.
+      TextButton(
         onPressed: _repartidor,
         style: TextButton.styleFrom(
-          foregroundColor: ColoresMarca.marron,
+          foregroundColor: EstiloAcceso.verde,
           minimumSize: const Size(48, 40),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         ),
-        icon: const Icon(Icons.pedal_bike_rounded),
-        label: Text('Registrarme como repartidor'.tr),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.pedal_bike_rounded, size: 20),
+              const SizedBox(width: 8),
+              Text(
+                'Regístrate como repartidor'.tr,
+                maxLines: 1,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     ],
   );

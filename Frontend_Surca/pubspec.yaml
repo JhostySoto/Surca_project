@@ -77,9 +77,20 @@ flutter:
     - assets/images/campo_nubes.webp
     - assets/images/campo_gente.webp
     - assets/images/logo/
+    # Incluye solas las variantes de 2.0x/ y 3.0x/.
+    - assets/images/marca/
     - assets/images/productos/
 
   fonts:
+    # Letra de toda la app, un archivo por cada peso del tema.
+    - family: Poppins
+      fonts:
+        - asset: assets/fonts/Poppins-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Poppins-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Poppins-Bold.ttf
+          weight: 700
     # Letra del nombre en la bienvenida (licencia en assets/fonts).
     - family: NotoSerif
       fonts:

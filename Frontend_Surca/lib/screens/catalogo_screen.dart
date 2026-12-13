@@ -26,7 +26,6 @@ import 'editar_perfil_screen.dart';
 import 'login_screen.dart';
 import 'pedidos_screen.dart';
 import 'perfil_productor_screen.dart';
-import '../l10n/traductor.dart';
 
 /// Inicio del comprador: catálogo, categorías, pedidos y perfil, con la barra
 /// de abajo. Al tocar un producto abre su detalle y, cuando se cierra, recibe
@@ -64,7 +63,7 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
       (icono: Icons.receipt_long_outlined, texto: textos.seccionPedidos),
       (
         icono: Icons.person_outline_rounded,
-        texto: _visitante ? 'Ingresar'.tr : textos.seccionPerfil,
+        texto: _visitante ? textos.ingresar : textos.seccionPerfil,
       ),
     ];
   }
@@ -76,7 +75,7 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
   /// ingresar) y devuelve true, para que quien llama no siga.
   bool _pedirCuenta({bool registro = true}) {
     if (!_visitante) return false;
-    if (registro) _avisar('Crea tu cuenta para continuar'.tr);
+    if (registro) _avisar(context.textos.creaCuentaContinuar);
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => SiempreClaro(
@@ -114,7 +113,7 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
     // El botón de la cuenta abre el ingreso; lo demás, el registro.
     final registro = pestana == _pestanaPedidos;
     if (pestana >= _pestanaPedidos && _pedirCuenta(registro: registro)) return;
-    ScaffoldMessenger.of(context).removeCurrentSnackBar();
+    quitarAviso();
     if (pestana == _pestana) return;
     setState(() => _pestana = pestana);
   }
@@ -128,7 +127,7 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
   Future<void> _editarPerfil() async {
     final usuario = ServicioCuentas.instancia.usuarioActual;
     if (usuario == null) return;
-    ScaffoldMessenger.of(context).removeCurrentSnackBar();
+    quitarAviso();
     final guardado = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) => EditarPerfilScreen(usuario: usuario, barra: _barra),
@@ -146,16 +145,8 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
   }
 
   void _avisar(String mensaje) {
-    // En computadora el aviso sale arriba, cerca del carrito.
-    if (RielCatalogo.deComputadora(context)) {
-      mostrarAvisoFlotante(context, mensaje);
-      return;
-    }
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(mensaje), duration: const Duration(seconds: 2)),
-      );
+    // Arriba: en computadora cerca del carrito, en el teléfono al centro.
+    mostrarAvisoFlotante(context, mensaje);
   }
 
   void _agregar(Producto producto) {
@@ -219,7 +210,7 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
 
   Future<void> _verCarrito() async {
     if (_pedirCuenta()) return;
-    ScaffoldMessenger.of(context).removeCurrentSnackBar();
+    quitarAviso();
     final verPedidos = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) => CarritoScreen(
@@ -248,7 +239,7 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
     _abriendo = true;
 
     // Se quita el aviso anterior para que no tape los botones del detalle.
-    ScaffoldMessenger.of(context).removeCurrentSnackBar();
+    quitarAviso();
     FocusManager.instance.primaryFocus?.unfocus();
 
     final actualizado = await Navigator.of(context).push<Producto>(
@@ -291,7 +282,7 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
 
   /// Abre el perfil de un productor: su origen y lo que vende.
   void _abrirProductor(String nombre) {
-    ScaffoldMessenger.of(context).removeCurrentSnackBar();
+    quitarAviso();
     FocusManager.instance.primaryFocus?.unfocus();
     Navigator.of(context).push<void>(
       MaterialPageRoute(
@@ -362,18 +353,13 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
                           fit: StackFit.expand,
                           children: [
                             // Paisaje con sol o luna detrás de las cuatro secciones.
-                            // En el catálogo el astro va junto a la ubicación, porque
-                            // arriba a la derecha están los botones. Acostado no hay
+                            // El astro sube en arco por etapas: abajo junto a la
+                            // ubicación en el catálogo (arriba a la derecha están
+                            // los botones), más alto en categorías y pedidos, y
+                            // en perfil en su lugar de siempre. Acostado no hay
                             // alto para él.
                             if (MediaQuery.sizeOf(context).height >= 500)
-                              FondoAcuarela(
-                                astroArriba: _pestana == _pestanaCatalogo
-                                    ? 56
-                                    : 28,
-                                astroDerecha: _pestana == _pestanaCatalogo
-                                    ? 130
-                                    : 26,
-                              ),
+                              FondoAcuarela(etapa: _pestana / 3),
                             // El catálogo se queda vivo para no volver a cargarlo.
                             Offstage(
                               offstage: _pestana != _pestanaCatalogo,

@@ -267,22 +267,28 @@ class _PintorSeparador extends CustomPainter {
 
 /// Ramas pequeñas que asoman arriba y abajo del botón.
 class MarcoDeRamas extends StatelessWidget {
-  const MarcoDeRamas({super.key, required this.child});
+  const MarcoDeRamas({super.key, required this.child, this.abajo = true});
 
   final Widget child;
 
+  /// Sin las ramas de abajo no se deja espacio debajo del botón, así puede ir
+  /// otro botón cerca.
+  final bool abajo;
+
   @override
   Widget build(BuildContext context) => CustomPaint(
-    painter: const _PintorMarco(),
+    painter: _PintorMarco(abajo: abajo),
     child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: 26),
+      padding: EdgeInsets.only(top: 26, bottom: abajo ? 26 : 0),
       child: child,
     ),
   );
 }
 
 class _PintorMarco extends CustomPainter {
-  const _PintorMarco();
+  const _PintorMarco({required this.abajo});
+
+  final bool abajo;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -290,7 +296,10 @@ class _PintorMarco extends CustomPainter {
     final medio = size.width / 2;
     for (final lado in const [-1.0, 1.0]) {
       // Arriba nacen del botón y suben; abajo, al revés.
-      for (final (y, sentido) in [(28.0, -1.0), (size.height - 28, 1.0)]) {
+      for (final (y, sentido) in [
+        (28.0, -1.0),
+        if (abajo) (size.height - 28, 1.0),
+      ]) {
         dibujarRama(
           canvas,
           desde: Offset(medio + lado * 62, y),
@@ -306,5 +315,5 @@ class _PintorMarco extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_PintorMarco anterior) => false;
+  bool shouldRepaint(_PintorMarco anterior) => anterior.abajo != abajo;
 }

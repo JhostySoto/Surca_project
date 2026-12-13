@@ -68,7 +68,7 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
 
     expect(find.text('Cerrar sesión'), findsNothing);
-    expect(find.byTooltip('Modo oscuro'), findsOneWidget);
+    expect(find.byTooltip('Switch to English'), findsOneWidget);
     await tester.tap(find.byIcon(Icons.expand_more_rounded));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
@@ -140,12 +140,12 @@ void main() {
         (w) => w is RawImage && w.fit == BoxFit.fill,
       ),
     );
-    await tester.tap(find.byTooltip('Modo oscuro'));
+    // El cambio de tema ya no está en la cabecera: se cambia desde el
+    // control, como lo hace la opción del perfil.
+    ControlTema.instancia.value = ThemeMode.dark;
     await tester.pump();
     expect(foto, findsOneWidget);
-    // Mientras se desvanece ya se puede volver a tocar.
     await tester.pump(const Duration(milliseconds: 100));
-    expect(find.byTooltip('Modo claro'), findsOneWidget);
     await tester.pump(const Duration(seconds: 1));
     await tester.pump();
     expect(foto, findsNothing);

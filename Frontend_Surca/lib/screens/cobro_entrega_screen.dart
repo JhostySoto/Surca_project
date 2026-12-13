@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../widgets/aviso_flotante.dart';
+
 import '../data/carrito.dart';
 import '../data/entrega_ejemplo.dart';
 import '../widgets/ancho_maximo.dart';
@@ -36,8 +38,10 @@ class _CobroEntregaScreenState extends State<CobroEntregaScreen> {
 
   void _registrar() {
     if (!_puedeRegistrar) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Escribe cuánto te entregó el cliente'.tr)),
+      mostrarAvisoFlotante(
+        context,
+        'Escribe cuánto te entregó el cliente'.tr,
+        tipo: TipoAviso.error,
       );
       return;
     }

@@ -98,305 +98,437 @@ abstract class AppLocalizations {
     Locale('en'),
   ];
 
-  /// No description provided for @seccionCatalogo.
+  /// Nombre de la sección del catálogo en el menú.
   ///
   /// In es, this message translates to:
   /// **'Catálogo'**
   String get seccionCatalogo;
 
-  /// No description provided for @seccionCategorias.
+  /// Nombre de la sección de categorías en el menú.
   ///
   /// In es, this message translates to:
   /// **'Categorías'**
   String get seccionCategorias;
 
-  /// No description provided for @seccionPedidos.
+  /// Nombre de la sección de pedidos en el menú.
   ///
   /// In es, this message translates to:
   /// **'Pedidos'**
   String get seccionPedidos;
 
-  /// No description provided for @seccionPerfil.
+  /// Nombre de la sección del perfil en el menú.
   ///
   /// In es, this message translates to:
   /// **'Perfil'**
   String get seccionPerfil;
 
-  /// No description provided for @perfilActualizado.
+  /// Aviso al guardar los cambios del perfil.
   ///
   /// In es, this message translates to:
   /// **'Perfil actualizado'**
   String get perfilActualizado;
 
-  /// No description provided for @enTuCarrito.
+  /// Aviso al agregar un producto al carrito.
   ///
   /// In es, this message translates to:
   /// **'{producto} en tu carrito'**
   String enTuCarrito(String producto);
 
-  /// No description provided for @sinMasUnidades.
+  /// Aviso cuando no quedan unidades para agregar.
   ///
   /// In es, this message translates to:
   /// **'No quedan más unidades de {producto}'**
   String sinMasUnidades(String producto);
 
-  /// No description provided for @favoritoAgregado.
+  /// Aviso al marcar un favorito.
   ///
   /// In es, this message translates to:
   /// **'{producto} agregado a tus favoritos'**
   String favoritoAgregado(String producto);
 
-  /// No description provided for @favoritoQuitado.
+  /// Aviso al quitar un favorito.
   ///
   /// In es, this message translates to:
   /// **'{producto} quitado de tus favoritos'**
   String favoritoQuitado(String producto);
 
-  /// No description provided for @bienvenido.
+  /// Saludo sin nombre, para quien no ha ingresado.
   ///
   /// In es, this message translates to:
   /// **'Bienvenido'**
   String get bienvenido;
 
-  /// No description provided for @bienvenidoNombre.
+  /// Saludo con el primer nombre.
   ///
   /// In es, this message translates to:
   /// **'Bienvenido, {nombre}'**
   String bienvenidoNombre(String nombre);
 
-  /// No description provided for @frescoDeLoja.
+  /// Frase bajo el saludo.
   ///
   /// In es, this message translates to:
   /// **'Fresco de Loja'**
   String get frescoDeLoja;
 
-  /// No description provided for @verTodos.
+  /// Botón para quitar los filtros.
   ///
   /// In es, this message translates to:
   /// **'Ver todos'**
   String get verTodos;
 
-  /// No description provided for @misFavoritos.
+  /// Ayuda del botón que muestra los favoritos.
   ///
   /// In es, this message translates to:
   /// **'Mis favoritos'**
   String get misFavoritos;
 
-  /// No description provided for @miCarrito.
+  /// Ayuda del botón del carrito.
   ///
   /// In es, this message translates to:
   /// **'Mi carrito'**
   String get miCarrito;
 
-  /// No description provided for @buscarSugerencia.
+  /// Texto de ejemplo dentro del buscador.
   ///
   /// In es, this message translates to:
   /// **'Buscar papa, queso, frutas…'**
   String get buscarSugerencia;
 
-  /// No description provided for @borrarBusqueda.
+  /// Ayuda del botón que limpia el buscador.
   ///
   /// In es, this message translates to:
   /// **'Borrar búsqueda'**
   String get borrarBusqueda;
 
-  /// No description provided for @productores.
+  /// Título de la fila de productores.
   ///
   /// In es, this message translates to:
   /// **'Productores'**
   String get productores;
 
-  /// No description provided for @filtroMas.
+  /// Botón que abre más categorías.
   ///
   /// In es, this message translates to:
   /// **'Más'**
   String get filtroMas;
 
-  /// No description provided for @masCategorias.
+  /// Título de las demás categorías.
   ///
   /// In es, this message translates to:
   /// **'Más categorías'**
   String get masCategorias;
 
-  /// No description provided for @exploraCategorias.
+  /// Título de la sección de categorías.
   ///
   /// In es, this message translates to:
   /// **'Explora por categorías'**
   String get exploraCategorias;
 
-  /// No description provided for @exploraSubtitulo.
+  /// Explicación bajo ese título.
   ///
   /// In es, this message translates to:
   /// **'Alimentos frescos, directo de productores de Loja'**
   String get exploraSubtitulo;
 
-  /// No description provided for @buscarCategorias.
+  /// Texto de ejemplo del buscador de categorías.
   ///
   /// In es, this message translates to:
   /// **'Buscar dentro de categorías'**
   String get buscarCategorias;
 
-  /// No description provided for @explorar.
+  /// Botón para ver una categoría.
   ///
   /// In es, this message translates to:
   /// **'Explorar'**
   String get explorar;
 
-  /// No description provided for @descripcionCategoria.
+  /// Descripción corta de cada categoría.
   ///
   /// In es, this message translates to:
   /// **'{nombre, select, hortalizas{Verduras de hoja, coles, zanahorias y más} tuberculos{Papas, yuca, camote y otras raíces} legumbres{Arvejas, habas y fréjol tierno} cereales{Arroz, maíz y granos secos} frutas{Mangos, plátanos y frutas de temporada} hierbas{Cilantro, perejil y plantas aromáticas} lacteos{Queso fresco, quesillo y leche} huevos{Huevos de campo} carnes{Pollo de campo, cerdo y res} cafe{Café y cacao de la zona} dulces{Miel de abeja, panela y dulces} other{Otros productos}}'**
   String descripcionCategoria(String nombre);
 
-  /// No description provided for @mostrandoCategorias.
+  /// Cuántas categorías se ven, con plural.
   ///
   /// In es, this message translates to:
   /// **'Mostrando {cantidad, plural, =1{1 categoría} other{{cantidad} categorías}}'**
   String mostrandoCategorias(int cantidad);
 
-  /// No description provided for @numeroProductos.
+  /// Cuántos productos tiene algo, con plural.
   ///
   /// In es, this message translates to:
   /// **'{cantidad, plural, =1{1 producto} other{{cantidad} productos}}'**
   String numeroProductos(int cantidad);
 
-  /// No description provided for @productorConProductos.
+  /// Lectura de un productor y cuántos productos tiene.
   ///
   /// In es, this message translates to:
   /// **'{nombre}, {cantidad, plural, =1{1 producto} other{{cantidad} productos}}'**
   String productorConProductos(String nombre, int cantidad);
 
-  /// No description provided for @filtroTodos.
+  /// Filtro sin categoría.
   ///
   /// In es, this message translates to:
   /// **'Todos'**
   String get filtroTodos;
 
-  /// No description provided for @filtroFavoritos.
+  /// Filtro de favoritos.
   ///
   /// In es, this message translates to:
   /// **'Favoritos'**
   String get filtroFavoritos;
 
-  /// No description provided for @sinFavoritos.
+  /// Estado vacío de favoritos.
   ///
   /// In es, this message translates to:
   /// **'Aún no tienes favoritos.\nAbre un producto y toca el corazón.'**
   String get sinFavoritos;
 
-  /// No description provided for @sinResultados.
+  /// Estado vacío de la búsqueda.
   ///
   /// In es, this message translates to:
   /// **'No encontramos productos'**
   String get sinResultados;
 
-  /// No description provided for @cargandoCatalogo.
+  /// Mensaje mientras carga el catálogo.
   ///
   /// In es, this message translates to:
   /// **'Cargando el catálogo…'**
   String get cargandoCatalogo;
 
-  /// No description provided for @catalogoVacioTitulo.
+  /// Título cuando no hay productos.
   ///
   /// In es, this message translates to:
   /// **'No hay productos todavía'**
   String get catalogoVacioTitulo;
 
-  /// No description provided for @catalogoVacioTexto.
+  /// Explicación cuando no hay productos.
   ///
   /// In es, this message translates to:
   /// **'Vuelve pronto: los productores están publicando.'**
   String get catalogoVacioTexto;
 
-  /// No description provided for @mostrarTodo.
+  /// Botón para ver todas las categorías.
   ///
   /// In es, this message translates to:
   /// **'Mostrar todo'**
   String get mostrarTodo;
 
-  /// No description provided for @mostrarMenos.
+  /// Botón para ver menos categorías.
   ///
   /// In es, this message translates to:
   /// **'Mostrar menos'**
   String get mostrarMenos;
 
-  /// No description provided for @agregarAlCarrito.
+  /// Ayuda del botón de agregar de cada producto.
   ///
   /// In es, this message translates to:
   /// **'Agregar {producto} al carrito'**
   String agregarAlCarrito(String producto);
 
-  /// No description provided for @categoriaHortalizas.
+  /// Nombre de la categoría Hortalizas.
   ///
   /// In es, this message translates to:
   /// **'Hortalizas'**
   String get categoriaHortalizas;
 
-  /// No description provided for @categoriaTuberculos.
+  /// Nombre de la categoría Tubérculos.
   ///
   /// In es, this message translates to:
   /// **'Tubérculos'**
   String get categoriaTuberculos;
 
-  /// No description provided for @categoriaLegumbres.
+  /// Nombre de la categoría Legumbres.
   ///
   /// In es, this message translates to:
   /// **'Legumbres'**
   String get categoriaLegumbres;
 
-  /// No description provided for @categoriaCereales.
+  /// Nombre de la categoría Cereales y granos.
   ///
   /// In es, this message translates to:
   /// **'Cereales y granos'**
   String get categoriaCereales;
 
-  /// No description provided for @categoriaFrutas.
+  /// Nombre de la categoría Frutas.
   ///
   /// In es, this message translates to:
   /// **'Frutas'**
   String get categoriaFrutas;
 
-  /// No description provided for @categoriaHierbas.
+  /// Nombre de la categoría Hierbas y especias.
   ///
   /// In es, this message translates to:
   /// **'Hierbas y especias'**
   String get categoriaHierbas;
 
-  /// No description provided for @categoriaLacteos.
+  /// Nombre de la categoría Lácteos.
   ///
   /// In es, this message translates to:
   /// **'Lácteos'**
   String get categoriaLacteos;
 
-  /// No description provided for @categoriaHuevos.
+  /// Nombre de la categoría Huevos.
   ///
   /// In es, this message translates to:
   /// **'Huevos'**
   String get categoriaHuevos;
 
-  /// No description provided for @categoriaCarnes.
+  /// Nombre de la categoría Carnes.
   ///
   /// In es, this message translates to:
   /// **'Carnes'**
   String get categoriaCarnes;
 
-  /// No description provided for @categoriaCafe.
+  /// Nombre de la categoría Café y cacao.
   ///
   /// In es, this message translates to:
   /// **'Café y cacao'**
   String get categoriaCafe;
 
-  /// No description provided for @categoriaDulces.
+  /// Nombre de la categoría Miel y panela.
   ///
   /// In es, this message translates to:
   /// **'Miel y panela'**
   String get categoriaDulces;
 
-  /// No description provided for @categoriaOtros.
+  /// Nombre de la categoría Otros.
   ///
   /// In es, this message translates to:
   /// **'Otros'**
   String get categoriaOtros;
+
+  /// Descripción del logotipo para el lector de pantalla.
+  ///
+  /// In es, this message translates to:
+  /// **'Logotipo de Surca'**
+  String get logoSurca;
+
+  /// Botón de la cuenta para quien no ha ingresado.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresar'**
+  String get ingresar;
+
+  /// Aviso cuando un visitante intenta comprar.
+  ///
+  /// In es, this message translates to:
+  /// **'Crea tu cuenta para continuar'**
+  String get creaCuentaContinuar;
+
+  /// Ayuda del botón que pasa al modo claro.
+  ///
+  /// In es, this message translates to:
+  /// **'Modo claro'**
+  String get modoClaro;
+
+  /// Ayuda del botón que pasa al modo oscuro.
+  ///
+  /// In es, this message translates to:
+  /// **'Modo oscuro'**
+  String get modoOscuro;
+
+  /// Tipo de cuenta en el menú de la persona.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta de {rol, select, productor{productor} comprador{comprador} admin{administrador} other{{rol}}}'**
+  String cuentaDe(String rol);
+
+  /// Ayuda del botón para editar el perfil.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar perfil'**
+  String get editarPerfil;
+
+  /// Opción del menú de la cuenta.
+  ///
+  /// In es, this message translates to:
+  /// **'Historial de Pedidos'**
+  String get historialPedidos;
+
+  /// Opción del menú de la cuenta.
+  ///
+  /// In es, this message translates to:
+  /// **'Mis Productos Favoritos'**
+  String get misProductosFavoritos;
+
+  /// Opción y título de los ajustes.
+  ///
+  /// In es, this message translates to:
+  /// **'Configuración'**
+  String get configuracion;
+
+  /// Opción para salir de la cuenta.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar sesión'**
+  String get cerrarSesion;
+
+  /// Unidad en que se vende un producto, junto al precio.
+  ///
+  /// In es, this message translates to:
+  /// **'{unidad, select, libra{libra} kilo{kilo} unidad{unidad} atado{atado} cubeta{cubeta} litro{litro} quintal{quintal} other{{unidad}}}'**
+  String unidadDeVenta(String unidad);
+
+  /// Cuántos productos muestra el catálogo con el filtro actual.
+  ///
+  /// In es, this message translates to:
+  /// **'{cantidad, plural, =0{Sin resultados} =1{1 resultado} other{{cantidad} resultados}}'**
+  String cantidadResultados(int cantidad);
+
+  /// Título del estado de error.
+  ///
+  /// In es, this message translates to:
+  /// **'Algo salió mal'**
+  String get algoSalioMal;
+
+  /// Explicación de un error desconocido.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocurrió un problema inesperado.'**
+  String get problemaInesperado;
+
+  /// Botón para volver a cargar tras un error.
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar'**
+  String get reintentar;
+
+  /// Botón para volver a cargar cuando no hay nada.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizar'**
+  String get actualizar;
+
+  /// Título de la pantalla que enseña la letra.
+  ///
+  /// In es, this message translates to:
+  /// **'Muestra tipográfica'**
+  String get muestraTipografica;
+
+  /// Frase de ejemplo con tildes, ñ y un monto.
+  ///
+  /// In es, this message translates to:
+  /// **'Fresco de Loja: piña, plátano y café a \$1,50.'**
+  String get muestraFrase;
+
+  /// Nombre del peso 400.
+  ///
+  /// In es, this message translates to:
+  /// **'Normal (400)'**
+  String get pesoRegular;
+
+  /// Nombre del peso 600.
+  ///
+  /// In es, this message translates to:
+  /// **'Seminegrita (600)'**
+  String get pesoSeminegrita;
+
+  /// Nombre del peso 700.
+  ///
+  /// In es, this message translates to:
+  /// **'Negrita (700)'**
+  String get pesoNegrita;
 }
 
 class _AppLocalizationsDelegate

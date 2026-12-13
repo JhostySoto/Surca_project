@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import 'widgets/aviso_flotante.dart';
+
 import 'data/google/proveedor_google_firebase.dart';
 import 'data/nube/nube_api.dart';
 import 'data/registro_salida.dart';
@@ -93,9 +95,16 @@ class _SurcaAppState extends State<SurcaApp> with WidgetsBindingObserver {
       WelcomeScreen.ruta,
       (_) => false,
     );
-    _avisos.currentState?.showSnackBar(
-      SnackBar(content: Text('Tu sesión venció. Vuelve a iniciar sesión.'.tr)),
-    );
+    final capa = _navegador.currentState?.overlay;
+    if (capa != null) {
+      mostrarAvisoEn(
+        capa,
+        'Tu sesión venció. Vuelve a iniciar sesión.'.tr,
+        tipo: TipoAviso.info,
+        // Se queda más: la bienvenida tarda en armarse detrás.
+        duracion: const Duration(seconds: 8),
+      );
+    }
   }
 
   @override
@@ -103,6 +112,9 @@ class _SurcaAppState extends State<SurcaApp> with WidgetsBindingObserver {
     super.initState();
     SurcaColors.oscuro = ControlTema.instancia.esOscuro;
     ControlTema.instancia.addListener(_aplicarModo);
+    ControlIdioma.instancia.delTelefono(
+      WidgetsBinding.instance.platformDispatcher.locale,
+    );
     ControlIdioma.instancia.addListener(_aplicarIdioma);
     WidgetsBinding.instance.addObserver(this);
     NubeApi.alVencer = _vencida;
@@ -115,6 +127,14 @@ class _SurcaAppState extends State<SurcaApp> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     NubeApi.alVencer = null;
     super.dispose();
+  }
+
+  /// Se cambió el idioma del teléfono o el de la app.
+  @override
+  void didChangeLocales(List<Locale>? locales) {
+    if (locales != null && locales.isNotEmpty) {
+      ControlIdioma.instancia.delTelefono(locales.first);
+    }
   }
 
   /// El teléfono cambió entre claro y oscuro.
@@ -156,7 +176,7 @@ class _SurcaAppState extends State<SurcaApp> with WidgetsBindingObserver {
       title: 'Surca',
       navigatorKey: _navegador,
       scaffoldMessengerKey: _avisos,
-      // El idioma lo elige la persona con su botón; empieza en español.
+      // El del teléfono, o el que la persona eligió con su botón.
       locale: ControlIdioma.instancia.value,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,

@@ -3,7 +3,7 @@ import 'dart:convert';
 import '../models/demanda.dart';
 import '../models/pedido.dart';
 import '../models/producto.dart';
-import '../recursos/rutas.dart';
+import '../recursos/imagenes.dart';
 import 'almacen_pedidos.dart';
 import 'almacen_productores.dart';
 import 'almacen_productos.dart';
@@ -425,13 +425,13 @@ class ApiSimulada {
   static const _pedidosJson =
       '''
 [
-  {"id": "s1", "producto": "Papa chola", "productor": "Finca La Esperanza", "imagen": "${Rutas.papa}",
+  {"id": "s1", "producto": "Papa chola", "productor": "Finca La Esperanza", "imagen": "${Imagenes.papa}",
    "cantidad": 5, "unidad": "libra", "precio_unitario_centavos": 45, "total_centavos": 225, "estado": "enviado",
    "creado_en": "2026-11-25"},
-  {"id": "s2", "producto": "Mango", "productor": "Hacienda San Pedro", "imagen": "${Rutas.mango}",
+  {"id": "s2", "producto": "Mango", "productor": "Hacienda San Pedro", "imagen": "${Imagenes.mango}",
    "cantidad": 6, "unidad": "unidad", "precio_unitario_centavos": 50, "total_centavos": 300, "estado": "confirmado",
    "creado_en": "2026-11-23"},
-  {"id": "s3", "producto": "Huevos de campo", "productor": "Granja El Mirador", "imagen": "${Rutas.huevos}",
+  {"id": "s3", "producto": "Huevos de campo", "productor": "Granja El Mirador", "imagen": "${Imagenes.huevos}",
    "cantidad": 1, "unidad": "cubeta", "precio_unitario_centavos": 450, "total_centavos": 450, "estado": "entregado",
    "creado_en": "2026-11-18"}
 ]

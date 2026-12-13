@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/textos.dart';
+import '../../recursos/imagenes.dart';
 import '../../data/carrito.dart';
 import '../../data/servicio_cuentas.dart';
 import '../../models/filtro_catalogo.dart';
@@ -8,7 +10,6 @@ import '../barra_liquida.dart';
 import 'cabecera_catalogo.dart';
 import 'campo_busqueda.dart';
 import 'desplegable.dart';
-import '../boton_idioma.dart';
 
 /// Barra de arriba para ventanas de computadora: marca, buscador, secciones al
 /// centro y, a la derecha, modo oscuro, favoritos, carrito y la cuenta.
@@ -98,9 +99,7 @@ class BarraSuperior extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  const BotonIdioma(),
-                  const SizedBox(width: 4),
-                  const BotonModoOscuro(),
+                  const BotonIdiomaRedondo(),
                   const SizedBox(width: 4),
                   BotonFavoritos(
                     filtro: filtro,
@@ -134,16 +133,20 @@ class _Marca extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const CircleAvatar(
+        // Va sobre un círculo crema propio: usa siempre la versión clara.
+        CircleAvatar(
           radius: 23,
           backgroundColor: ColoresMarca.crema,
-          backgroundImage: AssetImage('assets/images/logo_surca.png'),
+          child: Image.asset(
+            Imagenes.marca,
+            width: 40,
+            semanticLabel: context.textos.logoSurca,
+          ),
         ),
         const SizedBox(width: 10),
         Text(
           'Surca',
           style: Theme.of(context).textTheme.titleLarge!.copyWith(
-            fontFamily: 'NotoSerif',
             fontWeight: FontWeight.w700,
             color: ColoresMarca.blanco,
           ),

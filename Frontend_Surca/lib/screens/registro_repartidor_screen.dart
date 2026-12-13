@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../widgets/aviso_flotante.dart';
+
 import 'package:flutter/services.dart';
 
 import '../data/control_repartidor.dart';
@@ -117,7 +120,7 @@ class _RegistroRepartidorScreenState extends State<RegistroRepartidorScreen> {
 
   void _irA(int paso) {
     FocusScope.of(context).unfocus();
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    quitarAviso();
     setState(() => _paso = paso);
   }
 
@@ -145,9 +148,7 @@ class _RegistroRepartidorScreenState extends State<RegistroRepartidorScreen> {
       return;
     }
     final nombre = _nombre.text.trim();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Registro de repartidor listo (simulado)'.tr)),
-    );
+    mostrarAvisoFlotante(context, 'Registro de repartidor listo (simulado)'.tr);
     // Sin flecha para regresar: ya quedó dentro de la vista del repartidor.
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute<void>(builder: (_) => RepartidorScreen(nombre: nombre)),
@@ -157,7 +158,7 @@ class _RegistroRepartidorScreenState extends State<RegistroRepartidorScreen> {
 
   /// Sale del registro, a donde se estaba antes.
   void _salir() {
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    quitarAviso();
     final navegador = Navigator.of(context);
     if (navegador.canPop()) {
       navegador.pop();

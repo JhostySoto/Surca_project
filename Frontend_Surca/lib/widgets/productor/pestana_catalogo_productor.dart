@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../aviso_flotante.dart';
+
 import '../../data/api_simulada.dart';
 import '../../data/servicio_cuentas.dart';
 import '../../models/filtro_catalogo.dart';
@@ -69,9 +71,7 @@ class PestanaCatalogoProductor extends StatelessWidget {
       alCambiar('{0} se eliminó'.trCon([producto.nombre]));
     } on ApiException catch (e) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(e.mensaje)));
+      mostrarAvisoFlotante(context, e.mensaje, tipo: TipoAviso.error);
     }
   }
 

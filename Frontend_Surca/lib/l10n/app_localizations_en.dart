@@ -211,4 +211,100 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get categoriaOtros => 'Other';
+
+  @override
+  String get logoSurca => 'Surca logo';
+
+  @override
+  String get ingresar => 'Sign in';
+
+  @override
+  String get creaCuentaContinuar => 'Create your account to continue';
+
+  @override
+  String get modoClaro => 'Light mode';
+
+  @override
+  String get modoOscuro => 'Dark mode';
+
+  @override
+  String cuentaDe(String rol) {
+    String _temp0 = intl.Intl.selectLogic(rol, {
+      'productor': 'Producer',
+      'comprador': 'Buyer',
+      'admin': 'Administrator',
+      'other': '$rol',
+    });
+    return '$_temp0 account';
+  }
+
+  @override
+  String get editarPerfil => 'Edit profile';
+
+  @override
+  String get historialPedidos => 'Order history';
+
+  @override
+  String get misProductosFavoritos => 'My favorite products';
+
+  @override
+  String get configuracion => 'Settings';
+
+  @override
+  String get cerrarSesion => 'Sign out';
+
+  @override
+  String unidadDeVenta(String unidad) {
+    String _temp0 = intl.Intl.selectLogic(unidad, {
+      'libra': 'pound',
+      'kilo': 'kilo',
+      'unidad': 'unit',
+      'atado': 'bunch',
+      'cubeta': 'tray',
+      'litro': 'liter',
+      'quintal': 'quintal',
+      'other': '$unidad',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String cantidadResultados(int cantidad) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cantidad,
+      locale: localeName,
+      other: '$cantidad results',
+      one: '1 result',
+      zero: 'No results',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get algoSalioMal => 'Something went wrong';
+
+  @override
+  String get problemaInesperado => 'An unexpected problem occurred.';
+
+  @override
+  String get reintentar => 'Try again';
+
+  @override
+  String get actualizar => 'Refresh';
+
+  @override
+  String get muestraTipografica => 'Type sample';
+
+  @override
+  String get muestraFrase =>
+      'Fresh from Loja: pineapple, plantain and coffee for \$1.50.';
+
+  @override
+  String get pesoRegular => 'Regular (400)';
+
+  @override
+  String get pesoSeminegrita => 'Semi-bold (600)';
+
+  @override
+  String get pesoNegrita => 'Bold (700)';
 }

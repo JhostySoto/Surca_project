@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../aviso_flotante.dart';
+
 import '../../data/api_simulada.dart';
 import '../../models/pedido.dart';
 import '../carga_datos.dart';
@@ -41,7 +43,7 @@ class _PestanaPedidosProductorState extends State<PestanaPedidosProductor> {
   ) async {
     if (_ocupado != null) return;
     setState(() => _ocupado = pedido.id);
-    final mensajes = ScaffoldMessenger.of(context);
+    final capa = Overlay.of(context, rootOverlay: true);
     try {
       await widget.api.cambiarEstadoPedido(pedido.id, estado);
       if (!mounted) return;
@@ -49,15 +51,11 @@ class _PestanaPedidosProductorState extends State<PestanaPedidosProductor> {
         _ocupado = null;
         _version++;
       });
-      mensajes
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(aviso)));
+      mostrarAvisoEn(capa, aviso);
     } on ApiException catch (e) {
       if (!mounted) return;
       setState(() => _ocupado = null);
-      mensajes
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(e.mensaje)));
+      mostrarAvisoEn(capa, e.mensaje, tipo: TipoAviso.error);
     }
   }
 

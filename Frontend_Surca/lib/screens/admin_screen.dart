@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../widgets/aviso_flotante.dart';
+
 import '../data/api_admin.dart';
 import '../data/api_simulada.dart';
 import '../widgets/catalogo/riel_catalogo.dart';
@@ -69,18 +71,18 @@ class _AdminScreenState extends State<AdminScreen> {
           )
         : '';
     if (motivo == null || !mounted) return;
-    final avisos = ScaffoldMessenger.of(context);
+    final capa = Overlay.of(context, rootOverlay: true);
     String mensaje = 'Listo'.tr;
+    var tipo = TipoAviso.exito;
     try {
       await accion(motivo);
     } on ApiException catch (e) {
       mensaje = e.mensaje;
+      tipo = TipoAviso.error;
     }
     if (!mounted) return;
     setState(() => _version++);
-    avisos
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(mensaje)));
+    mostrarAvisoEn(capa, mensaje, tipo: tipo);
   }
 
   Widget _vista() => switch (_seccion) {

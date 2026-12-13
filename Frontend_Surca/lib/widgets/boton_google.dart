@@ -144,51 +144,118 @@ class _DialogoCuentaNuevaState extends State<_DialogoCuentaNueva> {
   @override
   Widget build(BuildContext context) {
     final colores = Theme.of(context).colorScheme;
-    return AlertDialog(
+    final textos = Theme.of(context).textTheme;
+    return Dialog(
       backgroundColor: colores.surface,
-      title: Text('Crea tu cuenta'.tr),
-      content: SingleChildScrollView(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(22, 26, 22, 18),
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(widget.correo, style: TextStyle(color: colores.secondary)),
-            const SizedBox(height: 14),
-            Text('¿Cómo vas a usar Surca?'.tr),
-            const SizedBox(height: 8),
+            // Encabezado centrado: título, correo y la pregunta.
+            Text(
+              'Crea tu cuenta'.tr,
+              textAlign: TextAlign.center,
+              style: textos.headlineSmall!.copyWith(
+                fontSize: 24,
+                fontWeight: FontWeight.w700,
+                color: colores.primary,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              widget.correo,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 14, color: colores.secondary),
+            ),
+            const SizedBox(height: 18),
+            Text(
+              '¿Cómo vas a usar Surca?'.tr,
+              textAlign: TextAlign.center,
+              style: textos.titleMedium!.copyWith(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: colores.onSurface,
+              ),
+            ),
+            const SizedBox(height: 12),
             SelectorRol(
               key: const Key('tipo_cuenta_google'),
               detalle: true,
               valor: _rol,
               alCambiar: (rol) => setState(() => _rol = rol),
             ),
-            const SizedBox(height: 6),
-            CheckboxListTile(
+            const SizedBox(height: 14),
+            // Casilla y su texto juntos; todo el renglón se puede tocar.
+            InkWell(
               key: const Key('acepta_aviso_google'),
-              value: _acepta,
-              onChanged: (v) => setState(() => _acepta = v ?? false),
-              controlAffinity: ListTileControlAffinity.leading,
-              contentPadding: EdgeInsets.zero,
-              dense: true,
-              title: Text('Acepto el aviso de datos personales'.tr),
+              borderRadius: BorderRadius.circular(12),
+              onTap: () => setState(() => _acepta = !_acepta),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  children: [
+                    Checkbox(
+                      value: _acepta,
+                      onChanged: (v) => setState(() => _acepta = v ?? false),
+                    ),
+                    Expanded(
+                      child: Text(
+                        'Acepto el aviso de datos personales'.tr,
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: colores.onSurface,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
+            Center(
+              child: TextButton(
+                onPressed: () => verAvisoDatos(context),
+                child: Text(
+                  'Leer el aviso'.tr,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    decoration: TextDecoration.underline,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            // Primero la acción principal y debajo, separada, la salida.
+            FilledButton(
+              onPressed: _acepta ? () => Navigator.of(context).pop(_rol) : null,
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+              child: Text(
+                'Crear cuenta'.tr,
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
             TextButton(
-              onPressed: () => verAvisoDatos(context),
-              child: Text('Leer el aviso'.tr),
+              onPressed: () => Navigator.of(context).pop(),
+              style: TextButton.styleFrom(
+                minimumSize: const Size.fromHeight(48),
+              ),
+              child: Text('Cancelar'.tr, style: const TextStyle(fontSize: 16)),
             ),
           ],
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text('Cancelar'.tr),
-        ),
-        FilledButton(
-          onPressed: _acepta ? () => Navigator.of(context).pop(_rol) : null,
-          child: Text('Crear cuenta'.tr),
-        ),
-      ],
     );
   }
 }

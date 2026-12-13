@@ -7,6 +7,9 @@ import '../theme/transicion_suave.dart';
 /// confirme su color basta con cambiar [colorCliente].
 const colorCliente = Color(0xFF1F4D2E);
 
+/// La letra de toda la app. Sus pesos están declarados en `pubspec.yaml`.
+const fuenteCliente = 'Poppins';
+
 /// Los dos temas salen de la misma función, solo cambia el brillo.
 final temaClaro = _crearTema(Brightness.light);
 final temaOscuro = _crearTema(Brightness.dark);
@@ -91,6 +94,7 @@ ThemeData _crearTema(Brightness brillo) {
       );
   return ThemeData(
     useMaterial3: true,
+    fontFamily: fuenteCliente,
     colorScheme: colores,
     scaffoldBackgroundColor: colores.surface,
     appBarTheme: AppBarTheme(systemOverlayStyle: estiloBarra(brillo)),

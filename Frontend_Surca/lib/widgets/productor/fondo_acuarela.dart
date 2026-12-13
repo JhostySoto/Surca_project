@@ -12,6 +12,7 @@ class FondoAcuarela extends StatelessWidget {
     super.key,
     this.astroArriba = 28,
     this.astroDerecha = 26,
+    this.etapa,
   });
 
   static const alto = 170.0;
@@ -20,9 +21,53 @@ class FondoAcuarela extends StatelessWidget {
   final double astroArriba;
   final double astroDerecha;
 
+  /// Si se da, el astro sigue un arco que sube por etapas: 0 abajo junto a la
+  /// ubicación del catálogo y 1 arriba a la derecha (donde va siempre). Entre
+  /// secciones viaja por la curva, no en línea recta. Reemplaza a
+  /// [astroArriba] y [astroDerecha].
+  final double? etapa;
+
+  // Puntos del arco: inicio, control (lo que lo curva hacia arriba) y final,
+  // como (arriba, derecha).
+  static const _inicio = Offset(56, 130);
+  static const _control = Offset(18, 118);
+  static const _final = Offset(28, 26);
+
+  /// Punto del arco para un avance entre 0 y 1 (curva de Bézier cuadrática).
+  static Offset puntoDelArco(double t) {
+    final u = 1 - t;
+    return _inicio * (u * u) + _control * (2 * u * t) + _final * (t * t);
+  }
+
   @override
   Widget build(BuildContext context) {
     final oscuro = Theme.of(context).brightness == Brightness.dark;
+    final astro = ExcludeSemantics(
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 2000),
+        switchInCurve: Curves.easeInOutCubic,
+        switchOutCurve: Curves.easeInOutCubic,
+        // El que se va gira mientras baja y se esconde poco a
+        // poco detrás de la loma; el que llega sube girando.
+        transitionBuilder: (hijo, animacion) => FadeTransition(
+          opacity: CurvedAnimation(
+            parent: animacion,
+            curve: const Interval(0, 0.6),
+          ),
+          child: SlideTransition(
+            position: Tween<Offset>(
+              begin: const Offset(0.35, 1.6),
+              end: Offset.zero,
+            ).animate(animacion),
+            child: RotationTransition(
+              turns: Tween<double>(begin: -0.5, end: 0).animate(animacion),
+              child: hijo,
+            ),
+          ),
+        ),
+        child: _Astro(key: ValueKey(oscuro), luna: oscuro),
+      ),
+    );
     return Align(
       alignment: Alignment.topCenter,
       child: SizedBox(
@@ -37,32 +82,41 @@ class FondoAcuarela extends StatelessWidget {
                 clipper: const _SobreLaLoma(),
                 child: Stack(
                   children: [
-                    Positioned(
-                      top: astroArriba,
-                      right: astroDerecha,
-                      child: ExcludeSemantics(
-                        child: AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 2000),
-                          switchInCurve: Curves.easeInOutCubic,
-                          switchOutCurve: Curves.easeInOutCubic,
-                          transitionBuilder: (hijo, animacion) =>
-                              FadeTransition(
-                                opacity: CurvedAnimation(
-                                  parent: animacion,
-                                  curve: const Interval(0, 0.5),
-                                ),
-                                child: SlideTransition(
-                                  position: Tween<Offset>(
-                                    begin: const Offset(0, 1.6),
-                                    end: Offset.zero,
-                                  ).animate(animacion),
-                                  child: hijo,
-                                ),
-                              ),
-                          child: _Astro(key: ValueKey(oscuro), luna: oscuro),
+                    if (etapa case final avance?)
+                      // Al pasar a otra sección el astro viaja por el arco
+                      // hasta su etapa.
+                      // Se mueve con Transform (admite fracciones de píxel y no
+                      // vuelve a acomodar nada), así el viaje se ve suave y no
+                      // a saltitos de un píxel.
+                      Positioned(
+                        top: 0,
+                        right: 0,
+                        child: TweenAnimationBuilder<double>(
+                          tween: Tween<double>(end: avance),
+                          duration: const Duration(milliseconds: 1400),
+                          curve: Curves.easeInOutSine,
+                          // Su propia capa: el brillo no se vuelve a pintar en
+                          // cada cuadro.
+                          child: RepaintBoundary(child: astro),
+                          builder: (context, t, hijo) {
+                            final punto = puntoDelArco(t);
+                            return Transform.translate(
+                              offset: Offset(-punto.dy, punto.dx),
+                              child: hijo,
+                            );
+                          },
                         ),
+                      )
+                    else
+                      // Al pasar a otra sección el astro se desliza a su nuevo
+                      // lugar en vez de saltar.
+                      AnimatedPositioned(
+                        duration: const Duration(milliseconds: 700),
+                        curve: Curves.easeInOutCubic,
+                        top: astroArriba,
+                        right: astroDerecha,
+                        child: astro,
                       ),
-                    ),
                   ],
                 ),
               ),

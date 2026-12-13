@@ -55,11 +55,11 @@ class BotonGrande extends StatelessWidget {
           ),
           elevation: pildora ? const WidgetStatePropertyAll(5) : null,
           minimumSize: pildora
-              ? const WidgetStatePropertyAll(Size(236, 62))
+              ? const WidgetStatePropertyAll(Size(264, 58))
               : null,
           padding: pildora
               ? const WidgetStatePropertyAll(
-                  EdgeInsets.symmetric(horizontal: 34, vertical: 10),
+                  EdgeInsets.symmetric(horizontal: 34, vertical: 8),
                 )
               : null,
         ),
@@ -74,14 +74,14 @@ class BotonGrande extends StatelessWidget {
                 texto,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: pildora ? 23 : 20,
+                  fontSize: pildora ? 22 : 20,
                   fontWeight: pildora ? FontWeight.w700 : FontWeight.w600,
                 ),
               ),
             ),
             if (icono != null) ...[
               const SizedBox(width: 10),
-              Icon(icono, size: 26),
+              Icon(icono, size: pildora ? 24 : 26),
             ],
           ],
         ),

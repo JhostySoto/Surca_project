@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/api_simulada.dart';
 import 'brote_cargando.dart';
-import '../l10n/traductor.dart';
+import '../l10n/textos.dart';
 
 /// Pide datos y muestra el estado que corresponda: carga, error, vacío o con datos.
 /// Para volver a pedirlos desde afuera basta con cambiar la [Key].
@@ -61,11 +61,11 @@ class _CargaDatosState<T> extends State<CargaDatos<T>> {
               size: 64,
               color: Theme.of(context).colorScheme.secondary,
             ),
-            titulo: 'Algo salió mal'.tr,
+            titulo: context.textos.algoSalioMal,
             texto: error is ApiException
                 ? error.mensaje
-                : 'Ocurrió un problema inesperado.'.tr,
-            textoBoton: 'Reintentar'.tr,
+                : context.textos.problemaInesperado,
+            textoBoton: context.textos.reintentar,
             alPulsar: _reintentar,
           );
         }
@@ -81,7 +81,7 @@ class _CargaDatosState<T> extends State<CargaDatos<T>> {
             ),
             titulo: widget.tituloVacio,
             texto: widget.textoVacio,
-            textoBoton: 'Actualizar'.tr,
+            textoBoton: context.textos.actualizar,
             alPulsar: _reintentar,
           );
         }

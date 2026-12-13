@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../widgets/aviso_flotante.dart';
+
 import '../data/entrega_ejemplo.dart';
 import '../widgets/ancho_maximo.dart';
 import '../widgets/catalogo/riel_catalogo.dart';
@@ -40,22 +42,19 @@ class _RepartidorScreenState extends State<RepartidorScreen> {
     );
     if (registrado != true || !mounted) return;
     setState(() => _entregado = true);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Entrega completada y cobro registrado (simulado)'.tr),
-      ),
+    mostrarAvisoFlotante(
+      context,
+      'Entrega completada y cobro registrado (simulado)'.tr,
     );
   }
 
   void _llamar() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Llamada simulada a {0}. Aún no se guardan teléfonos.'.trCon([
-            widget.entrega.cliente,
-          ]),
-        ),
-      ),
+    mostrarAvisoFlotante(
+      context,
+      'Llamada simulada a {0}. Aún no se guardan teléfonos.'.trCon([
+        widget.entrega.cliente,
+      ]),
+      tipo: TipoAviso.info,
     );
   }
 
