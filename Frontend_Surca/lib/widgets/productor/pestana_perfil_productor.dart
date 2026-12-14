@@ -5,6 +5,8 @@ import '../boton_salir.dart';
 import '../opcion_modo_oscuro.dart';
 import '../pestana_perfil.dart' show OpcionMenu;
 import 'encabezado_productor.dart';
+import '../../l10n/traductor.dart';
+import '../boton_idioma.dart';
 
 /// La sección Perfil del productor: sus datos, su local y la salida.
 class PestanaPerfilProductor extends StatelessWidget {
@@ -17,11 +19,11 @@ class PestanaPerfilProductor extends StatelessWidget {
     final colores = Theme.of(context).colorScheme;
     final usuario = ServicioCuentas.instancia.usuarioActual;
     final local = ServicioCuentas.instancia.perfilProductor;
-    final nombre = usuario?.nombre ?? 'Sin sesión';
+    final nombre = usuario?.nombre ?? 'Sin sesión'.tr;
     return ListView(
       padding: EdgeInsets.zero,
       children: [
-        const EncabezadoProductor(titulo: 'Mi perfil'),
+        EncabezadoProductor(titulo: 'Mi perfil'.tr),
         Padding(
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
           child: Column(
@@ -67,8 +69,10 @@ class PestanaPerfilProductor extends StatelessWidget {
                           ),
                           Text(
                             local == null
-                                ? 'Cuenta de productor'
-                                : '${local.nombreLocal} · Productor de Loja',
+                                ? 'Cuenta de productor'.tr
+                                : '{0} · Productor de Loja'.trCon([
+                                    local.nombreLocal,
+                                  ]),
                             style: TextStyle(
                               fontSize: 15,
                               color: colores.secondary,
@@ -93,10 +97,11 @@ class PestanaPerfilProductor extends StatelessWidget {
               const SizedBox(height: 20),
               OpcionMenu(
                 icono: Icons.storefront_outlined,
-                texto: 'Datos de mi local',
+                texto: 'Datos de mi local'.tr,
                 alPulsar: alEditarLocal,
               ),
               const OpcionModoOscuro(),
+              const OpcionIdioma(),
               if (usuario != null) ...[
                 const SizedBox(height: 4),
                 OutlinedButton.icon(
@@ -111,9 +116,12 @@ class PestanaPerfilProductor extends StatelessWidget {
                     ),
                   ),
                   icon: const Icon(Icons.logout_rounded),
-                  label: const Text(
-                    'Cerrar sesión',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                  label: Text(
+                    'Cerrar sesión'.tr,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ],

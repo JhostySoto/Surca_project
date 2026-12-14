@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../tema/tema_app.dart';
 import 'adornos_bienvenida.dart';
 import 'logo_en_circulo.dart';
+import '../l10n/traductor.dart';
 
 /// Parte de arriba del ingreso: título, frase y el logo sobre un paisaje de
 /// campo.
@@ -14,15 +15,20 @@ class CabeceraAcceso extends StatelessWidget {
     super.key,
     required this.avance,
     required this.registro,
+    this.conVolver = false,
   });
 
   /// 0 es iniciar sesión y 1 es crear cuenta.
   final Animation<double> avance;
   final bool registro;
 
+  /// Solo cuando hay a dónde regresar: quien explora sin cuenta.
+  final bool conVolver;
+
   @override
   Widget build(BuildContext context) {
     final arriba = MediaQuery.paddingOf(context).top;
+    if (!conVolver) return _contenido(arriba);
     // La flecha va sobre toda la cabecera para que siempre se pueda tocar.
     return Stack(
       clipBehavior: Clip.none,
@@ -31,7 +37,7 @@ class CabeceraAcceso extends StatelessWidget {
         Positioned(
           left: 4,
           top: arriba,
-          child: BackButton(color: ColoresMarca.verdeOscuro),
+          child: const BackButton(color: ColoresMarca.verdeOscuro),
         ),
       ],
     );
@@ -44,29 +50,7 @@ class CabeceraAcceso extends StatelessWidget {
         SizedBox(height: arriba + 40),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 300),
-            // El título anterior se va antes de que llegue el nuevo.
-            switchInCurve: const Interval(0.4, 1, curve: Curves.easeOut),
-            switchOutCurve: const Interval(0.5, 1),
-            transitionBuilder: (child, animacion) => FadeTransition(
-              opacity: animacion,
-              child: SlideTransition(
-                position: Tween(
-                  begin: const Offset(0, 0.3),
-                  end: Offset.zero,
-                ).animate(animacion),
-                child: child,
-              ),
-            ),
-            child: _Titulo(
-              key: ValueKey(registro),
-              titulo: registro ? 'Únete a Surca' : 'Hola de nuevo',
-              frase: registro
-                  ? 'Sé parte de nuestra comunidad'
-                  : '¡Qué bueno tenerte de vuelta!',
-            ),
-          ),
+          child: TituloAcceso(registro: registro),
         ),
         const SizedBox(height: 8),
         // En el registro el logo se achica para dar espacio.
@@ -102,6 +86,38 @@ class CabeceraAcceso extends StatelessWidget {
   }
 }
 
+/// Saludo del ingreso o del registro; al cambiar, uno releva al otro.
+class TituloAcceso extends StatelessWidget {
+  const TituloAcceso({super.key, required this.registro});
+
+  final bool registro;
+
+  @override
+  Widget build(BuildContext context) => AnimatedSwitcher(
+    duration: const Duration(milliseconds: 300),
+    // El título anterior se va antes de que llegue el nuevo.
+    switchInCurve: const Interval(0.4, 1, curve: Curves.easeOut),
+    switchOutCurve: const Interval(0.5, 1),
+    transitionBuilder: (child, animacion) => FadeTransition(
+      opacity: animacion,
+      child: SlideTransition(
+        position: Tween(
+          begin: const Offset(0, 0.3),
+          end: Offset.zero,
+        ).animate(animacion),
+        child: child,
+      ),
+    ),
+    child: _Titulo(
+      key: ValueKey(registro),
+      titulo: registro ? 'Únete a Surca'.tr : 'Hola de nuevo'.tr,
+      frase: registro
+          ? 'Sé parte de nuestra comunidad'.tr
+          : '¡Qué bueno tenerte de vuelta!'.tr,
+    ),
+  );
+}
+
 class _Titulo extends StatelessWidget {
   const _Titulo({super.key, required this.titulo, required this.frase});
 
@@ -116,7 +132,7 @@ class _Titulo extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            HojaSuelta(
+            const HojaSuelta(
               angulo: 3.9,
               tamano: 22,
               color: ColoresMarca.verdeOscuro,
@@ -124,7 +140,7 @@ class _Titulo extends StatelessWidget {
             const SizedBox(width: 10),
             Text(
               titulo,
-              style: TextStyle(
+              style: const TextStyle(
                 fontFamily: 'NotoSerif',
                 fontSize: 30,
                 height: 1.2,
@@ -133,7 +149,7 @@ class _Titulo extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 10),
-            HojaSuelta(
+            const HojaSuelta(
               angulo: -0.75,
               tamano: 22,
               color: ColoresMarca.verdeOscuro,
@@ -145,7 +161,7 @@ class _Titulo extends StatelessWidget {
       Text(
         frase,
         textAlign: TextAlign.center,
-        style: TextStyle(fontSize: 16, color: ColoresMarca.marron),
+        style: const TextStyle(fontSize: 16, color: ColoresMarca.marron),
       ),
     ],
   );

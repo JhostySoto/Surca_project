@@ -8,6 +8,7 @@ import 'boton_google.dart';
 import 'escalonado.dart';
 import 'formulario_cuenta.dart';
 import 'selector_rol.dart';
+import '../l10n/traductor.dart';
 
 /// Campos para crear una cuenta de productor o comprador, con consentimiento de
 /// datos personales.
@@ -43,7 +44,7 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
     if (!_acepta) {
       mostrarError(
         context,
-        'Acepta el aviso de datos personales para continuar.',
+        'Acepta el aviso de datos personales para continuar.'.tr,
       );
       return;
     }
@@ -95,11 +96,11 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
               textCapitalization: TextCapitalization.words,
               textInputAction: TextInputAction.next,
               validator: (v) =>
-                  (v?.trim() ?? '').isEmpty ? 'Escribe tu nombre' : null,
+                  (v?.trim() ?? '').isEmpty ? 'Escribe tu nombre'.tr : null,
               decoration: decoracionCampo(
                 context,
                 siempreClaro: true,
-                'Nombre',
+                'Nombre'.tr,
                 icono: Icons.person_outline_rounded,
               ),
             ),
@@ -116,7 +117,7 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
               decoration: decoracionCampo(
                 context,
                 siempreClaro: true,
-                'Correo',
+                'Correo'.tr,
                 icono: Icons.mail_outline_rounded,
               ),
             ),
@@ -127,9 +128,9 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
             CampoContrasena(
               key: const Key('campo_contrasena'),
               controlador: _contrasena,
-              ayuda: 'Mínimo 8 caracteres',
+              ayuda: 'Mínimo 8 caracteres'.tr,
               validar: (v) => (v ?? '').length < 8
-                  ? 'La contraseña necesita al menos 8 caracteres'
+                  ? 'La contraseña necesita al menos 8 caracteres'.tr
                   : null,
             ),
           ),
@@ -144,9 +145,9 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
               dense: true,
               horizontalTitleGap: 6,
               activeColor: ColoresMarca.verdeOscuro,
-              title: const Text(
-                'Acepto el aviso de datos personales',
-                style: TextStyle(fontSize: 14),
+              title: Text(
+                'Acepto el aviso de datos personales'.tr,
+                style: const TextStyle(fontSize: 14),
               ),
             ),
           ),
@@ -156,7 +157,7 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
               alignment: Alignment.centerLeft,
               child: TextButton(
                 onPressed: () => verAvisoDatos(context),
-                child: const Text('Leer el aviso'),
+                child: Text('Leer el aviso'.tr),
               ),
             ),
           ),
@@ -164,7 +165,7 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
           _entra(
             6,
             BotonEnviar(
-              texto: 'Registrarme',
+              texto: 'Registrarme'.tr,
               enviando: _enviando,
               alPulsar: _registrar,
             ),

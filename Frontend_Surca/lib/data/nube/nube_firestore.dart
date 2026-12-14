@@ -8,6 +8,7 @@ import '../../models/producto.dart';
 import '../../models/usuario.dart';
 import '../api_simulada.dart';
 import 'nube.dart';
+import '../../l10n/traductor.dart';
 
 /// La nube de verdad: Firebase Authentication y Cloud Firestore.
 ///
@@ -25,8 +26,8 @@ class NubeFirestore implements Nube {
 
   FirebaseFirestore get _bd => FirebaseFirestore.instance;
 
-  static const _sinConexion = ApiException(
-    'No pudimos conectarnos. Revisa tu internet e inténtalo otra vez.',
+  static ApiException get _sinConexion => ApiException(
+    'No pudimos conectarnos. Revisa tu internet e inténtalo otra vez.'.tr,
   );
 
   /// Traduce los errores de Firebase a un mensaje para la persona.
@@ -37,26 +38,26 @@ class NubeFirestore implements Nube {
       throw _sinConexion;
     } on FirebaseAuthException catch (e) {
       throw switch (e.code) {
-        'email-already-in-use' => const ApiException(
-          'Ese correo ya está registrado. Inicia sesión.',
+        'email-already-in-use' => ApiException(
+          'Ese correo ya está registrado. Inicia sesión.'.tr,
         ),
-        'weak-password' => const ApiException(
-          'La contraseña es muy débil. Usa al menos 8 caracteres.',
+        'weak-password' => ApiException(
+          'La contraseña es muy débil. Usa al menos 8 caracteres.'.tr,
         ),
-        'invalid-email' => const ApiException('Revisa tu correo.'),
+        'invalid-email' => ApiException('Revisa tu correo.'.tr),
         'wrong-password' || 'user-not-found' || 'invalid-credential' =>
-          const ApiException('Correo o contraseña incorrectos.'),
-        'too-many-requests' => const ApiException(
-          'Demasiados intentos. Espera un momento e inténtalo otra vez.',
+          ApiException('Correo o contraseña incorrectos.'.tr),
+        'too-many-requests' => ApiException(
+          'Demasiados intentos. Espera un momento e inténtalo otra vez.'.tr,
         ),
-        'operation-not-allowed' => const ApiException(
-          'El ingreso con correo todavía no está activado.',
+        'operation-not-allowed' => ApiException(
+          'El ingreso con correo todavía no está activado.'.tr,
         ),
         _ => _sinConexion,
       };
     } on FirebaseException catch (e) {
       if (e.code == 'permission-denied') {
-        throw const ApiException('No tienes permiso para hacer eso.');
+        throw ApiException('No tienes permiso para hacer eso.'.tr);
       }
       throw _sinConexion;
     }
@@ -196,7 +197,13 @@ class NubeFirestore implements Nube {
 
   @override
   Future<void> eliminarProducto(String uid, String id) =>
-      _proteger(() => _bd.collection('productos').doc(id).delete());
+      // Borrado lógico: el documento se queda, con la marca y la fecha.
+      _proteger(
+        () => _bd.collection('productos').doc(id).update({
+          'eliminado': true,
+          'eliminado_en': FieldValue.serverTimestamp(),
+        }),
+      );
 
   @override
   Future<void> renombrarProductos(String uid, String nombreLocal) =>
@@ -224,10 +231,12 @@ class NubeFirestore implements Nube {
             .get();
         return [
           for (final doc in r.docs)
-            (
-              uid: doc.data()['uid'] as String? ?? '',
-              producto: Producto.fromJson(doc.data()),
-            ),
+            // Los eliminados siguen guardados, pero no se muestran.
+            if (doc.data()['eliminado'] != true)
+              (
+                uid: doc.data()['uid'] as String? ?? '',
+                producto: Producto.fromJson(doc.data()),
+              ),
         ];
       });
 }

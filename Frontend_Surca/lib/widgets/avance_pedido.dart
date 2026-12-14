@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../models/pedido.dart';
 import '../l10n/textos.dart';
 import '../l10n/textos_pedidos.dart';
-import '../models/pedido.dart';
 
 /// En qué va un pedido: sus pasos (enviado, confirmado, entregado) y una frase
 /// que lo explica. Si el productor lo rechaza, el camino termina ahí.
@@ -15,7 +15,6 @@ class AvancePedido extends StatelessWidget {
   Widget build(BuildContext context) {
     final colores = Theme.of(context).colorScheme;
     final tema = Theme.of(context).textTheme;
-    final textos = context.textos;
     final rechazado = estado == EstadoPedido.rechazado;
     final pasos = rechazado
         ? const [EstadoPedido.enviado, EstadoPedido.rechazado]
@@ -43,9 +42,9 @@ class AvancePedido extends StatelessWidget {
     );
 
     return Semantics(
-      label: textos.estadoParaLector(
-        textos.estado(estado),
-        textos.explicacionDe(estado),
+      label: context.textos.estadoParaLector(
+        context.textos.estado(estado),
+        context.textos.explicacionDe(estado),
       ),
       excludeSemantics: true,
       child: Column(
@@ -78,7 +77,7 @@ class AvancePedido extends StatelessWidget {
                       FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Text(
-                          textos.estado(pasos[i]),
+                          context.textos.estado(pasos[i]),
                           maxLines: 1,
                           softWrap: false,
                           textAlign: TextAlign.center,
@@ -98,7 +97,7 @@ class AvancePedido extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            textos.explicacionDe(estado),
+            context.textos.explicacionDe(estado),
             style: tema.bodyMedium!.copyWith(
               fontSize: 15,
               color: colores.onSurface,

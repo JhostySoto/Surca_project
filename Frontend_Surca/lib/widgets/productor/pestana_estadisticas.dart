@@ -6,6 +6,7 @@ import '../acceso_prediccion.dart';
 import '../carga_datos.dart';
 import '../imagen_producto.dart';
 import 'encabezado_productor.dart';
+import '../../l10n/traductor.dart';
 
 /// La sección Estadísticas: las ventas de la última semana, lo más vendido y
 /// el acceso a la predicción de demanda. Todo sale de los pedidos confirmados
@@ -27,14 +28,14 @@ class PestanaEstadisticas extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const EncabezadoProductor(titulo: 'Estadísticas'),
+        EncabezadoProductor(titulo: 'Estadísticas'.tr),
         Expanded(
           child: CargaDatos<List<PedidoRecibido>>(
             key: ValueKey(version),
             cargar: api.obtenerPedidosRecibidos,
             estaVacio: (pedidos) => pedidos.isEmpty,
-            textoCarga: 'Calculando tus ventas…',
-            tituloVacio: 'Aún no hay ventas',
+            textoCarga: 'Calculando tus ventas…'.tr,
+            tituloVacio: 'Aún no hay ventas'.tr,
             textoVacio: '',
             vacio: (_) => ListView(
               padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
@@ -101,7 +102,7 @@ class _TarjetaVacia extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Resumen de ventas',
+            'Resumen de ventas'.tr,
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w700,
@@ -111,7 +112,8 @@ class _TarjetaVacia extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             'Todavía no tienes ventas. Cuando confirmes un pedido, aquí verás '
-            'cuánto vendiste.',
+                    'cuánto vendiste.'
+                .tr,
             style: TextStyle(
               fontSize: 16,
               height: 1.35,
@@ -158,7 +160,7 @@ class _ResumenVentas extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Resumen de ventas',
+            'Resumen de ventas'.tr,
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w700,
@@ -178,7 +180,7 @@ class _ResumenVentas extends StatelessWidget {
                   ),
                 ),
                 TextSpan(
-                  text: ' esta semana',
+                  text: ' esta semana'.tr,
                   style: TextStyle(fontSize: 16, color: colores.secondary),
                 ),
               ],
@@ -186,7 +188,7 @@ class _ResumenVentas extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Semantics(
-            label: 'Ventas de los últimos siete días',
+            label: 'Ventas de los últimos siete días'.tr,
             child: SizedBox(
               height: 110,
               child: Row(
@@ -259,7 +261,7 @@ class _MasVendido extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Lo más vendido',
+            'Lo más vendido'.tr,
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w700,
@@ -269,7 +271,7 @@ class _MasVendido extends StatelessWidget {
           const SizedBox(height: 10),
           if (ranking.isEmpty)
             Text(
-              'Cuando confirmes pedidos, verás cuál producto sale más.',
+              'Cuando confirmes pedidos, verás cuál producto sale más.'.tr,
               style: TextStyle(
                 fontSize: 16,
                 height: 1.35,
@@ -299,8 +301,10 @@ class _MasVendido extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '${ranking.first.value} '
-                        '${ejemplo[ranking.first.key]!.unidad} vendidas',
+                        '{0} {1} vendidas'.trCon([
+                          ranking.first.value,
+                          ejemplo[ranking.first.key]!.unidad.tr,
+                        ]),
                         style: TextStyle(
                           fontSize: 16,
                           color: colores.secondary,

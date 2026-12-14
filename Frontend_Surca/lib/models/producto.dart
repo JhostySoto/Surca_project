@@ -1,3 +1,5 @@
+import '../l10n/traductor.dart';
+
 /// Categorías de producto. El nombre coincide con el valor guardado en la base de datos.
 enum Categoria {
   hortalizas('Hortalizas'),
@@ -13,14 +15,15 @@ enum Categoria {
   dulces('Miel y panela'),
   otros('Otros');
 
-  const Categoria(this.etiqueta);
+  const Categoria(this._etiqueta);
 
   /// Las que se pueden elegir. [otros] ya no se ofrece; se conserva solo para
   /// leer productos guardados antes.
   static final ofrecidas = values.where((c) => c != otros).toList();
 
   /// Texto que ve la persona en la app.
-  final String etiqueta;
+  final String _etiqueta;
+  String get etiqueta => _etiqueta.tr;
 }
 
 /// Otra forma de vender el mismo producto, con su precio y lo que hay.
@@ -126,7 +129,7 @@ class Producto {
     final dolares = (precioCentavos / 100)
         .toStringAsFixed(2)
         .replaceAll('.', ',');
-    return '\$$dolares por $unidad';
+    return '\${0} por {1}'.trCon([dolares, unidad.tr]);
   }
 
   Producto copyWith({

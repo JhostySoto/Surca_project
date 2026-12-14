@@ -10,7 +10,11 @@ class CampoBusqueda extends StatelessWidget {
     required this.controlador,
     this.sugerencia,
     this.margen = const EdgeInsets.symmetric(horizontal: 24),
+    this.alEnviar,
   });
+
+  /// Al presionar Enter o "buscar" en el teclado.
+  final VoidCallback? alEnviar;
 
   final TextEditingController controlador;
 
@@ -48,6 +52,7 @@ class CampoBusqueda extends StatelessWidget {
             key: const Key('campo_busqueda'),
             controller: controlador,
             textInputAction: TextInputAction.search,
+            onSubmitted: alEnviar == null ? null : (_) => alEnviar!(),
             decoration: InputDecoration(
               hintText: sugerencia ?? context.textos.buscarSugerencia,
               prefixIcon: const Icon(Icons.search_rounded),

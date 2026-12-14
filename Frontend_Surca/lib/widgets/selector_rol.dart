@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/usuario.dart';
 import '../theme/app_theme.dart';
+import '../l10n/traductor.dart';
 
 /// Dos tarjetas para elegir cómo se va a usar Surca: como productor o como
 /// comprador. Con [detalle] cada una lleva una frase que lo explica y van una
@@ -22,9 +23,9 @@ class SelectorRol extends StatelessWidget {
   /// Colores fijos para las pantallas de entrada, que siempre son claras.
   final bool siempreClaro;
 
-  static const _frases = {
-    Rol.productor: 'Vendo lo que cultivo o produzco',
-    Rol.comprador: 'Compro directo a productores de Loja',
+  static Map<Rol, String> get _frases => {
+    Rol.productor: 'Vendo lo que cultivo o produzco'.tr,
+    Rol.comprador: 'Compro directo a productores de Loja'.tr,
   };
 
   @override

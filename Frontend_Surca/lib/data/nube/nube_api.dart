@@ -11,6 +11,7 @@ import '../../models/usuario.dart';
 import '../api_simulada.dart';
 import 'nube.dart';
 import 'nube_firestore.dart';
+import '../../l10n/traductor.dart';
 
 /// Dirección de la API, que se indica al arrancar la app:
 /// `flutter run --dart-define=SURCA_API=http://localhost:3000/api`
@@ -32,8 +33,8 @@ class NubeApi extends NubeFirestore implements NubeConPedidos {
       FirebaseAuth.instance.currentUser?.getIdToken();
 
   static const _espera = Duration(seconds: 15);
-  static const _sinConexion = ApiException(
-    'No pudimos conectarnos. Revisa tu internet e inténtalo otra vez.',
+  static ApiException get _sinConexion => ApiException(
+    'No pudimos conectarnos. Revisa tu internet e inténtalo otra vez.'.tr,
   );
 
   /// Último producto propio que se vio, para avisar al servidor qué cantidad
@@ -222,7 +223,7 @@ class NubeApi extends NubeFirestore implements NubeConPedidos {
     if (!_vistos.containsKey(producto.id)) await misProductos();
     final antes = _vistos[producto.id];
     if (antes == null) {
-      throw const ApiException('No encontramos ese producto.');
+      throw ApiException('No encontramos ese producto.'.tr);
     }
 
     await _cambiarPrecio(producto.id, {
@@ -306,9 +307,7 @@ class NubeApi extends NubeFirestore implements NubeConPedidos {
         ? _idsSegunda[producto.id]
         : producto.id;
     if (id == null) {
-      throw const ApiException(
-        'Vuelve a abrir el catálogo e inténtalo otra vez.',
-      );
+      throw ApiException('Vuelve a abrir el catálogo e inténtalo otra vez.'.tr);
     }
     return Pedido.fromJson(
       await _pedir(

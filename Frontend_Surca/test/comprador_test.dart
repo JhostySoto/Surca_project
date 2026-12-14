@@ -6,6 +6,8 @@ import 'package:surca/data/compartir/compartidor.dart';
 import 'package:surca/data/productos_ejemplo.dart';
 import 'package:surca/data/servicio_cuentas.dart';
 
+import 'package:surca/widgets/pestana_perfil.dart';
+
 import 'ayudas.dart';
 
 Future<void> entrar(WidgetTester tester) async {
@@ -105,7 +107,7 @@ void main() {
     expect(find.text(r'Total: $0,90'), findsOneWidget);
 
     await tocar(tester, find.text('Hacer pedido'));
-    await tocar(tester, find.text('Confirmar'));
+    await tocar(tester, find.text('Confirmar compra'));
     expect(find.text('¡Pedido enviado!'), findsOneWidget);
     expect(find.bySemanticsLabel('Canasta con tu pedido'), findsOneWidget);
     await tocar(tester, find.text('Ver mis pedidos'));
@@ -137,8 +139,8 @@ void main() {
 
     // Al cancelar no se envía nada.
     await tocar(tester, find.text('Hacer pedido'));
-    expect(find.text('¿Confirmas tu pedido?'), findsOneWidget);
-    await tocar(tester, find.text('Cancelar'));
+    expect(find.text('Resumen de tu compra'), findsOneWidget);
+    await tocar(tester, find.text('Volver'));
     expect(AlmacenPedidos.instancia.pedidas(productosEjemplo.first.id), 0);
   });
 
@@ -195,7 +197,7 @@ void main() {
     expect(find.text(r'Total $0,20'), findsOneWidget);
 
     await tocar(tester, find.text('Hacer pedido'));
-    await tocar(tester, find.text('Confirmar'));
+    await tocar(tester, find.text('Confirmar compra'));
     expect(find.text('¡Pedido enviado!'), findsOneWidget);
     // Las existencias de cada forma de venta van por separado.
     final papa = productosEjemplo.first;
@@ -287,7 +289,7 @@ void main() {
 
     // Siguen ahí al salir y volver a entrar.
     await cerrarSesion(tester);
-    await tocar(tester, find.text('Iniciar'));
+    await tocar(tester, find.text('Iniciar sesión').first);
     await ingresar(tester);
     await tocar(tester, find.text('Perfil'));
     expect(find.text('Nombre Cambiado'), findsOneWidget);
@@ -298,7 +300,18 @@ void main() {
   ) async {
     await entrar(tester);
     await tocar(tester, find.text('Perfil'));
+    // Está al final de la lista, hay que bajar hasta él.
+    await tester.scrollUntilVisible(
+      find.text('Cerrar sesión'),
+      200,
+      scrollable: find.descendant(
+        of: find.byType(PestanaPerfil),
+        matching: find.byType(Scrollable),
+      ),
+    );
     expect(find.text('Cerrar sesión'), findsOneWidget);
+    await tester.ensureVisible(find.text('Configuración'));
+    await tester.pumpAndSettle();
     await tocar(tester, find.text('Configuración'));
     expect(find.byTooltip('Cerrar sesión'), findsNothing);
     expect(find.text('Salir de mi cuenta'), findsNothing);

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../data/almacen_pedidos.dart';
 import '../../data/api_simulada.dart';
 import '../../models/producto.dart';
+import '../../l10n/traductor.dart';
 
 /// Abre la hoja para cambiar el nombre, el precio y las existencias de un
 /// producto.
@@ -61,7 +62,7 @@ class _HojaEditarState extends State<_HojaEditar> {
   Future<void> _guardar() async {
     final nombre = _nombre.text.trim();
     if (nombre.length < 2) {
-      setState(() => _error = 'Escribe el nombre del producto.');
+      setState(() => _error = 'Escribe el nombre del producto.'.tr);
       return;
     }
     var nuevo = widget.producto.copyWith(nombre: nombre);
@@ -72,7 +73,7 @@ class _HojaEditarState extends State<_HojaEditar> {
       );
       final quedan = int.tryParse(_cantidades[i].text.trim());
       if (precio == null || precio <= 0 || quedan == null || quedan < 0) {
-        setState(() => _error = 'Revisa el precio y la cantidad.');
+        setState(() => _error = 'Revisa el precio y la cantidad.'.tr);
         return;
       }
       final centavos = (precio * 100).round();
@@ -125,7 +126,7 @@ class _HojaEditarState extends State<_HojaEditar> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'Editar ${widget.producto.nombre}',
+              'Editar {0}'.trCon([widget.producto.nombre]),
               style: TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.w700,
@@ -139,9 +140,7 @@ class _HojaEditarState extends State<_HojaEditar> {
               enabled: !_guardando,
               textCapitalization: TextCapitalization.sentences,
               inputFormatters: [LengthLimitingTextInputFormatter(60)],
-              decoration: const InputDecoration(
-                labelText: 'Nombre del producto',
-              ),
+              decoration: InputDecoration(labelText: 'Nombre del producto'.tr),
             ),
             const SizedBox(height: 14),
             for (var i = 0; i < _opciones.length; i++) ...[
@@ -149,7 +148,7 @@ class _HojaEditarState extends State<_HojaEditar> {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Text(
-                    'Por ${_opciones[i].unidad}',
+                    'Por {0}'.trCon([_opciones[i].unidad.tr]),
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
@@ -168,8 +167,8 @@ class _HojaEditarState extends State<_HojaEditar> {
                       ),
                       decoration: InputDecoration(
                         labelText: _opciones.length > 1
-                            ? 'Precio'
-                            : 'Precio por ${_opciones[i].unidad}',
+                            ? 'Precio'.tr
+                            : 'Precio por {0}'.trCon([_opciones[i].unidad.tr]),
                         prefixText: '\$ ',
                       ),
                     ),
@@ -180,9 +179,7 @@ class _HojaEditarState extends State<_HojaEditar> {
                       controller: _cantidades[i],
                       enabled: !_guardando,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(
-                        labelText: 'Disponibles',
-                      ),
+                      decoration: InputDecoration(labelText: 'Disponibles'.tr),
                     ),
                   ),
                 ],
@@ -207,7 +204,7 @@ class _HojaEditarState extends State<_HojaEditar> {
                       height: 22,
                       child: CircularProgressIndicator(strokeWidth: 2.5),
                     )
-                  : const Text('Guardar cambios'),
+                  : Text('Guardar cambios'.tr),
             ),
           ],
         ),

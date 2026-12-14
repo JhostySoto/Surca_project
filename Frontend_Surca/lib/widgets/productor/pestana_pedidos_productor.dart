@@ -5,6 +5,7 @@ import '../../models/pedido.dart';
 import '../carga_datos.dart';
 import '../imagen_producto.dart';
 import 'encabezado_productor.dart';
+import '../../l10n/traductor.dart';
 
 /// La sección Pedidos del productor: los que le hicieron, separados por estado,
 /// con los botones para rechazar, confirmar o marcar como entregado.
@@ -19,11 +20,11 @@ class PestanaPedidosProductor extends StatefulWidget {
 }
 
 class _PestanaPedidosProductorState extends State<PestanaPedidosProductor> {
-  static const _grupos = <(String, EstadoPedido)>[
-    ('Nuevos', EstadoPedido.enviado),
-    ('Confirmados', EstadoPedido.confirmado),
-    ('Entregados', EstadoPedido.entregado),
-    ('Rechazados', EstadoPedido.rechazado),
+  static List<(String, EstadoPedido)> get _grupos => <(String, EstadoPedido)>[
+    ('Nuevos'.tr, EstadoPedido.enviado),
+    ('Confirmados'.tr, EstadoPedido.confirmado),
+    ('Entregados'.tr, EstadoPedido.entregado),
+    ('Rechazados'.tr, EstadoPedido.rechazado),
   ];
 
   // Al cambiar este número se vuelve a pedir la lista.
@@ -65,15 +66,15 @@ class _PestanaPedidosProductorState extends State<PestanaPedidosProductor> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const EncabezadoProductor(titulo: 'Pedidos'),
+        EncabezadoProductor(titulo: 'Pedidos'.tr),
         Expanded(
           child: CargaDatos<List<PedidoRecibido>>(
             key: ValueKey(_version),
             cargar: widget.api.obtenerPedidosRecibidos,
             estaVacio: (pedidos) => pedidos.isEmpty,
-            textoCarga: 'Cargando tus pedidos…',
-            tituloVacio: 'Aún no tienes pedidos',
-            textoVacio: 'Cuando un comprador te pida algo, aparecerá aquí.',
+            textoCarga: 'Cargando tus pedidos…'.tr,
+            tituloVacio: 'Aún no tienes pedidos'.tr,
+            textoVacio: 'Cuando un comprador te pida algo, aparecerá aquí.'.tr,
             conDatos: (context, pedidos) {
               final visibles = [
                 for (var i = 0; i < pedidos.length; i++)
@@ -93,7 +94,7 @@ class _PestanaPedidosProductorState extends State<PestanaPedidosProductor> {
                     child: visibles.isEmpty
                         ? Center(
                             child: Text(
-                              'No hay pedidos en esta lista.',
+                              'No hay pedidos en esta lista.'.tr,
                               style: TextStyle(
                                 fontSize: 17,
                                 color: Theme.of(context).colorScheme.secondary,
@@ -213,7 +214,7 @@ class _TarjetaPedido extends StatelessWidget {
             ],
           ),
           Text(
-            'Pedido $numero',
+            'Pedido {0}'.trCon([numero]),
             style: TextStyle(fontSize: 15, color: colores.secondary),
           ),
           const SizedBox(height: 10),
@@ -234,7 +235,7 @@ class _TarjetaPedido extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    '${pedido.producto} · ${pedido.cantidad} ${pedido.unidad}',
+                    '${pedido.producto} · ${pedido.cantidad} ${pedido.unidad.tr}',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontSize: 16, color: colores.onSurface),
@@ -247,7 +248,7 @@ class _TarjetaPedido extends StatelessWidget {
           Row(
             children: [
               Text(
-                'Total',
+                'Total'.tr,
                 style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w700,
@@ -276,12 +277,14 @@ class _TarjetaPedido extends StatelessWidget {
                         : () => alCambiar(
                             pedido,
                             EstadoPedido.rechazado,
-                            'Pedido de ${recibido.comprador} rechazado',
+                            'Pedido de {0} rechazado'.trCon([
+                              recibido.comprador,
+                            ]),
                           ),
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size.fromHeight(48),
                     ),
-                    child: const Text('Rechazar'),
+                    child: Text('Rechazar'.tr),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -292,12 +295,14 @@ class _TarjetaPedido extends StatelessWidget {
                         : () => alCambiar(
                             pedido,
                             EstadoPedido.confirmado,
-                            'Pedido de ${recibido.comprador} confirmado',
+                            'Pedido de {0} confirmado'.trCon([
+                              recibido.comprador,
+                            ]),
                           ),
                     style: FilledButton.styleFrom(
                       minimumSize: const Size.fromHeight(48),
                     ),
-                    child: const Text('Confirmar'),
+                    child: Text('Confirmar'.tr),
                   ),
                 ),
               ],
@@ -310,12 +315,12 @@ class _TarjetaPedido extends StatelessWidget {
                   : () => alCambiar(
                       pedido,
                       EstadoPedido.entregado,
-                      'Pedido de ${recibido.comprador} entregado',
+                      'Pedido de {0} entregado'.trCon([recibido.comprador]),
                     ),
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(48),
               ),
-              child: const Text('Marcar como entregado'),
+              child: Text('Marcar como entregado'.tr),
             ),
           ],
         ],

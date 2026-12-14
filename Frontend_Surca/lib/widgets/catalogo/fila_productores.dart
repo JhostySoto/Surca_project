@@ -11,6 +11,7 @@ class FilaProductores extends StatelessWidget {
     required this.productos,
     required this.alAbrirProductor,
     this.compacta = false,
+    this.amplia = false,
   });
 
   final List<Producto> productos;
@@ -20,6 +21,9 @@ class FilaProductores extends StatelessWidget {
 
   /// Una sola fila baja, con el nombre al lado del círculo.
   final bool compacta;
+
+  /// Tarjetas grandes en varias líneas, para ventanas de computadora.
+  final bool amplia;
 
   @override
   Widget build(BuildContext context) {
@@ -56,26 +60,125 @@ class FilaProductores extends StatelessWidget {
             ),
           ],
         ),
-        SizedBox(
-          // El alto crece con la letra para que el nombre quepa en dos líneas.
-          height: 66 + MediaQuery.textScalerOf(context).scale(30),
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: cantidades.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 8),
-            itemBuilder: (context, i) {
-              final nombre = cantidades.keys.elementAt(i);
-              return _Productor(
-                nombre: nombre,
-                cantidad: cantidades[nombre]!,
-                icono: _iconos[i % _iconos.length],
-                alTocar: () => alAbrirProductor(nombre),
-              );
-            },
+        if (amplia)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: [
+                for (final (i, nombre) in cantidades.keys.indexed)
+                  _TarjetaProductor(
+                    nombre: nombre,
+                    cantidad: cantidades[nombre]!,
+                    icono: _iconos[i % _iconos.length],
+                    alTocar: () => alAbrirProductor(nombre),
+                  ),
+              ],
+            ),
+          )
+        else
+          SizedBox(
+            // El alto crece con la letra para que el nombre quepa en dos líneas.
+            height: 66 + MediaQuery.textScalerOf(context).scale(30),
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: cantidades.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
+              itemBuilder: (context, i) {
+                final nombre = cantidades.keys.elementAt(i);
+                return _Productor(
+                  nombre: nombre,
+                  cantidad: cantidades[nombre]!,
+                  icono: _iconos[i % _iconos.length],
+                  alTocar: () => alAbrirProductor(nombre),
+                );
+              },
+            ),
           ),
-        ),
         const SizedBox(height: 8),
       ],
+    );
+  }
+}
+
+/// Productor en computadora: ícono grande, nombre y cuántos productos tiene.
+class _TarjetaProductor extends StatelessWidget {
+  const _TarjetaProductor({
+    required this.nombre,
+    required this.cantidad,
+    required this.icono,
+    required this.alTocar,
+  });
+
+  final String nombre;
+  final int cantidad;
+  final IconData icono;
+  final VoidCallback alTocar;
+
+  @override
+  Widget build(BuildContext context) {
+    final colores = Theme.of(context).colorScheme;
+    final texto = Theme.of(context).textTheme;
+    return Semantics(
+      button: true,
+      label: context.textos.productorConProductos(nombre, cantidad),
+      excludeSemantics: true,
+      onTap: alTocar,
+      child: Material(
+        color: colores.surfaceContainerLow,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: colores.outlineVariant, width: 1.5),
+        ),
+        child: InkWell(
+          onTap: alTocar,
+          borderRadius: BorderRadius.circular(20),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 260, maxWidth: 340),
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  CircleAvatar(
+                    radius: 30,
+                    backgroundColor: colores.primaryContainer.withValues(
+                      alpha: 0.55,
+                    ),
+                    child: Icon(icono, size: 30, color: colores.primary),
+                  ),
+                  const SizedBox(width: 14),
+                  Flexible(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          nombre,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: texto.titleMedium!.copyWith(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w700,
+                            color: colores.onSurface,
+                          ),
+                        ),
+                        Text(
+                          context.textos.numeroProductos(cantidad),
+                          style: texto.bodyMedium!.copyWith(
+                            fontSize: 14,
+                            color: colores.secondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

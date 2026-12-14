@@ -6,6 +6,7 @@ import '../data/servicio_cuentas.dart';
 import '../models/usuario.dart';
 import 'formulario_cuenta.dart';
 import 'selector_rol.dart';
+import '../l10n/traductor.dart';
 
 /// Separador "o" y botón para continuar con Google. No aparece si Google no
 /// está disponible en este teléfono.
@@ -70,7 +71,7 @@ class _BotonGoogleState extends State<BotonGoogle> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Text(
-                'o',
+                'o'.tr,
                 style: TextStyle(color: colores.secondary, fontSize: 15),
               ),
             ),
@@ -100,9 +101,9 @@ class _BotonGoogleState extends State<BotonGoogle> {
                 : const Icon(Icons.g_mobiledata_rounded, size: 34),
             label: Text(
               ProveedorGoogle.instancia is GoogleSimulado
-                  ? 'Continuar con Google (simulado)'
-                  : 'Continuar con Google',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+                  ? 'Continuar con Google (simulado)'.tr
+                  : 'Continuar con Google'.tr,
+              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
             ),
           ),
         ),
@@ -131,7 +132,7 @@ class _DialogoCuentaNuevaState extends State<_DialogoCuentaNueva> {
     final colores = Theme.of(context).colorScheme;
     return AlertDialog(
       backgroundColor: colores.surface,
-      title: const Text('Crea tu cuenta'),
+      title: Text('Crea tu cuenta'.tr),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -139,7 +140,7 @@ class _DialogoCuentaNuevaState extends State<_DialogoCuentaNueva> {
           children: [
             Text(widget.correo, style: TextStyle(color: colores.secondary)),
             const SizedBox(height: 14),
-            const Text('¿Cómo vas a usar Surca?'),
+            Text('¿Cómo vas a usar Surca?'.tr),
             const SizedBox(height: 8),
             SelectorRol(
               key: const Key('tipo_cuenta_google'),
@@ -155,11 +156,11 @@ class _DialogoCuentaNuevaState extends State<_DialogoCuentaNueva> {
               controlAffinity: ListTileControlAffinity.leading,
               contentPadding: EdgeInsets.zero,
               dense: true,
-              title: const Text('Acepto el aviso de datos personales'),
+              title: Text('Acepto el aviso de datos personales'.tr),
             ),
             TextButton(
               onPressed: () => verAvisoDatos(context),
-              child: const Text('Leer el aviso'),
+              child: Text('Leer el aviso'.tr),
             ),
           ],
         ),
@@ -167,11 +168,11 @@ class _DialogoCuentaNuevaState extends State<_DialogoCuentaNueva> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancelar'),
+          child: Text('Cancelar'.tr),
         ),
         FilledButton(
           onPressed: _acepta ? () => Navigator.of(context).pop(_rol) : null,
-          child: const Text('Crear cuenta'),
+          child: Text('Crear cuenta'.tr),
         ),
       ],
     );

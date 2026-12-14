@@ -168,6 +168,9 @@ describe.skipIf(!url)('rutas de usuarios, productos y pedidos', () => {
     const [{ id }] = (await como('pia').get('/api/mis-productos')).body;
     await como('pia').patch(`/api/productos/${id}`).send({ activo: false });
     expect((await como('ana').get('/api/productos')).body).toEqual([]);
+    // Es un borrado lógico: ya no se muestra, pero sigue en la base de datos.
+    const guardado = await pool.query('SELECT activo FROM productos WHERE id = $1', [id]);
+    expect(guardado.rows).toEqual([{ activo: false }]);
   });
 
   it('guarda los datos de contacto sin dejar cambiar el rol', async () => {

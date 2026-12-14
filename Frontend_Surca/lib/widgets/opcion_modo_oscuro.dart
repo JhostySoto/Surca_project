@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/control_tema.dart';
+import '../l10n/traductor.dart';
 
 /// Fila del perfil para pasar entre el tema claro y el oscuro.
 class OpcionModoOscuro extends StatelessWidget {
@@ -42,7 +43,7 @@ class OpcionModoOscuro extends StatelessWidget {
             ),
           ),
           title: Text(
-            'Modo oscuro',
+            'Modo oscuro'.tr,
             style: Theme.of(context).textTheme.bodyMedium!.copyWith(
               fontSize: 18,
               fontWeight: FontWeight.w600,

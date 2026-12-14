@@ -7,6 +7,7 @@ import '../models/producto.dart';
 import '../widgets/ancho_maximo.dart';
 import '../widgets/carga_datos.dart';
 import '../widgets/catalogo/cuadricula_productos.dart';
+import '../l10n/traductor.dart';
 
 /// Perfil de un productor para el comprador: quién es, de dónde vienen sus
 /// productos y todo lo que vende.
@@ -36,13 +37,13 @@ class PerfilProductorScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final perfil = AlmacenProductores.instancia.porNombre(nombre);
     return Scaffold(
-      appBar: AppBar(title: const Text('Productor')),
+      appBar: AppBar(title: Text('Productor'.tr)),
       body: AnchoMaximo(
         child: CargaDatos<List<Producto>>(
           cargar: _cargar,
           // Aunque no tenga productos se muestra su perfil.
           estaVacio: (_) => false,
-          textoCarga: 'Cargando el perfil…',
+          textoCarga: 'Cargando el perfil…'.tr,
           tituloVacio: '',
           textoVacio: '',
           conDatos: (context, productos) => ListenableBuilder(
@@ -121,7 +122,7 @@ class _Datos extends StatelessWidget {
                         ),
                         if (datos != null)
                           Text(
-                            datos.tipo,
+                            datos.tipo.tr,
                             style: tema.bodyMedium!.copyWith(
                               color: colores.secondary,
                             ),
@@ -135,13 +136,13 @@ class _Datos extends StatelessWidget {
                 const SizedBox(height: 14),
                 _Linea(
                   icono: Icons.location_on_outlined,
-                  etiqueta: 'Origen',
+                  etiqueta: 'Origen'.tr,
                   texto: datos.origen,
                 ),
                 if (datos.telefono.isNotEmpty)
                   _Linea(
                     icono: Icons.phone_outlined,
-                    etiqueta: 'Contacto',
+                    etiqueta: 'Contacto'.tr,
                     texto: datos.telefono,
                   ),
                 if (datos.historia.isNotEmpty) ...[
@@ -154,7 +155,7 @@ class _Datos extends StatelessWidget {
                 if (datos.esSimulado) ...[
                   const SizedBox(height: 10),
                   Text(
-                    'Datos de ejemplo (simulados)',
+                    'Datos de ejemplo (simulados)'.tr,
                     style: tema.bodySmall!.copyWith(color: colores.secondary),
                   ),
                 ],
@@ -165,7 +166,7 @@ class _Datos extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 18, 4, 12),
           child: Text(
-            cantidad == 0 ? 'Aún no publica productos' : 'Lo que vende',
+            cantidad == 0 ? 'Aún no publica productos'.tr : 'Lo que vende'.tr,
             style: tema.titleMedium!.copyWith(
               fontSize: 19,
               fontWeight: FontWeight.w800,

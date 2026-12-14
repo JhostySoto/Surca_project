@@ -1,3 +1,5 @@
+import '../l10n/traductor.dart';
+
 /// Cantidad estimada para una semana.
 class SemanaEstimada {
   const SemanaEstimada({required this.inicio, required this.cantidad});
@@ -17,9 +19,10 @@ enum NivelDemanda {
   normal('Semana normal'),
   baja('Semana baja');
 
-  const NivelDemanda(this.etiqueta);
+  const NivelDemanda(this._etiqueta);
 
-  final String etiqueta;
+  final String _etiqueta;
+  String get etiqueta => _etiqueta.tr;
 }
 
 /// Respuesta de GET /api/demanda?producto=&semanas=2
@@ -96,5 +99,21 @@ String fechaCorta(DateTime fecha) {
     'nov',
     'dic',
   ];
-  return '${fecha.day} ${meses[fecha.month - 1]}';
+  const months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+  return ControlIdioma.instancia.esIngles
+      ? '${months[fecha.month - 1]} ${fecha.day}'
+      : '${fecha.day} ${meses[fecha.month - 1]}';
 }

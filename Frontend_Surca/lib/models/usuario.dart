@@ -1,3 +1,5 @@
+import '../l10n/traductor.dart';
+
 /// Tipo de cuenta. El nombre coincide con el valor guardado en la base de datos.
 enum Rol {
   productor('Productor'),
@@ -6,10 +8,11 @@ enum Rol {
   /// Nadie lo elige al registrarse: se asigna en la base de datos.
   admin('Administrador');
 
-  const Rol(this.etiqueta);
+  const Rol(this._etiqueta);
 
   /// Texto que ve la persona en la app.
-  final String etiqueta;
+  final String _etiqueta;
+  String get etiqueta => _etiqueta.tr;
 }
 
 /// Persona que inició sesión. Nunca lleva la contraseña.

@@ -8,6 +8,7 @@ import 'api_simulada.dart';
 import 'cuentas_prueba.dart';
 import 'google/proveedor_google.dart';
 import 'nube/nube.dart';
+import '../l10n/traductor.dart';
 
 /// Registro e inicio de sesión.
 ///
@@ -69,7 +70,7 @@ class ServicioCuentas {
       await restaurarSesion();
     } catch (e) {
       // Sin sesión recuperada la persona entra como siempre.
-      debugPrint('No se pudo recuperar la sesión: $e');
+      debugPrint('No se pudo recuperar la sesión: {0}'.trCon([e]));
     }
   }
 
@@ -89,8 +90,9 @@ class ServicioCuentas {
 
   void _exigirServidor() {
     if (sinServidor) {
-      throw const ApiException(
-        'No pudimos conectar con el servidor. Cierra la app y ábrela otra vez.',
+      throw ApiException(
+        'No pudimos conectar con el servidor. Cierra la app y ábrela otra vez.'
+            .tr,
       );
     }
   }
@@ -156,7 +158,7 @@ class ServicioCuentas {
     }
     await Future<void>.delayed(demora);
     if (_cuentas.containsKey(clave)) {
-      throw const ApiException('Ese correo ya está registrado. Inicia sesión.');
+      throw ApiException('Ese correo ya está registrado. Inicia sesión.'.tr);
     }
     _cuentas[clave] = (usuario: usuario, contrasena: contrasena);
     return usuarioActual = usuario;
@@ -173,9 +175,10 @@ class ServicioCuentas {
       final usuario = await nube.leerUsuario(uid);
       if (usuario == null) {
         await nube.salir();
-        throw const ApiException(
+        throw ApiException(
           'A tu cuenta le falta el perfil. Toca Crear cuenta y usa el mismo '
-          'correo y contraseña para terminarla.',
+                  'correo y contraseña para terminarla.'
+              .tr,
         );
       }
       correoPendiente = !await nube.correoVerificado();
@@ -184,11 +187,11 @@ class ServicioCuentas {
     }
     await Future<void>.delayed(demora);
     if (cuenta != null && cuenta.contrasena.isEmpty) {
-      throw const ApiException('Esa cuenta entra con Google.');
+      throw ApiException('Esa cuenta entra con Google.'.tr);
     }
     // El mensaje es el mismo en los dos casos para no revelar si el correo existe.
     if (cuenta == null || cuenta.contrasena != contrasena) {
-      throw const ApiException('Correo o contraseña incorrectos.');
+      throw ApiException('Correo o contraseña incorrectos.'.tr);
     }
     return usuarioActual = cuenta.usuario;
   }
@@ -240,9 +243,9 @@ class ServicioCuentas {
     final nube = _nube;
     if (nube == null) await Future<void>.delayed(demora);
     final actual = usuarioActual;
-    if (actual == null) throw const ApiException('Inicia sesión otra vez.');
+    if (actual == null) throw ApiException('Inicia sesión otra vez.'.tr);
     if (nombre.trim().isEmpty) {
-      throw const ApiException('Escribe tu nombre.');
+      throw ApiException('Escribe tu nombre.'.tr);
     }
     final usuario = Usuario(
       nombre: nombre.trim(),
@@ -277,15 +280,15 @@ class ServicioCuentas {
     if (nube == null) await Future<void>.delayed(demora);
     final actual = usuarioActual;
     if (actual == null || actual.rol != Rol.productor) {
-      throw const ApiException('Inicia sesión como productor.');
+      throw ApiException('Inicia sesión como productor.'.tr);
     }
     // El servidor vuelve a revisar los datos aunque la app ya lo haya hecho.
     if (perfil.nombreLocal.trim().isEmpty || perfil.origen.trim().isEmpty) {
-      throw const ApiException('Escribe el nombre de tu local y su origen.');
+      throw ApiException('Escribe el nombre de tu local y su origen.'.tr);
     }
     final almacen = AlmacenProductores.instancia;
     if (almacen.nombreEnUso(perfil.nombreLocal, exceptoCorreo: actual.correo)) {
-      throw const ApiException('Ya hay un local con ese nombre. Prueba otro.');
+      throw ApiException('Ya hay un local con ese nombre. Prueba otro.'.tr);
     }
     final uid = nube?.uid;
     if (nube != null && uid != null) {
@@ -297,9 +300,7 @@ class ServicioCuentas {
         if (otro.uid != uid &&
             otro.perfil.nombreLocal.toLowerCase() ==
                 perfil.nombreLocal.trim().toLowerCase()) {
-          throw const ApiException(
-            'Ya hay un local con ese nombre. Prueba otro.',
-          );
+          throw ApiException('Ya hay un local con ese nombre. Prueba otro.'.tr);
         }
       }
       await nube.guardarPerfil(uid, perfil);

@@ -29,7 +29,7 @@ Future<void> abrirPapa(WidgetTester tester) async {
 Future<void> pedir(WidgetTester tester) async {
   await tester.tap(find.text('Hacer pedido'));
   await tester.pumpAndSettle();
-  await tester.tap(find.text('Confirmar'));
+  await tester.tap(find.text('Confirmar compra'));
   await tester.pumpAndSettle();
 }
 
@@ -61,7 +61,7 @@ void main() {
     await abrirPapa(tester);
     await tester.tap(find.text('Hacer pedido'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Cancelar'));
+    await tester.tap(find.text('Volver'));
     await tester.pumpAndSettle();
     expect(AlmacenPedidos.instancia.pedidas(papa.id), 0);
   });
@@ -115,7 +115,7 @@ void main() {
     expect(find.text(productores.first), findsOneWidget);
     await tester.tap(find.text('Hacer pedido'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Confirmar'));
+    await tester.tap(find.text('Confirmar compra'));
     await tester.pump();
     // Con una sola espera ya están los tres (en fila harían falta seis segundos).
     await tester.pump(const Duration(milliseconds: 2100));

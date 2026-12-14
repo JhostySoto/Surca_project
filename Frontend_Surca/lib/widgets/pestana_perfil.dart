@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 
+import 'catalogo/riel_catalogo.dart';
+
 import '../data/servicio_cuentas.dart';
 import 'boton_salir.dart';
 import 'opcion_modo_oscuro.dart';
+import '../l10n/traductor.dart';
+import 'boton_idioma.dart';
 
 /// Datos de la cuenta y accesos a lo propio de la persona.
 class PestanaPerfil extends StatelessWidget {
@@ -24,30 +28,32 @@ class PestanaPerfil extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final usuario = ServicioCuentas.instancia.usuarioActual;
-    final nombre = usuario?.nombre ?? 'Sin sesión';
+    final nombre = usuario?.nombre ?? 'Sin sesión'.tr;
     return ListView(
       padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
       children: [
         Stack(
           alignment: Alignment.center,
           children: [
-            Align(
-              alignment: Alignment.centerLeft,
-              child: IconButton.outlined(
-                tooltip: 'Volver al catálogo',
-                onPressed: alVolver,
-                style: IconButton.styleFrom(
-                  foregroundColor: Theme.of(context).colorScheme.secondary,
-                  side: BorderSide(
-                    color: Theme.of(context).colorScheme.outlineVariant,
-                    width: 1.5,
+            // En computadora la flecha está en la barra de arriba.
+            if (!RielCatalogo.deComputadora(context))
+              Align(
+                alignment: Alignment.centerLeft,
+                child: IconButton.outlined(
+                  tooltip: 'Volver al catálogo'.tr,
+                  onPressed: alVolver,
+                  style: IconButton.styleFrom(
+                    foregroundColor: Theme.of(context).colorScheme.secondary,
+                    side: BorderSide(
+                      color: Theme.of(context).colorScheme.outlineVariant,
+                      width: 1.5,
+                    ),
                   ),
+                  icon: const Icon(Icons.arrow_back_rounded),
                 ),
-                icon: const Icon(Icons.arrow_back_rounded),
               ),
-            ),
             Text(
-              'Mi Perfil',
+              'Mi Perfil'.tr,
               style: Theme.of(context).textTheme.bodyMedium!.copyWith(
                 fontSize: 26,
                 fontWeight: FontWeight.w600,
@@ -97,7 +103,7 @@ class PestanaPerfil extends StatelessWidget {
                       right: 0,
                       bottom: 0,
                       child: IconButton.filled(
-                        tooltip: 'Editar perfil',
+                        tooltip: 'Editar perfil'.tr,
                         onPressed: alEditar,
                         iconSize: 18,
                         padding: EdgeInsets.zero,
@@ -139,7 +145,9 @@ class PestanaPerfil extends StatelessWidget {
                     ),
                     if (usuario != null) ...[
                       Text(
-                        'Cuenta de ${usuario.rol.etiqueta.toLowerCase()}',
+                        'Cuenta de {0}'.trCon([
+                          usuario.rol.etiqueta.toLowerCase(),
+                        ]),
                         style: Theme.of(context).textTheme.bodyMedium!.copyWith(
                           fontSize: 15,
                           color: Theme.of(context).colorScheme.secondary,
@@ -173,20 +181,21 @@ class PestanaPerfil extends StatelessWidget {
         const SizedBox(height: 22),
         OpcionMenu(
           icono: Icons.history_rounded,
-          texto: 'Historial de Pedidos',
+          texto: 'Historial de Pedidos'.tr,
           alPulsar: alVerPedidos,
         ),
         OpcionMenu(
           icono: Icons.favorite_rounded,
-          texto: 'Mis Productos Favoritos',
+          texto: 'Mis Productos Favoritos'.tr,
           alPulsar: alVerFavoritos,
         ),
         OpcionMenu(
           icono: Icons.settings_rounded,
-          texto: 'Configuración',
+          texto: 'Configuración'.tr,
           alPulsar: alConfigurar,
         ),
         const OpcionModoOscuro(),
+        const OpcionIdioma(),
         if (usuario != null) ...[
           const SizedBox(height: 8),
           OutlinedButton.icon(
@@ -206,9 +215,9 @@ class PestanaPerfil extends StatelessWidget {
               ),
             ),
             icon: const Icon(Icons.logout_rounded),
-            label: const Text(
-              'Cerrar sesión',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+            label: Text(
+              'Cerrar sesión'.tr,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
             ),
           ),
         ],

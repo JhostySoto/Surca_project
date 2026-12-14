@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import '../l10n/traductor.dart';
 
 /// Silueta de una cesta, de un solo color.
 class SiluetaCesta extends StatelessWidget {
@@ -16,7 +17,7 @@ class SiluetaCesta extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: 'Cesta vacía',
+      label: 'Cesta vacía'.tr,
       image: true,
       child: CustomPaint(
         size: Size(ancho, ancho * 0.82),

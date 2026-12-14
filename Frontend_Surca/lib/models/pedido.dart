@@ -1,3 +1,5 @@
+import '../l10n/traductor.dart';
+
 /// Estados de un pedido. El nombre coincide con el valor guardado en la base de datos.
 enum EstadoPedido {
   enviado('Enviado'),
@@ -5,10 +7,11 @@ enum EstadoPedido {
   rechazado('Rechazado'),
   entregado('Entregado');
 
-  const EstadoPedido(this.etiqueta);
+  const EstadoPedido(this._etiqueta);
 
   /// Texto que ve la persona en la app.
-  final String etiqueta;
+  final String _etiqueta;
+  String get etiqueta => _etiqueta.tr;
 }
 
 /// Pedido hecho por el comprador, tal como lo devuelve la API.
@@ -79,8 +82,10 @@ typedef PedidoRecibido = ({Pedido pedido, String comprador});
 String haceTiempo(DateTime fecha, {DateTime? ahora}) {
   final diferencia = (ahora ?? DateTime.now()).difference(fecha);
   if (diferencia.inMinutes < 1) return 'ahora';
-  if (diferencia.inMinutes < 60) return 'hace ${diferencia.inMinutes} min';
-  if (diferencia.inHours < 24) return 'hace ${diferencia.inHours} h';
+  if (diferencia.inMinutes < 60) {
+    return 'hace {0} min'.trCon([diferencia.inMinutes]);
+  }
+  if (diferencia.inHours < 24) return 'hace {0} h'.trCon([diferencia.inHours]);
   final dias = diferencia.inDays;
-  return dias == 1 ? 'hace 1 día' : 'hace $dias días';
+  return dias == 1 ? 'hace 1 día'.tr : 'hace {0} días'.trCon([dias]);
 }

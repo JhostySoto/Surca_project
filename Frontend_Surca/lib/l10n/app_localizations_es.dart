@@ -74,6 +74,66 @@ class AppLocalizationsEs extends AppLocalizations {
   String get productores => 'Productores';
 
   @override
+  String get filtroMas => 'Más';
+
+  @override
+  String get masCategorias => 'Más categorías';
+
+  @override
+  String get exploraCategorias => 'Explora por categorías';
+
+  @override
+  String get exploraSubtitulo =>
+      'Alimentos frescos, directo de productores de Loja';
+
+  @override
+  String get buscarCategorias => 'Buscar dentro de categorías';
+
+  @override
+  String get explorar => 'Explorar';
+
+  @override
+  String descripcionCategoria(String nombre) {
+    String _temp0 = intl.Intl.selectLogic(nombre, {
+      'hortalizas': 'Verduras de hoja, coles, zanahorias y más',
+      'tuberculos': 'Papas, yuca, camote y otras raíces',
+      'legumbres': 'Arvejas, habas y fréjol tierno',
+      'cereales': 'Arroz, maíz y granos secos',
+      'frutas': 'Mangos, plátanos y frutas de temporada',
+      'hierbas': 'Cilantro, perejil y plantas aromáticas',
+      'lacteos': 'Queso fresco, quesillo y leche',
+      'huevos': 'Huevos de campo',
+      'carnes': 'Pollo de campo, cerdo y res',
+      'cafe': 'Café y cacao de la zona',
+      'dulces': 'Miel de abeja, panela y dulces',
+      'other': 'Otros productos',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String mostrandoCategorias(int cantidad) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cantidad,
+      locale: localeName,
+      other: '$cantidad categorías',
+      one: '1 categoría',
+    );
+    return 'Mostrando $_temp0';
+  }
+
+  @override
+  String numeroProductos(int cantidad) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cantidad,
+      locale: localeName,
+      other: '$cantidad productos',
+      one: '1 producto',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String productorConProductos(String nombre, int cantidad) {
     String _temp0 = intl.Intl.pluralLogic(
       cantidad,
@@ -173,17 +233,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String carritoProductores(int cantidad) {
-    String _temp0 = intl.Intl.pluralLogic(
-      cantidad,
-      locale: localeName,
-      other: '$cantidad productores',
-      one: '1 productor',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String avisoVariosProductores(int cantidad) {
     String _temp0 = intl.Intl.pluralLogic(
       cantidad,
@@ -251,15 +300,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String eliminarProducto(String producto) {
     return 'Eliminar $producto';
   }
-
-  @override
-  String get confirmasPedido => '¿Confirmas tu pedido?';
-
-  @override
-  String get cancelar => 'Cancelar';
-
-  @override
-  String get confirmar => 'Confirmar';
 
   @override
   String get misPedidos => 'Mis pedidos';

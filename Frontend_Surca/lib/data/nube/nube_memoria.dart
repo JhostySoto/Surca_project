@@ -3,6 +3,7 @@ import '../../models/producto.dart';
 import '../../models/usuario.dart';
 import '../api_simulada.dart';
 import 'nube.dart';
+import '../../l10n/traductor.dart';
 
 /// Una nube falsa que vive en memoria. Se usa en las pruebas para comprobar
 /// la lógica sin internet, con la misma forma que la de Firebase.
@@ -27,8 +28,8 @@ class NubeMemoria implements Nube {
 
   void _revisar() {
     if (sinConexion) {
-      throw const ApiException(
-        'No pudimos conectarnos. Revisa tu internet e inténtalo otra vez.',
+      throw ApiException(
+        'No pudimos conectarnos. Revisa tu internet e inténtalo otra vez.'.tr,
       );
     }
   }
@@ -45,7 +46,7 @@ class NubeMemoria implements Nube {
   Future<String> registrarCorreo(String correo, String contrasena) async {
     _revisar();
     if (_cuentas.containsKey(correo)) {
-      throw const ApiException('Ese correo ya está registrado. Inicia sesión.');
+      throw ApiException('Ese correo ya está registrado. Inicia sesión.'.tr);
     }
     final uid = 'c${_contador++}';
     _cuentas[correo] = (uid: uid, contrasena: contrasena);
@@ -57,7 +58,7 @@ class NubeMemoria implements Nube {
     _revisar();
     final cuenta = _cuentas[correo];
     if (cuenta == null || cuenta.contrasena != contrasena) {
-      throw const ApiException('Correo o contraseña incorrectos.');
+      throw ApiException('Correo o contraseña incorrectos.'.tr);
     }
     return _uid = cuenta.uid;
   }
@@ -117,7 +118,7 @@ class NubeMemoria implements Nube {
   Future<void> guardarUsuario(String uid, Usuario usuario) async {
     _revisar();
     if (fallaAlGuardarUsuario) {
-      throw const ApiException('No pudimos conectarnos. Inténtalo otra vez.');
+      throw ApiException('No pudimos conectarnos. Inténtalo otra vez.'.tr);
     }
     _usuarios[uid] = usuario;
   }
@@ -144,18 +145,30 @@ class NubeMemoria implements Nube {
   Future<void> guardarProducto(String uid, Producto producto) async {
     _revisar();
     _productos.remove(producto.id);
+    // Volver a guardarlo con el mismo identificador lo restituye.
+    _eliminados.remove(producto.id);
     _productos[producto.id] = (uid: uid, producto: producto);
   }
 
   @override
   Future<void> eliminarProducto(String uid, String id) async {
     _revisar();
-    if (_productos[id]?.uid == uid) _productos.remove(id);
+    // Borrado lógico, como en la nube: se guarda y deja de mostrarse.
+    if (_productos[id]?.uid == uid) _eliminados.add(id);
   }
+
+  /// Productos eliminados. Siguen guardados, igual que en la nube.
+  final _eliminados = <String>{};
+
+  /// Para comprobar en las pruebas que no se perdió nada.
+  Set<String> get eliminadosGuardados => Set.unmodifiable(_eliminados);
 
   @override
   Future<List<({String uid, Producto producto})>> productos() async {
     _revisar();
-    return _productos.values.toList().reversed.toList();
+    return [
+      for (final e in _productos.entries.toList().reversed)
+        if (!_eliminados.contains(e.key)) e.value,
+    ];
   }
 }

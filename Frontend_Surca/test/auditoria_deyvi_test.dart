@@ -204,7 +204,7 @@ void main() {
       await abrir(tester, DetalleProductoScreen(producto: papa, api: api));
       await tester.tap(find.text('Hacer pedido'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Confirmar'));
+      await tester.tap(find.text('Confirmar compra'));
       await tester.pumpAndSettle();
       expect(find.byType(PedidoEnviadoScreen), findsNothing);
       expect(find.textContaining('No pudimos conectarnos'), findsOneWidget);

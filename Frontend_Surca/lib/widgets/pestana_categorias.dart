@@ -1,14 +1,20 @@
 import 'package:flutter/material.dart';
 
+import '../data/api_simulada.dart';
 import '../l10n/textos.dart';
 import '../models/producto.dart';
+import 'amplio/categorias_amplias.dart';
+import 'catalogo/riel_catalogo.dart';
 import 'icono_alimento.dart';
 import 'productor/encabezado_productor.dart';
 
 /// Categorías en cuadros grandes. Primero se ven seis y el resto con
 /// "Mostrar todo". Al elegir una se ve en el catálogo.
 class PestanaCategorias extends StatefulWidget {
-  const PestanaCategorias({super.key, required this.alElegir});
+  const PestanaCategorias({super.key, required this.alElegir, this.api});
+
+  /// Para contar los productos de cada categoría en computadora.
+  final ApiSimulada? api;
 
   final ValueChanged<Categoria> alElegir;
 
@@ -31,6 +37,10 @@ class _PestanaCategoriasState extends State<PestanaCategorias> {
 
   @override
   Widget build(BuildContext context) {
+    final api = widget.api;
+    if (api != null && RielCatalogo.deComputadora(context)) {
+      return CategoriasAmplias(api: api, alElegir: widget.alElegir);
+    }
     final visibles = [
       ...PestanaCategorias.principales,
       if (_todas)

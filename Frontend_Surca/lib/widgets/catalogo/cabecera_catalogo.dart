@@ -6,6 +6,9 @@ import '../../data/carrito.dart';
 import '../../data/servicio_cuentas.dart';
 import '../../models/filtro_catalogo.dart';
 import '../../tema/tema_app.dart';
+import '../../theme/control_tema.dart';
+import '../../l10n/traductor.dart';
+import '../boton_idioma.dart';
 
 /// Saludo con el nombre de la persona y los accesos a favoritos y al carrito.
 class CabeceraCatalogo extends StatelessWidget {
@@ -15,12 +18,16 @@ class CabeceraCatalogo extends StatelessWidget {
     required this.carrito,
     required this.alVerFavoritos,
     required this.alVerCarrito,
+    this.conAcciones = true,
   });
 
   final FiltroCatalogo filtro;
   final Carrito carrito;
   final VoidCallback alVerFavoritos;
   final VoidCallback alVerCarrito;
+
+  /// En computadora los botones y el buscador van en la barra de arriba.
+  final bool conAcciones;
 
   @override
   Widget build(BuildContext context) {
@@ -36,65 +43,77 @@ class CabeceraCatalogo extends StatelessWidget {
         : context.textos.bienvenidoNombre(nombre);
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 14, 16, 22),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Stack(
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Con un nombre largo o letra grande se achica para quedar en
-                // una línea junto a los botones.
-                SizedBox(
-                  height: 46,
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Row(
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Con un nombre largo o letra grande se achica para quedar en
+                    // una línea junto a los botones.
+                    SizedBox(
+                      height: 46,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Row(
+                          children: [
+                            Text(
+                              saludo,
+                              maxLines: 1,
+                              style: texto.headlineMedium!.copyWith(
+                                fontFamily: 'NotoSerif',
+                                fontSize: 26,
+                                fontWeight: FontWeight.w700,
+                                color: colores.primary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
                       children: [
-                        Text(
-                          saludo,
-                          maxLines: 1,
-                          style: texto.headlineMedium!.copyWith(
-                            fontFamily: 'NotoSerif',
-                            fontSize: 26,
-                            fontWeight: FontWeight.w700,
-                            color: colores.primary,
+                        Icon(
+                          Icons.location_on_rounded,
+                          size: 20,
+                          color: colores.secondary,
+                        ),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            context.textos.frescoDeLoja,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: texto.bodyLarge!.copyWith(
+                              fontSize: 17,
+                              color: colores.secondary,
+                            ),
                           ),
                         ),
                       ],
                     ),
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    Icon(
-                      Icons.location_on_rounded,
-                      size: 20,
-                      color: colores.secondary,
-                    ),
-                    const SizedBox(width: 6),
-                    Flexible(
-                      child: Text(
-                        context.textos.frescoDeLoja,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: texto.bodyLarge!.copyWith(
-                          fontSize: 17,
-                          color: colores.secondary,
-                        ),
-                      ),
-                    ),
                   ],
                 ),
+              ),
+              if (conAcciones) ...[
+                const SizedBox(width: 10),
+                const BotonModoOscuro(),
+                const SizedBox(width: 4),
+                BotonFavoritos(filtro: filtro, alVerFavoritos: alVerFavoritos),
+                const SizedBox(width: 4),
+                BotonCarrito(carrito: carrito, alPulsar: alVerCarrito),
               ],
-            ),
+            ],
           ),
-          const SizedBox(width: 18),
-          BotonFavoritos(filtro: filtro, alVerFavoritos: alVerFavoritos),
-          const SizedBox(width: 4),
-          BotonCarrito(carrito: carrito, alPulsar: alVerCarrito),
+          // En el teléfono el idioma va debajo de los botones, para no apretar
+          // el saludo.
+          if (conAcciones)
+            const Positioned(right: 0, bottom: -8, child: BotonIdioma()),
         ],
       ),
     );
@@ -148,6 +167,26 @@ class BotonFavoritos extends StatelessWidget {
               : Icons.favorite_border_rounded,
         ),
       ),
+    );
+  }
+}
+
+/// Cambia entre modo claro y oscuro: luna para oscurecer, sol para aclarar.
+class BotonModoOscuro extends StatelessWidget {
+  const BotonModoOscuro({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final oscuro = tema.brightness == Brightness.dark;
+    return IconButton(
+      tooltip: oscuro ? 'Modo claro'.tr : 'Modo oscuro'.tr,
+      iconSize: 22,
+      style: _estiloRedondo(tema.colorScheme),
+      onPressed: () => ControlTema.instancia.value = oscuro
+          ? ThemeMode.light
+          : ThemeMode.dark,
+      icon: Icon(oscuro ? Icons.light_mode_outlined : Icons.dark_mode_outlined),
     );
   }
 }

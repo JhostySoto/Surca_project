@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../data/carrito.dart';
 import '../../models/producto.dart';
 import '../imagen_producto.dart';
+import '../../l10n/traductor.dart';
 
 /// Producto del productor en su cuadrícula: foto, nombre con sus botones para
 /// editar o eliminar, y el precio y lo que queda de cada presentación.
@@ -62,7 +63,7 @@ class TarjetaProductoPropio extends StatelessWidget {
                 ),
               ),
               _BotonPequeno(
-                tooltip: 'Editar ${producto.nombre}',
+                tooltip: 'Editar {0}'.trCon([producto.nombre]),
                 icono: Icons.edit_outlined,
                 alPulsar: alEditar,
               ),
@@ -84,7 +85,7 @@ class TarjetaProductoPropio extends StatelessWidget {
                     ),
                   ),
                   TextSpan(
-                    text: ' por ${entrada.key.unidad}',
+                    text: ' por {0}'.trCon([entrada.key.unidad.tr]),
                     style: estilo.copyWith(
                       fontSize: 14,
                       color: colores.onSurface.withValues(alpha: 0.7),
@@ -96,7 +97,9 @@ class TarjetaProductoPropio extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
             Text(
-              entrada.value > 0 ? 'Disponibles: ${entrada.value}' : 'Agotado',
+              entrada.value > 0
+                  ? 'Disponibles: {0}'.trCon([entrada.value])
+                  : 'Agotado'.tr,
               style: estilo.copyWith(
                 fontSize: 14,
                 fontWeight: entrada.value > 0
@@ -155,11 +158,11 @@ class _MenuProducto extends StatelessWidget {
   Widget build(BuildContext context) {
     final colores = Theme.of(context).colorScheme;
     return PopupMenuButton<String>(
-      tooltip: 'Más opciones de ${producto.nombre}',
+      tooltip: 'Más opciones de {0}'.trCon([producto.nombre]),
       padding: EdgeInsets.zero,
       onSelected: (_) => alEliminar(),
-      itemBuilder: (_) => const [
-        PopupMenuItem(value: 'eliminar', child: Text('Eliminar producto')),
+      itemBuilder: (_) => [
+        PopupMenuItem(value: 'eliminar', child: Text('Eliminar producto'.tr)),
       ],
       child: Container(
         width: 32,

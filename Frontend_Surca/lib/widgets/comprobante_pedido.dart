@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/carrito.dart';
 import '../models/demanda.dart';
 import '../models/pedido.dart';
+import '../l10n/traductor.dart';
 
 /// Resumen del pedido recién enviado, con el aspecto de un comprobante: qué se
 /// pidió, a cuánto, cuándo y el total. No es una factura.
@@ -38,7 +39,7 @@ class ComprobantePedido extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Resumen del pedido',
+                  'Resumen del pedido'.tr,
                   style: texto.titleMedium!.copyWith(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
@@ -68,7 +69,7 @@ class ComprobantePedido extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            '${fechaCorta(primero.creadoEn)} a las $hora',
+            '{0} a las {1}'.trCon([fechaCorta(primero.creadoEn), hora]),
             style: texto.bodyMedium!.copyWith(fontSize: 14, color: apagado),
           ),
           _Separador(color: colores.outline.withValues(alpha: 0.5)),
@@ -91,7 +92,7 @@ class ComprobantePedido extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          '${p.cantidad} ${p.unidad} × '
+                          '${p.cantidad} ${p.unidad.tr} × '
                           '${dinero(p.precioUnitarioCentavos)}',
                           style: texto.bodyMedium!.copyWith(
                             fontSize: 14,
@@ -117,7 +118,7 @@ class ComprobantePedido extends StatelessWidget {
           Align(
             alignment: Alignment.centerRight,
             child: Text(
-              'Total ${dinero(total)}',
+              'Total {0}'.trCon([dinero(total)]),
               style: texto.titleLarge!.copyWith(
                 fontSize: 24,
                 height: 1.2,
@@ -128,7 +129,7 @@ class ComprobantePedido extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            'Comprobante de demostración. No es una factura.',
+            'Comprobante de demostración. No es una factura.'.tr,
             textAlign: TextAlign.center,
             style: texto.bodySmall!.copyWith(fontSize: 12, color: apagado),
           ),

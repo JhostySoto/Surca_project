@@ -24,6 +24,7 @@ class VistaCatalogo extends StatelessWidget {
     required this.alAbrir,
     required this.alAgregar,
     required this.alAbrirProductor,
+    this.conBarraSuperior = false,
   });
 
   final ApiSimulada api;
@@ -38,6 +39,9 @@ class VistaCatalogo extends StatelessWidget {
   final ValueChanged<Producto> alAbrir;
   final ValueChanged<Producto> alAgregar;
   final ValueChanged<String> alAbrirProductor;
+
+  /// Con la barra de arriba, aquí queda solo el saludo.
+  final bool conBarraSuperior;
 
   @override
   Widget build(BuildContext context) {
@@ -70,8 +74,10 @@ class VistaCatalogo extends StatelessWidget {
                 carrito: carrito,
                 alVerFavoritos: alVerFavoritos,
                 alVerCarrito: alVerCarrito,
+                conAcciones: !conBarraSuperior,
               ),
-              CampoBusqueda(controlador: filtro.busqueda),
+              if (!conBarraSuperior)
+                CampoBusqueda(controlador: filtro.busqueda),
             ],
           ),
         SizedBox(height: bajo ? 4 : 12),

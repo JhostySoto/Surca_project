@@ -21,3 +21,26 @@ class AnchoMaximo extends StatelessWidget {
     );
   }
 }
+
+/// Centra el contenido en una columna cuando la ventana es grande (computadora
+/// o tableta). En el teléfono, de pie o acostado, no cambia nada.
+class Centrado extends StatelessWidget {
+  const Centrado({super.key, this.ancho = 720, required this.child});
+
+  final double ancho;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    // Con menos de 600 de alto es un teléfono acostado.
+    final alta = MediaQuery.sizeOf(context).height >= 600;
+    return LayoutBuilder(
+      builder: (context, limites) => !alta || limites.maxWidth <= ancho
+          ? child
+          : Align(
+              alignment: Alignment.topCenter,
+              child: SizedBox(width: ancho, child: child),
+            ),
+    );
+  }
+}

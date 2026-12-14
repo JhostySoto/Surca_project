@@ -12,6 +12,7 @@ import '../ilustracion_cultivo.dart';
 import 'fondo_acuarela.dart';
 import 'hoja_editar_producto.dart';
 import 'tarjeta_producto_propio.dart';
+import '../../l10n/traductor.dart';
 
 /// La sección Catálogo del productor: saludo, buscador y sus productos en
 /// cuadrícula, con lápiz para editar y tres puntos para eliminar.
@@ -39,23 +40,25 @@ class PestanaCatalogoProductor extends StatelessWidget {
       producto: producto,
       api: api,
     );
-    if (guardado != null) alCambiar('${guardado.nombre} se actualizó');
+    if (guardado != null) {
+      alCambiar('{0} se actualizó'.trCon([guardado.nombre]));
+    }
   }
 
   Future<void> _eliminar(BuildContext context, Producto producto) async {
     final quiere = await showDialog<bool>(
       context: context,
       builder: (dialogo) => AlertDialog(
-        title: Text('¿Eliminar ${producto.nombre}?'),
-        content: const Text('Los compradores dejarán de verlo en el catálogo.'),
+        title: Text('¿Eliminar {0}?'.trCon([producto.nombre])),
+        content: Text('Los compradores dejarán de verlo en el catálogo.'.tr),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogo).pop(false),
-            child: const Text('Cancelar'),
+            child: Text('Cancelar'.tr),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogo).pop(true),
-            child: const Text('Eliminar'),
+            child: Text('Eliminar'.tr),
           ),
         ],
       ),
@@ -63,7 +66,7 @@ class PestanaCatalogoProductor extends StatelessWidget {
     if (quiere != true || !context.mounted) return;
     try {
       await api.eliminarProducto(producto.id);
-      alCambiar('${producto.nombre} se eliminó');
+      alCambiar('{0} se eliminó'.trCon([producto.nombre]));
     } on ApiException catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context)
@@ -84,10 +87,10 @@ class PestanaCatalogoProductor extends StatelessWidget {
           key: ValueKey(version),
           cargar: api.obtenerMisProductos,
           estaVacio: (productos) => productos.isEmpty,
-          textoCarga: 'Cargando tus productos…',
-          tituloVacio: 'Aún no publicas productos',
+          textoCarga: 'Cargando tus productos…'.tr,
+          tituloVacio: 'Aún no publicas productos'.tr,
           textoVacio:
-              'Toca «Publicar producto» para que los compradores te vean.',
+              'Toca «Publicar producto» para que los compradores te vean.'.tr,
           vacio: (_) => const _CatalogoVacio(),
           conDatos: (context, productos) => ListenableBuilder(
             listenable: filtro,
@@ -95,7 +98,7 @@ class PestanaCatalogoProductor extends StatelessWidget {
               final visibles = filtro.aplicar(productos, const {});
               if (visibles.isEmpty) {
                 return SinResultados(
-                  mensaje: 'No encontramos productos',
+                  mensaje: 'No encontramos productos'.tr,
                   alVerTodos: filtro.reiniciar,
                 );
               }
@@ -154,7 +157,7 @@ class _Encabezado extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
                 child: Text(
-                  'Mi catálogo',
+                  'Mi catálogo'.tr,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -175,7 +178,7 @@ class _Encabezado extends StatelessWidget {
             Expanded(
               child: CampoBusqueda(
                 controlador: filtro.busqueda,
-                sugerencia: 'Buscar en mi catálogo…',
+                sugerencia: 'Buscar en mi catálogo…'.tr,
                 margen: const EdgeInsets.only(left: 24),
               ),
             ),
@@ -201,8 +204,10 @@ class _Saludo extends StatelessWidget {
     // Solo el primer nombre, para que quepa en una línea.
     final nombre = usuario?.nombre.trim().split(' ').first ?? '';
     final lineas = nombre.isEmpty
-        ? ['¡Hola de nuevo!']
-        : ['¡Hola de nuevo, $nombre!'];
+        ? ['¡Hola de nuevo!'.tr]
+        : [
+            '¡Hola de nuevo, {0}!'.trCon([nombre]),
+          ];
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
       child: Column(
@@ -285,7 +290,7 @@ class _BotonFiltro extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Ver por categoría',
+                  'Ver por categoría'.tr,
                   style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
@@ -298,7 +303,7 @@ class _BotonFiltro extends StatelessWidget {
                   runSpacing: 8,
                   children: [
                     ChoiceChip(
-                      label: const Text('Todas'),
+                      label: Text('Todas'.tr),
                       selected: filtro.categoria == null,
                       onSelected: (_) {
                         filtro.elegirCategoria(null);
@@ -330,7 +335,7 @@ class _BotonFiltro extends StatelessWidget {
     return ListenableBuilder(
       listenable: filtro,
       builder: (context, _) => Tooltip(
-        message: 'Filtrar por categoría',
+        message: 'Filtrar por categoría'.tr,
         child: Material(
           color: colores.brightness == Brightness.light
               ? ColoresMarca.blanco
@@ -398,7 +403,7 @@ class _Cuadricula extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(margen + 4, 10, margen, 12),
                 child: Text(
-                  'Mis productos',
+                  'Mis productos'.tr,
                   style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
@@ -454,7 +459,7 @@ class _CatalogoVacio extends StatelessWidget {
             const IlustracionCultivo(),
             const SizedBox(height: 18),
             Text(
-              '¡Tu catálogo está listo para crecer!',
+              '¡Tu catálogo está listo para crecer!'.tr,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium!.copyWith(
                 fontSize: 25,
@@ -466,7 +471,8 @@ class _CatalogoVacio extends StatelessWidget {
             const SizedBox(height: 12),
             Text(
               'Aún no publicas productos. Toca «Publicar producto» para que '
-              'los compradores de Loja te vean.',
+                      'los compradores de Loja te vean.'
+                  .tr,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium!.copyWith(
                 fontSize: 17,

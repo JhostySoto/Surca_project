@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../recursos/rutas.dart';
+import '../l10n/traductor.dart';
 
 /// Marca de Surca: la canasta sobre los surcos.
 ///
@@ -46,7 +47,7 @@ class SurcaLogo extends StatelessWidget {
   Widget build(BuildContext context) {
     final animacion = armado;
     return Semantics(
-      label: 'Logo de Surca',
+      label: 'Logo de Surca'.tr,
       image: true,
       child: SizedBox(
         width: width,

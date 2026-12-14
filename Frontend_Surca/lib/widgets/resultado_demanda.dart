@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../models/demanda.dart';
+import '../l10n/traductor.dart';
 
 /// Resultado de la predicción: si alcanza el producto, cómo viene cada semana
 /// y la comparación con las semanas anteriores.
@@ -34,9 +35,8 @@ class ResultadoDemanda extends StatelessWidget {
           const SizedBox(height: 16),
         ],
         Text(
-          'Es una guía para planificar, no una venta segura. Una semana es alta '
-          'o baja cuando cambia 15 % o más frente a tu promedio.\n'
-          'Calculado el ${fechaCorta(demanda.generadoEn)}',
+          'Es una guía para planificar, no una venta segura. Una semana es alta o baja cuando cambia 15 % o más frente a tu promedio.\nCalculado el {0}'
+              .trCon([fechaCorta(demanda.generadoEn)]),
           style: Theme.of(context).textTheme.bodyMedium!.copyWith(
             fontSize: 14,
             color: Theme.of(context).colorScheme.secondary,
@@ -79,13 +79,13 @@ class _Resumen extends StatelessWidget {
 
   String get _mensaje {
     final falta = demanda.total - disponibles;
-    if (falta <= 0) return 'Te alcanza para las dos semanas.';
+    if (falta <= 0) return 'Te alcanza para las dos semanas.'.tr;
     final primera = demanda.semanas.first.cantidad.round();
     if (disponibles >= primera) {
-      return 'Te alcanza para la primera semana. Te faltan $falta para '
-          'completar las dos.';
+      return 'Te alcanza para la primera semana. Te faltan {0} para completar las dos.'
+          .trCon([falta]);
     }
-    return 'No te alcanza. Te faltan $falta para las dos semanas.';
+    return 'No te alcanza. Te faltan {0} para las dos semanas.'.trCon([falta]);
   }
 
   @override
@@ -99,7 +99,7 @@ class _Resumen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'En 2 semanas podrían pedirte',
+            'En 2 semanas podrían pedirte'.tr,
             style: Theme.of(context).textTheme.bodyMedium!.copyWith(
               fontSize: 17,
               color: Theme.of(context).colorScheme.secondary,
@@ -115,7 +115,10 @@ class _Resumen extends StatelessWidget {
             ),
           ),
           Text(
-            'Unidad de venta: ${demanda.unidad}. Hoy tienes $disponibles.',
+            'Unidad de venta: {0}. Hoy tienes {1}.'.trCon([
+              demanda.unidad.tr,
+              disponibles,
+            ]),
             style: Theme.of(context).textTheme.bodyMedium!.copyWith(
               fontSize: 15,
               color: Theme.of(context).colorScheme.secondary,
@@ -167,8 +170,11 @@ class _Semana extends StatelessWidget {
     final nivel = demanda.nivel(semana);
     final cambio = demanda.cambio(semana);
     final comparacion = cambio == 0
-        ? 'Igual a tu promedio'
-        : '${cambio.abs()} % ${cambio > 0 ? 'más' : 'menos'} que tu promedio';
+        ? 'Igual a tu promedio'.tr
+        : '{0} % {1} que tu promedio'.trCon([
+            cambio.abs(),
+            cambio > 0 ? 'más'.tr : 'menos'.tr,
+          ]);
     final icono = switch (nivel) {
       NivelDemanda.alta => Icons.trending_up_rounded,
       NivelDemanda.normal => Icons.trending_flat_rounded,
@@ -182,7 +188,7 @@ class _Semana extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Semana del ${fechaCorta(semana.inicio)}',
+                  'Semana del {0}'.trCon([fechaCorta(semana.inicio)]),
                   style: Theme.of(context).textTheme.bodyMedium!.copyWith(
                     fontSize: 17,
                     fontWeight: FontWeight.w600,
@@ -251,7 +257,7 @@ class _Grafica extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Antes y lo que viene',
+            'Antes y lo que viene'.tr,
             style: Theme.of(context).textTheme.bodyMedium!.copyWith(
               fontSize: 17,
               fontWeight: FontWeight.w600,
@@ -296,8 +302,8 @@ class _Grafica extends StatelessWidget {
           Text(
             // En el modo oscuro los tonos de las barras se invierten.
             (Theme.of(context).brightness == Brightness.dark)
-                ? 'Oscuro: pedidos anteriores. Claro: estimación.'
-                : 'Claro: pedidos anteriores. Oscuro: estimación.',
+                ? 'Oscuro: pedidos anteriores. Claro: estimación.'.tr
+                : 'Claro: pedidos anteriores. Oscuro: estimación.'.tr,
             style: texto,
           ),
         ],

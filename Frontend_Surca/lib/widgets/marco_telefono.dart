@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
-/// En la computadora muestra la app dentro de un marco del tamaño del teléfono
-/// de pruebas, para ver los cambios como se verían en la mano. En pantallas
-/// angostas la app ocupa todo el espacio.
+/// Para desarrollo: en la computadora muestra la app dentro de un marco del
+/// tamaño del teléfono de pruebas. Se pide al ejecutar con
+/// `--dart-define=SURCA_MARCO=true`; sin eso la web usa toda la ventana.
 class MarcoTelefono extends StatelessWidget {
   const MarcoTelefono({super.key, required this.child});
+
+  static const activo = bool.fromEnvironment('SURCA_MARCO');
 
   /// Medidas lógicas del Android de pruebas.
   static const tamano = Size(360, 804);

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../data/compartir/compartidor.dart';
 import '../theme/app_theme.dart';
+import '../l10n/traductor.dart';
 
 /// Muestra desde abajo las formas de compartir [texto].
 Future<void> mostrarHojaCompartir(BuildContext context, String texto) {
@@ -15,7 +16,7 @@ Future<void> mostrarHojaCompartir(BuildContext context, String texto) {
     avisos
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        const SnackBar(content: Text('Texto copiado para compartir')),
+        SnackBar(content: Text('Texto copiado para compartir'.tr)),
       );
   }
 
@@ -37,7 +38,7 @@ Future<void> mostrarHojaCompartir(BuildContext context, String texto) {
           child: Column(
             children: [
               Text(
-                'Compartir producto',
+                'Compartir producto'.tr,
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
@@ -58,7 +59,7 @@ Future<void> mostrarHojaCompartir(BuildContext context, String texto) {
                     ),
                     _Opcion(
                       icono: Icons.mail_outline_rounded,
-                      texto: 'Correo',
+                      texto: 'Correo'.tr,
                       alPulsar: () => abrir(
                         'mailto:?subject=${Uri.encodeComponent('Surca')}'
                         '&body=$codificado',
@@ -75,7 +76,7 @@ Future<void> mostrarHojaCompartir(BuildContext context, String texto) {
                   if (compartidor.hayMenu)
                     _Opcion(
                       icono: Icons.apps_rounded,
-                      texto: 'Más apps',
+                      texto: 'Más apps'.tr,
                       alPulsar: () async {
                         // Se llama antes de cerrar: el navegador exige que
                         // salga directamente del toque.
@@ -86,7 +87,7 @@ Future<void> mostrarHojaCompartir(BuildContext context, String texto) {
                     ),
                   _Opcion(
                     icono: Icons.copy_rounded,
-                    texto: 'Copiar texto',
+                    texto: 'Copiar texto'.tr,
                     alPulsar: () {
                       cerrar();
                       copiar();

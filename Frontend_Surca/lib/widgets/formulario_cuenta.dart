@@ -9,6 +9,7 @@ import '../screens/datos_productor_screen.dart';
 import '../screens/verificar_correo_screen.dart';
 import '../screens/mi_catalogo_screen.dart';
 import '../screens/welcome_screen.dart';
+import '../l10n/traductor.dart';
 
 /// Lleva a la pantalla principal según el tipo de cuenta, dejando la bienvenida
 /// debajo para poder volver.
@@ -110,11 +111,11 @@ class _CampoContrasenaState extends State<CampoContrasena> {
       decoration: decoracionCampo(
         context,
         siempreClaro: true,
-        'Contraseña',
+        'Contraseña'.tr,
         icono: Icons.lock_outline_rounded,
         ayuda: widget.ayuda,
         sufijo: IconButton(
-          tooltip: _oculta ? 'Ver contraseña' : 'Ocultar contraseña',
+          tooltip: _oculta ? 'Ver contraseña'.tr : 'Ocultar contraseña'.tr,
           icon: Icon(
             _oculta ? Icons.visibility_outlined : Icons.visibility_off_outlined,
           ),
@@ -128,9 +129,9 @@ class _CampoContrasenaState extends State<CampoContrasena> {
 /// Valida que el correo tenga una forma correcta.
 String? validarCorreo(String? valor) {
   final texto = valor?.trim() ?? '';
-  if (texto.isEmpty) return 'Escribe tu correo';
+  if (texto.isEmpty) return 'Escribe tu correo'.tr;
   if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(texto)) {
-    return 'Revisa tu correo';
+    return 'Revisa tu correo'.tr;
   }
   return null;
 }
@@ -201,16 +202,17 @@ void verAvisoDatos(BuildContext context) {
   showDialog<void>(
     context: context,
     builder: (context) => AlertDialog(
-      title: const Text('Tus datos personales'),
-      content: const Text(
+      title: Text('Tus datos personales'.tr),
+      content: Text(
         'Usaremos tu nombre, tu correo y, si los escribes, tu teléfono y tu '
-        'sector solo para manejar tu cuenta y tus pedidos en Surca. Según la Ley de Protección de Datos Personales '
-        'puedes pedir verlos, corregirlos o eliminarlos.',
+                'sector solo para manejar tu cuenta y tus pedidos en Surca. Según la Ley de Protección de Datos Personales '
+                'puedes pedir verlos, corregirlos o eliminarlos.'
+            .tr,
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Entendido'),
+          child: Text('Entendido'.tr),
         ),
       ],
     ),

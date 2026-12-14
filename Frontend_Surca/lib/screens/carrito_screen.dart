@@ -5,11 +5,14 @@ import '../data/carrito.dart';
 import '../l10n/textos.dart';
 import '../l10n/textos_pedidos.dart';
 import '../models/pedido.dart';
+import '../widgets/amplio/carrito_amplio.dart';
 import '../widgets/boton_grande.dart';
+import '../widgets/catalogo/riel_catalogo.dart';
 import '../widgets/dialogo_pedido.dart';
 import '../widgets/formulario_cuenta.dart';
 import '../widgets/imagen_producto.dart';
 import '../widgets/silueta_cesta.dart';
+import '../widgets/ancho_maximo.dart';
 import 'pedido_enviado_screen.dart';
 
 /// Lo que se ve cuando no hay nada: la silueta de una cesta.
@@ -84,7 +87,16 @@ class _BotonIrAlCatalogo extends StatelessWidget {
 /// un pedido. Después de enviar se cierra devolviendo true si la persona quiere
 /// ver sus pedidos y false si quiere seguir comprando.
 class CarritoScreen extends StatefulWidget {
-  const CarritoScreen({super.key, required this.carrito, required this.api});
+  const CarritoScreen({
+    super.key,
+    required this.carrito,
+    required this.api,
+    this.barra,
+  });
+
+  /// Solo en computadora: la barra de arriba. Recibe cómo salir del carrito
+  /// antes de ir a otra parte.
+  final Widget Function(void Function(VoidCallback destino) salir)? barra;
 
   final Carrito carrito;
   final ApiSimulada api;
@@ -100,15 +112,20 @@ class _CarritoScreenState extends State<CarritoScreen> {
     if (_enviando) return;
     final carrito = widget.carrito;
     final lineas = carrito.lineas;
-    final textos = context.textos;
     final productores = _porProductor().length;
     final confirma = await confirmarPedido(
       context,
-      detalles: [
-        textos.carritoProductos(lineas.length),
-        if (productores > 1) textos.carritoProductores(productores),
+      filas: [
+        for (final linea in lineas)
+          (
+            etiqueta: '${linea.cantidad}x ${linea.producto.nombre}',
+            centavos: linea.totalCentavos,
+          ),
       ],
       totalCentavos: carrito.totalCentavos,
+      avisos: [
+        if (productores > 1) context.textos.avisoVariosProductores(productores),
+      ],
     );
     if (!confirma || !mounted) return;
     setState(() => _enviando = true);
@@ -171,13 +188,12 @@ class _CarritoScreenState extends State<CarritoScreen> {
     final grupos = _porProductor();
     final tema = Theme.of(context).textTheme;
     final colores = Theme.of(context).colorScheme;
-    final textos = context.textos;
     return [
       if (grupos.length > 1)
         Padding(
           padding: const EdgeInsets.only(bottom: 16),
           child: Text(
-            textos.avisoVariosProductores(grupos.length),
+            context.textos.avisoVariosProductores(grupos.length),
             textAlign: TextAlign.center,
             style: tema.bodyMedium!.copyWith(
               fontSize: 15,
@@ -210,7 +226,7 @@ class _CarritoScreenState extends State<CarritoScreen> {
         Align(
           alignment: Alignment.centerRight,
           child: Text(
-            textos.subtotal(
+            context.textos.subtotal(
               lineas.fold(
                 0,
                 (s, l) => s + l.producto.precioCentavos * l.cantidad,
@@ -228,45 +244,85 @@ class _CarritoScreenState extends State<CarritoScreen> {
     ];
   }
 
+  /// Cierra el carrito y va a [destino]. Mientras se envía no se sale.
+  void _salir(VoidCallback destino) {
+    if (_enviando) return;
+    Navigator.of(context).pop(false);
+    destino();
+  }
+
+  Widget _amplio() => Scaffold(
+    // Sin la barra del catálogo, queda la flecha para volver.
+    appBar: widget.barra == null
+        ? AppBar(title: Text(context.textos.miCarrito))
+        : null,
+    body: SafeArea(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ?widget.barra?.call(_salir),
+          Expanded(
+            child: ListenableBuilder(
+              listenable: widget.carrito,
+              builder: (context, _) => widget.carrito.vacio
+                  ? const _CarritoVacio()
+                  : CarritoAmplio(
+                      carrito: widget.carrito,
+                      disponibles: (l) => widget.api.disponibles(l.producto),
+                      enviando: _enviando,
+                      alPedir: _pedir,
+                    ),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final carrito = widget.carrito;
     return PopScope(
       // Mientras se envía no se puede salir.
       canPop: !_enviando,
-      child: Scaffold(
-        appBar: AppBar(title: Text(context.textos.miCarrito)),
-        body: SafeArea(
-          child: ListenableBuilder(
-            listenable: carrito,
-            builder: (context, _) => carrito.vacio
-                ? const _CarritoVacio()
-                : LayoutBuilder(
-                    builder: (context, medidas) {
-                      // Acostado (poco alto) el resumen fijo abajo tapaba la
-                      // lista y se desbordaba: ahí todo se desplaza junto.
-                      if (medidas.maxHeight < 450) {
-                        return ListView(
-                          padding: const EdgeInsets.all(16),
-                          children: [..._bloques(), _resumen()],
-                        );
-                      }
-                      return Column(
-                        children: [
-                          Expanded(
-                            child: ListView(
-                              padding: const EdgeInsets.all(16),
-                              children: _bloques(),
-                            ),
+      child: RielCatalogo.deComputadora(context)
+          ? _amplio()
+          : Scaffold(
+              appBar: AppBar(title: Text(context.textos.miCarrito)),
+              body: Centrado(
+                ancho: 640,
+                child: SafeArea(
+                  child: ListenableBuilder(
+                    listenable: carrito,
+                    builder: (context, _) => carrito.vacio
+                        ? const _CarritoVacio()
+                        : LayoutBuilder(
+                            builder: (context, medidas) {
+                              // Acostado (poco alto) el resumen fijo abajo tapaba la
+                              // lista y se desbordaba: ahí todo se desplaza junto.
+                              if (medidas.maxHeight < 450) {
+                                return ListView(
+                                  padding: const EdgeInsets.all(16),
+                                  children: [..._bloques(), _resumen()],
+                                );
+                              }
+                              return Column(
+                                children: [
+                                  Expanded(
+                                    child: ListView(
+                                      padding: const EdgeInsets.all(16),
+                                      children: _bloques(),
+                                    ),
+                                  ),
+                                  _resumen(),
+                                ],
+                              );
+                            },
                           ),
-                          _resumen(),
-                        ],
-                      );
-                    },
                   ),
-          ),
-        ),
-      ),
+                ),
+              ),
+            ),
     );
   }
 
@@ -275,7 +331,6 @@ class _CarritoScreenState extends State<CarritoScreen> {
     final carrito = widget.carrito;
     final tema = Theme.of(context).textTheme;
     final colores = Theme.of(context).colorScheme;
-    final textos = context.textos;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
@@ -289,7 +344,7 @@ class _CarritoScreenState extends State<CarritoScreen> {
       child: Column(
         children: [
           Text(
-            textos.carritoProductos(carrito.lineas.length),
+            context.textos.carritoProductos(carrito.lineas.length),
             style: tema.bodyLarge!.copyWith(
               fontSize: 17,
               color: colores.onSurface,
@@ -297,7 +352,7 @@ class _CarritoScreenState extends State<CarritoScreen> {
           ),
           const SizedBox(height: 4),
           Text(
-            textos.total(carrito.totalCentavos),
+            context.textos.total(carrito.totalCentavos),
             style: tema.headlineSmall!.copyWith(
               fontSize: 25,
               fontWeight: FontWeight.w700,
@@ -311,7 +366,7 @@ class _CarritoScreenState extends State<CarritoScreen> {
               child: Center(child: CircularProgressIndicator()),
             )
           else
-            BotonGrande(texto: textos.hacerPedido, onPressed: _pedir),
+            BotonGrande(texto: context.textos.hacerPedido, onPressed: _pedir),
         ],
       ),
     );
@@ -322,7 +377,6 @@ class _CarritoScreenState extends State<CarritoScreen> {
     final quedan = widget.api.disponibles(producto);
     final tema = Theme.of(context).textTheme;
     final colores = Theme.of(context).colorScheme;
-    final textos = context.textos;
     return Container(
       padding: const EdgeInsets.fromLTRB(10, 12, 4, 12),
       decoration: BoxDecoration(
@@ -352,7 +406,10 @@ class _CarritoScreenState extends State<CarritoScreen> {
                   ),
                 ),
                 Text(
-                  textos.precioDe(producto.precioCentavos, producto.unidad),
+                  context.textos.precioDe(
+                    producto.precioCentavos,
+                    producto.unidad,
+                  ),
                   style: tema.bodyMedium!.copyWith(
                     fontSize: 14,
                     color: colores.secondary,
@@ -362,7 +419,7 @@ class _CarritoScreenState extends State<CarritoScreen> {
             ),
           ),
           _boton(
-            textos.quitarUnoDe(producto.nombre),
+            context.textos.quitarUnoDe(producto.nombre),
             Icons.remove_circle_outline_rounded,
             _enviando || linea.cantidad <= 1
                 ? null
@@ -384,14 +441,14 @@ class _CarritoScreenState extends State<CarritoScreen> {
             ),
           ),
           _boton(
-            textos.sumarUnoDe(producto.nombre),
+            context.textos.sumarUnoDe(producto.nombre),
             Icons.add_circle_outline_rounded,
             _enviando || linea.cantidad >= quedan
                 ? null
                 : () => widget.carrito.agregar(producto, disponibles: quedan),
           ),
           _boton(
-            textos.eliminarProducto(producto.nombre),
+            context.textos.eliminarProducto(producto.nombre),
             Icons.delete_outline_rounded,
             _enviando ? null : () => widget.carrito.quitar(producto.id),
             color: colores.secondary,

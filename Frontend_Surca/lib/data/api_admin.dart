@@ -1,6 +1,7 @@
 import 'api_simulada.dart';
 import 'nube/nube.dart';
 import 'nube/nube_api.dart';
+import '../l10n/traductor.dart';
 
 /// Una fila tal como la devuelve la API de administración.
 typedef Fila = Map<String, dynamic>;
@@ -221,7 +222,7 @@ class ApiAdminSimulada implements ApiAdmin {
 
   Fila _buscar(List<Fila> filas, String id) => filas.firstWhere(
     (f) => f['id'] == id,
-    orElse: () => throw const ApiException('No lo encontramos.'),
+    orElse: () => throw ApiException('No lo encontramos.'.tr),
   );
 
   @override

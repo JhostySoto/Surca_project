@@ -18,6 +18,36 @@
   "buscarSugerencia": "Search potatoes, cheese, fruit…",
   "borrarBusqueda": "Clear search",
   "productores": "Producers",
+  "filtroMas": "More",
+  "masCategorias": "More categories",
+  "exploraCategorias": "Explore by category",
+  "exploraSubtitulo": "Fresh food straight from Loja producers",
+  "buscarCategorias": "Search categories",
+  "explorar": "Explore",
+  "descripcionCategoria": "{nombre, select, hortalizas{Leafy greens, cabbages, carrots and more} tuberculos{Potatoes, cassava, sweet potatoes and roots} legumbres{Peas, broad beans and fresh beans} cereales{Rice, corn and dry grains} frutas{Mangoes, plantains and seasonal fruit} hierbas{Cilantro, parsley and aromatic herbs} lacteos{Fresh cheese, curd and milk} huevos{Free-range eggs} carnes{Chicken, pork and beef} cafe{Local coffee and cocoa} dulces{Honey, panela and sweets} other{Other products}}",
+  "@descripcionCategoria": {
+    "placeholders": {
+      "nombre": {
+        "type": "String"
+      }
+    }
+  },
+  "mostrandoCategorias": "Showing {cantidad, plural, =1{1 category} other{{cantidad} categories}}",
+  "@mostrandoCategorias": {
+    "placeholders": {
+      "cantidad": {
+        "type": "int"
+      }
+    }
+  },
+  "numeroProductos": "{cantidad, plural, =1{1 product} other{{cantidad} products}}",
+  "@numeroProductos": {
+    "placeholders": {
+      "cantidad": {
+        "type": "int"
+      }
+    }
+  },
   "productorConProductos": "{nombre}, {cantidad, plural, =1{1 product} other{{cantidad} products}}",
   "filtroTodos": "All",
   "filtroFavoritos": "Favorites",
@@ -44,7 +74,6 @@
   "carritoVacio": "Empty cart",
   "irAlCatalogo": "Go to catalog",
   "carritoProductos": "{cantidad, plural, =0{No products} =1{1 product} other{{cantidad} products}}",
-  "carritoProductores": "{cantidad, plural, =1{1 producer} other{{cantidad} producers}}",
   "avisoVariosProductores": "{cantidad, plural, =1{Your order goes to 1 producer.} other{Your order goes to {cantidad} producers. Each one confirms their part.}}",
   "subtotalMonto": "Subtotal: {monto}",
   "totalMonto": "Total: {monto}",
@@ -53,9 +82,6 @@
   "quitarUnoDe": "Remove one {producto}",
   "sumarUnoDe": "Add one {producto}",
   "eliminarProducto": "Delete {producto}",
-  "confirmasPedido": "Confirm your order?",
-  "cancelar": "Cancel",
-  "confirmar": "Confirm",
   "misPedidos": "My orders",
   "cargandoPedidos": "Loading your orders…",
   "sinPedidosTitulo": "You have no orders yet",

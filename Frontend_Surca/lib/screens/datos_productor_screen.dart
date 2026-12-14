@@ -9,6 +9,7 @@ import '../widgets/boton_salir.dart';
 import '../widgets/formulario_cuenta.dart';
 import 'mi_catalogo_screen.dart';
 import 'welcome_screen.dart';
+import '../l10n/traductor.dart';
 
 /// Datos del local del productor: nombre, tipo, de dónde vienen sus productos y
 /// una breve historia. Los compradores los ven al tocar su perfil en el
@@ -82,7 +83,7 @@ class _DatosProductorScreenState extends State<DatosProductorScreen> {
     final texto = (valor ?? '').replaceAll(' ', '');
     // Es opcional; si se escribe, debe parecer un número.
     if (texto.isEmpty || RegExp(r'^\+?\d{7,13}$').hasMatch(texto)) return null;
-    return 'Revisa el teléfono';
+    return 'Revisa el teléfono'.tr;
   }
 
   @override
@@ -95,7 +96,7 @@ class _DatosProductorScreenState extends State<DatosProductorScreen> {
       child: Scaffold(
         appBar: AppBar(
           automaticallyImplyLeading: widget.editando,
-          title: Text(widget.editando ? 'Mi local' : 'Tu local'),
+          title: Text(widget.editando ? 'Mi local'.tr : 'Tu local'.tr),
           actions: [if (!widget.editando) const BotonSalir()],
         ),
         body: AnchoMaximo(
@@ -111,8 +112,8 @@ class _DatosProductorScreenState extends State<DatosProductorScreen> {
                   children: [
                     Text(
                       widget.editando
-                          ? 'Los compradores ven estos datos en tu perfil.'
-                          : 'Cuéntanos de tu local',
+                          ? 'Los compradores ven estos datos en tu perfil.'.tr
+                          : 'Cuéntanos de tu local'.tr,
                       style: tema.headlineSmall!.copyWith(
                         fontFamily: 'NotoSerif',
                         fontWeight: FontWeight.w700,
@@ -123,7 +124,8 @@ class _DatosProductorScreenState extends State<DatosProductorScreen> {
                       const SizedBox(height: 6),
                       Text(
                         'Los compradores verán estos datos cuando toquen tu '
-                        'perfil en el catálogo, junto a lo que vendes.',
+                                'perfil en el catálogo, junto a lo que vendes.'
+                            .tr,
                         style: tema.bodyLarge!.copyWith(
                           color: Theme.of(context).colorScheme.secondary,
                         ),
@@ -137,17 +139,17 @@ class _DatosProductorScreenState extends State<DatosProductorScreen> {
                       textInputAction: TextInputAction.next,
                       inputFormatters: [LengthLimitingTextInputFormatter(28)],
                       validator: (v) => (v?.trim() ?? '').length < 3
-                          ? 'Escribe el nombre de tu local'
+                          ? 'Escribe el nombre de tu local'.tr
                           : null,
                       decoration: decoracionCampo(
                         context,
-                        'Nombre de tu local',
+                        'Nombre de tu local'.tr,
                         icono: Icons.storefront_outlined,
-                        ayuda: 'Es el nombre que verán en el catálogo',
+                        ayuda: 'Es el nombre que verán en el catálogo'.tr,
                       ),
                     ),
                     const SizedBox(height: 16),
-                    Text('Tipo de local', style: tema.titleMedium),
+                    Text('Tipo de local'.tr, style: tema.titleMedium),
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 8,
@@ -155,7 +157,7 @@ class _DatosProductorScreenState extends State<DatosProductorScreen> {
                       children: [
                         for (final tipo in tiposDeLocal)
                           ChoiceChip(
-                            label: Text(tipo),
+                            label: Text(tipo.tr),
                             selected: tipo == _tipo,
                             onSelected: (_) => setState(() => _tipo = tipo),
                           ),
@@ -169,13 +171,13 @@ class _DatosProductorScreenState extends State<DatosProductorScreen> {
                       textInputAction: TextInputAction.next,
                       inputFormatters: [LengthLimitingTextInputFormatter(30)],
                       validator: (v) => (v?.trim() ?? '').isEmpty
-                          ? 'Escribe de dónde vienen tus productos'
+                          ? 'Escribe de dónde vienen tus productos'.tr
                           : null,
                       decoration: decoracionCampo(
                         context,
-                        '¿De dónde vienen tus productos?',
+                        '¿De dónde vienen tus productos?'.tr,
                         icono: Icons.location_on_outlined,
-                        ayuda: 'Parroquia o sector, por ejemplo San Lucas',
+                        ayuda: 'Parroquia o sector, por ejemplo San Lucas'.tr,
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -188,8 +190,8 @@ class _DatosProductorScreenState extends State<DatosProductorScreen> {
                       inputFormatters: [LengthLimitingTextInputFormatter(240)],
                       decoration: decoracionCampo(
                         context,
-                        'Cuéntales tu historia (opcional)',
-                        ayuda: 'Qué cultivas o produces y cómo lo haces',
+                        'Cuéntales tu historia (opcional)'.tr,
+                        ayuda: 'Qué cultivas o produces y cómo lo haces'.tr,
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -205,16 +207,16 @@ class _DatosProductorScreenState extends State<DatosProductorScreen> {
                       validator: _validarTelefono,
                       decoration: decoracionCampo(
                         context,
-                        'Teléfono de contacto (opcional)',
+                        'Teléfono de contacto (opcional)'.tr,
                         icono: Icons.phone_outlined,
-                        ayuda: 'Los compradores lo verán en tu perfil',
+                        ayuda: 'Los compradores lo verán en tu perfil'.tr,
                       ),
                     ),
                     const SizedBox(height: 24),
                     BotonEnviar(
                       texto: widget.editando
-                          ? 'Guardar cambios'
-                          : 'Guardar y seguir',
+                          ? 'Guardar cambios'.tr
+                          : 'Guardar y seguir'.tr,
                       enviando: _guardando,
                       alPulsar: _guardar,
                     ),

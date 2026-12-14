@@ -5,6 +5,7 @@ import '../data/nube/nube.dart';
 import '../tema/tema_app.dart';
 import '../data/servicio_cuentas.dart';
 import 'formulario_cuenta.dart';
+import '../l10n/traductor.dart';
 
 /// Pide el correo para recuperar la contraseña. Sin Firebase es una SIMULACIÓN:
 /// no se envía ningún correo y se dice claramente.
@@ -15,8 +16,9 @@ void recuperarContrasena(BuildContext context, {String correo = ''}) {
   );
 }
 
-const _notaDemostracion = 'Demostración: todavía no se envían correos.';
-const _notaEnviado = 'Revisa también la carpeta de correo no deseado.';
+String get _notaDemostracion =>
+    'Demostración: todavía no se envían correos.'.tr;
+String get _notaEnviado => 'Revisa también la carpeta de correo no deseado.'.tr;
 
 class _DialogoRecuperar extends StatefulWidget {
   const _DialogoRecuperar({required this.correo});
@@ -59,22 +61,26 @@ class _DialogoRecuperarState extends State<_DialogoRecuperar> {
     return AlertDialog(
       backgroundColor: ColoresMarca.crema,
       scrollable: true,
-      title: Text(_enviado ? 'Solicitud recibida' : 'Recuperar contraseña'),
+      title: Text(
+        _enviado ? 'Solicitud recibida'.tr : 'Recuperar contraseña'.tr,
+      ),
       content: _enviado
           // El mismo mensaje exista o no la cuenta, para no revelarlo.
           ? Text(
-              'Si ese correo está registrado, recibirás los pasos para crear '
-              'una contraseña nueva.\n\n'
-              '${Nube.instancia == null ? _notaDemostracion : _notaEnviado}',
+              'Si ese correo está registrado, recibirás los pasos para crear una contraseña nueva.\n\n{0}'
+                  .trCon([
+                    Nube.instancia == null ? _notaDemostracion : _notaEnviado,
+                  ]),
             )
           : Form(
               key: _formulario,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text(
+                  Text(
                     'Escribe tu correo y te enviaremos los pasos para crear '
-                    'una contraseña nueva.',
+                            'una contraseña nueva.'
+                        .tr,
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
@@ -86,7 +92,7 @@ class _DialogoRecuperarState extends State<_DialogoRecuperar> {
                     decoration: decoracionCampo(
                       context,
                       siempreClaro: true,
-                      'Correo',
+                      'Correo'.tr,
                       icono: Icons.mail_outline_rounded,
                     ),
                   ),
@@ -96,12 +102,12 @@ class _DialogoRecuperarState extends State<_DialogoRecuperar> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: Text(_enviado ? 'Entendido' : 'Cancelar'),
+          child: Text(_enviado ? 'Entendido'.tr : 'Cancelar'.tr),
         ),
         if (!_enviado)
           FilledButton(
             onPressed: _enviando ? null : _enviar,
-            child: Text(_enviando ? 'Enviando…' : 'Enviar'),
+            child: Text(_enviando ? 'Enviando…'.tr : 'Enviar'.tr),
           ),
       ],
     );
