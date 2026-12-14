@@ -343,6 +343,222 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Otros'**
   String get categoriaOtros;
+
+  /// Título del carrito cuando no tiene productos.
+  ///
+  /// In es, this message translates to:
+  /// **'Carrito vacío'**
+  String get carritoVacio;
+
+  /// Botón del carrito vacío que vuelve al catálogo.
+  ///
+  /// In es, this message translates to:
+  /// **'Ir al catálogo'**
+  String get irAlCatalogo;
+
+  /// Cuántos productos distintos hay en el carrito; se usa en el resumen y al confirmar.
+  ///
+  /// In es, this message translates to:
+  /// **'{cantidad, plural, =0{Sin productos} =1{1 producto} other{{cantidad} productos}}'**
+  String carritoProductos(int cantidad);
+
+  /// Cuántos productores reciben el pedido, en la ventana de confirmación.
+  ///
+  /// In es, this message translates to:
+  /// **'{cantidad, plural, =1{1 productor} other{{cantidad} productores}}'**
+  String carritoProductores(int cantidad);
+
+  /// Aviso arriba del carrito cuando los productos son de varios productores.
+  ///
+  /// In es, this message translates to:
+  /// **'{cantidad, plural, =1{Tu compra es a 1 productor.} other{Tu compra es a {cantidad} productores. Cada uno confirma su parte.}}'**
+  String avisoVariosProductores(int cantidad);
+
+  /// Suma de los productos de un productor, en dólares.
+  ///
+  /// In es, this message translates to:
+  /// **'Subtotal: {monto}'**
+  String subtotalMonto(double monto);
+
+  /// Total a pagar, en dólares.
+  ///
+  /// In es, this message translates to:
+  /// **'Total: {monto}'**
+  String totalMonto(double monto);
+
+  /// Precio de un producto y su unidad de venta, por ejemplo $1,25 por libra.
+  ///
+  /// In es, this message translates to:
+  /// **'{precio} por {unidad}'**
+  String precioPorUnidad(double precio, String unidad);
+
+  /// Botón que envía el carrito.
+  ///
+  /// In es, this message translates to:
+  /// **'Hacer pedido'**
+  String get hacerPedido;
+
+  /// Ayuda del botón menos en una línea del carrito.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar uno de {producto}'**
+  String quitarUnoDe(String producto);
+
+  /// Ayuda del botón más en una línea del carrito.
+  ///
+  /// In es, this message translates to:
+  /// **'Sumar uno de {producto}'**
+  String sumarUnoDe(String producto);
+
+  /// Ayuda del botón que saca el producto del carrito.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar {producto}'**
+  String eliminarProducto(String producto);
+
+  /// Título de la ventana antes de enviar el pedido.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Confirmas tu pedido?'**
+  String get confirmasPedido;
+
+  /// Botón que cierra la ventana sin hacer nada.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar'**
+  String get cancelar;
+
+  /// Botón que acepta la ventana de confirmación.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmar'**
+  String get confirmar;
+
+  /// Título de la pantalla con el historial de pedidos del comprador.
+  ///
+  /// In es, this message translates to:
+  /// **'Mis pedidos'**
+  String get misPedidos;
+
+  /// Texto mientras llegan los pedidos.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando tus pedidos…'**
+  String get cargandoPedidos;
+
+  /// Título cuando el comprador no tiene pedidos.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no tienes pedidos'**
+  String get sinPedidosTitulo;
+
+  /// Explicación cuando el comprador no tiene pedidos.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuando hagas uno desde el catálogo, aparecerá aquí.'**
+  String get sinPedidosTexto;
+
+  /// Cantidad pedida con su unidad y el día del pedido, por ejemplo 5 libras · 9 dic.
+  ///
+  /// In es, this message translates to:
+  /// **'{cantidad} · {fecha}'**
+  String cantidadYFecha(String cantidad, DateTime fecha);
+
+  /// Total de un pedido en la lista de pedidos.
+  ///
+  /// In es, this message translates to:
+  /// **'Total {monto}'**
+  String totalPedido(double monto);
+
+  /// Cantidad vendida por libra.
+  ///
+  /// In es, this message translates to:
+  /// **'{cantidad, plural, =1{1 libra} other{{cantidad} libras}}'**
+  String unidadLibra(int cantidad);
+
+  /// Cantidad vendida por unidad.
+  ///
+  /// In es, this message translates to:
+  /// **'{cantidad, plural, =1{1 unidad} other{{cantidad} unidades}}'**
+  String unidadUnidad(int cantidad);
+
+  /// Cantidad vendida por cubeta (de huevos).
+  ///
+  /// In es, this message translates to:
+  /// **'{cantidad, plural, =1{1 cubeta} other{{cantidad} cubetas}}'**
+  String unidadCubeta(int cantidad);
+
+  /// Unidad de venta en singular, junto al precio.
+  ///
+  /// In es, this message translates to:
+  /// **'libra'**
+  String get nombreLibra;
+
+  /// Unidad de venta en singular, junto al precio.
+  ///
+  /// In es, this message translates to:
+  /// **'unidad'**
+  String get nombreUnidad;
+
+  /// Unidad de venta en singular, junto al precio (huevos).
+  ///
+  /// In es, this message translates to:
+  /// **'cubeta'**
+  String get nombreCubeta;
+
+  /// Paso del pedido: el comprador lo envió.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviado'**
+  String get estadoEnviado;
+
+  /// Paso del pedido: el productor lo aceptó.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmado'**
+  String get estadoConfirmado;
+
+  /// Paso del pedido: el productor no lo aceptó.
+  ///
+  /// In es, this message translates to:
+  /// **'Rechazado'**
+  String get estadoRechazado;
+
+  /// Paso del pedido: el comprador lo recibió.
+  ///
+  /// In es, this message translates to:
+  /// **'Entregado'**
+  String get estadoEntregado;
+
+  /// Frase bajo los pasos de un pedido enviado.
+  ///
+  /// In es, this message translates to:
+  /// **'Esperando que el productor lo confirme.'**
+  String get explicaEnviado;
+
+  /// Frase bajo los pasos de un pedido confirmado.
+  ///
+  /// In es, this message translates to:
+  /// **'El productor confirmó tu pedido.'**
+  String get explicaConfirmado;
+
+  /// Frase bajo los pasos de un pedido rechazado.
+  ///
+  /// In es, this message translates to:
+  /// **'El productor no pudo aceptar tu pedido.'**
+  String get explicaRechazado;
+
+  /// Frase bajo los pasos de un pedido entregado.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya recibiste este pedido.'**
+  String get explicaEntregado;
+
+  /// Lo que lee TalkBack sobre el avance de un pedido.
+  ///
+  /// In es, this message translates to:
+  /// **'Estado: {estado}. {explicacion}'**
+  String estadoParaLector(String estado, String explicacion);
 }
 
 class _AppLocalizationsDelegate

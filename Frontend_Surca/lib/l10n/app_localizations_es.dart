@@ -153,4 +153,216 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get categoriaOtros => 'Otros';
+
+  @override
+  String get carritoVacio => 'Carrito vacío';
+
+  @override
+  String get irAlCatalogo => 'Ir al catálogo';
+
+  @override
+  String carritoProductos(int cantidad) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cantidad,
+      locale: localeName,
+      other: '$cantidad productos',
+      one: '1 producto',
+      zero: 'Sin productos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String carritoProductores(int cantidad) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cantidad,
+      locale: localeName,
+      other: '$cantidad productores',
+      one: '1 productor',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String avisoVariosProductores(int cantidad) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cantidad,
+      locale: localeName,
+      other:
+          'Tu compra es a $cantidad productores. Cada uno confirma su parte.',
+      one: 'Tu compra es a 1 productor.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subtotalMonto(double monto) {
+    final intl.NumberFormat montoNumberFormat = intl.NumberFormat.currency(
+      locale: localeName,
+      symbol: '\$',
+      decimalDigits: 2,
+      customPattern: '¤#,##0.00',
+    );
+    final String montoString = montoNumberFormat.format(monto);
+
+    return 'Subtotal: $montoString';
+  }
+
+  @override
+  String totalMonto(double monto) {
+    final intl.NumberFormat montoNumberFormat = intl.NumberFormat.currency(
+      locale: localeName,
+      symbol: '\$',
+      decimalDigits: 2,
+      customPattern: '¤#,##0.00',
+    );
+    final String montoString = montoNumberFormat.format(monto);
+
+    return 'Total: $montoString';
+  }
+
+  @override
+  String precioPorUnidad(double precio, String unidad) {
+    final intl.NumberFormat precioNumberFormat = intl.NumberFormat.currency(
+      locale: localeName,
+      symbol: '\$',
+      decimalDigits: 2,
+      customPattern: '¤#,##0.00',
+    );
+    final String precioString = precioNumberFormat.format(precio);
+
+    return '$precioString por $unidad';
+  }
+
+  @override
+  String get hacerPedido => 'Hacer pedido';
+
+  @override
+  String quitarUnoDe(String producto) {
+    return 'Quitar uno de $producto';
+  }
+
+  @override
+  String sumarUnoDe(String producto) {
+    return 'Sumar uno de $producto';
+  }
+
+  @override
+  String eliminarProducto(String producto) {
+    return 'Eliminar $producto';
+  }
+
+  @override
+  String get confirmasPedido => '¿Confirmas tu pedido?';
+
+  @override
+  String get cancelar => 'Cancelar';
+
+  @override
+  String get confirmar => 'Confirmar';
+
+  @override
+  String get misPedidos => 'Mis pedidos';
+
+  @override
+  String get cargandoPedidos => 'Cargando tus pedidos…';
+
+  @override
+  String get sinPedidosTitulo => 'Aún no tienes pedidos';
+
+  @override
+  String get sinPedidosTexto =>
+      'Cuando hagas uno desde el catálogo, aparecerá aquí.';
+
+  @override
+  String cantidadYFecha(String cantidad, DateTime fecha) {
+    final intl.DateFormat fechaDateFormat = intl.DateFormat.MMMd(localeName);
+    final String fechaString = fechaDateFormat.format(fecha);
+
+    return '$cantidad · $fechaString';
+  }
+
+  @override
+  String totalPedido(double monto) {
+    final intl.NumberFormat montoNumberFormat = intl.NumberFormat.currency(
+      locale: localeName,
+      symbol: '\$',
+      decimalDigits: 2,
+      customPattern: '¤#,##0.00',
+    );
+    final String montoString = montoNumberFormat.format(monto);
+
+    return 'Total $montoString';
+  }
+
+  @override
+  String unidadLibra(int cantidad) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cantidad,
+      locale: localeName,
+      other: '$cantidad libras',
+      one: '1 libra',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unidadUnidad(int cantidad) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cantidad,
+      locale: localeName,
+      other: '$cantidad unidades',
+      one: '1 unidad',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unidadCubeta(int cantidad) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cantidad,
+      locale: localeName,
+      other: '$cantidad cubetas',
+      one: '1 cubeta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nombreLibra => 'libra';
+
+  @override
+  String get nombreUnidad => 'unidad';
+
+  @override
+  String get nombreCubeta => 'cubeta';
+
+  @override
+  String get estadoEnviado => 'Enviado';
+
+  @override
+  String get estadoConfirmado => 'Confirmado';
+
+  @override
+  String get estadoRechazado => 'Rechazado';
+
+  @override
+  String get estadoEntregado => 'Entregado';
+
+  @override
+  String get explicaEnviado => 'Esperando que el productor lo confirme.';
+
+  @override
+  String get explicaConfirmado => 'El productor confirmó tu pedido.';
+
+  @override
+  String get explicaRechazado => 'El productor no pudo aceptar tu pedido.';
+
+  @override
+  String get explicaEntregado => 'Ya recibiste este pedido.';
+
+  @override
+  String estadoParaLector(String estado, String explicacion) {
+    return 'Estado: $estado. $explicacion';
+  }
 }

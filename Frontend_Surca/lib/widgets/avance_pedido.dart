@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/textos.dart';
+import '../l10n/textos_pedidos.dart';
 import '../models/pedido.dart';
 
 /// En qué va un pedido: sus pasos (enviado, confirmado, entregado) y una frase
@@ -9,17 +11,11 @@ class AvancePedido extends StatelessWidget {
 
   final EstadoPedido estado;
 
-  static String explicacion(EstadoPedido estado) => switch (estado) {
-    EstadoPedido.enviado => 'Esperando que el productor lo confirme.',
-    EstadoPedido.confirmado => 'El productor confirmó tu pedido.',
-    EstadoPedido.rechazado => 'El productor no pudo aceptar tu pedido.',
-    EstadoPedido.entregado => 'Ya recibiste este pedido.',
-  };
-
   @override
   Widget build(BuildContext context) {
     final colores = Theme.of(context).colorScheme;
     final tema = Theme.of(context).textTheme;
+    final textos = context.textos;
     final rechazado = estado == EstadoPedido.rechazado;
     final pasos = rechazado
         ? const [EstadoPedido.enviado, EstadoPedido.rechazado]
@@ -47,7 +43,10 @@ class AvancePedido extends StatelessWidget {
     );
 
     return Semantics(
-      label: 'Estado: ${estado.etiqueta}. ${explicacion(estado)}',
+      label: textos.estadoParaLector(
+        textos.estado(estado),
+        textos.explicacionDe(estado),
+      ),
       excludeSemantics: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -74,15 +73,22 @@ class AvancePedido extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 4),
-                      Text(
-                        pasos[i].etiqueta,
-                        textAlign: TextAlign.center,
-                        style: tema.bodyMedium!.copyWith(
-                          fontSize: 13,
-                          fontWeight: i == actual
-                              ? FontWeight.w700
-                              : FontWeight.w400,
-                          color: i > actual ? colores.outline : color(i),
+                      // Con letra grande una palabra larga ("Confirmed") se
+                      // achica en vez de partirse en dos líneas.
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          textos.estado(pasos[i]),
+                          maxLines: 1,
+                          softWrap: false,
+                          textAlign: TextAlign.center,
+                          style: tema.bodyMedium!.copyWith(
+                            fontSize: 13,
+                            fontWeight: i == actual
+                                ? FontWeight.w700
+                                : FontWeight.w400,
+                            color: i > actual ? colores.outline : color(i),
+                          ),
                         ),
                       ),
                     ],
@@ -92,7 +98,7 @@ class AvancePedido extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            explicacion(estado),
+            textos.explicacionDe(estado),
             style: tema.bodyMedium!.copyWith(
               fontSize: 15,
               color: colores.onSurface,

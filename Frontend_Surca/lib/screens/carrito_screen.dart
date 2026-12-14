@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../data/api_simulada.dart';
 import '../data/carrito.dart';
+import '../l10n/textos.dart';
+import '../l10n/textos_pedidos.dart';
 import '../models/pedido.dart';
 import '../widgets/boton_grande.dart';
 import '../widgets/dialogo_pedido.dart';
@@ -25,7 +27,7 @@ class _CarritoVacio extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'Carrito vacío',
+              context.textos.carritoVacio,
               style: Theme.of(context).textTheme.titleLarge!.copyWith(
                 fontSize: 22,
                 fontWeight: FontWeight.w600,
@@ -73,7 +75,7 @@ class _BotonIrAlCatalogo extends StatelessWidget {
       onPressed: () => Navigator.of(context).pop(false),
       style: FilledButton.styleFrom(minimumSize: const Size(220, 56)),
       icon: const Icon(Icons.storefront_rounded),
-      label: const Text('Ir al catálogo'),
+      label: Text(context.textos.irAlCatalogo),
     );
   }
 }
@@ -98,12 +100,13 @@ class _CarritoScreenState extends State<CarritoScreen> {
     if (_enviando) return;
     final carrito = widget.carrito;
     final lineas = carrito.lineas;
+    final textos = context.textos;
+    final productores = _porProductor().length;
     final confirma = await confirmarPedido(
       context,
       detalles: [
-        'Productos: ${lineas.length}',
-        if (_porProductor().length > 1)
-          'Productores: ${_porProductor().length}',
+        textos.carritoProductos(lineas.length),
+        if (productores > 1) textos.carritoProductores(productores),
       ],
       totalCentavos: carrito.totalCentavos,
     );
@@ -168,13 +171,13 @@ class _CarritoScreenState extends State<CarritoScreen> {
     final grupos = _porProductor();
     final tema = Theme.of(context).textTheme;
     final colores = Theme.of(context).colorScheme;
+    final textos = context.textos;
     return [
       if (grupos.length > 1)
         Padding(
           padding: const EdgeInsets.only(bottom: 16),
           child: Text(
-            'Tu compra es a ${grupos.length} productores. '
-            'Cada uno confirma su parte.',
+            textos.avisoVariosProductores(grupos.length),
             textAlign: TextAlign.center,
             style: tema.bodyMedium!.copyWith(
               fontSize: 15,
@@ -207,8 +210,12 @@ class _CarritoScreenState extends State<CarritoScreen> {
         Align(
           alignment: Alignment.centerRight,
           child: Text(
-            'Subtotal: '
-            '${dinero(lineas.fold(0, (s, l) => s + l.producto.precioCentavos * l.cantidad))}',
+            textos.subtotal(
+              lineas.fold(
+                0,
+                (s, l) => s + l.producto.precioCentavos * l.cantidad,
+              ),
+            ),
             style: tema.bodyLarge!.copyWith(
               fontSize: 16,
               fontWeight: FontWeight.w600,
@@ -228,7 +235,7 @@ class _CarritoScreenState extends State<CarritoScreen> {
       // Mientras se envía no se puede salir.
       canPop: !_enviando,
       child: Scaffold(
-        appBar: AppBar(title: const Text('Mi carrito')),
+        appBar: AppBar(title: Text(context.textos.miCarrito)),
         body: SafeArea(
           child: ListenableBuilder(
             listenable: carrito,
@@ -268,6 +275,7 @@ class _CarritoScreenState extends State<CarritoScreen> {
     final carrito = widget.carrito;
     final tema = Theme.of(context).textTheme;
     final colores = Theme.of(context).colorScheme;
+    final textos = context.textos;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
@@ -281,7 +289,7 @@ class _CarritoScreenState extends State<CarritoScreen> {
       child: Column(
         children: [
           Text(
-            'Productos: ${carrito.lineas.length}',
+            textos.carritoProductos(carrito.lineas.length),
             style: tema.bodyLarge!.copyWith(
               fontSize: 17,
               color: colores.onSurface,
@@ -289,7 +297,7 @@ class _CarritoScreenState extends State<CarritoScreen> {
           ),
           const SizedBox(height: 4),
           Text(
-            'Total: ${dinero(carrito.totalCentavos)}',
+            textos.total(carrito.totalCentavos),
             style: tema.headlineSmall!.copyWith(
               fontSize: 25,
               fontWeight: FontWeight.w700,
@@ -303,7 +311,7 @@ class _CarritoScreenState extends State<CarritoScreen> {
               child: Center(child: CircularProgressIndicator()),
             )
           else
-            BotonGrande(texto: 'Hacer pedido', onPressed: _pedir),
+            BotonGrande(texto: textos.hacerPedido, onPressed: _pedir),
         ],
       ),
     );
@@ -314,6 +322,7 @@ class _CarritoScreenState extends State<CarritoScreen> {
     final quedan = widget.api.disponibles(producto);
     final tema = Theme.of(context).textTheme;
     final colores = Theme.of(context).colorScheme;
+    final textos = context.textos;
     return Container(
       padding: const EdgeInsets.fromLTRB(10, 12, 4, 12),
       decoration: BoxDecoration(
@@ -343,7 +352,7 @@ class _CarritoScreenState extends State<CarritoScreen> {
                   ),
                 ),
                 Text(
-                  '${dinero(producto.precioCentavos)} · ${producto.unidad}',
+                  textos.precioDe(producto.precioCentavos, producto.unidad),
                   style: tema.bodyMedium!.copyWith(
                     fontSize: 14,
                     color: colores.secondary,
@@ -353,7 +362,7 @@ class _CarritoScreenState extends State<CarritoScreen> {
             ),
           ),
           _boton(
-            'Quitar uno de ${producto.nombre}',
+            textos.quitarUnoDe(producto.nombre),
             Icons.remove_circle_outline_rounded,
             _enviando || linea.cantidad <= 1
                 ? null
@@ -375,14 +384,14 @@ class _CarritoScreenState extends State<CarritoScreen> {
             ),
           ),
           _boton(
-            'Sumar uno de ${producto.nombre}',
+            textos.sumarUnoDe(producto.nombre),
             Icons.add_circle_outline_rounded,
             _enviando || linea.cantidad >= quedan
                 ? null
                 : () => widget.carrito.agregar(producto, disponibles: quedan),
           ),
           _boton(
-            'Eliminar ${producto.nombre}',
+            textos.eliminarProducto(producto.nombre),
             Icons.delete_outline_rounded,
             _enviando ? null : () => widget.carrito.quitar(producto.id),
             color: colores.secondary,

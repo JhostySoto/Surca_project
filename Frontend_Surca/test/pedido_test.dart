@@ -6,6 +6,8 @@ import 'package:surca/data/carrito.dart';
 import 'package:surca/models/pedido.dart';
 import 'package:surca/data/productos_ejemplo.dart';
 import 'package:surca/data/servicio_cuentas.dart';
+import 'package:surca/l10n/textos.dart';
+import 'package:surca/l10n/textos_pedidos.dart';
 import 'package:surca/screens/carrito_screen.dart';
 import 'package:surca/screens/detalle_producto_screen.dart';
 import 'package:surca/widgets/avance_pedido.dart';
@@ -129,14 +131,15 @@ void main() {
   });
 
   testWidgets('el avance del pedido explica cada estado', (tester) async {
+    final textos = lookupAppLocalizations(const Locale('es'));
     for (final estado in EstadoPedido.values) {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(body: AvancePedido(estado: estado)),
         ),
       );
-      expect(find.text(AvancePedido.explicacion(estado)), findsOneWidget);
-      expect(find.text(estado.etiqueta), findsOneWidget);
+      expect(find.text(textos.explicacionDe(estado)), findsOneWidget);
+      expect(find.text(textos.estado(estado)), findsOneWidget);
       // Un pedido rechazado no muestra los pasos que ya no van a pasar.
       expect(
         find.text('Entregado'),

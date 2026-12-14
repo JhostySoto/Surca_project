@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../data/api_simulada.dart';
 import '../data/carrito.dart' show dinero;
 import '../data/claves.dart';
+import '../l10n/textos.dart';
+import '../l10n/textos_pedidos.dart';
 import '../models/pedido.dart';
 import '../models/producto.dart';
 import '../widgets/boton_grande.dart';
@@ -85,7 +87,10 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
 
   Future<bool> _confirmar() => confirmarPedido(
     context,
-    detalles: [_opcion.nombre, 'Cantidad: $_cantidad (${_opcion.unidad})'],
+    detalles: [
+      _opcion.nombre,
+      context.textos.cantidadDe(_cantidad, _opcion.unidad),
+    ],
     totalCentavos: _opcion.precioCentavos * _cantidad,
   );
 

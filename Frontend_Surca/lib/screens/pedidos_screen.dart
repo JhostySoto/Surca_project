@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../data/api_simulada.dart';
-import '../models/demanda.dart';
+import '../l10n/textos.dart';
+import '../l10n/textos_pedidos.dart';
 import '../models/pedido.dart';
 import '../widgets/avance_pedido.dart';
 import '../widgets/carga_datos.dart';
@@ -42,13 +43,14 @@ class _PedidosScreenState extends State<PedidosScreen> {
     // En la barra de abajo el título va sobre el paisaje del fondo, si hay alto.
     final conPaisaje =
         widget.enPestana && MediaQuery.sizeOf(context).height >= 500;
+    final textos = context.textos;
     final lista = CargaDatos<List<Pedido>>(
       key: ValueKey(_version),
       cargar: _api.obtenerPedidos,
       estaVacio: (pedidos) => pedidos.isEmpty,
-      textoCarga: 'Cargando tus pedidos…',
-      tituloVacio: 'Aún no tienes pedidos',
-      textoVacio: 'Cuando hagas uno desde el catálogo, aparecerá aquí.',
+      textoCarga: textos.cargandoPedidos,
+      tituloVacio: textos.sinPedidosTitulo,
+      textoVacio: textos.sinPedidosTexto,
       // Deslizar hacia abajo trae lo que el productor haya confirmado.
       conDatos: (context, pedidos) => RefreshIndicator(
         onRefresh: _actualizar,
@@ -66,7 +68,7 @@ class _PedidosScreenState extends State<PedidosScreen> {
       appBar: conPaisaje
           ? null
           : AppBar(
-              title: const Text('Mis pedidos'),
+              title: Text(textos.misPedidos),
               backgroundColor: widget.enPestana ? Colors.transparent : null,
               automaticallyImplyLeading: !widget.enPestana,
               primary: !widget.enPestana,
@@ -77,7 +79,7 @@ class _PedidosScreenState extends State<PedidosScreen> {
         child: conPaisaje
             ? Column(
                 children: [
-                  const EncabezadoProductor(titulo: 'Mis pedidos'),
+                  EncabezadoProductor(titulo: textos.misPedidos),
                   Expanded(child: lista),
                 ],
               )
@@ -96,6 +98,7 @@ class _TarjetaPedido extends StatelessWidget {
   Widget build(BuildContext context) {
     final tema = Theme.of(context).textTheme;
     final colores = Theme.of(context).colorScheme;
+    final textos = context.textos;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -131,15 +134,17 @@ class _TarjetaPedido extends StatelessWidget {
                         ),
                       ),
                     Text(
-                      'Cantidad: ${pedido.cantidad} (${pedido.unidad}) · '
-                      '${fechaCorta(pedido.creadoEn)}',
+                      textos.cantidadYFecha(
+                        textos.cantidadDe(pedido.cantidad, pedido.unidad),
+                        pedido.creadoEn,
+                      ),
                       style: tema.bodyMedium!.copyWith(
                         fontSize: 15,
                         color: colores.secondary,
                       ),
                     ),
                     Text(
-                      'Total ${pedido.totalTexto}',
+                      textos.totalDePedido(pedido.totalCentavos),
                       style: tema.titleMedium!.copyWith(
                         fontSize: 17,
                         fontWeight: FontWeight.w600,

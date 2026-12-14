@@ -92,5 +92,258 @@
   "categoriaCarnes": "Carnes",
   "categoriaCafe": "Café y cacao",
   "categoriaDulces": "Miel y panela",
-  "categoriaOtros": "Otros"
+  "categoriaOtros": "Otros",
+  "carritoVacio": "Carrito vacío",
+  "@carritoVacio": {
+    "description": "Título del carrito cuando no tiene productos."
+  },
+  "irAlCatalogo": "Ir al catálogo",
+  "@irAlCatalogo": {
+    "description": "Botón del carrito vacío que vuelve al catálogo."
+  },
+  "carritoProductos": "{cantidad, plural, =0{Sin productos} =1{1 producto} other{{cantidad} productos}}",
+  "@carritoProductos": {
+    "description": "Cuántos productos distintos hay en el carrito; se usa en el resumen y al confirmar.",
+    "placeholders": {
+      "cantidad": {
+        "type": "int"
+      }
+    }
+  },
+  "carritoProductores": "{cantidad, plural, =1{1 productor} other{{cantidad} productores}}",
+  "@carritoProductores": {
+    "description": "Cuántos productores reciben el pedido, en la ventana de confirmación.",
+    "placeholders": {
+      "cantidad": {
+        "type": "int"
+      }
+    }
+  },
+  "avisoVariosProductores": "{cantidad, plural, =1{Tu compra es a 1 productor.} other{Tu compra es a {cantidad} productores. Cada uno confirma su parte.}}",
+  "@avisoVariosProductores": {
+    "description": "Aviso arriba del carrito cuando los productos son de varios productores.",
+    "placeholders": {
+      "cantidad": {
+        "type": "int"
+      }
+    }
+  },
+  "subtotalMonto": "Subtotal: {monto}",
+  "@subtotalMonto": {
+    "description": "Suma de los productos de un productor, en dólares.",
+    "placeholders": {
+      "monto": {
+        "type": "double",
+        "format": "currency",
+        "optionalParameters": {
+          "symbol": "$",
+          "decimalDigits": 2,
+          "customPattern": "¤#,##0.00"
+        }
+      }
+    }
+  },
+  "totalMonto": "Total: {monto}",
+  "@totalMonto": {
+    "description": "Total a pagar, en dólares.",
+    "placeholders": {
+      "monto": {
+        "type": "double",
+        "format": "currency",
+        "optionalParameters": {
+          "symbol": "$",
+          "decimalDigits": 2,
+          "customPattern": "¤#,##0.00"
+        }
+      }
+    }
+  },
+  "precioPorUnidad": "{precio} por {unidad}",
+  "@precioPorUnidad": {
+    "description": "Precio de un producto y su unidad de venta, por ejemplo $1,25 por libra.",
+    "placeholders": {
+      "precio": {
+        "type": "double",
+        "format": "currency",
+        "optionalParameters": {
+          "symbol": "$",
+          "decimalDigits": 2,
+          "customPattern": "¤#,##0.00"
+        }
+      },
+      "unidad": {
+        "type": "String"
+      }
+    }
+  },
+  "hacerPedido": "Hacer pedido",
+  "@hacerPedido": {
+    "description": "Botón que envía el carrito."
+  },
+  "quitarUnoDe": "Quitar uno de {producto}",
+  "@quitarUnoDe": {
+    "description": "Ayuda del botón menos en una línea del carrito.",
+    "placeholders": {
+      "producto": {
+        "type": "String"
+      }
+    }
+  },
+  "sumarUnoDe": "Sumar uno de {producto}",
+  "@sumarUnoDe": {
+    "description": "Ayuda del botón más en una línea del carrito.",
+    "placeholders": {
+      "producto": {
+        "type": "String"
+      }
+    }
+  },
+  "eliminarProducto": "Eliminar {producto}",
+  "@eliminarProducto": {
+    "description": "Ayuda del botón que saca el producto del carrito.",
+    "placeholders": {
+      "producto": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmasPedido": "¿Confirmas tu pedido?",
+  "@confirmasPedido": {
+    "description": "Título de la ventana antes de enviar el pedido."
+  },
+  "cancelar": "Cancelar",
+  "@cancelar": {
+    "description": "Botón que cierra la ventana sin hacer nada."
+  },
+  "confirmar": "Confirmar",
+  "@confirmar": {
+    "description": "Botón que acepta la ventana de confirmación."
+  },
+  "misPedidos": "Mis pedidos",
+  "@misPedidos": {
+    "description": "Título de la pantalla con el historial de pedidos del comprador."
+  },
+  "cargandoPedidos": "Cargando tus pedidos…",
+  "@cargandoPedidos": {
+    "description": "Texto mientras llegan los pedidos."
+  },
+  "sinPedidosTitulo": "Aún no tienes pedidos",
+  "@sinPedidosTitulo": {
+    "description": "Título cuando el comprador no tiene pedidos."
+  },
+  "sinPedidosTexto": "Cuando hagas uno desde el catálogo, aparecerá aquí.",
+  "@sinPedidosTexto": {
+    "description": "Explicación cuando el comprador no tiene pedidos."
+  },
+  "cantidadYFecha": "{cantidad} · {fecha}",
+  "@cantidadYFecha": {
+    "description": "Cantidad pedida con su unidad y el día del pedido, por ejemplo 5 libras · 9 dic.",
+    "placeholders": {
+      "cantidad": {
+        "type": "String"
+      },
+      "fecha": {
+        "type": "DateTime",
+        "format": "MMMd"
+      }
+    }
+  },
+  "totalPedido": "Total {monto}",
+  "@totalPedido": {
+    "description": "Total de un pedido en la lista de pedidos.",
+    "placeholders": {
+      "monto": {
+        "type": "double",
+        "format": "currency",
+        "optionalParameters": {
+          "symbol": "$",
+          "decimalDigits": 2,
+          "customPattern": "¤#,##0.00"
+        }
+      }
+    }
+  },
+  "unidadLibra": "{cantidad, plural, =1{1 libra} other{{cantidad} libras}}",
+  "@unidadLibra": {
+    "description": "Cantidad vendida por libra.",
+    "placeholders": {
+      "cantidad": {
+        "type": "int"
+      }
+    }
+  },
+  "unidadUnidad": "{cantidad, plural, =1{1 unidad} other{{cantidad} unidades}}",
+  "@unidadUnidad": {
+    "description": "Cantidad vendida por unidad.",
+    "placeholders": {
+      "cantidad": {
+        "type": "int"
+      }
+    }
+  },
+  "unidadCubeta": "{cantidad, plural, =1{1 cubeta} other{{cantidad} cubetas}}",
+  "@unidadCubeta": {
+    "description": "Cantidad vendida por cubeta (de huevos).",
+    "placeholders": {
+      "cantidad": {
+        "type": "int"
+      }
+    }
+  },
+  "nombreLibra": "libra",
+  "@nombreLibra": {
+    "description": "Unidad de venta en singular, junto al precio."
+  },
+  "nombreUnidad": "unidad",
+  "@nombreUnidad": {
+    "description": "Unidad de venta en singular, junto al precio."
+  },
+  "nombreCubeta": "cubeta",
+  "@nombreCubeta": {
+    "description": "Unidad de venta en singular, junto al precio (huevos)."
+  },
+  "estadoEnviado": "Enviado",
+  "@estadoEnviado": {
+    "description": "Paso del pedido: el comprador lo envió."
+  },
+  "estadoConfirmado": "Confirmado",
+  "@estadoConfirmado": {
+    "description": "Paso del pedido: el productor lo aceptó."
+  },
+  "estadoRechazado": "Rechazado",
+  "@estadoRechazado": {
+    "description": "Paso del pedido: el productor no lo aceptó."
+  },
+  "estadoEntregado": "Entregado",
+  "@estadoEntregado": {
+    "description": "Paso del pedido: el comprador lo recibió."
+  },
+  "explicaEnviado": "Esperando que el productor lo confirme.",
+  "@explicaEnviado": {
+    "description": "Frase bajo los pasos de un pedido enviado."
+  },
+  "explicaConfirmado": "El productor confirmó tu pedido.",
+  "@explicaConfirmado": {
+    "description": "Frase bajo los pasos de un pedido confirmado."
+  },
+  "explicaRechazado": "El productor no pudo aceptar tu pedido.",
+  "@explicaRechazado": {
+    "description": "Frase bajo los pasos de un pedido rechazado."
+  },
+  "explicaEntregado": "Ya recibiste este pedido.",
+  "@explicaEntregado": {
+    "description": "Frase bajo los pasos de un pedido entregado."
+  },
+  "estadoParaLector": "Estado: {estado}. {explicacion}",
+  "@estadoParaLector": {
+    "description": "Lo que lee TalkBack sobre el avance de un pedido.",
+    "placeholders": {
+      "estado": {
+        "type": "String"
+      },
+      "explicacion": {
+        "type": "String"
+      }
+    }
+  }
 }

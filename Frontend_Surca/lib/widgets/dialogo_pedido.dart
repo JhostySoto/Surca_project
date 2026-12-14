@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../data/carrito.dart';
+import '../l10n/textos.dart';
+import '../l10n/textos_pedidos.dart';
 import 'cesta_alimentos.dart';
 
 /// Pregunta antes de enviar un pedido. Devuelve true si la persona confirma.
@@ -23,7 +24,7 @@ Future<bool> confirmarPedido(
             const CestaAlimentos(ancho: 150),
             const SizedBox(height: 8),
             Text(
-              '¿Confirmas tu pedido?',
+              context.textos.confirmasPedido,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.titleLarge!.copyWith(
                 fontSize: 22,
@@ -53,7 +54,7 @@ Future<bool> confirmarPedido(
                     ),
                   const SizedBox(height: 4),
                   Text(
-                    'Total: ${dinero(totalCentavos)}',
+                    context.textos.total(totalCentavos),
                     style: Theme.of(context).textTheme.titleLarge!.copyWith(
                       fontSize: 22,
                       fontWeight: FontWeight.w700,
@@ -71,9 +72,9 @@ Future<bool> confirmarPedido(
               children: [
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(false),
-                  child: const Text(
-                    'Cancelar',
-                    style: TextStyle(
+                  child: Text(
+                    context.textos.cancelar,
+                    style: const TextStyle(
                       fontSize: 18,
                       decoration: TextDecoration.underline,
                     ),
@@ -86,9 +87,9 @@ Future<bool> confirmarPedido(
                     foregroundColor: Theme.of(context).colorScheme.onPrimary,
                     minimumSize: const Size(140, 50),
                   ),
-                  child: const Text(
-                    'Confirmar',
-                    style: TextStyle(fontSize: 18),
+                  child: Text(
+                    context.textos.confirmar,
+                    style: const TextStyle(fontSize: 18),
                   ),
                 ),
               ],
