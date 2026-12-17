@@ -44,7 +44,7 @@ Future<void> registrar(
     'prueba@surca.test',
   );
   await tester.enterText(find.byKey(const Key('campo_contrasena')), contrasena);
-  if (aceptar) await _tocar(tester, find.byType(CheckboxListTile));
+  if (aceptar) await _tocar(tester, find.byType(Checkbox));
   await _tocar(tester, find.text('Registrarme'));
 }
 

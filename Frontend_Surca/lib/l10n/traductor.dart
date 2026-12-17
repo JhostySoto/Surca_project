@@ -13,6 +13,12 @@ class ControlIdioma extends ValueNotifier<Locale> {
 
   bool _aMano = false;
 
+  /// Pone un idioma elegido antes por la persona.
+  void elegir(Locale idioma) {
+    _aMano = true;
+    value = idioma;
+  }
+
   void alternar() {
     _aMano = true;
     value = Locale(esIngles ? 'es' : 'en');

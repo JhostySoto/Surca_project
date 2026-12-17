@@ -397,6 +397,10 @@ class _PublicarProductoScreenState extends State<PublicarProductoScreen>
                         campo.didChange(c);
                       },
                       ancho: 96,
+                      relleno: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 10,
+                      ),
                       child: Column(
                         children: [
                           IconoAlimento(
@@ -405,13 +409,18 @@ class _PublicarProductoScreenState extends State<PublicarProductoScreen>
                             tamano: 40,
                           ),
                           const SizedBox(height: 4),
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
+                          // Mismo tamaño de letra en todas; los nombres
+                          // largos pasan a una segunda línea.
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(minHeight: 32),
                             child: Text(
                               c == Categoria.cereales
                                   ? 'Cereales'.tr
                                   : c.etiqueta,
-                              style: const TextStyle(fontSize: 14),
+                              textAlign: TextAlign.center,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 12, height: 1.3),
                             ),
                           ),
                         ],
@@ -774,12 +783,14 @@ class _Opcion extends StatelessWidget {
     required this.alElegir,
     required this.child,
     this.ancho,
+    this.relleno = const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
   });
 
   final bool elegida;
   final VoidCallback alElegir;
   final Widget child;
   final double? ancho;
+  final EdgeInsets relleno;
 
   @override
   Widget build(BuildContext context) {
@@ -804,11 +815,7 @@ class _Opcion extends StatelessWidget {
         child: InkWell(
           borderRadius: borde,
           onTap: alElegir,
-          child: Container(
-            width: ancho,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: child,
-          ),
+          child: Container(width: ancho, padding: relleno, child: child),
         ),
       ),
     );

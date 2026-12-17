@@ -5,7 +5,10 @@ import '../l10n/traductor.dart';
 
 /// Fila del perfil para pasar entre el tema claro y el oscuro.
 class OpcionModoOscuro extends StatelessWidget {
-  const OpcionModoOscuro({super.key});
+  const OpcionModoOscuro({super.key, this.detalle});
+
+  /// Explicación bajo el título (computadora).
+  final String? detalle;
 
   @override
   Widget build(BuildContext context) {
@@ -42,6 +45,7 @@ class OpcionModoOscuro extends StatelessWidget {
               color: Theme.of(context).colorScheme.primary,
             ),
           ),
+          subtitle: detalle == null ? null : Text(detalle!),
           title: Text(
             'Modo oscuro'.tr,
             style: Theme.of(context).textTheme.bodyMedium!.copyWith(

@@ -12,16 +12,12 @@ class MenuCuenta extends StatelessWidget {
     required this.cerrar,
     required this.alEditar,
     required this.alVerPedidos,
-    required this.alVerFavoritos,
-    required this.alConfigurar,
   });
 
   /// Cierra el panel antes de ir a otra parte.
   final VoidCallback cerrar;
   final VoidCallback alEditar;
   final VoidCallback alVerPedidos;
-  final VoidCallback alVerFavoritos;
-  final VoidCallback alConfigurar;
 
   void _ir(VoidCallback destino) {
     cerrar();
@@ -101,16 +97,6 @@ class MenuCuenta extends StatelessWidget {
             Icons.history_rounded,
             context.textos.historialPedidos,
             () => _ir(alVerPedidos),
-          ),
-          _Opcion(
-            Icons.favorite_rounded,
-            context.textos.misProductosFavoritos,
-            () => _ir(alVerFavoritos),
-          ),
-          _Opcion(
-            Icons.settings_rounded,
-            context.textos.configuracion,
-            () => _ir(alConfigurar),
           ),
           const Divider(height: 1),
           _Opcion(

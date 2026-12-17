@@ -2,11 +2,15 @@ import 'package:flutter/material.dart';
 
 import '../aviso_flotante.dart';
 
+import '../../data/almacen_pagos.dart';
 import '../../data/api_simulada.dart';
 import '../../models/pedido.dart';
+import '../amplio/comunes.dart';
+import '../catalogo/riel_catalogo.dart';
 import '../carga_datos.dart';
 import '../imagen_producto.dart';
 import 'encabezado_productor.dart';
+import 'revision_comprobante.dart';
 import '../../l10n/traductor.dart';
 
 /// La sección Pedidos del productor: los que le hicieron, separados por estado,
@@ -31,7 +35,9 @@ class _PestanaPedidosProductorState extends State<PestanaPedidosProductor> {
 
   // Al cambiar este número se vuelve a pedir la lista.
   int _version = 0;
-  EstadoPedido _grupo = EstadoPedido.enviado;
+  // Nulo es "Todos", que solo sale en computadora.
+  EstadoPedido? _grupoElegido;
+  bool _eligio = false;
 
   // Id del pedido que se está guardando, para no tocarlo dos veces.
   String? _ocupado;
@@ -61,35 +67,93 @@ class _PestanaPedidosProductorState extends State<PestanaPedidosProductor> {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: AlmacenPagos.instancia,
+      builder: (context, _) => _lista(context),
+    );
+  }
+
+  void _comoFunciona() {
+    showDialog<void>(
+      context: context,
+      builder: (dialogo) => AlertDialog(
+        title: Text('Cómo funciona'.tr),
+        content: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Text(
+            'El comprador te hace un pedido. Tú lo confirmas o lo rechazas y, cuando lo entregas, lo marcas como entregado.'
+                .tr,
+          ),
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.of(dialogo).pop(),
+            child: Text('Entendido'.tr),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _lista(BuildContext context) {
+    final amplio = RielCatalogo.deComputadora(context);
+    final grupo = _eligio
+        ? _grupoElegido
+        : (amplio ? null : EstadoPedido.enviado);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        EncabezadoProductor(titulo: 'Pedidos'.tr),
+        EncabezadoProductor(
+          titulo: 'Pedidos'.tr,
+          subtitulo: amplio
+              ? 'Gestiona las solicitudes de tus compradores'.tr
+              : null,
+          accion: amplio
+              ? OutlinedButton.icon(
+                  onPressed: () => setState(() => _version++),
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: fondoCaja(context),
+                  ),
+                  icon: const Icon(Icons.refresh_rounded),
+                  label: Text('Actualizar'.tr),
+                )
+              : null,
+        ),
         Expanded(
           child: CargaDatos<List<PedidoRecibido>>(
             key: ValueKey(_version),
             cargar: widget.api.obtenerPedidosRecibidos,
-            estaVacio: (pedidos) => pedidos.isEmpty,
+            estaVacio: (pedidos) => !amplio && pedidos.isEmpty,
             textoCarga: 'Cargando tus pedidos…'.tr,
             tituloVacio: 'Aún no tienes pedidos'.tr,
             textoVacio: 'Cuando un comprador te pida algo, aparecerá aquí.'.tr,
             conDatos: (context, pedidos) {
               final visibles = [
                 for (var i = 0; i < pedidos.length; i++)
-                  if (pedidos[i].pedido.estado == _grupo)
+                  if (grupo == null || pedidos[i].pedido.estado == grupo)
                     (numero: pedidos.length - i, recibido: pedidos[i]),
               ];
+              final pendientes = AlmacenPagos.instancia.porRevisar(
+                pedidos.map((r) => r.pedido.id),
+              );
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  if (pendientes > 0) AvisoComprobantes(cuantos: pendientes),
                   _Grupos(
                     pedidos: pedidos,
                     grupos: _grupos,
-                    actual: _grupo,
-                    alElegir: (g) => setState(() => _grupo = g),
+                    actual: grupo,
+                    conTodos: amplio,
+                    alElegir: (g) => setState(() {
+                      _grupoElegido = g;
+                      _eligio = true;
+                    }),
                   ),
                   Expanded(
-                    child: visibles.isEmpty
+                    child: amplio && pedidos.isEmpty
+                        ? _SinPedidos(alVerComo: _comoFunciona)
+                        : visibles.isEmpty
                         ? Center(
                             child: Text(
                               'No hay pedidos en esta lista.'.tr,
@@ -130,12 +194,14 @@ class _Grupos extends StatelessWidget {
     required this.grupos,
     required this.actual,
     required this.alElegir,
+    required this.conTodos,
   });
 
   final List<PedidoRecibido> pedidos;
   final List<(String, EstadoPedido)> grupos;
-  final EstadoPedido actual;
-  final ValueChanged<EstadoPedido> alElegir;
+  final EstadoPedido? actual;
+  final bool conTodos;
+  final ValueChanged<EstadoPedido?> alElegir;
 
   @override
   Widget build(BuildContext context) {
@@ -144,10 +210,17 @@ class _Grupos extends StatelessWidget {
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
-        itemCount: grupos.length,
+        itemCount: grupos.length + (conTodos ? 1 : 0),
         separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (context, i) {
-          final (texto, estado) = grupos[i];
+          if (conTodos && i == 0) {
+            return ChoiceChip(
+              label: Text('${'Todos'.tr} (${pedidos.length})'),
+              selected: actual == null,
+              onSelected: (_) => alElegir(null),
+            );
+          }
+          final (texto, estado) = grupos[conTodos ? i - 1 : i];
           final cuantos = pedidos
               .where((r) => r.pedido.estado == estado)
               .length;
@@ -157,6 +230,64 @@ class _Grupos extends StatelessWidget {
             onSelected: (_) => alElegir(estado),
           );
         },
+      ),
+    );
+  }
+}
+
+/// Tarjeta de computadora para cuando todavía no llega ningún pedido.
+class _SinPedidos extends StatelessWidget {
+  const _SinPedidos({required this.alVerComo});
+
+  final VoidCallback alVerComo;
+
+  @override
+  Widget build(BuildContext context) {
+    final colores = Theme.of(context).colorScheme;
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Container(
+          width: 480,
+          padding: const EdgeInsets.all(32),
+          decoration: cajaAmplia(context),
+          child: Column(
+            children: [
+              CircleAvatar(
+                radius: 52,
+                backgroundColor: colores.primaryContainer.withValues(
+                  alpha: 0.5,
+                ),
+                child: Icon(
+                  Icons.assignment_turned_in_outlined,
+                  size: 56,
+                  color: colores.primary,
+                ),
+              ),
+              const SizedBox(height: 18),
+              Text(
+                'Aún no tienes pedidos'.tr,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 21,
+                  fontWeight: FontWeight.w700,
+                  color: colores.primary,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Cuando un comprador te pida algo, aparecerá aquí.'.tr,
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 16, color: colores.secondary),
+              ),
+              const SizedBox(height: 20),
+              FilledButton.tonal(
+                onPressed: alVerComo,
+                child: Text('Ver cómo funciona'.tr),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -264,6 +395,7 @@ class _TarjetaPedido extends StatelessWidget {
               ),
             ],
           ),
+          SeccionPago(pedido: pedido, comprador: recibido.comprador),
           if (pedido.estado == EstadoPedido.enviado) ...[
             const SizedBox(height: 12),
             Row(
@@ -288,7 +420,13 @@ class _TarjetaPedido extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: FilledButton(
-                    onPressed: ocupado
+                    // Con transferencia, primero se revisa el comprobante.
+                    onPressed:
+                        ocupado ||
+                            !(AlmacenPagos.instancia
+                                    .pagoDe(pedido.id)
+                                    ?.permiteDespachar ??
+                                true)
                         ? null
                         : () => alCambiar(
                             pedido,

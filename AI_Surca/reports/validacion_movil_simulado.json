@@ -1,0 +1,510 @@
+[
+  {
+    "horizonte_semanas": 1,
+    "vueltas": 6,
+    "semanas_por_prueba": 8,
+    "por_vuelta": [
+      {
+        "vuelta": 1,
+        "corte": "2025-12-28",
+        "metodo": "Última semana",
+        "mae": 12.876225490196079,
+        "rmse": 18.011814160333913
+      },
+      {
+        "vuelta": 1,
+        "corte": "2025-12-28",
+        "metodo": "Promedio de semanas anteriores (línea base)",
+        "mae": 10.259293300653594,
+        "rmse": 14.205867314460098
+      },
+      {
+        "vuelta": 1,
+        "corte": "2025-12-28",
+        "metodo": "Regresión lineal (Ridge)",
+        "mae": 9.83705473305226,
+        "rmse": 13.700656756640585
+      },
+      {
+        "vuelta": 1,
+        "corte": "2025-12-28",
+        "metodo": "Bosque aleatorio",
+        "mae": 9.857402314364903,
+        "rmse": 13.842377425971657
+      },
+      {
+        "vuelta": 1,
+        "corte": "2025-12-28",
+        "metodo": "Gradient boosting",
+        "mae": 9.83652203859517,
+        "rmse": 13.819942189054009
+      },
+      {
+        "vuelta": 2,
+        "corte": "2026-02-22",
+        "metodo": "Última semana",
+        "mae": 12.854983660130719,
+        "rmse": 18.283158836995963
+      },
+      {
+        "vuelta": 2,
+        "corte": "2026-02-22",
+        "metodo": "Promedio de semanas anteriores (línea base)",
+        "mae": 9.81280637254902,
+        "rmse": 14.16019757501858
+      },
+      {
+        "vuelta": 2,
+        "corte": "2026-02-22",
+        "metodo": "Regresión lineal (Ridge)",
+        "mae": 9.209070248029413,
+        "rmse": 13.193464768189234
+      },
+      {
+        "vuelta": 2,
+        "corte": "2026-02-22",
+        "metodo": "Bosque aleatorio",
+        "mae": 9.245235610392228,
+        "rmse": 13.179070001807471
+      },
+      {
+        "vuelta": 2,
+        "corte": "2026-02-22",
+        "metodo": "Gradient boosting",
+        "mae": 9.218785028745224,
+        "rmse": 13.125037677845203
+      },
+      {
+        "vuelta": 3,
+        "corte": "2026-04-19",
+        "metodo": "Última semana",
+        "mae": 12.83782679738562,
+        "rmse": 17.877070929900114
+      },
+      {
+        "vuelta": 3,
+        "corte": "2026-04-19",
+        "metodo": "Promedio de semanas anteriores (línea base)",
+        "mae": 10.764603758169935,
+        "rmse": 15.092272615757155
+      },
+      {
+        "vuelta": 3,
+        "corte": "2026-04-19",
+        "metodo": "Regresión lineal (Ridge)",
+        "mae": 10.052660953254401,
+        "rmse": 14.589866649051553
+      },
+      {
+        "vuelta": 3,
+        "corte": "2026-04-19",
+        "metodo": "Bosque aleatorio",
+        "mae": 10.10458102068491,
+        "rmse": 14.570096964487522
+      },
+      {
+        "vuelta": 3,
+        "corte": "2026-04-19",
+        "metodo": "Gradient boosting",
+        "mae": 10.10236089521412,
+        "rmse": 14.565650902395378
+      },
+      {
+        "vuelta": 4,
+        "corte": "2026-06-14",
+        "metodo": "Última semana",
+        "mae": 12.754493464052288,
+        "rmse": 18.398963410343622
+      },
+      {
+        "vuelta": 4,
+        "corte": "2026-06-14",
+        "metodo": "Promedio de semanas anteriores (línea base)",
+        "mae": 10.347528594771243,
+        "rmse": 14.972689684109332
+      },
+      {
+        "vuelta": 4,
+        "corte": "2026-06-14",
+        "metodo": "Regresión lineal (Ridge)",
+        "mae": 9.439663423052824,
+        "rmse": 13.68547236853104
+      },
+      {
+        "vuelta": 4,
+        "corte": "2026-06-14",
+        "metodo": "Bosque aleatorio",
+        "mae": 9.46788130550443,
+        "rmse": 13.711661765799397
+      },
+      {
+        "vuelta": 4,
+        "corte": "2026-06-14",
+        "metodo": "Gradient boosting",
+        "mae": 9.463837732155001,
+        "rmse": 13.745750475439662
+      },
+      {
+        "vuelta": 5,
+        "corte": "2026-08-09",
+        "metodo": "Última semana",
+        "mae": 13.055964052287582,
+        "rmse": 19.25667802848691
+      },
+      {
+        "vuelta": 5,
+        "corte": "2026-08-09",
+        "metodo": "Promedio de semanas anteriores (línea base)",
+        "mae": 10.753370098039216,
+        "rmse": 15.374781220213979
+      },
+      {
+        "vuelta": 5,
+        "corte": "2026-08-09",
+        "metodo": "Regresión lineal (Ridge)",
+        "mae": 9.870920659160763,
+        "rmse": 14.459217034328809
+      },
+      {
+        "vuelta": 5,
+        "corte": "2026-08-09",
+        "metodo": "Bosque aleatorio",
+        "mae": 9.911795136699112,
+        "rmse": 14.589775083085044
+      },
+      {
+        "vuelta": 5,
+        "corte": "2026-08-09",
+        "metodo": "Gradient boosting",
+        "mae": 9.889276793622715,
+        "rmse": 14.526121165881213
+      },
+      {
+        "vuelta": 6,
+        "corte": "2026-10-04",
+        "metodo": "Última semana",
+        "mae": 13.341503267973856,
+        "rmse": 18.357926908890253
+      },
+      {
+        "vuelta": 6,
+        "corte": "2026-10-04",
+        "metodo": "Promedio de semanas anteriores (línea base)",
+        "mae": 10.776654411764707,
+        "rmse": 14.952103456493765
+      },
+      {
+        "vuelta": 6,
+        "corte": "2026-10-04",
+        "metodo": "Regresión lineal (Ridge)",
+        "mae": 10.018474828228149,
+        "rmse": 14.169670561791428
+      },
+      {
+        "vuelta": 6,
+        "corte": "2026-10-04",
+        "metodo": "Bosque aleatorio",
+        "mae": 10.012499707005224,
+        "rmse": 14.170349132383011
+      },
+      {
+        "vuelta": 6,
+        "corte": "2026-10-04",
+        "metodo": "Gradient boosting",
+        "mae": 9.998442949357326,
+        "rmse": 14.128722239443752
+      }
+    ],
+    "resumen": {
+      "Última semana": {
+        "mae_promedio": 12.953499455337692,
+        "mae_desviacion": 0.21433904367028203,
+        "rmse_promedio": 18.364268712491796,
+        "cambio_vs_base_pct": 23.9287540425144,
+        "vueltas_que_gana_a_la_base": 0
+      },
+      "Promedio de semanas anteriores (línea base)": {
+        "mae_promedio": 10.452376089324618,
+        "mae_desviacion": 0.3874437569224058,
+        "rmse_promedio": 14.792985311008819,
+        "cambio_vs_base_pct": 0.0,
+        "vueltas_que_gana_a_la_base": 0
+      },
+      "Regresión lineal (Ridge)": {
+        "mae_promedio": 9.737974140796302,
+        "mae_desviacion": 0.33880046581916,
+        "rmse_promedio": 13.966391356422108,
+        "cambio_vs_base_pct": -6.8348282000487925,
+        "vueltas_que_gana_a_la_base": 6
+      },
+      "Bosque aleatorio": {
+        "mae_promedio": 9.766565849108469,
+        "mae_desviacion": 0.3361779893027162,
+        "rmse_promedio": 14.010555062255683,
+        "cambio_vs_base_pct": -6.561285533119987,
+        "vueltas_que_gana_a_la_base": 6
+      },
+      "Gradient boosting": {
+        "mae_promedio": 9.751537572948259,
+        "mae_desviacion": 0.33965576468122255,
+        "rmse_promedio": 13.985204108343202,
+        "cambio_vs_base_pct": -6.7050640963077335,
+        "vueltas_que_gana_a_la_base": 6
+      }
+    }
+  },
+  {
+    "horizonte_semanas": 2,
+    "vueltas": 6,
+    "semanas_por_prueba": 8,
+    "por_vuelta": [
+      {
+        "vuelta": 1,
+        "corte": "2025-12-28",
+        "metodo": "Última semana",
+        "mae": 12.754493464052288,
+        "rmse": 17.386742517201924
+      },
+      {
+        "vuelta": 1,
+        "corte": "2025-12-28",
+        "metodo": "Promedio de semanas anteriores (línea base)",
+        "mae": 10.295955882352942,
+        "rmse": 14.26015146955461
+      },
+      {
+        "vuelta": 1,
+        "corte": "2025-12-28",
+        "metodo": "Regresión lineal (Ridge)",
+        "mae": 9.8612363583414,
+        "rmse": 13.724872270569621
+      },
+      {
+        "vuelta": 1,
+        "corte": "2025-12-28",
+        "metodo": "Bosque aleatorio",
+        "mae": 9.893047406546389,
+        "rmse": 13.908018720447233
+      },
+      {
+        "vuelta": 1,
+        "corte": "2025-12-28",
+        "metodo": "Gradient boosting",
+        "mae": 9.88076183899486,
+        "rmse": 13.876967757761424
+      },
+      {
+        "vuelta": 2,
+        "corte": "2026-02-22",
+        "metodo": "Última semana",
+        "mae": 12.767565359477125,
+        "rmse": 18.54576678615027
+      },
+      {
+        "vuelta": 2,
+        "corte": "2026-02-22",
+        "metodo": "Promedio de semanas anteriores (línea base)",
+        "mae": 9.85968137254902,
+        "rmse": 14.165752926126174
+      },
+      {
+        "vuelta": 2,
+        "corte": "2026-02-22",
+        "metodo": "Regresión lineal (Ridge)",
+        "mae": 9.220737234662943,
+        "rmse": 13.185794746557155
+      },
+      {
+        "vuelta": 2,
+        "corte": "2026-02-22",
+        "metodo": "Bosque aleatorio",
+        "mae": 9.237631063193463,
+        "rmse": 13.167253006291064
+      },
+      {
+        "vuelta": 2,
+        "corte": "2026-02-22",
+        "metodo": "Gradient boosting",
+        "mae": 9.224283556105451,
+        "rmse": 13.125632468192483
+      },
+      {
+        "vuelta": 3,
+        "corte": "2026-04-19",
+        "metodo": "Última semana",
+        "mae": 12.85906862745098,
+        "rmse": 18.243546849063833
+      },
+      {
+        "vuelta": 3,
+        "corte": "2026-04-19",
+        "metodo": "Promedio de semanas anteriores (línea base)",
+        "mae": 10.7921772875817,
+        "rmse": 15.453722605946309
+      },
+      {
+        "vuelta": 3,
+        "corte": "2026-04-19",
+        "metodo": "Regresión lineal (Ridge)",
+        "mae": 10.082879550722273,
+        "rmse": 14.67129129803713
+      },
+      {
+        "vuelta": 3,
+        "corte": "2026-04-19",
+        "metodo": "Bosque aleatorio",
+        "mae": 10.084029726211522,
+        "rmse": 14.591551007021893
+      },
+      {
+        "vuelta": 3,
+        "corte": "2026-04-19",
+        "metodo": "Gradient boosting",
+        "mae": 10.086308988749247,
+        "rmse": 14.600452639846749
+      },
+      {
+        "vuelta": 4,
+        "corte": "2026-06-14",
+        "metodo": "Última semana",
+        "mae": 12.848039215686274,
+        "rmse": 18.57480240308697
+      },
+      {
+        "vuelta": 4,
+        "corte": "2026-06-14",
+        "metodo": "Promedio de semanas anteriores (línea base)",
+        "mae": 10.574652777777779,
+        "rmse": 15.138952083950969
+      },
+      {
+        "vuelta": 4,
+        "corte": "2026-06-14",
+        "metodo": "Regresión lineal (Ridge)",
+        "mae": 9.479826395547848,
+        "rmse": 13.718708573642305
+      },
+      {
+        "vuelta": 4,
+        "corte": "2026-06-14",
+        "metodo": "Bosque aleatorio",
+        "mae": 9.485896710586617,
+        "rmse": 13.731594188974114
+      },
+      {
+        "vuelta": 4,
+        "corte": "2026-06-14",
+        "metodo": "Gradient boosting",
+        "mae": 9.470773881044192,
+        "rmse": 13.746576906789064
+      },
+      {
+        "vuelta": 5,
+        "corte": "2026-08-09",
+        "metodo": "Última semana",
+        "mae": 13.932598039215685,
+        "rmse": 20.207496950551196
+      },
+      {
+        "vuelta": 5,
+        "corte": "2026-08-09",
+        "metodo": "Promedio de semanas anteriores (línea base)",
+        "mae": 10.899203431372548,
+        "rmse": 15.52456076112881
+      },
+      {
+        "vuelta": 5,
+        "corte": "2026-08-09",
+        "metodo": "Regresión lineal (Ridge)",
+        "mae": 9.907004406912591,
+        "rmse": 14.507892884852952
+      },
+      {
+        "vuelta": 5,
+        "corte": "2026-08-09",
+        "metodo": "Bosque aleatorio",
+        "mae": 9.972440013500915,
+        "rmse": 14.68665061783323
+      },
+      {
+        "vuelta": 5,
+        "corte": "2026-08-09",
+        "metodo": "Gradient boosting",
+        "mae": 9.940457931594862,
+        "rmse": 14.618661721197622
+      },
+      {
+        "vuelta": 6,
+        "corte": "2026-10-04",
+        "metodo": "Última semana",
+        "mae": 13.418709150326798,
+        "rmse": 18.81096298522148
+      },
+      {
+        "vuelta": 6,
+        "corte": "2026-10-04",
+        "metodo": "Promedio de semanas anteriores (línea base)",
+        "mae": 11.057598039215685,
+        "rmse": 15.401159728953273
+      },
+      {
+        "vuelta": 6,
+        "corte": "2026-10-04",
+        "metodo": "Regresión lineal (Ridge)",
+        "mae": 10.057172823624441,
+        "rmse": 14.270976755639198
+      },
+      {
+        "vuelta": 6,
+        "corte": "2026-10-04",
+        "metodo": "Bosque aleatorio",
+        "mae": 10.058067265536595,
+        "rmse": 14.270314668876981
+      },
+      {
+        "vuelta": 6,
+        "corte": "2026-10-04",
+        "metodo": "Gradient boosting",
+        "mae": 10.033496421995528,
+        "rmse": 14.221867093719375
+      }
+    ],
+    "resumen": {
+      "Última semana": {
+        "mae_promedio": 13.096745642701526,
+        "mae_desviacion": 0.47877994779894023,
+        "rmse_promedio": 18.62821974854594,
+        "cambio_vs_base_pct": 23.78919189367896,
+        "vueltas_que_gana_a_la_base": 0
+      },
+      "Promedio de semanas anteriores (línea base)": {
+        "mae_promedio": 10.579878131808279,
+        "mae_desviacion": 0.44149256132472287,
+        "rmse_promedio": 14.99071659594336,
+        "cambio_vs_base_pct": 0.0,
+        "vueltas_que_gana_a_la_base": 0
+      },
+      "Regresión lineal (Ridge)": {
+        "mae_promedio": 9.768142794968583,
+        "mae_desviacion": 0.3444780792238513,
+        "rmse_promedio": 14.013256088216393,
+        "cambio_vs_base_pct": -7.672445057748101,
+        "vueltas_que_gana_a_la_base": 6
+      },
+      "Bosque aleatorio": {
+        "mae_promedio": 9.788518697595917,
+        "mae_desviacion": 0.34635061793228833,
+        "rmse_promedio": 14.059230368240753,
+        "cambio_vs_base_pct": -7.47985396762888,
+        "vueltas_que_gana_a_la_base": 6
+      },
+      "Gradient boosting": {
+        "mae_promedio": 9.772680436414024,
+        "mae_desviacion": 0.3458628141778727,
+        "rmse_promedio": 14.031693097917787,
+        "cambio_vs_base_pct": -7.629555703174162,
+        "vueltas_que_gana_a_la_base": 6
+      }
+    }
+  }
+]

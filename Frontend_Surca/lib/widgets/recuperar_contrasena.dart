@@ -5,7 +5,7 @@ import '../data/nube/nube.dart';
 import '../tema/tema_app.dart';
 import '../data/servicio_cuentas.dart';
 import 'formulario_cuenta.dart';
-import '../l10n/traductor.dart';
+import '../l10n/textos.dart';
 
 /// Pide el correo para recuperar la contraseña. Sin Firebase es una SIMULACIÓN:
 /// no se envía ningún correo y se dice claramente.
@@ -15,10 +15,6 @@ void recuperarContrasena(BuildContext context, {String correo = ''}) {
     builder: (_) => _DialogoRecuperar(correo: correo),
   );
 }
-
-String get _notaDemostracion =>
-    'Demostración: todavía no se envían correos.'.tr;
-String get _notaEnviado => 'Revisa también la carpeta de correo no deseado.'.tr;
 
 class _DialogoRecuperar extends StatefulWidget {
   const _DialogoRecuperar({required this.correo});
@@ -62,37 +58,36 @@ class _DialogoRecuperarState extends State<_DialogoRecuperar> {
       backgroundColor: ColoresMarca.crema,
       scrollable: true,
       title: Text(
-        _enviado ? 'Solicitud recibida'.tr : 'Recuperar contraseña'.tr,
+        _enviado
+            ? context.textos.accesoSolicitudRecibida
+            : context.textos.accesoRecuperarContrasena,
       ),
       content: _enviado
           // El mismo mensaje exista o no la cuenta, para no revelarlo.
           ? Text(
-              'Si ese correo está registrado, recibirás los pasos para crear una contraseña nueva.\n\n{0}'
-                  .trCon([
-                    Nube.instancia == null ? _notaDemostracion : _notaEnviado,
-                  ]),
+              context.textos.accesoRecuperarEnviado(
+                Nube.instancia == null
+                    ? context.textos.accesoNotaDemostracion
+                    : context.textos.accesoNotaSpam,
+              ),
             )
           : Form(
               key: _formulario,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    'Escribe tu correo y te enviaremos los pasos para crear '
-                            'una contraseña nueva.'
-                        .tr,
-                  ),
+                  Text(context.textos.accesoRecuperarExplicacion),
                   const SizedBox(height: 16),
                   TextFormField(
                     key: const Key('campo_recuperar'),
                     controller: _correo,
                     keyboardType: TextInputType.emailAddress,
                     onFieldSubmitted: (_) => _enviar(),
-                    validator: validarCorreo,
+                    validator: (v) => validarCorreo(context, v),
                     decoration: decoracionCampo(
                       context,
                       siempreClaro: true,
-                      'Correo'.tr,
+                      context.textos.accesoCorreo,
                       icono: Icons.mail_outline_rounded,
                     ),
                   ),
@@ -102,12 +97,18 @@ class _DialogoRecuperarState extends State<_DialogoRecuperar> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: Text(_enviado ? 'Entendido'.tr : 'Cancelar'.tr),
+          child: Text(
+            _enviado ? context.textos.accesoEntendido : context.textos.cancelar,
+          ),
         ),
         if (!_enviado)
           FilledButton(
             onPressed: _enviando ? null : _enviar,
-            child: Text(_enviando ? 'Enviando…'.tr : 'Enviar'.tr),
+            child: Text(
+              _enviando
+                  ? context.textos.accesoEnviando
+                  : context.textos.accesoEnviar,
+            ),
           ),
       ],
     );

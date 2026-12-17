@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../l10n/traductor.dart';
 import '../../tema/tema_app.dart';
 import '../estilo_acceso.dart';
 import 'campo_animado.dart';
+import '../../l10n/textos.dart';
 
 /// El ingreso en computadora: a la izquierda entrar, a la derecha crear cuenta
 /// y, encima de uno de los dos, una puerta que se corre de lado a lado.
@@ -172,8 +172,8 @@ class _Puerta extends StatelessWidget {
                     fit: BoxFit.scaleDown,
                     child: Text(
                       enRegistro
-                          ? '¿Ya tienes cuenta?'.tr
-                          : '¿Aún no tienes cuenta?'.tr,
+                          ? context.textos.accesoYaTienesCuenta
+                          : context.textos.accesoSinCuenta,
                       style: const TextStyle(
                         fontFamily: 'NotoSerif',
                         fontSize: 28,
@@ -185,18 +185,22 @@ class _Puerta extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 6),
-                  Text(
-                    enRegistro
-                        ? 'Entra y sigue donde lo dejaste.'.tr
-                        : 'Crea la tuya y conéctate con los productores de Loja.'
-                              .tr,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      height: 1.5,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                      shadows: _sombra,
+                  // Ancho corto para que las dos líneas queden parejas y no
+                  // sobre una palabra sola.
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 300),
+                    child: Text(
+                      enRegistro
+                          ? context.textos.accesoEntraYSigue
+                          : context.textos.accesoCreaLaTuya,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        height: 1.5,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                        shadows: _sombra,
+                      ),
                     ),
                   ),
                 ],
@@ -219,7 +223,9 @@ class _Puerta extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    enRegistro ? 'Iniciar sesión'.tr : 'Crear cuenta'.tr,
+                    enRegistro
+                        ? context.textos.accesoIniciarSesion
+                        : context.textos.accesoCrearCuenta,
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,

@@ -60,6 +60,28 @@ Limitaciones: la prueba es pequeña (110 filas, solo 23 de PRODUCE), la mejora n
 
 Comparar con un modelo de series de tiempo preentrenado (por ejemplo Chronos-2) usando **la misma partición y las mismas métricas**, para decidir con números si vale la pena cambiar.
 
+## Validación por tiempo móvil con pedidos simulados (15 de diciembre de 2026)
+
+> **Todo es simulado.** Mide qué tan estable es el método, no la precisión con compradores reales.
+
+Una sola partición de prueba depende de la suerte de esas semanas. Aquí se repite 6 veces: en cada vuelta se entrena solo con lo anterior a una fecha de corte y se prueba con las 8 semanas siguientes, avanzando en el tiempo.
+
+```bash
+PYTHONUTF8=1 PYTHONPATH=src python -m surca_ai.validacion_movil   # escribe reports/validacion_movil_simulado.md y .json
+```
+
+Resultado, MAE promedio de las 6 vueltas (kilos por semana, producto y lugar):
+
+| Horizonte | Línea base | Mejor modelo | Cambio | Vueltas que gana |
+|---|---:|---:|---:|---:|
+| 1 semana | 10.45 | 9.74 (Regresión lineal) | -6.8 % | 6 de 6 |
+| 2 semanas | 10.58 | 9.77 (Regresión lineal) | -7.7 % | 6 de 6 |
+
+Qué dice y qué no:
+- Los tres modelos le ganan a la línea base en las 6 vueltas, y la diferencia entre vueltas (±0.3 a 0.4) es menor que la mejora (0.7 a 0.8). La mejora es estable.
+- Los tres modelos quedan casi iguales entre sí. Probamos usar 2, 4, 8 y 13 semanas de historia y el error no baja de unos 9.7. Con datos simulados el límite lo pone el ruido que inventó el simulador, no el modelo. Por eso no se agregó más complejidad.
+- No dice nada sobre compradores reales. Para eso hacen falta pedidos reales de la app o ventas reales de unos pocos productores.
+
 ## Limpieza y revisión de los datos
 
 El archivo ya viene limpio del cuaderno de Minería de Datos (`Surca_EDA_Preprocesamiento.ipynb`). Aquí **no se limpió nada más**. Solo se revisó:

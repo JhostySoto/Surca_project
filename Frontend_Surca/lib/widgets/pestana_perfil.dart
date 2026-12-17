@@ -14,15 +14,11 @@ class PestanaPerfil extends StatelessWidget {
     super.key,
     required this.alVolver,
     required this.alVerPedidos,
-    required this.alVerFavoritos,
-    required this.alConfigurar,
     required this.alEditar,
   });
 
   final VoidCallback alVolver;
   final VoidCallback alVerPedidos;
-  final VoidCallback alVerFavoritos;
-  final VoidCallback alConfigurar;
   final VoidCallback alEditar;
 
   @override
@@ -63,12 +59,13 @@ class PestanaPerfil extends StatelessWidget {
           ],
         ),
         // Deja ver el paisaje del fondo antes de la tarjeta.
-        SizedBox(height: MediaQuery.sizeOf(context).height < 500 ? 20 : 44),
+        SizedBox(height: MediaQuery.sizeOf(context).height < 500 ? 20 : 60),
         Container(
-          padding: const EdgeInsets.all(14),
+          // Compacta para que las opciones de abajo se vean sin bajar tanto.
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
           decoration: BoxDecoration(
             color: Theme.of(context).colorScheme.surfaceContainerLow,
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(18),
             border: Border.all(
               color: Theme.of(context).colorScheme.outlineVariant,
               width: 1.5,
@@ -80,9 +77,9 @@ class PestanaPerfil extends StatelessWidget {
                 children: [
                   Padding(
                     // Lugar para que el lápiz sobresalga del círculo.
-                    padding: const EdgeInsets.only(right: 8, bottom: 8),
+                    padding: const EdgeInsets.only(right: 10, bottom: 6),
                     child: CircleAvatar(
-                      radius: 36,
+                      radius: 26,
                       backgroundColor: Theme.of(context)
                           .colorScheme
                           .primaryContainer,
@@ -91,7 +88,7 @@ class PestanaPerfil extends StatelessWidget {
                             ? '?'
                             : nombre.characters.first.toUpperCase(),
                         style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                          fontSize: 30,
+                          fontSize: 22,
                           fontWeight: FontWeight.w700,
                           color: Theme.of(context).colorScheme.primary,
                         ),
@@ -105,13 +102,16 @@ class PestanaPerfil extends StatelessWidget {
                       child: IconButton.filled(
                         tooltip: 'Editar perfil'.tr,
                         onPressed: alEditar,
-                        iconSize: 18,
+                        iconSize: 12,
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints.tightFor(
-                          width: 36,
-                          height: 36,
+                          width: 24,
+                          height: 24,
                         ),
                         style: IconButton.styleFrom(
+                          // Sin el margen táctil extra, para que quede en la
+                          // esquina del círculo y no tape la inicial.
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           backgroundColor: Theme.of(context)
                               .colorScheme
                               .primary,
@@ -130,15 +130,18 @@ class PestanaPerfil extends StatelessWidget {
                     ),
                 ],
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       nombre,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                        fontSize: 21,
+                        fontSize: 17,
+                        height: 1.2,
                         fontWeight: FontWeight.w600,
                         color: Theme.of(context).colorScheme.primary,
                       ),
@@ -149,7 +152,7 @@ class PestanaPerfil extends StatelessWidget {
                           usuario.rol.etiqueta.toLowerCase(),
                         ]),
                         style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                          fontSize: 15,
+                          fontSize: 13,
                           color: Theme.of(context).colorScheme.secondary,
                         ),
                       ),
@@ -165,7 +168,7 @@ class PestanaPerfil extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: Theme.of(context).textTheme.bodyMedium!
                                 .copyWith(
-                                  fontSize: 14,
+                                  fontSize: 12.5,
                                   color: Theme.of(context)
                                       .colorScheme
                                       .secondary,
@@ -184,31 +187,18 @@ class PestanaPerfil extends StatelessWidget {
           texto: 'Historial de Pedidos'.tr,
           alPulsar: alVerPedidos,
         ),
-        OpcionMenu(
-          icono: Icons.favorite_rounded,
-          texto: 'Mis Productos Favoritos'.tr,
-          alPulsar: alVerFavoritos,
-        ),
-        OpcionMenu(
-          icono: Icons.settings_rounded,
-          texto: 'Configuración'.tr,
-          alPulsar: alConfigurar,
-        ),
         const OpcionModoOscuro(),
         const OpcionIdioma(),
         if (usuario != null) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: 14),
           OutlinedButton.icon(
+            key: const Key('boton_cerrar_sesion'),
             onPressed: () => salirDeLaCuenta(context),
             style: OutlinedButton.styleFrom(
-              foregroundColor: Theme.of(context).colorScheme.secondary,
-              backgroundColor: Theme.of(context)
-                  .colorScheme
-                  .surfaceContainerLow,
-              side: BorderSide(
-                color: Theme.of(context).colorScheme.secondary,
-                width: 1.5,
-              ),
+              // Rojizo para que se distinga de las demás opciones.
+              foregroundColor: _rojoSalir(context),
+              backgroundColor: _rojoSalir(context).withValues(alpha: 0.08),
+              side: BorderSide(color: _rojoSalir(context), width: 1.5),
               minimumSize: const Size.fromHeight(56),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(18),
@@ -226,6 +216,12 @@ class PestanaPerfil extends StatelessWidget {
   }
 }
 
+/// Rojo ladrillo del botón de salir; más claro en modo oscuro.
+Color _rojoSalir(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark
+    ? const Color(0xFFEF8A7E)
+    : const Color(0xFFB3372B);
+
 /// Fila grande de un menú: ícono en un cuadro verde, texto y flecha.
 class OpcionMenu extends StatelessWidget {
   const OpcionMenu({
@@ -233,11 +229,15 @@ class OpcionMenu extends StatelessWidget {
     required this.icono,
     required this.texto,
     required this.alPulsar,
+    this.detalle,
   });
 
   final IconData icono;
   final String texto;
   final VoidCallback alPulsar;
+
+  /// Explicación bajo el texto (computadora).
+  final String? detalle;
 
   @override
   Widget build(BuildContext context) {
@@ -276,13 +276,26 @@ class OpcionMenu extends StatelessWidget {
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Text(
-                    texto,
-                    style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
-                      color: Theme.of(context).colorScheme.onSurface,
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        texto,
+                        style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                          color: Theme.of(context).colorScheme.onSurface,
+                        ),
+                      ),
+                      if (detalle != null)
+                        Text(
+                          detalle!,
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Theme.of(context).colorScheme.secondary,
+                          ),
+                        ),
+                    ],
                   ),
                 ),
                 Icon(

@@ -529,6 +529,786 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Negrita (700)'**
   String get pesoNegrita;
+
+  /// Sección de estadísticas en el menú del productor.
+  ///
+  /// In es, this message translates to:
+  /// **'Estadísticas'**
+  String get seccionEstadisticas;
+
+  /// Botón para publicar un producto nuevo.
+  ///
+  /// In es, this message translates to:
+  /// **'Publicar producto'**
+  String get publicarProducto;
+
+  /// Aviso al publicar un producto.
+  ///
+  /// In es, this message translates to:
+  /// **'{producto} se publicó'**
+  String productoPublicado(String producto);
+
+  /// Aviso al guardar los cambios de un producto.
+  ///
+  /// In es, this message translates to:
+  /// **'{producto} se actualizó'**
+  String productoActualizado(String producto);
+
+  /// Aviso al eliminar un producto.
+  ///
+  /// In es, this message translates to:
+  /// **'{producto} se eliminó'**
+  String productoEliminado(String producto);
+
+  /// Aviso al guardar los datos del local.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos de tu local guardados'**
+  String get localGuardado;
+
+  /// Título del diálogo para eliminar un producto.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar {producto}?'**
+  String eliminarPregunta(String producto);
+
+  /// Explicación del diálogo para eliminar.
+  ///
+  /// In es, this message translates to:
+  /// **'Los compradores dejarán de verlo en el catálogo.'**
+  String get eliminarExplicacion;
+
+  /// Botón para cerrar un diálogo sin hacer nada.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar'**
+  String get cancelar;
+
+  /// Botón que confirma la eliminación.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar'**
+  String get eliminar;
+
+  /// Opción del menú de un producto.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar producto'**
+  String get eliminarProducto;
+
+  /// Texto mientras cargan los productos del productor.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando tus productos…'**
+  String get cargandoMisProductos;
+
+  /// Título cuando el productor no tiene productos.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no publicas productos'**
+  String get misProductosVacioTitulo;
+
+  /// Texto cuando el productor no tiene productos.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca «Publicar producto» para que los compradores te vean.'**
+  String get misProductosVacioTexto;
+
+  /// La búsqueda del productor no dio resultados.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos productos'**
+  String get noEncontramosProductos;
+
+  /// Título de la pantalla de productos del productor.
+  ///
+  /// In es, this message translates to:
+  /// **'Mi catálogo'**
+  String get miCatalogo;
+
+  /// Sugerencia del buscador del productor.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar en mi catálogo…'**
+  String get buscarEnMiCatalogo;
+
+  /// Saludo al productor sin nombre.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Hola de nuevo!'**
+  String get saludoProductor;
+
+  /// Saludo al productor con su nombre.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Hola de nuevo, {nombre}!'**
+  String saludoProductorNombre(String nombre);
+
+  /// Título de la hoja de filtros.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver por categoría'**
+  String get verPorCategoria;
+
+  /// Opción que muestra todas las categorías.
+  ///
+  /// In es, this message translates to:
+  /// **'Todas'**
+  String get filtroTodas;
+
+  /// Ayuda del botón de filtro.
+  ///
+  /// In es, this message translates to:
+  /// **'Filtrar por categoría'**
+  String get filtrarPorCategoria;
+
+  /// Encabezado de la cuadrícula del productor.
+  ///
+  /// In es, this message translates to:
+  /// **'Mis productos'**
+  String get misProductos;
+
+  /// Título que invita a publicar el primer producto.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Tu catálogo está listo para crecer!'**
+  String get listoParaCrecerTitulo;
+
+  /// Texto que invita a publicar el primer producto.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no publicas productos. Toca «Publicar producto» para que los compradores de Loja te vean.'**
+  String get listoParaCrecerTexto;
+
+  /// Ayuda del lápiz y título de la hoja para editar.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar {producto}'**
+  String editarProductoNombre(String producto);
+
+  /// Ayuda del botón de tres puntos.
+  ///
+  /// In es, this message translates to:
+  /// **'Más opciones de {producto}'**
+  String masOpcionesDe(String producto);
+
+  /// Va después del precio, con un espacio delante.
+  ///
+  /// In es, this message translates to:
+  /// **' por {unidad}'**
+  String porUnidad(String unidad);
+
+  /// Subtítulo de cada presentación al editar.
+  ///
+  /// In es, this message translates to:
+  /// **'Por {unidad}'**
+  String porUnidadTitulo(String unidad);
+
+  /// Unidades que quedan de un producto.
+  ///
+  /// In es, this message translates to:
+  /// **'Disponibles: {cantidad}'**
+  String disponiblesCantidad(int cantidad);
+
+  /// El producto no tiene unidades.
+  ///
+  /// In es, this message translates to:
+  /// **'Agotado'**
+  String get agotado;
+
+  /// Error al guardar sin nombre.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el nombre del producto.'**
+  String get errorNombreProducto;
+
+  /// Error de precio o cantidad al guardar.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa el precio y la cantidad.'**
+  String get errorPrecioCantidad;
+
+  /// Etiqueta del campo del nombre.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre del producto'**
+  String get nombreProducto;
+
+  /// Etiqueta del campo del precio.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio'**
+  String get precio;
+
+  /// Etiqueta del precio con su unidad.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio por {unidad}'**
+  String precioPorUnidad(String unidad);
+
+  /// Etiqueta del campo de cantidad disponible.
+  ///
+  /// In es, this message translates to:
+  /// **'Disponibles'**
+  String get disponibles;
+
+  /// Botón que guarda el producto editado.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar cambios'**
+  String get guardarCambios;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Iniciar sesión'**
+  String get accesoIniciarSesion;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Explorar productos'**
+  String get accesoExplorarProductos;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eres repartidor? Regístrate'**
+  String get accesoRepartidorRegistrate;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Del surco a tu mesa.'**
+  String get accesoLema;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Productores de Loja, directo contigo.'**
+  String get accesoSublema;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'100% PRODUCTO LOCAL'**
+  String get accesoSelloCompleto;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'PRODUCTO'**
+  String get accesoSelloProducto;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'LOCAL'**
+  String get accesoSelloLocal;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'LOJA, ECUADOR'**
+  String get accesoSelloLugar;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Quieres repartir con nosotros?'**
+  String get accesoQuieresRepartir;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Regístrate como repartidor'**
+  String get accesoRegistroRepartidor;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no está activada. Abre el enlace del correo y vuelve aquí.'**
+  String get accesoSinActivar;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo, te enviamos otro correo.'**
+  String get accesoCorreoReenviado;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Activa tu cuenta'**
+  String get accesoActivaCuenta;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa tu correo'**
+  String get accesoRevisaCorreo;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Te enviamos un enlace a'**
+  String get accesoEnlaceEnviadoA;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya activé mi cuenta'**
+  String get accesoYaActive;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Reenviar el correo'**
+  String get accesoReenviar;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña'**
+  String get accesoContrasena;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver contraseña'**
+  String get accesoVerContrasena;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocultar contraseña'**
+  String get accesoOcultarContrasena;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe tu correo'**
+  String get accesoEscribeCorreo;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus datos personales'**
+  String get accesoAvisoTitulo;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Entendido'**
+  String get accesoEntendido;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Entrar'**
+  String get accesoEntrar;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo electrónico'**
+  String get accesoCorreoElectronico;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo'**
+  String get accesoCorreo;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'ejemplo@correo.com'**
+  String get accesoCorreoEjemplo;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe tu contraseña'**
+  String get accesoEscribeContrasena;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Olvidaste tu contraseña?'**
+  String get accesoOlvidasteContrasena;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Acepta el aviso de datos personales para continuar.'**
+  String get accesoAceptaAviso;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get accesoNombre;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe tu nombre'**
+  String get accesoEscribeNombre;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Mínimo 8 caracteres'**
+  String get accesoMinimoCaracteres;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'La contraseña necesita al menos 8 caracteres'**
+  String get accesoContrasenaCorta;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Acepto el aviso de datos personales'**
+  String get accesoAceptoAviso;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Leer el aviso'**
+  String get accesoLeerAviso;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrarme'**
+  String get accesoRegistrarme;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Demostración: todavía no se envían correos.'**
+  String get accesoNotaDemostracion;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa también la carpeta de correo no deseado.'**
+  String get accesoNotaSpam;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Solicitud recibida'**
+  String get accesoSolicitudRecibida;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Recuperar contraseña'**
+  String get accesoRecuperarContrasena;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviando…'**
+  String get accesoEnviando;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar'**
+  String get accesoEnviar;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'o continúa con'**
+  String get accesoOContinuaCon;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'o'**
+  String get accesoO;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Continuar con Google (simulado)'**
+  String get accesoGoogleSimulado;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Continuar con Google'**
+  String get accesoGoogle;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Crea tu cuenta'**
+  String get accesoCreaTuCuenta;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cómo vas a usar Surca?'**
+  String get accesoComoUsar;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear cuenta'**
+  String get accesoCrearCuenta;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Únete a Surca'**
+  String get accesoUnete;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Hola de nuevo'**
+  String get accesoHolaDeNuevo;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Sé parte de nuestra comunidad'**
+  String get accesoSeParte;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Qué bueno tenerte de vuelta!'**
+  String get accesoBuenoVerte;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Vendo lo que cultivo o produzco'**
+  String get accesoRolProductor;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Compro directo a productores de Loja'**
+  String get accesoRolComprador;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Bienvenido!'**
+  String get accesoBienvenido;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'o explora sin cuenta'**
+  String get accesoOExplora;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eres repartidor?'**
+  String get accesoEresRepartidor;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Regístrate aquí'**
+  String get accesoRegistrateAqui;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Ya tienes cuenta?'**
+  String get accesoYaTienesCuenta;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Aún no tienes cuenta?'**
+  String get accesoSinCuenta;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Entra y sigue donde lo dejaste.'**
+  String get accesoEntraYSigue;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Crea la tuya y conéctate con los productores de Loja.'**
+  String get accesoCreaLaTuya;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Ábrelo para activar tu cuenta: Surca entra sola en unos segundos. Si no lo ves, mira en la carpeta de spam.'**
+  String get accesoAbreCorreo;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Usaremos tu nombre, tu correo y, si los escribes, tu teléfono y tu sector solo para manejar tu cuenta y tus pedidos en Surca. Según la Ley de Protección de Datos Personales puedes pedir verlos, corregirlos o eliminarlos.'**
+  String get accesoAvisoTexto;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe tu correo y te enviaremos los pasos para crear una contraseña nueva.'**
+  String get accesoRecuperarExplicacion;
+
+  /// Texto de bienvenida, ingreso o registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Conecta con el campo lojano y compra fresco directo del productor'**
+  String get accesoConecta;
+
+  /// Botón mientras se espera para reenviar el correo.
+  ///
+  /// In es, this message translates to:
+  /// **'Reenviar el correo en {segundos} s'**
+  String accesoReenviarEn(int segundos);
+
+  /// Mensaje al pedir una contraseña nueva.
+  ///
+  /// In es, this message translates to:
+  /// **'Si ese correo está registrado, recibirás los pasos para crear una contraseña nueva.\n\n{nota}'**
+  String accesoRecuperarEnviado(String nota);
+
+  /// Nombre del documento de términos.
+  ///
+  /// In es, this message translates to:
+  /// **'Términos y condiciones'**
+  String get legalTerminos;
+
+  /// Nombre del documento de privacidad.
+  ///
+  /// In es, this message translates to:
+  /// **'Política de privacidad'**
+  String get legalPrivacidad;
+
+  /// Nombre del documento de cookies.
+  ///
+  /// In es, this message translates to:
+  /// **'Política de cookies'**
+  String get legalCookies;
+
+  /// Primera parte de la frase de aceptación, antes del enlace a los términos.
+  ///
+  /// In es, this message translates to:
+  /// **'Acepto los '**
+  String get legalAceptoInicio;
+
+  /// Une los enlaces a los términos y a la política de privacidad.
+  ///
+  /// In es, this message translates to:
+  /// **' y la '**
+  String get legalAceptoMedio;
+
+  /// Aviso cuando falta marcar la casilla de aceptación.
+  ///
+  /// In es, this message translates to:
+  /// **'Acepta los términos y la política de privacidad para continuar.'**
+  String get legalAceptaParaContinuar;
+
+  /// Versión y fecha de los documentos legales.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión {version} · vigente desde {fecha}'**
+  String legalVersion(String version, String fecha);
+
+  /// Nota al inicio de los documentos legales.
+  ///
+  /// In es, this message translates to:
+  /// **'Surca es un proyecto de la UIDE Loja. Esta es una versión de prueba y los datos de ejemplo son simulados.'**
+  String get legalAvisoPrueba;
+
+  /// Nota de que los textos legales aún no son definitivos.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrador por revisar antes de publicar la app.'**
+  String get legalRevisionPendiente;
+
+  /// Título del aviso de cookies.
+  ///
+  /// In es, this message translates to:
+  /// **'Usamos almacenamiento en tu navegador'**
+  String get cookiesTitulo;
+
+  /// Texto del aviso de cookies.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardamos lo necesario para mantener tu sesión y recordar esta elección. No usamos publicidad ni analítica. Puedes cambiarla cuando quieras.'**
+  String get cookiesTexto;
+
+  /// Tipo de cookies que siempre están activas.
+  ///
+  /// In es, this message translates to:
+  /// **'Necesarias'**
+  String get cookiesNecesarias;
+
+  /// Explica las cookies necesarias.
+  ///
+  /// In es, this message translates to:
+  /// **'Mantienen tu sesión y recuerdan esta elección. Siempre activas.'**
+  String get cookiesNecesariasDetalle;
+
+  /// Tipo de cookies opcionales.
+  ///
+  /// In es, this message translates to:
+  /// **'Preferencias'**
+  String get cookiesPreferencias;
+
+  /// Explica las cookies de preferencias.
+  ///
+  /// In es, this message translates to:
+  /// **'Recuerdan tu idioma y el modo oscuro.'**
+  String get cookiesPreferenciasDetalle;
+
+  /// Botón del aviso de cookies.
+  ///
+  /// In es, this message translates to:
+  /// **'Aceptar todas'**
+  String get cookiesAceptarTodas;
+
+  /// Botón del aviso de cookies.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo las necesarias'**
+  String get cookiesSoloNecesarias;
+
+  /// Botón que abre las opciones de cookies.
+  ///
+  /// In es, this message translates to:
+  /// **'Personalizar'**
+  String get cookiesPersonalizar;
+
+  /// Botón que guarda las cookies elegidas.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar mi elección'**
+  String get cookiesGuardar;
+
+  /// Enlace a la política de cookies.
+  ///
+  /// In es, this message translates to:
+  /// **'Más información'**
+  String get cookiesMasInformacion;
+
+  /// Opción para cambiar la elección de cookies.
+  ///
+  /// In es, this message translates to:
+  /// **'Preferencias de cookies'**
+  String get cookiesPreferenciasMenu;
 }
 
 class _AppLocalizationsDelegate

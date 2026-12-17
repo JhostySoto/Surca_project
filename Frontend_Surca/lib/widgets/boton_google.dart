@@ -6,9 +6,10 @@ import '../data/servicio_cuentas.dart';
 import '../models/usuario.dart';
 import 'formulario_cuenta.dart';
 import 'selector_rol.dart';
-import '../l10n/traductor.dart';
 import 'estilo_acceso.dart';
 import 'logo_google.dart';
+import '../l10n/textos.dart';
+import 'legal/texto_aceptacion.dart';
 
 /// Separador "o" y botón para continuar con Google. No aparece si Google no
 /// está disponible en este teléfono.
@@ -75,7 +76,9 @@ class _BotonGoogleState extends State<BotonGoogle> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Text(
-                tarjeta ? 'o continúa con'.tr : 'o'.tr,
+                tarjeta
+                    ? context.textos.accesoOContinuaCon
+                    : context.textos.accesoO,
                 style: TextStyle(
                   color: colores.secondary,
                   fontSize: tarjeta ? 13 : 15,
@@ -112,8 +115,8 @@ class _BotonGoogleState extends State<BotonGoogle> {
                 : const Icon(Icons.g_mobiledata_rounded, size: 34),
             label: Text(
               ProveedorGoogle.instancia is GoogleSimulado
-                  ? 'Continuar con Google (simulado)'.tr
-                  : 'Continuar con Google'.tr,
+                  ? context.textos.accesoGoogleSimulado
+                  : context.textos.accesoGoogle,
               style: TextStyle(
                 fontSize: tarjeta ? 14.5 : 17,
                 fontWeight: FontWeight.w600,
@@ -138,8 +141,15 @@ class _DialogoCuentaNueva extends StatefulWidget {
 }
 
 class _DialogoCuentaNuevaState extends State<_DialogoCuentaNueva> {
+  /// Rojo medio del botón Cancelar.
+  static const _rojo = Color(0xFFB5524A);
+
   Rol _rol = Rol.comprador;
   bool _acepta = false;
+
+  bool _resaltado(Set<WidgetState> estados) =>
+      estados.contains(WidgetState.hovered) ||
+      estados.contains(WidgetState.pressed);
 
   @override
   Widget build(BuildContext context) {
@@ -149,111 +159,122 @@ class _DialogoCuentaNuevaState extends State<_DialogoCuentaNueva> {
       backgroundColor: colores.surface,
       insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(22, 26, 22, 18),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Encabezado centrado: título, correo y la pregunta.
-            Text(
-              'Crea tu cuenta'.tr,
-              textAlign: TextAlign.center,
-              style: textos.headlineSmall!.copyWith(
-                fontSize: 24,
-                fontWeight: FontWeight.w700,
-                color: colores.primary,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              widget.correo,
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 14, color: colores.secondary),
-            ),
-            const SizedBox(height: 18),
-            Text(
-              '¿Cómo vas a usar Surca?'.tr,
-              textAlign: TextAlign.center,
-              style: textos.titleMedium!.copyWith(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: colores.onSurface,
-              ),
-            ),
-            const SizedBox(height: 12),
-            SelectorRol(
-              key: const Key('tipo_cuenta_google'),
-              detalle: true,
-              valor: _rol,
-              alCambiar: (rol) => setState(() => _rol = rol),
-            ),
-            const SizedBox(height: 14),
-            // Casilla y su texto juntos; todo el renglón se puede tocar.
-            InkWell(
-              key: const Key('acepta_aviso_google'),
-              borderRadius: BorderRadius.circular(12),
-              onTap: () => setState(() => _acepta = !_acepta),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Row(
-                  children: [
-                    Checkbox(
-                      value: _acepta,
-                      onChanged: (v) => setState(() => _acepta = v ?? false),
-                    ),
-                    Expanded(
-                      child: Text(
-                        'Acepto el aviso de datos personales'.tr,
-                        style: TextStyle(
-                          fontSize: 15,
-                          color: colores.onSurface,
-                        ),
-                      ),
-                    ),
-                  ],
+      // En pantallas anchas (web) queda como un cuadro al centro; en el
+      // teléfono sigue ocupando el ancho disponible.
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 520),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(22, 26, 22, 18),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Encabezado centrado: título, correo y la pregunta.
+              Text(
+                context.textos.accesoCreaTuCuenta,
+                textAlign: TextAlign.center,
+                style: textos.headlineSmall!.copyWith(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w700,
+                  color: colores.primary,
                 ),
               ),
-            ),
-            Center(
-              child: TextButton(
-                onPressed: () => verAvisoDatos(context),
-                child: Text(
-                  'Leer el aviso'.tr,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    decoration: TextDecoration.underline,
+              const SizedBox(height: 6),
+              Text(
+                widget.correo,
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 14, color: colores.secondary),
+              ),
+              const SizedBox(height: 18),
+              Text(
+                context.textos.accesoComoUsar,
+                textAlign: TextAlign.center,
+                style: textos.titleMedium!.copyWith(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: colores.onSurface,
+                ),
+              ),
+              const SizedBox(height: 12),
+              SelectorRol(
+                key: const Key('tipo_cuenta_google'),
+                detalle: true,
+                valor: _rol,
+                alCambiar: (rol) => setState(() => _rol = rol),
+              ),
+              const SizedBox(height: 14),
+              // Casilla y su texto juntos; todo el renglón se puede tocar.
+              InkWell(
+                key: const Key('acepta_aviso_google'),
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => setState(() => _acepta = !_acepta),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Row(
+                    children: [
+                      Checkbox(
+                        value: _acepta,
+                        onChanged: (v) => setState(() => _acepta = v ?? false),
+                      ),
+                      Expanded(child: const TextoAceptacion(tamano: 15)),
+                    ],
                   ),
                 ),
               ),
-            ),
-            const SizedBox(height: 16),
-            // Primero la acción principal y debajo, separada, la salida.
-            FilledButton(
-              onPressed: _acepta ? () => Navigator.of(context).pop(_rol) : null,
-              style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(52),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+              const SizedBox(height: 16),
+              // Primero la acción principal y debajo, separada, la salida.
+              // Van centrados y cortos, no a todo el ancho del cuadro.
+              Center(
+                child: FilledButton(
+                  onPressed: _acepta
+                      ? () => Navigator.of(context).pop(_rol)
+                      : null,
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(260, 56),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                  ),
+                  child: Text(
+                    context.textos.accesoCrearCuenta,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
               ),
-              child: Text(
-                'Crear cuenta'.tr,
-                style: const TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
+              const SizedBox(height: 10),
+              Center(
+                child: TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  // Al pasar el mouse se pinta de rojo para avisar que sale.
+                  style:
+                      TextButton.styleFrom(
+                        minimumSize: const Size(260, 56),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                      ).copyWith(
+                        backgroundColor: WidgetStateProperty.resolveWith(
+                          (estados) => _resaltado(estados) ? _rojo : null,
+                        ),
+                        foregroundColor: WidgetStateProperty.resolveWith(
+                          (estados) =>
+                              _resaltado(estados) ? Colors.white : null,
+                        ),
+                      ),
+                  child: Text(
+                    context.textos.cancelar,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 10),
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              style: TextButton.styleFrom(
-                minimumSize: const Size.fromHeight(48),
-              ),
-              child: Text('Cancelar'.tr, style: const TextStyle(fontSize: 16)),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

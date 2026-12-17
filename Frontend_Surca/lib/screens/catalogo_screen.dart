@@ -20,7 +20,6 @@ import '../widgets/pestana_categorias.dart';
 import '../widgets/pestana_perfil.dart';
 import '../widgets/siempre_claro.dart';
 import 'carrito_screen.dart';
-import 'configuracion_screen.dart';
 import 'detalle_producto_screen.dart';
 import 'editar_perfil_screen.dart';
 import 'login_screen.dart';
@@ -138,12 +137,6 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
     _avisar(context.textos.perfilActualizado);
   }
 
-  void _configurar() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const ConfiguracionScreen()),
-    );
-  }
-
   void _avisar(String mensaje) {
     // Arriba: en computadora cerca del carrito, en el teléfono al centro.
     mostrarAvisoFlotante(context, mensaje);
@@ -189,8 +182,6 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
       cerrar: cerrar,
       alEditar: () => salir(_editarPerfil),
       alVerPedidos: () => salir(() => _irA(_pestanaPedidos)),
-      alVerFavoritos: () => salir(_verFavoritos),
-      alConfigurar: () => salir(_configurar),
     );
   }
 
@@ -392,8 +383,6 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
                                 child: PestanaPerfil(
                                   alVolver: () => _irA(_pestanaCatalogo),
                                   alVerPedidos: () => _irA(_pestanaPedidos),
-                                  alVerFavoritos: _verFavoritos,
-                                  alConfigurar: _configurar,
                                   alEditar: _editarPerfil,
                                 ),
                               ),

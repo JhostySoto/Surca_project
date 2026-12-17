@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import '../../data/almacen_pedidos.dart';
 import '../../data/api_simulada.dart';
 import '../../models/producto.dart';
-import '../../l10n/traductor.dart';
+import '../../l10n/textos.dart';
 
 /// Abre la hoja para cambiar el nombre, el precio y las existencias de un
 /// producto.
@@ -62,7 +62,7 @@ class _HojaEditarState extends State<_HojaEditar> {
   Future<void> _guardar() async {
     final nombre = _nombre.text.trim();
     if (nombre.length < 2) {
-      setState(() => _error = 'Escribe el nombre del producto.'.tr);
+      setState(() => _error = context.textos.errorNombreProducto);
       return;
     }
     var nuevo = widget.producto.copyWith(nombre: nombre);
@@ -73,7 +73,7 @@ class _HojaEditarState extends State<_HojaEditar> {
       );
       final quedan = int.tryParse(_cantidades[i].text.trim());
       if (precio == null || precio <= 0 || quedan == null || quedan < 0) {
-        setState(() => _error = 'Revisa el precio y la cantidad.'.tr);
+        setState(() => _error = context.textos.errorPrecioCantidad);
         return;
       }
       final centavos = (precio * 100).round();
@@ -126,7 +126,7 @@ class _HojaEditarState extends State<_HojaEditar> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'Editar {0}'.trCon([widget.producto.nombre]),
+              context.textos.editarProductoNombre(widget.producto.nombre),
               style: TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.w700,
@@ -140,7 +140,9 @@ class _HojaEditarState extends State<_HojaEditar> {
               enabled: !_guardando,
               textCapitalization: TextCapitalization.sentences,
               inputFormatters: [LengthLimitingTextInputFormatter(60)],
-              decoration: InputDecoration(labelText: 'Nombre del producto'.tr),
+              decoration: InputDecoration(
+                labelText: context.textos.nombreProducto,
+              ),
             ),
             const SizedBox(height: 14),
             for (var i = 0; i < _opciones.length; i++) ...[
@@ -148,7 +150,9 @@ class _HojaEditarState extends State<_HojaEditar> {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Text(
-                    'Por {0}'.trCon([_opciones[i].unidad.tr]),
+                    context.textos.porUnidadTitulo(
+                      context.textos.unidadDeVenta(_opciones[i].unidad),
+                    ),
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
@@ -167,8 +171,12 @@ class _HojaEditarState extends State<_HojaEditar> {
                       ),
                       decoration: InputDecoration(
                         labelText: _opciones.length > 1
-                            ? 'Precio'.tr
-                            : 'Precio por {0}'.trCon([_opciones[i].unidad.tr]),
+                            ? context.textos.precio
+                            : context.textos.precioPorUnidad(
+                                context.textos.unidadDeVenta(
+                                  _opciones[i].unidad,
+                                ),
+                              ),
                         prefixText: '\$ ',
                       ),
                     ),
@@ -179,7 +187,9 @@ class _HojaEditarState extends State<_HojaEditar> {
                       controller: _cantidades[i],
                       enabled: !_guardando,
                       keyboardType: TextInputType.number,
-                      decoration: InputDecoration(labelText: 'Disponibles'.tr),
+                      decoration: InputDecoration(
+                        labelText: context.textos.disponibles,
+                      ),
                     ),
                   ),
                 ],
@@ -204,7 +214,7 @@ class _HojaEditarState extends State<_HojaEditar> {
                       height: 22,
                       child: CircularProgressIndicator(strokeWidth: 2.5),
                     )
-                  : Text('Guardar cambios'.tr),
+                  : Text(context.textos.guardarCambios),
             ),
           ],
         ),

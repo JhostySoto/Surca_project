@@ -73,14 +73,11 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
 
-    for (final texto in const [
-      'Historial de Pedidos',
-      'Mis Productos Favoritos',
-      'Configuración',
-      'Cerrar sesión',
-    ]) {
+    for (final texto in const ['Historial de Pedidos', 'Cerrar sesión']) {
       expect(find.text(texto), findsOneWidget, reason: texto);
     }
+    expect(find.text('Mis Productos Favoritos'), findsNothing);
+    expect(find.text('Configuración'), findsNothing);
     expect(find.byTooltip('Editar perfil'), findsOneWidget);
     expect(find.text('Mango'), findsWidgets);
 

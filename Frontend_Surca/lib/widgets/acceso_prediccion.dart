@@ -5,9 +5,16 @@ import '../l10n/traductor.dart';
 
 /// Tarjeta grande que lleva al productor a la predicción de la demanda.
 class AccesoPrediccion extends StatelessWidget {
-  const AccesoPrediccion({super.key, required this.alTocar});
+  const AccesoPrediccion({
+    super.key,
+    required this.alTocar,
+    this.amplio = false,
+  });
 
   final VoidCallback alTocar;
+
+  /// En computadora: más alta, con etiqueta y botón con texto.
+  final bool amplio;
 
   @override
   Widget build(BuildContext context) {
@@ -22,8 +29,9 @@ class AccesoPrediccion extends StatelessWidget {
         onTap: alTocar,
         child: CustomPaint(
           painter: const _PintorHojas(),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
+          child: Container(
+            constraints: BoxConstraints(minHeight: amplio ? 230 : 0),
+            padding: EdgeInsets.all(amplio ? 24 : 16),
             child: Row(
               children: [
                 const CustomPaint(
@@ -35,6 +43,27 @@ class AccesoPrediccion extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      if (amplio) ...[
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: ColoresMarca.verdeSuave,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            'Función inteligente'.tr,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: ColoresMarca.verdeOscuro,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                      ],
                       Text(
                         'Predicción de demanda'.tr,
                         style: const TextStyle(
@@ -52,15 +81,27 @@ class AccesoPrediccion extends StatelessWidget {
                           color: ColoresMarca.crema,
                         ),
                       ),
-                      const SizedBox(height: 8),
-                      const CircleAvatar(
-                        radius: 18,
-                        backgroundColor: ColoresMarca.crema,
-                        child: Icon(
-                          Icons.chevron_right_rounded,
-                          color: ColoresMarca.verdeOscuro,
+                      SizedBox(height: amplio ? 16 : 8),
+                      if (amplio)
+                        FilledButton.icon(
+                          onPressed: alTocar,
+                          style: FilledButton.styleFrom(
+                            backgroundColor: ColoresMarca.crema,
+                            foregroundColor: ColoresMarca.verdeOscuro,
+                          ),
+                          iconAlignment: IconAlignment.end,
+                          icon: const Icon(Icons.arrow_forward_rounded),
+                          label: Text('Ver predicción'.tr),
+                        )
+                      else
+                        const CircleAvatar(
+                          radius: 18,
+                          backgroundColor: ColoresMarca.crema,
+                          child: Icon(
+                            Icons.chevron_right_rounded,
+                            color: ColoresMarca.verdeOscuro,
+                          ),
                         ),
-                      ),
                     ],
                   ),
                 ),

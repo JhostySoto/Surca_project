@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../data/api_admin.dart';
 import '../../models/producto.dart';
 import '../carga_datos.dart';
+import 'metricas_admin.dart';
 import '../../l10n/traductor.dart';
 
 // Las cinco secciones del panel del administrador.
@@ -46,15 +47,21 @@ class VistaResumen extends StatelessWidget {
   final ApiAdmin api;
 
   @override
-  Widget build(BuildContext context) => CargaDatos<Fila>(
-    cargar: api.resumen,
+  Widget build(
+    BuildContext context,
+  ) => CargaDatos<({Fila resumen, List<Fila> pedidos})>(
+    // El resumen trae los conteos; la lista de pedidos, lo de las métricas.
+    cargar: () async {
+      final (resumen, pedidos) = await (api.resumen(), api.pedidos()).wait;
+      return (resumen: resumen, pedidos: pedidos);
+    },
     estaVacio: (_) => false,
     textoCarga: 'Cargando el resumen…'.tr,
     tituloVacio: '',
     textoVacio: '',
-    conDatos: (context, r) {
+    conDatos: (context, datos) {
+      final r = datos.resumen;
       final pedidos = r['pedidos'] as Map;
-      final masPedidos = (r['mas_pedidos'] as List).cast<Map>();
       final titulo = Theme.of(context).textTheme.titleMedium;
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -84,15 +91,10 @@ class VistaResumen extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text('La app no cobra: es la suma de los pedidos entregados.'.tr),
-          const SizedBox(height: 20),
-          Text('Productos más pedidos'.tr, style: titulo),
-          if (masPedidos.isEmpty) Text('Todavía no hay pedidos.'.tr),
-          for (final p in masPedidos)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text('${p['producto']}'),
-              trailing: Text('${p['cantidad']} × ${p['unidad']}'),
-            ),
+          const SizedBox(height: 24),
+          Text('Métricas'.tr, style: titulo),
+          const SizedBox(height: 8),
+          PanelMetricas(metricas: Metricas.desde(datos.pedidos)),
         ],
       );
     },

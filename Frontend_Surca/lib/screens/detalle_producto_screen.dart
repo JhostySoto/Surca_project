@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/api_simulada.dart';
 import '../data/carrito.dart' show dinero;
+import '../data/almacen_pagos.dart';
 import '../data/claves.dart';
 import '../models/pedido.dart';
 import '../models/producto.dart';
@@ -104,22 +105,31 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
     ]),
   );
 
-  Future<bool> _confirmar() => confirmarPedido(
+  Future<PagoElegido?> _confirmar() => confirmarPedido(
     context,
-    filas: [
+    articulos: [
       (
-        etiqueta: '${_cantidad}x ${_opcion.nombre} (${_opcion.unidad.tr})',
+        cantidad: _cantidad,
+        nombre: _opcion.nombre,
+        detalle: '${_opcion.categoria.etiqueta} · ${_opcion.unidad.tr}',
         centavos: _opcion.precioCentavos * _cantidad,
       ),
     ],
     totalCentavos: _opcion.precioCentavos * _cantidad,
+    partes: [
+      (
+        productor: _opcion.productor,
+        centavos: _opcion.precioCentavos * _cantidad,
+      ),
+    ],
   );
 
   Future<void> _hacerPedido() async {
     if (_enviando) return;
     final pedirCuenta = widget.alPedirCuenta;
     if (pedirCuenta != null) return pedirCuenta();
-    if (!await _confirmar() || !mounted) return;
+    final pago = await _confirmar();
+    if (pago == null || !mounted) return;
     setState(() => _enviando = true);
 
     final Pedido pedido;
@@ -135,6 +145,7 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
       mostrarError(context, e.mensaje);
       return;
     }
+    AlmacenPagos.instancia.registrarElegido(pedido.id, _opcion.productor, pago);
     if (!mounted) return;
     setState(() {
       _enviando = false;

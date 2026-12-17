@@ -92,7 +92,8 @@ void main() {
     await tocar(tester, 'Continuar');
 
     await tocar(tester, 'Tarde');
-    await tocar(tester, 'Acepto el aviso de datos personales');
+    await tester.tap(find.byKey(const Key('repartidor_acepta')));
+    await tester.pump();
     expect(sobra(), 0);
     await tocar(tester, 'Registrarme');
 

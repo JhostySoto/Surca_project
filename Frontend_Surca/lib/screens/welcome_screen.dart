@@ -16,8 +16,8 @@ import '../theme/app_theme.dart';
 import 'catalogo_screen.dart';
 import 'login_screen.dart';
 import 'registro_repartidor_screen.dart';
-import '../l10n/traductor.dart';
 import '../widgets/boton_idioma.dart';
+import '../l10n/textos.dart';
 
 /// Bienvenida animada: cae un punto verde al centro, se expande hasta llenar la
 /// pantalla, el logo se arma pieza por pieza y aparece el botón para iniciar.
@@ -285,7 +285,9 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                           child: MarcoDeRamas(
                                             abajo: false,
                                             child: BotonGrande(
-                                              texto: 'Iniciar sesión'.tr,
+                                              texto: context
+                                                  .textos
+                                                  .accesoIniciarSesion,
                                               claro: true,
                                               pildora: true,
                                               icono:
@@ -490,7 +492,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
       ),
       icon: const Icon(Icons.storefront_rounded),
       label: Text(
-        'Explorar productos'.tr,
+        context.textos.accesoExplorarProductos,
         style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700),
       ),
     );
@@ -508,7 +510,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
       ),
       icon: const Icon(Icons.pedal_bike_rounded, size: 20),
       label: Text(
-        '¿Eres repartidor? Regístrate'.tr,
+        context.textos.accesoRepartidorRegistrate,
         style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
       ),
     );
@@ -557,12 +559,12 @@ class _WelcomeScreenState extends State<WelcomeScreen>
         const SeparadorHojas(),
         const SizedBox(height: 14),
         Text(
-          'Del surco a tu mesa.'.tr,
+          context.textos.accesoLema,
           textAlign: TextAlign.center,
           style: frase?.copyWith(fontWeight: FontWeight.w700, fontSize: 20),
         ),
         Text(
-          'Productores de Loja, directo contigo.'.tr,
+          context.textos.accesoSublema,
           textAlign: TextAlign.center,
           style: frase?.copyWith(fontSize: 17),
         ),

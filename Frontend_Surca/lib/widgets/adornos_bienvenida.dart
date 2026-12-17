@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../tema/tema_app.dart';
-import '../l10n/traductor.dart';
+import '../l10n/textos.dart';
 
 // Adornos de la bienvenida y del ingreso, dibujados para Surca. Son decorativos.
 
@@ -107,16 +107,16 @@ class EtiquetaLocal extends StatelessWidget {
                 // Se achica si no cabe en una sola línea.
                 FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: conHojas('100% PRODUCTO LOCAL'.tr),
+                  child: conHojas(context.textos.accesoSelloCompleto),
                 )
               else ...[
                 conHojas('100%'),
-                Text('PRODUCTO'.tr, style: fuerte),
-                conHojas('LOCAL'.tr),
+                Text(context.textos.accesoSelloProducto, style: fuerte),
+                conHojas(context.textos.accesoSelloLocal),
               ],
               const SizedBox(height: 4),
               Text(
-                'LOJA, ECUADOR'.tr,
+                context.textos.accesoSelloLugar,
                 style: const TextStyle(
                   fontSize: 12,
                   color: ColoresMarca.verdeOscuro,

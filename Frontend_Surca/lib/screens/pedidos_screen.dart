@@ -5,8 +5,10 @@ import '../models/demanda.dart';
 import '../models/pedido.dart';
 import '../widgets/amplio/pedidos_amplios.dart';
 import '../widgets/avance_pedido.dart';
+import '../widgets/estado_pago.dart';
 import '../widgets/catalogo/riel_catalogo.dart';
 import '../widgets/carga_datos.dart';
+import '../widgets/grupo_pedidos.dart';
 import '../widgets/imagen_producto.dart';
 import '../widgets/productor/encabezado_productor.dart';
 import '../widgets/ancho_maximo.dart';
@@ -39,6 +41,9 @@ class _PedidosScreenState extends State<PedidosScreen> {
   /// Cambia al actualizar, para volver a pedir los pedidos.
   int _version = 0;
 
+  /// Grupo que se ve en el teléfono. Se conserva al actualizar.
+  GrupoPedidos _grupo = GrupoPedidos.activos;
+
   Future<void> _actualizar() async => setState(() => _version++);
 
   @override
@@ -58,16 +63,7 @@ class _PedidosScreenState extends State<PedidosScreen> {
       // Deslizar hacia abajo trae lo que el productor haya confirmado.
       conDatos: (context, pedidos) => amplio
           ? PedidosAmplios(pedidos: pedidos, alActualizar: _actualizar)
-          : RefreshIndicator(
-              onRefresh: _actualizar,
-              child: ListView.separated(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(24),
-                itemCount: pedidos.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 12),
-                itemBuilder: (context, i) => _TarjetaPedido(pedido: pedidos[i]),
-              ),
-            ),
+          : _listaTelefono(pedidos),
     );
     return Scaffold(
       backgroundColor: widget.enPestana ? Colors.transparent : null,
@@ -94,6 +90,57 @@ class _PedidosScreenState extends State<PedidosScreen> {
               : lista,
         ),
       ),
+    );
+  }
+
+  /// Botones de grupo arriba y, debajo, los pedidos de ese grupo. En el
+  /// historial van separados por mes.
+  Widget _listaTelefono(List<Pedido> pedidos) {
+    final visibles = _grupo.de(pedidos);
+    final colores = Theme.of(context).colorScheme;
+    return Column(
+      children: [
+        const SizedBox(height: 12),
+        FiltroPedidos(
+          valor: _grupo,
+          pedidos: pedidos,
+          alCambiar: (g) => setState(() => _grupo = g),
+        ),
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: _actualizar,
+            child: ListView(
+              key: ValueKey(_grupo),
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+              children: [
+                if (visibles.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 48),
+                    child: Text(
+                      _grupo.vacio,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 17, color: colores.secondary),
+                    ),
+                  )
+                else if (_grupo.esHistorial)
+                  for (final bloque in porMes(visibles)) ...[
+                    TituloMes(bloque.mes),
+                    for (final p in bloque.pedidos) ...[
+                      _TarjetaPedido(pedido: p),
+                      const SizedBox(height: 12),
+                    ],
+                  ]
+                else
+                  for (final p in visibles) ...[
+                    _TarjetaPedido(pedido: p),
+                    const SizedBox(height: 12),
+                  ],
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -165,6 +212,7 @@ class _TarjetaPedido extends StatelessWidget {
               ),
             ],
           ),
+          EstadoPago(pedidoId: pedido.id),
           const SizedBox(height: 14),
           AvancePedido(estado: pedido.estado),
         ],

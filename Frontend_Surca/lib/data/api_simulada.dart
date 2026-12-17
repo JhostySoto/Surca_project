@@ -90,8 +90,9 @@ class ApiSimulada {
     );
     final nube = Nube.instancia;
     var enLinea = <Producto>[];
-    if (nube != null && modoPedido == ModoSimulado.datos) {
-      // Lo que publicaron los productores desde sus teléfonos, en línea.
+    if (nube != null && nube.uid != null && modoPedido == ModoSimulado.datos) {
+      // Lo que publicaron los productores desde sus teléfonos, en línea. Las
+      // reglas solo dejan leerlo con sesión: sin cuenta quedan los de ejemplo.
       enLinea = [for (final p in await nube.productos()) p.producto];
       AlmacenProductores.instancia.cargarRemotos([
         for (final p in await nube.perfiles()) p.perfil,

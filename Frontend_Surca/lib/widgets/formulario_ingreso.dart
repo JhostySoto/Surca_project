@@ -8,8 +8,8 @@ import 'boton_google.dart';
 import 'escalonado.dart';
 import 'formulario_cuenta.dart';
 import 'recuperar_contrasena.dart';
-import '../l10n/traductor.dart';
 import 'estilo_acceso.dart';
+import '../l10n/textos.dart';
 
 /// Campos para entrar con correo y contraseña.
 class FormularioIngreso extends StatefulWidget {
@@ -63,7 +63,7 @@ class _FormularioIngresoState extends State<FormularioIngreso> {
   Widget build(BuildContext context) {
     final tarjeta = EstiloAcceso.enTarjeta(context);
     final entrar = BotonEnviar(
-      texto: 'Entrar'.tr,
+      texto: context.textos.accesoEntrar,
       icono: Icons.arrow_forward_rounded,
       enviando: _enviando,
       alPulsar: _entrar,
@@ -76,18 +76,18 @@ class _FormularioIngresoState extends State<FormularioIngreso> {
             0,
             conEtiqueta(
               context,
-              'Correo electrónico'.tr,
+              context.textos.accesoCorreoElectronico,
               TextFormField(
                 key: const Key('campo_correo'),
                 controller: _correo,
                 keyboardType: TextInputType.emailAddress,
                 textInputAction: TextInputAction.next,
-                validator: validarCorreo,
+                validator: (v) => validarCorreo(context, v),
                 decoration: decoracionCampo(
                   context,
                   siempreClaro: true,
-                  'Correo'.tr,
-                  pista: 'ejemplo@correo.com'.tr,
+                  context.textos.accesoCorreo,
+                  pista: context.textos.accesoCorreoEjemplo,
                   icono: Icons.mail_outline_rounded,
                 ),
               ),
@@ -99,8 +99,9 @@ class _FormularioIngresoState extends State<FormularioIngreso> {
             CampoContrasena(
               key: const Key('campo_contrasena'),
               controlador: _contrasena,
-              validar: (v) =>
-                  (v ?? '').isEmpty ? 'Escribe tu contraseña'.tr : null,
+              validar: (v) => (v ?? '').isEmpty
+                  ? context.textos.accesoEscribeContrasena
+                  : null,
             ),
           ),
           _entra(
@@ -117,7 +118,7 @@ class _FormularioIngresoState extends State<FormularioIngreso> {
                 onPressed: () =>
                     recuperarContrasena(context, correo: _correo.text.trim()),
                 child: Text(
-                  '¿Olvidaste tu contraseña?'.tr,
+                  context.textos.accesoOlvidasteContrasena,
                   style: TextStyle(
                     fontSize: tarjeta ? 13 : 15,
                     decoration: tarjeta ? TextDecoration.underline : null,

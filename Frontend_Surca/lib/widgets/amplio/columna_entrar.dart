@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import '../../recursos/imagenes.dart';
 import '../../tema/tema_app.dart';
 import '../../theme/app_theme.dart';
-import '../../l10n/traductor.dart';
+import '../../l10n/textos.dart';
+import '../legal/enlaces_legales.dart';
 
 /// Columna derecha de la bienvenida en computadora: entrar con cuenta, mirar
 /// sin ella o registrarse como repartidor.
@@ -63,7 +64,7 @@ class ColumnaEntrar extends StatelessWidget {
         const _Canasta(),
         const SizedBox(height: 12),
         Text(
-          '¡Bienvenido!'.tr,
+          context.textos.accesoBienvenido,
           textAlign: TextAlign.center,
           style: tema.displaySmall!.copyWith(
             fontFamily: 'NotoSerif',
@@ -74,8 +75,7 @@ class ColumnaEntrar extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         Text(
-          'Conecta con el campo lojano y compra fresco directo del productor'
-              .tr,
+          context.textos.accesoConecta,
           textAlign: TextAlign.center,
           style: tema.bodyLarge!.copyWith(
             fontSize: 17,
@@ -86,7 +86,7 @@ class ColumnaEntrar extends StatelessWidget {
         _Boton(
           color: SurcaFijos.verdeOscuro,
           icono: Icons.person_outline_rounded,
-          texto: 'Iniciar sesión'.tr,
+          texto: context.textos.accesoIniciarSesion,
           conFlecha: true,
           alPulsar: alIniciar,
         ),
@@ -97,7 +97,7 @@ class ColumnaEntrar extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Text(
-                'o explora sin cuenta'.tr,
+                context.textos.accesoOExplora,
                 style: nota.copyWith(fontSize: 14),
               ),
             ),
@@ -108,7 +108,7 @@ class ColumnaEntrar extends StatelessWidget {
         _Boton(
           color: ColoresMarca.marron,
           icono: Icons.storefront_outlined,
-          texto: 'Explorar productos'.tr,
+          texto: context.textos.accesoExplorarProductos,
           alPulsar: alExplorar,
         ),
         const SizedBox(height: 22),
@@ -123,7 +123,7 @@ class ColumnaEntrar extends StatelessWidget {
               color: ColoresMarca.marron,
             ),
             const SizedBox(width: 6),
-            Text('¿Eres repartidor?'.tr, style: nota),
+            Text(context.textos.accesoEresRepartidor, style: nota),
             TextButton(
               onPressed: alRepartidor,
               style: TextButton.styleFrom(
@@ -131,7 +131,7 @@ class ColumnaEntrar extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 6),
               ),
               child: Text(
-                'Regístrate aquí'.tr,
+                context.textos.accesoRegistrateAqui,
                 style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
@@ -141,6 +141,8 @@ class ColumnaEntrar extends StatelessWidget {
             ),
           ],
         ),
+        const SizedBox(height: 14),
+        const EnlacesLegales(color: ColoresMarca.tinta),
       ],
     );
   }

@@ -10,9 +10,12 @@ import '../screens/catalogo_screen.dart';
 import '../screens/datos_productor_screen.dart';
 import '../screens/verificar_correo_screen.dart';
 import '../screens/mi_catalogo_screen.dart';
+import '../screens/repartidor_screen.dart';
 import '../screens/welcome_screen.dart';
-import '../l10n/traductor.dart';
 import 'estilo_acceso.dart';
+import '../l10n/textos.dart';
+import '../screens/documento_legal_screen.dart';
+import '../legal/documentos.dart';
 
 /// Lleva a la pantalla principal según el tipo de cuenta, dejando la bienvenida
 /// debajo para poder volver.
@@ -28,6 +31,8 @@ void entrarSegunRol(BuildContext context, Rol rol) {
     destino = VerificarCorreoScreen.ruta;
   } else if (rol == Rol.admin) {
     destino = AdminScreen.ruta;
+  } else if (rol == Rol.repartidor) {
+    destino = RepartidorScreen.ruta;
   } else if (rol == Rol.comprador) {
     destino = CatalogoScreen.ruta;
   } else if (ServicioCuentas.instancia.perfilProductor == null) {
@@ -150,7 +155,7 @@ class _CampoContrasenaState extends State<CampoContrasena> {
   Widget build(BuildContext context) {
     return conEtiqueta(
       context,
-      'Contraseña'.tr,
+      context.textos.accesoContrasena,
       TextFormField(
         controller: widget.controlador,
         obscureText: _oculta,
@@ -158,12 +163,14 @@ class _CampoContrasenaState extends State<CampoContrasena> {
         decoration: decoracionCampo(
           context,
           siempreClaro: true,
-          'Contraseña'.tr,
+          context.textos.accesoContrasena,
           pista: '••••••••',
           icono: Icons.lock_outline_rounded,
           ayuda: widget.ayuda,
           sufijo: IconButton(
-            tooltip: _oculta ? 'Ver contraseña'.tr : 'Ocultar contraseña'.tr,
+            tooltip: _oculta
+                ? context.textos.accesoVerContrasena
+                : context.textos.accesoOcultarContrasena,
             icon: Icon(
               _oculta
                   ? Icons.visibility_outlined
@@ -178,11 +185,11 @@ class _CampoContrasenaState extends State<CampoContrasena> {
 }
 
 /// Valida que el correo tenga una forma correcta.
-String? validarCorreo(String? valor) {
+String? validarCorreo(BuildContext context, String? valor) {
   final texto = valor?.trim() ?? '';
-  if (texto.isEmpty) return 'Escribe tu correo'.tr;
+  if (texto.isEmpty) return context.textos.accesoEscribeCorreo;
   if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(texto)) {
-    return 'Revisa tu correo'.tr;
+    return context.textos.accesoRevisaCorreo;
   }
   return null;
 }
@@ -261,27 +268,10 @@ class BotonEnviar extends StatelessWidget {
   }
 }
 
-/// Explica qué se hace con los datos personales.
-void verAvisoDatos(BuildContext context) {
-  showDialog<void>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text('Tus datos personales'.tr),
-      content: Text(
-        'Usaremos tu nombre, tu correo y, si los escribes, tu teléfono y tu '
-                'sector solo para manejar tu cuenta y tus pedidos en Surca. Según la Ley de Protección de Datos Personales '
-                'puedes pedir verlos, corregirlos o eliminarlos.'
-            .tr,
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text('Entendido'.tr),
-        ),
-      ],
-    ),
-  );
-}
+/// Abre la política de privacidad, que explica qué se hace con los datos
+/// personales y por cuánto tiempo se guardan.
+void verAvisoDatos(BuildContext context) =>
+    DocumentoLegalScreen.abrir(context, TipoLegal.privacidad);
 
 /// Muestra un error como aviso arriba de la pantalla.
 void mostrarError(BuildContext context, String mensaje) =>

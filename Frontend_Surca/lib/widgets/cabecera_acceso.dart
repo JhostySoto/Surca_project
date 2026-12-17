@@ -7,7 +7,7 @@ import '../tema/tema_app.dart';
 import 'adornos_bienvenida.dart';
 import 'estilo_acceso.dart';
 import 'logo_en_circulo.dart';
-import '../l10n/traductor.dart';
+import '../l10n/textos.dart';
 
 /// Parte de arriba del ingreso: título, frase y el logo sobre un paisaje de
 /// campo.
@@ -120,13 +120,13 @@ class TituloAcceso extends StatelessWidget {
       key: ValueKey(registro),
       sencillo: sencillo,
       titulo: registro
-          ? 'Únete a Surca'.tr
+          ? context.textos.accesoUnete
           : sencillo
-          ? '¡Hola de nuevo!'.tr
-          : 'Hola de nuevo'.tr,
+          ? context.textos.saludoProductor
+          : context.textos.accesoHolaDeNuevo,
       frase: registro
-          ? 'Sé parte de nuestra comunidad'.tr
-          : '¡Qué bueno tenerte de vuelta!'.tr,
+          ? context.textos.accesoSeParte
+          : context.textos.accesoBuenoVerte,
     ),
   );
 }

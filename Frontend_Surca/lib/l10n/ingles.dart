@@ -643,4 +643,126 @@ const ingles = <String, String>{
       'There is already an account with that email.',
   'Demasiados intentos. Espera unos minutos e inténtalo otra vez.':
       'Too many attempts. Wait a few minutes and try again.',
+  // Pago por transferencia con comprobante.
+  'Ahorros': 'Savings',
+  'Corriente': 'Checking',
+  'Pago al recibir': 'Pay on delivery',
+  'Comprobante por revisar': 'Receipt to review',
+  'Pago verificado': 'Payment verified',
+  'Comprobante no válido': 'Invalid receipt',
+  'Datos para transferencias': 'Bank transfer details',
+  'Datos bancarios guardados': 'Bank details saved',
+  'Escribe al menos 3 letras.': 'Write at least 3 letters.',
+  'Los compradores que elijan pagar por transferencia verán estos datos para enviarte el dinero desde su banco.': 'Buyers who choose to pay by transfer will see these details to send you the money from their bank.',
+  'Nombre del titular': 'Account holder name',
+  'Banco o cooperativa': 'Bank or credit union',
+  'Tipo de cuenta': 'Account type',
+  'Número de cuenta': 'Account number',
+  'El número debe tener al menos 6 dígitos.':
+      'The number must have at least 6 digits.',
+  'Por ahora se guardan solo en este teléfono (simulado). Nunca te pediremos tu clave del banco.': 'For now they are saved only on this phone (simulated). We will never ask for your bank password.',
+  'Guardar': 'Save',
+  'Primero completa los datos de tu local.': 'First fill in your shop details.',
+  'Un productor aún no registró su cuenta. Elige pago al recibir.': 'A producer has not registered their account yet. Choose pay on delivery.',
+  'Sube el comprobante de cada transferencia.':
+      'Upload the receipt for each transfer.',
+  '¿Cómo vas a pagar?': 'How will you pay?',
+  'Pago al recibir (efectivo)': 'Pay on delivery (cash)',
+  'Transfiere desde tu banco a cada productor y sube la captura del comprobante. El productor la revisa antes de despachar tu pedido.': 'Transfer from your bank to each producer and upload a screenshot of the receipt. The producer checks it before sending your order.',
+  'El envío ({0}) se paga al repartidor al recibir.':
+      'Delivery ({0}) is paid to the courier on arrival.',
+  'Copiar número': 'Copy number',
+  'Número copiado': 'Number copied',
+  'Transfiere a {0}': 'Transfer to {0}',
+  'Este productor todavía no registró su cuenta. Elige pago al recibir.': 'This producer has not registered their account yet. Choose pay on delivery.',
+  'Banco': 'Bank',
+  'Cuenta': 'Account',
+  'Número': 'Number',
+  'Titular': 'Holder',
+  'Datos de prueba: no transfieras dinero real.':
+      'Test data: do not transfer real money.',
+  'Subir comprobante': 'Upload receipt',
+  'Comprobante listo': 'Receipt ready',
+  'Cambiar': 'Change',
+  'Comprobante eliminado': 'Receipt deleted',
+  'Ver comprobante en grande': 'View receipt full size',
+  'Toca para ampliar': 'Tap to enlarge',
+  'Eliminar comprobante': 'Delete receipt',
+  'Pellizca para hacer zoom': 'Pinch to zoom',
+  // Filtros e historial de Mis pedidos.
+  'Activos': 'Active',
+  'No tienes pedidos en camino.': 'You have no orders on the way.',
+  'Todavía no te han entregado ningún pedido.':
+      'None of your orders has been delivered yet.',
+  'No tienes pedidos rechazados.': 'You have no rejected orders.',
+  // Pantalla de pago y revisión.
+  'Pagas en efectivo cuando recibes tu pedido.':
+      'You pay in cash when you receive your order.',
+  'Transfieres a la cuenta de cada productor y subes la captura del comprobante.': "You transfer to each producer's account and upload a screenshot of the receipt.",
+  '1. Tu pedido': '1. Your order',
+  '2. Pago y revisión': '2. Payment and review',
+  // Métricas del panel del administrador.
+  'Métricas': 'Metrics',
+  'Pedidos por día': 'Orders per day',
+  'Últimos {0} días · {1} en la última semana':
+      'Last {0} days · {1} in the last week',
+  'Estado de los pedidos': 'Order status',
+  '{0} pedidos en total': '{0} orders in total',
+  'Número de pedidos, sin contar rechazados':
+      'Number of orders, not counting rejected ones',
+  'Entregado por productor': 'Delivered by producer',
+  'Suma de pedidos entregados': 'Sum of delivered orders',
+  'Tasa de entrega': 'Delivery rate',
+  'Tasa de rechazo': 'Rejection rate',
+  'Promedio por pedido entregado': 'Average per delivered order',
+  'Todavía no hay datos.': 'No data yet.',
+  'Tienes 1 comprobante de pago por revisar.':
+      'You have 1 payment receipt to review.',
+  'Tienes {0} comprobantes de pago por revisar.':
+      'You have {0} payment receipts to review.',
+  'Revisar comprobante': 'Review receipt',
+  'Ver comprobante': 'View receipt',
+  'Revisa en tu banco que el dinero llegó antes de confirmar y despachar.': 'Check in your bank that the money arrived before confirming and sending.',
+  'Comprobante de {0}': 'Receipt from {0}',
+  'Una captura se puede falsificar: confirma en tu banco que el dinero llegó.':
+      'A screenshot can be faked: confirm in your bank that the money arrived.',
+  'Sí, el dinero llegó': 'Yes, the money arrived',
+  'No es válido': 'Not valid',
+  'Pago verificado. Ya puedes confirmar el pedido.':
+      'Payment verified. You can now confirm the order.',
+  'Marcaste el comprobante como no válido.':
+      'You marked the receipt as not valid.',
+  'Pagas al recibir': 'You pay on delivery',
+  'El productor está revisando tu comprobante':
+      'The producer is reviewing your receipt',
+  'Pago verificado por el productor': 'Payment verified by the producer',
+  'El productor no pudo verificar tu pago. Escríbele o paga al recibir.': 'The producer could not verify your payment. Message them or pay on delivery.',
+  'Publicar tu primer producto': 'Publish your first product',
+  'Mira tus ventas, pedidos y productos': 'See your sales, orders and products',
+  'Ingresos del mes': 'Income this month',
+  'Ventas confirmadas': 'Confirmed sales',
+  'Pedidos completados': 'Completed orders',
+  'Entregados con éxito': 'Successfully delivered',
+  'Productos activos': 'Active products',
+  'En tu catálogo': 'In your catalog',
+  'Todavía no tienes ventas.': 'You have no sales yet.',
+  'Cuando confirmes un pedido, aquí verás cuánto vendiste.':
+      'When you confirm an order, you will see here how much you sold.',
+  'Función inteligente': 'Smart feature',
+  'Ver predicción': 'See forecast',
+  'Cómo funciona': 'How it works',
+  'El comprador te hace un pedido. Tú lo confirmas o lo rechazas y, cuando lo entregas, lo marcas como entregado.': 'The buyer places an order. You confirm or reject it and, once you deliver it, you mark it as delivered.',
+  'Gestiona las solicitudes de tus compradores': 'Manage your buyers’ requests',
+  'Todos': 'All',
+  'Ver cómo funciona': 'See how it works',
+  'Ubicación: {0}': 'Location: {0}',
+  'Negocio y pagos': 'Business and payments',
+  'El nombre y el origen de tu producción.':
+      'The name and origin of your produce.',
+  'La cuenta donde recibes tus pagos.':
+      'The account where you receive your payments.',
+  'Preferencias de la app': 'App preferences',
+  'Cambiar al tema de noche': 'Switch to the night theme',
+  // Rol de la cuenta de prueba.
+  'Repartidor': 'Courier',
 };

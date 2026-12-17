@@ -76,24 +76,30 @@ void main() {
     expect(find.text('Papa chola'), findsNothing);
 
     await tocar(tester, find.text('Categorías'));
+    await tester.scrollUntilVisible(
+      find.text('Lácteos'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
     await tocar(tester, find.text('Lácteos'));
     expect(find.text('Queso fresco'), findsOneWidget);
     expect(find.text('Mango'), findsNothing);
   });
 
-  testWidgets('primero salen seis categorías y luego todas', (tester) async {
+  testWidgets('categorías muestra todas, con cantidad y descripción', (
+    tester,
+  ) async {
     await entrar(tester);
     await tocar(tester, find.text('Categorías'));
-    expect(find.text('Lácteos'), findsOneWidget);
-    expect(find.text('Café y cacao'), findsNothing);
-
-    await tocar(tester, find.text('Mostrar todo'));
-    await tester.scrollUntilVisible(
-      find.text('Café y cacao'),
-      200,
-      scrollable: find.byType(Scrollable).last,
-    );
-    expect(find.text('Café y cacao'), findsOneWidget);
+    expect(find.text('Explora por categorías'), findsOneWidget);
+    for (final texto in ['Queso fresco, quesillo y leche', 'Café y cacao']) {
+      await tester.scrollUntilVisible(
+        find.text(texto),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(find.text(texto), findsOneWidget);
+    }
   });
 
   testWidgets('lo agregado al carrito se pide y sale en Pedidos', (
@@ -144,36 +150,21 @@ void main() {
     expect(AlmacenPedidos.instancia.pedidas(productosEjemplo.first.id), 0);
   });
 
-  testWidgets('el perfil lleva a pedidos, favoritos y configuración', (
-    tester,
-  ) async {
-    await entrar(tester);
-    await tocar(tester, find.text('Perfil'));
-    expect(find.text('Mi Perfil'), findsOneWidget);
-    expect(find.text('Persona de Prueba'), findsOneWidget);
+  testWidgets(
+    'el perfil lleva al historial y ya no a favoritos ni configuración',
+    (tester) async {
+      await entrar(tester);
+      await tocar(tester, find.text('Perfil'));
+      expect(find.text('Mi Perfil'), findsOneWidget);
+      expect(find.text('Persona de Prueba'), findsOneWidget);
+      // Los favoritos siguen en el corazón junto al carrito.
+      expect(find.text('Mis Productos Favoritos'), findsNothing);
+      expect(find.text('Configuración'), findsNothing);
 
-    await tocar(tester, find.text('Mis Productos Favoritos'));
-    expect(find.textContaining('Aún no tienes favoritos'), findsOneWidget);
-    await tocar(tester, find.text('Ver todos'));
-
-    await tocar(tester, find.text('Papa chola'));
-    await tocar(tester, find.byTooltip('Marcar como favorito'));
-    await volver(tester);
-    await tester.pumpAndSettle();
-    await tocar(tester, find.text('Perfil'));
-    await tocar(tester, find.text('Mis Productos Favoritos'));
-    expect(find.text('Papa chola'), findsOneWidget);
-    expect(find.text('Mango'), findsNothing);
-
-    await tocar(tester, find.text('Perfil'));
-    await tocar(tester, find.text('Historial de Pedidos'));
-    expect(find.text('Mis pedidos'), findsOneWidget);
-
-    await tocar(tester, find.text('Perfil'));
-    await tocar(tester, find.text('Configuración'));
-    await tocar(tester, find.text('Tus datos personales'));
-    expect(find.text('Entendido'), findsOneWidget);
-  });
+      await tocar(tester, find.text('Historial de Pedidos'));
+      expect(find.text('Mis pedidos'), findsOneWidget);
+    },
+  );
 
   testWidgets('el corazón junto al carrito muestra los favoritos', (
     tester,
@@ -295,9 +286,7 @@ void main() {
     expect(find.text('Nombre Cambiado'), findsOneWidget);
   });
 
-  testWidgets('cerrar sesión está en el perfil y no en configuración', (
-    tester,
-  ) async {
+  testWidgets('cerrar sesión está al final del perfil', (tester) async {
     await entrar(tester);
     await tocar(tester, find.text('Perfil'));
     // Está al final de la lista, hay que bajar hasta él.
@@ -310,11 +299,6 @@ void main() {
       ),
     );
     expect(find.text('Cerrar sesión'), findsOneWidget);
-    await tester.ensureVisible(find.text('Configuración'));
-    await tester.pumpAndSettle();
-    await tocar(tester, find.text('Configuración'));
-    expect(find.byTooltip('Cerrar sesión'), findsNothing);
-    expect(find.text('Salir de mi cuenta'), findsNothing);
   });
 
   testWidgets('con letra grande la cuadrícula no se desborda', (tester) async {

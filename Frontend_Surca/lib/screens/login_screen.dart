@@ -15,8 +15,8 @@ import '../widgets/formulario_registro.dart';
 import '../widgets/selector_acceso.dart';
 import '../widgets/ancho_maximo.dart';
 import 'registro_repartidor_screen.dart';
-import '../l10n/traductor.dart';
 import '../widgets/boton_idioma.dart';
+import '../l10n/textos.dart';
 
 /// Acceso a la cuenta: un interruptor cambia entre iniciar sesión (lo que sale
 /// primero) y crear cuenta, sin salir de la pantalla.
@@ -122,7 +122,7 @@ class _LoginScreenState extends State<LoginScreen>
       const SizedBox(height: 8),
       const Divider(height: 8),
       Text(
-        '¿Quieres repartir con nosotros?'.tr,
+        context.textos.accesoQuieresRepartir,
         style: const TextStyle(fontSize: 14, color: ColoresMarca.marron),
       ),
       // El repartidor tiene su propio registro. Va en una sola línea: si el
@@ -143,7 +143,7 @@ class _LoginScreenState extends State<LoginScreen>
               const Icon(Icons.pedal_bike_rounded, size: 20),
               const SizedBox(width: 8),
               Text(
-                'Regístrate como repartidor'.tr,
+                context.textos.accesoRegistroRepartidor,
                 maxLines: 1,
                 style: const TextStyle(
                   fontSize: 15,
@@ -179,7 +179,7 @@ class _LoginScreenState extends State<LoginScreen>
           const SizedBox(width: 6),
           Flexible(
             child: Text(
-              '¿Quieres repartir con nosotros?'.tr,
+              context.textos.accesoQuieresRepartir,
               style: const TextStyle(fontSize: 13, color: ColoresMarca.marron),
             ),
           ),
@@ -193,7 +193,7 @@ class _LoginScreenState extends State<LoginScreen>
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         ),
         child: Text(
-          'Regístrate como repartidor'.tr,
+          context.textos.accesoRegistroRepartidor,
           style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700),
         ),
       ),

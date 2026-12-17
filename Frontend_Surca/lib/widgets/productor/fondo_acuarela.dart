@@ -13,6 +13,7 @@ class FondoAcuarela extends StatelessWidget {
     this.astroArriba = 28,
     this.astroDerecha = 26,
     this.etapa,
+    this.arco = ArcoAstro.comprador,
   });
 
   static const alto = 170.0;
@@ -27,17 +28,9 @@ class FondoAcuarela extends StatelessWidget {
   /// [astroArriba] y [astroDerecha].
   final double? etapa;
 
-  // Puntos del arco: inicio, control (lo que lo curva hacia arriba) y final,
-  // como (arriba, derecha).
-  static const _inicio = Offset(56, 130);
-  static const _control = Offset(18, 118);
-  static const _final = Offset(28, 26);
-
-  /// Punto del arco para un avance entre 0 y 1 (curva de Bézier cuadrática).
-  static Offset puntoDelArco(double t) {
-    final u = 1 - t;
-    return _inicio * (u * u) + _control * (2 * u * t) + _final * (t * t);
-  }
+  /// Camino que sigue el astro con [etapa]. Cada vista tiene el suyo para no
+  /// pasar por encima de sus textos.
+  final ArcoAstro arco;
 
   @override
   Widget build(BuildContext context) {
@@ -99,7 +92,7 @@ class FondoAcuarela extends StatelessWidget {
                           // cada cuadro.
                           child: RepaintBoundary(child: astro),
                           builder: (context, t, hijo) {
-                            final punto = puntoDelArco(t);
+                            final punto = arco.punto(t);
                             return Transform.translate(
                               offset: Offset(-punto.dy, punto.dx),
                               child: hijo,
@@ -126,6 +119,40 @@ class FondoAcuarela extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Curva por la que sube el sol o la luna entre secciones: inicio, control (lo
+/// que la curva hacia arriba) y final, cada uno como (arriba, derecha). El
+/// final es siempre el lugar de siempre, arriba a la derecha.
+class ArcoAstro {
+  const ArcoAstro(this.inicio, this.control, this.fin);
+
+  /// Comprador: sale bajo, junto a "Fresco de Loja", porque arriba a la
+  /// derecha están los botones del catálogo.
+  static const comprador = ArcoAstro(
+    Offset(56, 130),
+    Offset(18, 118),
+    Offset(28, 26),
+  );
+
+  /// Productor: la misma curva que el comprador (sale bajo y hacia el centro,
+  /// sube y se abre a la derecha), pero arranca más abajo, junto a la
+  /// ubicación de la finca, porque el saludo ocupa más alto.
+  static const productor = ArcoAstro(
+    Offset(78, 120),
+    Offset(30, 112),
+    Offset(28, 26),
+  );
+
+  final Offset inicio;
+  final Offset control;
+  final Offset fin;
+
+  /// Punto del arco para un avance entre 0 y 1 (curva de Bézier cuadrática).
+  Offset punto(double t) {
+    final u = 1 - t;
+    return inicio * (u * u) + control * (2 * u * t) + fin * (t * t);
   }
 }
 

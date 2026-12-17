@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/api_simulada.dart';
+import '../data/almacen_pagos.dart';
 import '../data/carrito.dart';
 import '../models/pedido.dart';
 import '../widgets/amplio/carrito_amplio.dart';
@@ -111,13 +112,16 @@ class _CarritoScreenState extends State<CarritoScreen> {
     if (_enviando) return;
     final carrito = widget.carrito;
     final lineas = carrito.lineas;
-    final productores = _porProductor().length;
-    final confirma = await confirmarPedido(
+    final grupos = _porProductor();
+    final productores = grupos.length;
+    final pago = await confirmarPedido(
       context,
-      filas: [
+      articulos: [
         for (final linea in lineas)
           (
-            etiqueta: '${linea.cantidad}x ${linea.producto.nombre}',
+            cantidad: linea.cantidad,
+            nombre: linea.producto.nombre,
+            detalle: linea.producto.categoria.etiqueta,
             centavos: linea.totalCentavos,
           ),
       ],
@@ -128,8 +132,15 @@ class _CarritoScreenState extends State<CarritoScreen> {
             productores,
           ]),
       ],
+      partes: [
+        for (final MapEntry(key: productor, value: suyas) in grupos.entries)
+          (
+            productor: productor,
+            centavos: suyas.fold(0, (suma, l) => suma + l.totalCentavos),
+          ),
+      ],
     );
-    if (!confirma || !mounted) return;
+    if (pago == null || !mounted) return;
     setState(() => _enviando = true);
     // Todos los productos se envían a la vez: la espera es la de uno solo, no
     // la suma de todos.
@@ -143,6 +154,11 @@ class _CarritoScreenState extends State<CarritoScreen> {
       final (:pedido, :fallo) = resultados[i];
       if (pedido != null) {
         enviados.add(pedido);
+        AlmacenPagos.instancia.registrarElegido(
+          pedido.id,
+          lineas[i].producto.productor,
+          pago,
+        );
         carrito.quitar(lineas[i].producto.id);
       } else {
         error ??= fallo;

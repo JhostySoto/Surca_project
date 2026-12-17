@@ -123,11 +123,14 @@ class _AvisoState extends State<_Aviso> {
 
   @override
   Widget build(BuildContext context) {
-    final colores = Theme.of(context).colorScheme;
+    // Fondo oscuro y letra blanca para que el aviso no se confunda con el
+    // crema y el verde de las pantallas. El error va en rojo tierra.
+    final esError = widget.tipo == TipoAviso.error;
+    final fondo = esError ? _fondoError : _fondoAviso;
     final colorIcono = switch (widget.tipo) {
-      TipoAviso.error => colores.error,
-      TipoAviso.info => colores.secondary,
-      TipoAviso.exito => colores.primary,
+      TipoAviso.error => ColoresMarca.blanco,
+      TipoAviso.info => _iconoInfo,
+      TipoAviso.exito => ColoresMarca.verdeSuave,
     };
     // Entra bajando un poco mientras aparece.
     return TweenAnimationBuilder<double>(
@@ -144,17 +147,13 @@ class _AvisoState extends State<_Aviso> {
       child: Semantics(
         liveRegion: true,
         child: Material(
-          color: colores.brightness == Brightness.light
-              ? ColoresMarca.blanco
-              : colores.surfaceContainerHigh,
+          color: fondo,
           elevation: 8,
           shadowColor: ColoresMarca.sombra,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
             side: BorderSide(
-              color: widget.tipo == TipoAviso.error
-                  ? colores.error.withValues(alpha: 0.5)
-                  : colores.outlineVariant,
+              color: ColoresMarca.blanco.withValues(alpha: 0.12),
             ),
           ),
           child: Padding(
@@ -172,7 +171,7 @@ class _AvisoState extends State<_Aviso> {
                       style: Theme.of(context).textTheme.bodyLarge!.copyWith(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
-                        color: colores.onSurface,
+                        color: ColoresMarca.blanco,
                       ),
                     ),
                   ),
@@ -185,3 +184,12 @@ class _AvisoState extends State<_Aviso> {
     );
   }
 }
+
+/// Carbón con un toque de marrón: contrasta con el crema y con el verde.
+const _fondoAviso = Color(0xFF2E2520);
+
+/// Rojo tierra para los errores.
+const _fondoError = Color(0xFF9B2C2C);
+
+/// Arena clara para el ícono de los avisos informativos.
+const _iconoInfo = Color(0xFFE3C9A8);

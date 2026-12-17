@@ -5,6 +5,9 @@ enum Rol {
   productor('Productor'),
   comprador('Comprador'),
 
+  /// Solo cuenta de prueba: la API todavía no tiene este rol.
+  repartidor('Repartidor'),
+
   /// Nadie lo elige al registrarse: se asigna en la base de datos.
   admin('Administrador');
 

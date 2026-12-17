@@ -135,30 +135,59 @@ class ApiAdminSimulada implements ApiAdmin {
     },
   ];
 
-  final List<Fila> _pedidos = [
-    {
-      'id': 'o1',
-      'producto': 'Papa chola (simulada)',
-      'unidad': 'libra',
-      'cantidad': 5,
-      'total_centavos': 225,
-      'estado': 'entregado',
-      'creado_en': '2026-12-01T12:00:00Z',
-      'comprador': 'Persona simulada 2',
-      'productor': 'Finca simulada',
-    },
-    {
-      'id': 'o2',
-      'producto': 'Mango (simulado)',
-      'unidad': 'unidad',
-      'cantidad': 6,
-      'total_centavos': 300,
-      'estado': 'enviado',
-      'creado_en': '2026-12-05T18:00:00Z',
-      'comprador': 'Persona simulada 2',
-      'productor': 'Finca simulada',
-    },
-  ];
+  // DATOS SIMULADOS: pedidos inventados de las últimas dos semanas, con fecha
+  // relativa a hoy para que el gráfico de pedidos por día tenga algo que
+  // mostrar.
+  final List<Fila> _pedidos = _pedidosSimulados(DateTime.now());
+
+  static List<Fila> _pedidosSimulados(DateTime hoy) {
+    const productos = [
+      ('Papa chola (simulada)', 'libra', 45, 'Finca simulada'),
+      ('Mango (simulado)', 'unidad', 50, 'Finca simulada'),
+      ('Queso fresco (simulado)', 'libra', 250, 'Granja simulada'),
+      ('Café de altura (simulado)', 'libra', 600, 'Huerta simulada'),
+      ('Huevos de campo (simulados)', 'cubeta', 450, 'Granja simulada'),
+    ];
+    // (días atrás, producto, cantidad, estado)
+    const filas = [
+      (0, 0, 4, 'enviado'),
+      (0, 2, 1, 'enviado'),
+      (1, 1, 6, 'confirmado'),
+      (1, 3, 2, 'enviado'),
+      (2, 0, 10, 'confirmado'),
+      (2, 4, 1, 'entregado'),
+      (3, 2, 2, 'entregado'),
+      (4, 0, 5, 'entregado'),
+      (4, 3, 1, 'rechazado'),
+      (5, 1, 12, 'entregado'),
+      (6, 4, 2, 'entregado'),
+      (6, 0, 8, 'entregado'),
+      (6, 2, 1, 'entregado'),
+      (8, 3, 3, 'entregado'),
+      (9, 0, 6, 'rechazado'),
+      (10, 1, 4, 'entregado'),
+      (11, 4, 1, 'entregado'),
+      (12, 0, 3, 'entregado'),
+      (13, 2, 2, 'entregado'),
+    ];
+    return [
+      for (final (i, f) in filas.indexed)
+        {
+          'id': 'o${i + 1}',
+          'producto': productos[f.$2].$1,
+          'unidad': productos[f.$2].$2,
+          'cantidad': f.$3,
+          'total_centavos': productos[f.$2].$3 * f.$3,
+          'estado': f.$4,
+          'creado_en': hoy
+              .subtract(Duration(days: f.$1, hours: i % 5))
+              .toUtc()
+              .toIso8601String(),
+          'comprador': 'Persona simulada 2',
+          'productor': productos[f.$2].$4,
+        },
+    ];
+  }
 
   final List<Fila> _acciones = [];
 

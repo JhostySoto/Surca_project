@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../data/carrito.dart';
 import '../../models/producto.dart';
 import '../imagen_producto.dart';
-import '../../l10n/traductor.dart';
+import '../../l10n/textos.dart';
 
 /// Producto del productor en su cuadrícula: foto, nombre con sus botones para
 /// editar o eliminar, y el precio y lo que queda de cada presentación.
@@ -38,38 +38,49 @@ class TarjetaProductoPropio extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Los botones van sobre la foto para que el nombre tenga toda la
+          // tarjeta y no salga cortado.
           Expanded(
-            child: ImagenProducto(
-              ruta: producto.imagen,
-              nombre: producto.nombre,
-              ancho: double.infinity,
-              alto: double.infinity,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                ImagenProducto(
+                  ruta: producto.imagen,
+                  nombre: producto.nombre,
+                  ancho: double.infinity,
+                  alto: double.infinity,
+                ),
+                Positioned(
+                  top: 6,
+                  right: 6,
+                  child: Row(
+                    children: [
+                      _BotonPequeno(
+                        tooltip: context.textos.editarProductoNombre(
+                          producto.nombre,
+                        ),
+                        icono: Icons.edit_outlined,
+                        alPulsar: alEditar,
+                      ),
+                      const SizedBox(width: 4),
+                      _MenuProducto(producto: producto, alEliminar: alEliminar),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  producto.nombre,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: estilo.copyWith(
-                    fontSize: 18,
-                    height: 1.15,
-                    fontWeight: FontWeight.w700,
-                    color: colores.primary,
-                  ),
-                ),
-              ),
-              _BotonPequeno(
-                tooltip: 'Editar {0}'.trCon([producto.nombre]),
-                icono: Icons.edit_outlined,
-                alPulsar: alEditar,
-              ),
-              const SizedBox(width: 4),
-              _MenuProducto(producto: producto, alEliminar: alEliminar),
-            ],
+          Text(
+            producto.nombre,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: estilo.copyWith(
+              fontSize: 18,
+              height: 1.15,
+              fontWeight: FontWeight.w700,
+              color: colores.primary,
+            ),
           ),
           for (final entrada in disponibles.entries) ...[
             const SizedBox(height: 4),
@@ -85,7 +96,9 @@ class TarjetaProductoPropio extends StatelessWidget {
                     ),
                   ),
                   TextSpan(
-                    text: ' por {0}'.trCon([entrada.key.unidad.tr]),
+                    text: context.textos.porUnidad(
+                      context.textos.unidadDeVenta(entrada.key.unidad),
+                    ),
                     style: estilo.copyWith(
                       fontSize: 14,
                       color: colores.onSurface.withValues(alpha: 0.7),
@@ -98,8 +111,8 @@ class TarjetaProductoPropio extends StatelessWidget {
             ),
             Text(
               entrada.value > 0
-                  ? 'Disponibles: {0}'.trCon([entrada.value])
-                  : 'Agotado'.tr,
+                  ? context.textos.disponiblesCantidad(entrada.value)
+                  : context.textos.agotado,
               style: estilo.copyWith(
                 fontSize: 14,
                 fontWeight: entrada.value > 0
@@ -138,7 +151,7 @@ class _BotonPequeno extends StatelessWidget {
       constraints: const BoxConstraints.tightFor(width: 32, height: 32),
       style: IconButton.styleFrom(
         foregroundColor: colores.secondary,
-        backgroundColor: colores.primaryContainer.withValues(alpha: 0.35),
+        backgroundColor: colores.surfaceContainerLow,
         side: BorderSide(color: colores.outlineVariant),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
@@ -158,17 +171,20 @@ class _MenuProducto extends StatelessWidget {
   Widget build(BuildContext context) {
     final colores = Theme.of(context).colorScheme;
     return PopupMenuButton<String>(
-      tooltip: 'Más opciones de {0}'.trCon([producto.nombre]),
+      tooltip: context.textos.masOpcionesDe(producto.nombre),
       padding: EdgeInsets.zero,
       onSelected: (_) => alEliminar(),
       itemBuilder: (_) => [
-        PopupMenuItem(value: 'eliminar', child: Text('Eliminar producto'.tr)),
+        PopupMenuItem(
+          value: 'eliminar',
+          child: Text(context.textos.eliminarProducto),
+        ),
       ],
       child: Container(
         width: 32,
         height: 32,
         decoration: BoxDecoration(
-          color: colores.primaryContainer.withValues(alpha: 0.35),
+          color: colores.surfaceContainerLow,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(color: colores.outlineVariant),
         ),

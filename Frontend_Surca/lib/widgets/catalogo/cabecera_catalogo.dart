@@ -9,6 +9,7 @@ import '../../models/filtro_catalogo.dart';
 import '../../tema/tema_app.dart';
 import '../../theme/control_tema.dart';
 import '../../l10n/traductor.dart';
+import '../bandera_idioma.dart';
 
 /// Saludo con el nombre de la persona y los accesos a favoritos y al carrito.
 class CabeceraCatalogo extends StatelessWidget {
@@ -41,6 +42,9 @@ class CabeceraCatalogo extends StatelessWidget {
     final saludo = nombre == null || nombre.isEmpty
         ? context.textos.bienvenido
         : context.textos.bienvenidoNombre(nombre);
+    // En el teléfono, con nombre, el saludo va en dos líneas: junto al logotipo
+    // y los botones una sola línea quedaba demasiado pequeña.
+    final enDosLineas = conAcciones && nombre != null && nombre.isNotEmpty;
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 14, 16, 22),
       child: Stack(
@@ -76,10 +80,13 @@ class CabeceraCatalogo extends StatelessWidget {
                               child: Row(
                                 children: [
                                   Text(
-                                    saludo,
-                                    maxLines: 1,
+                                    enDosLineas
+                                        ? saludo.replaceFirst(', ', ',\n')
+                                        : saludo,
+                                    maxLines: enDosLineas ? 2 : 1,
                                     style: texto.headlineMedium!.copyWith(
-                                      fontSize: 26,
+                                      fontSize: enDosLineas ? 20 : 26,
+                                      height: enDosLineas ? 1.1 : null,
                                       fontWeight: FontWeight.w700,
                                       color: colores.primary,
                                     ),
@@ -100,14 +107,19 @@ class CabeceraCatalogo extends StatelessWidget {
                           color: colores.secondary,
                         ),
                         const SizedBox(width: 6),
+                        // En un teléfono angosto se achica un poco antes
+                        // que cortarse.
                         Flexible(
-                          child: Text(
-                            context.textos.frescoDeLoja,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: texto.bodyLarge!.copyWith(
-                              fontSize: 17,
-                              color: colores.secondary,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              context.textos.frescoDeLoja,
+                              maxLines: 1,
+                              style: texto.bodyLarge!.copyWith(
+                                fontSize: 17,
+                                color: colores.secondary,
+                              ),
                             ),
                           ),
                         ),
@@ -163,10 +175,7 @@ class BotonIdiomaRedondo extends StatelessWidget {
       tooltip: ingles ? 'Cambiar a español' : 'Switch to English',
       style: _estiloRedondo(colores),
       onPressed: ControlIdioma.instancia.alternar,
-      icon: Text(
-        ingles ? 'ES' : 'EN',
-        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
-      ),
+      icon: BanderaIdioma(ingles: !ingles, ancho: 26, redonda: true),
     );
   }
 }

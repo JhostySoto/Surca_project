@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../tema/tema_app.dart';
-import '../l10n/traductor.dart';
+import '../l10n/textos.dart';
 
 /// Interruptor entre iniciar sesión y crear cuenta. La pastilla verde se desliza
 /// de un lado a otro y se estira un poco en el camino.
@@ -58,8 +58,8 @@ class SelectorAcceso extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _lado('Iniciar sesión'.tr, false, 1 - t),
-                  _lado('Crear cuenta'.tr, true, t),
+                  _lado(context.textos.accesoIniciarSesion, false, 1 - t),
+                  _lado(context.textos.accesoCrearCuenta, true, t),
                 ],
               ),
             ],

@@ -3,27 +3,11 @@ import 'package:flutter/material.dart';
 import '../../models/demanda.dart';
 import '../../models/pedido.dart';
 import '../avance_pedido.dart';
+import '../estado_pago.dart';
+import '../grupo_pedidos.dart';
 import '../imagen_producto.dart';
 import 'comunes.dart';
 import '../../l10n/traductor.dart';
-
-/// Los grupos de las pestañas.
-enum _Grupo {
-  activos('Pedidos activos'),
-  entregados('Entregados'),
-  rechazados('Rechazados');
-
-  const _Grupo(this._titulo);
-
-  final String _titulo;
-  String get titulo => _titulo.tr;
-
-  bool tiene(Pedido p) => switch (p.estado) {
-    EstadoPedido.enviado || EstadoPedido.confirmado => this == activos,
-    EstadoPedido.entregado => this == entregados,
-    EstadoPedido.rechazado => this == rechazados,
-  };
-}
 
 /// "Mis pedidos" en computadora: pestañas por estado y, en cada tarjeta, el
 /// producto a la izquierda y su avance a la derecha.
@@ -44,11 +28,11 @@ class PedidosAmplios extends StatefulWidget {
 }
 
 class _PedidosAmpliosState extends State<PedidosAmplios> {
-  _Grupo _grupo = _Grupo.activos;
+  GrupoPedidos _grupo = GrupoPedidos.activos;
 
   @override
   Widget build(BuildContext context) {
-    final visibles = widget.pedidos.where(_grupo.tiene).toList();
+    final visibles = _grupo.de(widget.pedidos);
     final colores = Theme.of(context).colorScheme;
     return ListView(
       padding: const EdgeInsets.fromLTRB(32, 20, 32, 32),
@@ -69,7 +53,9 @@ class _PedidosAmpliosState extends State<PedidosAmplios> {
                     Expanded(
                       child: Wrap(
                         spacing: 8,
-                        children: [for (final g in _Grupo.values) _pestana(g)],
+                        children: [
+                          for (final g in GrupoPedidos.values) _pestana(g),
+                        ],
                       ),
                     ),
                     TextButton.icon(
@@ -85,11 +71,20 @@ class _PedidosAmpliosState extends State<PedidosAmplios> {
                   Padding(
                     padding: const EdgeInsets.all(40),
                     child: Text(
-                      'No hay pedidos en esta pestaña.'.tr,
+                      _grupo.vacio,
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 17, color: colores.secondary),
                     ),
                   )
+                else if (_grupo.esHistorial)
+                  // El historial va separado por mes.
+                  for (final bloque in porMes(visibles)) ...[
+                    TituloMes(bloque.mes),
+                    for (final pedido in bloque.pedidos) ...[
+                      _Tarjeta(pedido: pedido),
+                      const SizedBox(height: 16),
+                    ],
+                  ]
                 else
                   for (final pedido in visibles) ...[
                     _Tarjeta(pedido: pedido),
@@ -103,10 +98,10 @@ class _PedidosAmpliosState extends State<PedidosAmplios> {
     );
   }
 
-  Widget _pestana(_Grupo g) {
+  Widget _pestana(GrupoPedidos g) {
     final colores = Theme.of(context).colorScheme;
     final elegido = g == _grupo;
-    final cantidad = widget.pedidos.where(g.tiene).length;
+    final cantidad = g.de(widget.pedidos).length;
     return Semantics(
       selected: elegido,
       child: InkWell(
@@ -195,6 +190,7 @@ class _Tarjeta extends StatelessWidget {
                           color: colores.primary,
                         ),
                       ),
+                      EstadoPago(pedidoId: pedido.id),
                     ],
                   ),
                 ),

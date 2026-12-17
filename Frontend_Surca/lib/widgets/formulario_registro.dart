@@ -8,8 +8,8 @@ import 'boton_google.dart';
 import 'escalonado.dart';
 import 'formulario_cuenta.dart';
 import 'selector_rol.dart';
-import '../l10n/traductor.dart';
-import 'estilo_acceso.dart';
+import '../l10n/textos.dart';
+import 'legal/texto_aceptacion.dart';
 
 /// Campos para crear una cuenta de productor o comprador, con consentimiento de
 /// datos personales.
@@ -43,10 +43,7 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
   Future<void> _registrar() async {
     if (!_formulario.currentState!.validate()) return;
     if (!_acepta) {
-      mostrarError(
-        context,
-        'Acepta el aviso de datos personales para continuar.'.tr,
-      );
+      mostrarError(context, context.textos.legalAceptaParaContinuar);
       return;
     }
     setState(() => _enviando = true);
@@ -93,18 +90,19 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
             1,
             conEtiqueta(
               context,
-              'Nombre'.tr,
+              context.textos.accesoNombre,
               TextFormField(
                 key: const Key('campo_nombre'),
                 controller: _nombre,
                 textCapitalization: TextCapitalization.words,
                 textInputAction: TextInputAction.next,
-                validator: (v) =>
-                    (v?.trim() ?? '').isEmpty ? 'Escribe tu nombre'.tr : null,
+                validator: (v) => (v?.trim() ?? '').isEmpty
+                    ? context.textos.accesoEscribeNombre
+                    : null,
                 decoration: decoracionCampo(
                   context,
                   siempreClaro: true,
-                  'Nombre'.tr,
+                  context.textos.accesoNombre,
                   icono: Icons.person_outline_rounded,
                 ),
               ),
@@ -115,18 +113,18 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
             2,
             conEtiqueta(
               context,
-              'Correo electrónico'.tr,
+              context.textos.accesoCorreoElectronico,
               TextFormField(
                 key: const Key('campo_correo'),
                 controller: _correo,
                 keyboardType: TextInputType.emailAddress,
                 textInputAction: TextInputAction.next,
-                validator: validarCorreo,
+                validator: (v) => validarCorreo(context, v),
                 decoration: decoracionCampo(
                   context,
                   siempreClaro: true,
-                  'Correo'.tr,
-                  pista: 'ejemplo@correo.com'.tr,
+                  context.textos.accesoCorreo,
+                  pista: context.textos.accesoCorreoEjemplo,
                   icono: Icons.mail_outline_rounded,
                 ),
               ),
@@ -138,9 +136,9 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
             CampoContrasena(
               key: const Key('campo_contrasena'),
               controlador: _contrasena,
-              ayuda: 'Mínimo 8 caracteres'.tr,
+              ayuda: context.textos.accesoMinimoCaracteres,
               validar: (v) => (v ?? '').length < 8
-                  ? 'La contraseña necesita al menos 8 caracteres'.tr
+                  ? context.textos.accesoContrasenaCorta
                   : null,
             ),
           ),
@@ -155,38 +153,14 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
               dense: true,
               horizontalTitleGap: 6,
               activeColor: ColoresMarca.verdeOscuro,
-              title: Text(
-                'Acepto el aviso de datos personales'.tr,
-                style: const TextStyle(fontSize: 14),
-              ),
-            ),
-          ),
-          _entra(
-            5,
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton(
-                onPressed: () => verAvisoDatos(context),
-                style: EstiloAcceso.enTarjeta(context)
-                    ? TextButton.styleFrom(
-                        minimumSize: const Size(48, 28),
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      )
-                    : null,
-                child: Text(
-                  'Leer el aviso'.tr,
-                  style: EstiloAcceso.enTarjeta(context)
-                      ? const TextStyle(fontSize: 13.5)
-                      : null,
-                ),
-              ),
+              title: const TextoAceptacion(),
             ),
           ),
           const SizedBox(height: 6),
           _entra(
             6,
             BotonEnviar(
-              texto: 'Registrarme'.tr,
+              texto: context.textos.accesoRegistrarme,
               enviando: _enviando,
               alPulsar: _registrar,
             ),

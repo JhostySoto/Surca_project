@@ -118,7 +118,15 @@ class SelectorMetodoPago extends StatelessWidget {
     required this.valor,
     required this.alCambiar,
     this.detalleEfectivo,
+    this.opciones = MetodoPago.values,
+    this.etiquetaDe,
   });
+
+  /// Formas que se ofrecen, en orden.
+  final List<MetodoPago> opciones;
+
+  /// Cambia el texto de una forma, por ejemplo "Pago al recibir".
+  final String Function(MetodoPago)? etiquetaDe;
 
   final MetodoPago valor;
   final ValueChanged<MetodoPago> alCambiar;
@@ -132,7 +140,7 @@ class SelectorMetodoPago extends StatelessWidget {
     final colores = Theme.of(context).colorScheme;
     return Column(
       children: [
-        for (final metodo in MetodoPago.values) ...[
+        for (final metodo in opciones) ...[
           Semantics(
             selected: metodo == valor,
             button: true,
@@ -173,7 +181,7 @@ class SelectorMetodoPago extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              metodo.etiqueta,
+                              etiquetaDe?.call(metodo) ?? metodo.etiqueta,
                               style: tema.bodyLarge!.copyWith(
                                 fontSize: 17,
                                 fontWeight: metodo == valor

@@ -1,15 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:surca/data/almacen_productos.dart';
+import 'package:surca/data/api_simulada.dart';
 import 'package:surca/l10n/textos.dart';
 import 'package:surca/main.dart';
+import 'package:surca/models/producto.dart';
 import 'package:surca/recursos/imagenes.dart';
 import 'package:surca/screens/catalogo_screen.dart';
+import 'package:surca/screens/mi_catalogo_screen.dart';
 
 Future<void> abrir(
   WidgetTester tester, {
   String idioma = 'es',
   Brightness brillo = Brightness.light,
   double letra = 1,
+  Widget pantalla = const CatalogoScreen(),
 }) async {
   tester.view.physicalSize = const Size(360, 800);
   tester.view.devicePixelRatio = 1;
@@ -25,7 +30,7 @@ Future<void> abrir(
             .copyWith(textScaler: TextScaler.linear(letra)),
         child: child!,
       ),
-      home: const CatalogoScreen(),
+      home: pantalla,
     ),
   );
   await tester.pump(const Duration(seconds: 5));
@@ -76,5 +81,40 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
 
     expect(find.text('Sign in'), findsOneWidget);
+  });
+
+  testWidgets('Mi catálogo del productor en inglés, oscuro y al 200 %', (
+    tester,
+  ) async {
+    // Producto simulado, solo para esta prueba.
+    AlmacenProductos.instancia.limpiar();
+    addTearDown(AlmacenProductos.instancia.limpiar);
+    AlmacenProductos.instancia.guardar((
+      correo: '',
+      claveIdempotencia: 'k1',
+      producto: const Producto(
+        id: 'uk1',
+        nombre: 'Papa de prueba',
+        categoria: Categoria.tuberculos,
+        productor: 'Local de prueba',
+        precioCentavos: 45,
+        unidad: 'libra',
+        descripcion: 'Producto simulado',
+        imagen: '',
+        cantidadDisponible: 20,
+      ),
+    ));
+    await abrir(
+      tester,
+      idioma: 'en',
+      brillo: Brightness.dark,
+      letra: 2,
+      pantalla: MiCatalogoScreen(api: ApiSimulada(demora: Duration.zero)),
+    );
+
+    expect(find.text('My catalog'), findsOneWidget);
+    expect(find.text('Publish product'), findsOneWidget);
+    expect(find.text('Available: 20', skipOffstage: false), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

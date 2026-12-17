@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../data/api_simulada.dart';
 import '../../models/pedido.dart';
+import '../../models/producto.dart';
+import '../amplio/comunes.dart';
+import '../catalogo/riel_catalogo.dart';
 import '../acceso_prediccion.dart';
 import '../carga_datos.dart';
 import '../imagen_producto.dart';
@@ -25,47 +28,241 @@ class PestanaEstadisticas extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final amplio = RielCatalogo.deComputadora(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        EncabezadoProductor(titulo: 'Estadísticas'.tr),
-        Expanded(
-          child: CargaDatos<List<PedidoRecibido>>(
-            key: ValueKey(version),
-            cargar: api.obtenerPedidosRecibidos,
-            estaVacio: (pedidos) => pedidos.isEmpty,
-            textoCarga: 'Calculando tus ventas…'.tr,
-            tituloVacio: 'Aún no hay ventas'.tr,
-            textoVacio: '',
-            vacio: (_) => ListView(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-              children: [
-                const _TarjetaVacia(),
-                const SizedBox(height: 14),
-                AccesoPrediccion(alTocar: alVerPrediccion),
-              ],
-            ),
-            conDatos: (context, pedidos) {
-              final vendidos = [
-                for (final r in pedidos)
-                  if (r.pedido.estado == EstadoPedido.confirmado ||
-                      r.pedido.estado == EstadoPedido.entregado)
-                    r.pedido,
-              ];
-              return ListView(
+        EncabezadoProductor(
+          titulo: 'Estadísticas'.tr,
+          subtitulo: amplio ? 'Mira tus ventas, pedidos y productos'.tr : null,
+        ),
+        if (amplio)
+          Expanded(child: _amplia())
+        else
+          Expanded(
+            child: CargaDatos<List<PedidoRecibido>>(
+              key: ValueKey(version),
+              cargar: api.obtenerPedidosRecibidos,
+              estaVacio: (pedidos) => pedidos.isEmpty,
+              textoCarga: 'Calculando tus ventas…'.tr,
+              tituloVacio: 'Aún no hay ventas'.tr,
+              textoVacio: '',
+              vacio: (_) => ListView(
                 padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
                 children: [
-                  _ResumenVentas(vendidos: vendidos),
-                  const SizedBox(height: 14),
-                  _MasVendido(vendidos: vendidos),
+                  const _TarjetaVacia(),
                   const SizedBox(height: 14),
                   AccesoPrediccion(alTocar: alVerPrediccion),
                 ],
-              );
-            },
+              ),
+              conDatos: (context, pedidos) {
+                final vendidos = [
+                  for (final r in pedidos)
+                    if (r.pedido.estado == EstadoPedido.confirmado ||
+                        r.pedido.estado == EstadoPedido.entregado)
+                      r.pedido,
+                ];
+                return ListView(
+                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+                  children: [
+                    _ResumenVentas(vendidos: vendidos),
+                    const SizedBox(height: 14),
+                    _MasVendido(vendidos: vendidos),
+                    const SizedBox(height: 14),
+                    AccesoPrediccion(alTocar: alVerPrediccion),
+                  ],
+                );
+              },
+            ),
           ),
-        ),
       ],
+    );
+  }
+
+  /// En computadora: tres cifras, el resumen de ventas y la predicción.
+  Widget _amplia() {
+    return CargaDatos<(List<PedidoRecibido>, List<Producto>)>(
+      key: ValueKey(version),
+      cargar: () async => (
+        await api.obtenerPedidosRecibidos(),
+        await api.obtenerMisProductos(),
+      ),
+      estaVacio: (_) => false,
+      textoCarga: 'Calculando tus ventas…'.tr,
+      tituloVacio: '',
+      textoVacio: '',
+      conDatos: (context, datos) {
+        final (pedidos, productos) = datos;
+        final vendidos = [
+          for (final r in pedidos)
+            if (r.pedido.estado == EstadoPedido.confirmado ||
+                r.pedido.estado == EstadoPedido.entregado)
+              r.pedido,
+        ];
+        final hoy = DateTime.now();
+        final delMes = vendidos
+            .where(
+              (p) =>
+                  p.creadoEn.year == hoy.year && p.creadoEn.month == hoy.month,
+            )
+            .fold(0, (suma, p) => suma + p.totalCentavos);
+        final entregados = vendidos
+            .where((p) => p.estado == EstadoPedido.entregado)
+            .length;
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+          children: [
+            Row(
+              children: [
+                _Cifra(
+                  'Ingresos del mes'.tr,
+                  _dinero(delMes),
+                  'Ventas confirmadas'.tr,
+                ),
+                const SizedBox(width: 20),
+                _Cifra(
+                  'Pedidos completados'.tr,
+                  '$entregados',
+                  'Entregados con éxito'.tr,
+                ),
+                const SizedBox(width: 20),
+                _Cifra(
+                  'Productos activos'.tr,
+                  '${productos.length}',
+                  'En tu catálogo'.tr,
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: vendidos.isEmpty
+                      ? const _ResumenVacio()
+                      : _ResumenVentas(vendidos: vendidos),
+                ),
+                const SizedBox(width: 20),
+                Expanded(
+                  child: AccesoPrediccion(
+                    alTocar: alVerPrediccion,
+                    amplio: true,
+                  ),
+                ),
+              ],
+            ),
+            if (vendidos.isNotEmpty) ...[
+              const SizedBox(height: 20),
+              _MasVendido(vendidos: vendidos),
+            ],
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _Cifra extends StatelessWidget {
+  const _Cifra(this.titulo, this.valor, this.detalle);
+
+  final String titulo;
+  final String valor;
+  final String detalle;
+
+  @override
+  Widget build(BuildContext context) {
+    final colores = Theme.of(context).colorScheme;
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.all(20),
+        decoration: cajaAmplia(context),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              titulo,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: colores.secondary,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              valor,
+              style: TextStyle(
+                fontSize: 32,
+                fontWeight: FontWeight.w800,
+                color: colores.primary,
+              ),
+            ),
+            Text(
+              detalle,
+              style: TextStyle(fontSize: 13, color: colores.onSurfaceVariant),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ResumenVacio extends StatelessWidget {
+  const _ResumenVacio();
+
+  @override
+  Widget build(BuildContext context) {
+    final colores = Theme.of(context).colorScheme;
+    return Container(
+      constraints: const BoxConstraints(minHeight: 230),
+      padding: const EdgeInsets.all(20),
+      decoration: cajaAmplia(context),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Resumen de ventas'.tr,
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              color: colores.primary,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: colores.outlineVariant),
+            ),
+            child: Column(
+              children: [
+                Icon(
+                  Icons.shopping_basket_outlined,
+                  size: 40,
+                  color: colores.secondary,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Todavía no tienes ventas.'.tr,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: colores.primary,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Cuando confirmes un pedido, aquí verás cuánto vendiste.'.tr,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 14, color: colores.secondary),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

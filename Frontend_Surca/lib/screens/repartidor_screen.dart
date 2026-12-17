@@ -7,7 +7,7 @@ import '../widgets/ancho_maximo.dart';
 import '../widgets/catalogo/riel_catalogo.dart';
 import '../widgets/repartidor/mapa_ruta.dart';
 import 'cobro_entrega_screen.dart';
-import 'welcome_screen.dart';
+import '../widgets/boton_salir.dart';
 import '../l10n/traductor.dart';
 
 /// Vista del repartidor con el pedido que lleva en este momento. Es una vista
@@ -400,9 +400,7 @@ class _Salir extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: OutlinedButton.icon(
-        onPressed: () =>
-            Navigator.of(context)
-                .pushNamedAndRemoveUntil(WelcomeScreen.ruta, (_) => false),
+        onPressed: () => salirDeLaCuenta(context),
         icon: const Icon(Icons.logout_rounded),
         label: Text('Salir'.tr),
       ),

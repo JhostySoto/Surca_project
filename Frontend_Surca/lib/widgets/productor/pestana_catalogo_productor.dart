@@ -8,12 +8,15 @@ import '../../models/filtro_catalogo.dart';
 import '../../models/producto.dart';
 import '../../tema/tema_app.dart';
 import '../carga_datos.dart';
+import '../amplio/comunes.dart';
 import '../catalogo/campo_busqueda.dart';
+import '../catalogo/riel_catalogo.dart';
 import '../catalogo/sin_resultados.dart';
 import '../ilustracion_cultivo.dart';
 import 'fondo_acuarela.dart';
 import 'hoja_editar_producto.dart';
 import 'tarjeta_producto_propio.dart';
+import '../../l10n/textos.dart';
 import '../../l10n/traductor.dart';
 
 /// La sección Catálogo del productor: saludo, buscador y sus productos en
@@ -25,7 +28,10 @@ class PestanaCatalogoProductor extends StatelessWidget {
     required this.version,
     required this.filtro,
     required this.alCambiar,
+    required this.alPublicar,
   });
+
+  final VoidCallback alPublicar;
 
   final ApiSimulada api;
 
@@ -37,30 +43,32 @@ class PestanaCatalogoProductor extends StatelessWidget {
   final ValueChanged<String> alCambiar;
 
   Future<void> _editar(BuildContext context, Producto producto) async {
+    final textos = context.textos;
     final guardado = await editarProducto(
       context,
       producto: producto,
       api: api,
     );
     if (guardado != null) {
-      alCambiar('{0} se actualizó'.trCon([guardado.nombre]));
+      alCambiar(textos.productoActualizado(guardado.nombre));
     }
   }
 
   Future<void> _eliminar(BuildContext context, Producto producto) async {
+    final textos = context.textos;
     final quiere = await showDialog<bool>(
       context: context,
       builder: (dialogo) => AlertDialog(
-        title: Text('¿Eliminar {0}?'.trCon([producto.nombre])),
-        content: Text('Los compradores dejarán de verlo en el catálogo.'.tr),
+        title: Text(textos.eliminarPregunta(producto.nombre)),
+        content: Text(textos.eliminarExplicacion),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogo).pop(false),
-            child: Text('Cancelar'.tr),
+            child: Text(textos.cancelar),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogo).pop(true),
-            child: Text('Eliminar'.tr),
+            child: Text(textos.eliminar),
           ),
         ],
       ),
@@ -68,7 +76,7 @@ class PestanaCatalogoProductor extends StatelessWidget {
     if (quiere != true || !context.mounted) return;
     try {
       await api.eliminarProducto(producto.id);
-      alCambiar('{0} se eliminó'.trCon([producto.nombre]));
+      alCambiar(textos.productoEliminado(producto.nombre));
     } on ApiException catch (e) {
       if (!context.mounted) return;
       mostrarAvisoFlotante(context, e.mensaje, tipo: TipoAviso.error);
@@ -80,25 +88,33 @@ class PestanaCatalogoProductor extends StatelessWidget {
     // Se mide el alto que le queda a la sección con LayoutBuilder, no la
     // pantalla: así cuenta el teléfono acostado y la letra grande. Con menos de
     // 420 de alto el encabezado no cabe fijo junto a la lista y se desplaza.
+    final amplio = RielCatalogo.deComputadora(context);
     return LayoutBuilder(
       builder: (context, espacio) {
-        final encabezado = _Encabezado(filtro: filtro);
+        final encabezado = amplio
+            ? _EncabezadoAmplio(filtro: filtro, alPublicar: alPublicar)
+            : _Encabezado(filtro: filtro);
         final lista = CargaDatos<List<Producto>>(
           key: ValueKey(version),
           cargar: api.obtenerMisProductos,
           estaVacio: (productos) => productos.isEmpty,
-          textoCarga: 'Cargando tus productos…'.tr,
-          tituloVacio: 'Aún no publicas productos'.tr,
-          textoVacio:
-              'Toca «Publicar producto» para que los compradores te vean.'.tr,
-          vacio: (_) => const _CatalogoVacio(),
+          textoCarga: context.textos.cargandoMisProductos,
+          tituloVacio: context.textos.misProductosVacioTitulo,
+          textoVacio: context.textos.misProductosVacioTexto,
+          vacio: (context) => amplio
+              ? Container(
+                  margin: const EdgeInsets.fromLTRB(28, 16, 28, 28),
+                  decoration: cajaAmplia(context),
+                  child: _CatalogoVacio(alPublicar: alPublicar),
+                )
+              : const _CatalogoVacio(),
           conDatos: (context, productos) => ListenableBuilder(
             listenable: filtro,
             builder: (context, _) {
               final visibles = filtro.aplicar(productos, const {});
               if (visibles.isEmpty) {
                 return SinResultados(
-                  mensaje: 'No encontramos productos'.tr,
+                  mensaje: context.textos.noEncontramosProductos,
                   alVerTodos: filtro.reiniciar,
                 );
               }
@@ -157,11 +173,10 @@ class _Encabezado extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
                 child: Text(
-                  'Mi catálogo'.tr,
+                  context.textos.miCatalogo,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontFamily: 'NotoSerif',
                     fontSize: 30,
                     height: 1.12,
                     fontWeight: FontWeight.w700,
@@ -178,7 +193,7 @@ class _Encabezado extends StatelessWidget {
             Expanded(
               child: CampoBusqueda(
                 controlador: filtro.busqueda,
-                sugerencia: 'Buscar en mi catálogo…'.tr,
+                sugerencia: context.textos.buscarEnMiCatalogo,
                 margen: const EdgeInsets.only(left: 24),
               ),
             ),
@@ -192,6 +207,78 @@ class _Encabezado extends StatelessWidget {
   }
 }
 
+/// En computadora: título y saludo a la izquierda; filtro y publicar a la
+/// derecha. El buscador está en la barra de arriba.
+class _EncabezadoAmplio extends StatelessWidget {
+  const _EncabezadoAmplio({required this.filtro, required this.alPublicar});
+
+  final FiltroCatalogo filtro;
+  final VoidCallback alPublicar;
+
+  @override
+  Widget build(BuildContext context) {
+    final colores = Theme.of(context).colorScheme;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: FondoAcuarela.alto),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(28, 24, 24, 0),
+                  child: Text(
+                    context.textos.miCatalogo,
+                    style: TextStyle(
+                      fontFamily: 'NotoSerif',
+                      fontSize: 32,
+                      height: 1.12,
+                      fontWeight: FontWeight.w700,
+                      color: colores.primary,
+                    ),
+                  ),
+                ),
+                const Padding(
+                  padding: EdgeInsets.only(left: 4),
+                  child: _Saludo(),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 28, right: 28),
+            child: Row(
+              children: [
+                _BotonFiltro(filtro: filtro),
+                const SizedBox(width: 12),
+                FilledButton.icon(
+                  onPressed: alPublicar,
+                  style: _estiloPublicar,
+                  icon: const Icon(Icons.add_rounded),
+                  label: Text(context.textos.publicarProducto),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+final _estiloPublicar = FilledButton.styleFrom(
+  minimumSize: const Size(0, 52),
+  padding: const EdgeInsets.symmetric(horizontal: 24),
+  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+  textStyle: const TextStyle(
+    fontFamily: 'Poppins',
+    fontSize: 16,
+    fontWeight: FontWeight.w700,
+  ),
+);
+
 /// Bienvenida al productor con su nombre y el de su local.
 class _Saludo extends StatelessWidget {
   const _Saludo();
@@ -204,10 +291,8 @@ class _Saludo extends StatelessWidget {
     // Solo el primer nombre, para que quepa en una línea.
     final nombre = usuario?.nombre.trim().split(' ').first ?? '';
     final lineas = nombre.isEmpty
-        ? ['¡Hola de nuevo!'.tr]
-        : [
-            '¡Hola de nuevo, {0}!'.trCon([nombre]),
-          ];
+        ? [context.textos.saludoProductor]
+        : [context.textos.saludoProductorNombre(nombre)];
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
       child: Column(
@@ -290,7 +375,7 @@ class _BotonFiltro extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Ver por categoría'.tr,
+                  context.textos.verPorCategoria,
                   style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
@@ -303,7 +388,7 @@ class _BotonFiltro extends StatelessWidget {
                   runSpacing: 8,
                   children: [
                     ChoiceChip(
-                      label: Text('Todas'.tr),
+                      label: Text(context.textos.filtroTodas),
                       selected: filtro.categoria == null,
                       onSelected: (_) {
                         filtro.elegirCategoria(null);
@@ -312,7 +397,7 @@ class _BotonFiltro extends StatelessWidget {
                     ),
                     for (final c in Categoria.ofrecidas)
                       ChoiceChip(
-                        label: Text(c.etiqueta),
+                        label: Text(context.textos.categoria(c)),
                         selected: filtro.categoria == c,
                         onSelected: (_) {
                           filtro.elegirCategoria(c);
@@ -335,7 +420,7 @@ class _BotonFiltro extends StatelessWidget {
     return ListenableBuilder(
       listenable: filtro,
       builder: (context, _) => Tooltip(
-        message: 'Filtrar por categoría'.tr,
+        message: context.textos.filtrarPorCategoria,
         child: Material(
           color: colores.brightness == Brightness.light
               ? ColoresMarca.blanco
@@ -402,13 +487,22 @@ class _Cuadricula extends StatelessWidget {
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(margen + 4, 10, margen, 12),
-                child: Text(
-                  'Mis productos'.tr,
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                    color: Theme.of(context).colorScheme.onSurface,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      context.textos.misProductos,
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        color: Theme.of(context).colorScheme.onSurface,
+                      ),
+                    ),
+                    Text(
+                      context.textos.numeroProductos(productos.length),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -445,7 +539,10 @@ class _Cuadricula extends StatelessWidget {
 
 /// Invitación a publicar el primer producto.
 class _CatalogoVacio extends StatelessWidget {
-  const _CatalogoVacio();
+  const _CatalogoVacio({this.alPublicar});
+
+  /// En computadora la tarjeta trae su propio botón.
+  final VoidCallback? alPublicar;
 
   @override
   Widget build(BuildContext context) {
@@ -453,13 +550,13 @@ class _CatalogoVacio extends StatelessWidget {
     return Center(
       child: SingleChildScrollView(
         // El espacio de abajo evita que el botón tape el texto.
-        padding: const EdgeInsets.fromLTRB(32, 20, 32, 100),
+        padding: EdgeInsets.fromLTRB(32, 20, 32, alPublicar == null ? 100 : 20),
         child: Column(
           children: [
             const IlustracionCultivo(),
             const SizedBox(height: 18),
             Text(
-              '¡Tu catálogo está listo para crecer!'.tr,
+              context.textos.listoParaCrecerTitulo,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium!.copyWith(
                 fontSize: 25,
@@ -470,9 +567,7 @@ class _CatalogoVacio extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              'Aún no publicas productos. Toca «Publicar producto» para que '
-                      'los compradores de Loja te vean.'
-                  .tr,
+              context.textos.listoParaCrecerTexto,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium!.copyWith(
                 fontSize: 17,
@@ -480,6 +575,15 @@ class _CatalogoVacio extends StatelessWidget {
                 color: colores.secondary,
               ),
             ),
+            if (alPublicar != null) ...[
+              const SizedBox(height: 22),
+              FilledButton.icon(
+                onPressed: alPublicar,
+                style: _estiloPublicar,
+                icon: const Icon(Icons.add_rounded),
+                label: Text('Publicar tu primer producto'.tr),
+              ),
+            ],
           ],
         ),
       ),

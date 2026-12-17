@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
-/// Modo claro u oscuro elegido. La app siempre abre en claro, aunque el
+/// Modo claro u oscuro elegido. La app abre en claro la primera vez, aunque el
 /// teléfono esté en oscuro, y solo cambia si la persona usa el interruptor del
-/// perfil. Se recuerda mientras la app está abierta.
+/// perfil. Lo elegido se guarda con shared_preferences (ver `Preferencias`) y
+/// se recupera al abrir la app otra vez.
 class ControlTema extends ValueNotifier<ThemeMode> {
   ControlTema._() : super(ThemeMode.light);
 

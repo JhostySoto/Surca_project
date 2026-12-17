@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/traductor.dart';
 import '../tema/tema_app.dart';
+import 'bandera_idioma.dart';
 
 /// Cambia entre español e inglés. Muestra el idioma al que se va a pasar.
 class BotonIdioma extends StatelessWidget {
@@ -24,7 +25,7 @@ class BotonIdioma extends StatelessWidget {
           minimumSize: const Size(0, 36),
           padding: const EdgeInsets.symmetric(horizontal: 10),
         ),
-        icon: const Icon(Icons.language_rounded, size: 18),
+        icon: BanderaIdioma(ingles: !ingles, ancho: 22),
         label: Text(
           ingles ? 'ES' : 'EN',
           style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
@@ -36,7 +37,10 @@ class BotonIdioma extends StatelessWidget {
 
 /// La misma elección, como fila del Perfil.
 class OpcionIdioma extends StatelessWidget {
-  const OpcionIdioma({super.key});
+  const OpcionIdioma({super.key, this.detalle});
+
+  /// Explicación bajo el título (computadora).
+  final String? detalle;
 
   @override
   Widget build(BuildContext context) {
@@ -63,12 +67,10 @@ class OpcionIdioma extends StatelessWidget {
               color: colores.primaryContainer.withValues(alpha: 0.65),
               borderRadius: BorderRadius.circular(14),
             ),
-            child: Icon(
-              Icons.language_rounded,
-              size: 30,
-              color: colores.primary,
-            ),
+            alignment: Alignment.center,
+            child: const BanderaIdioma(ingles: true, ancho: 30),
           ),
+          subtitle: detalle == null ? null : Text(detalle!),
           title: Text(
             'English',
             style: tema.textTheme.bodyMedium!.copyWith(

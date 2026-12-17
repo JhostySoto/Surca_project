@@ -355,5 +355,598 @@
   "pesoNegrita": "Negrita (700)",
   "@pesoNegrita": {
     "description": "Nombre del peso 700."
+  },
+  "seccionEstadisticas": "Estadísticas",
+  "@seccionEstadisticas": {
+    "description": "Sección de estadísticas en el menú del productor."
+  },
+  "publicarProducto": "Publicar producto",
+  "@publicarProducto": {
+    "description": "Botón para publicar un producto nuevo."
+  },
+  "productoPublicado": "{producto} se publicó",
+  "@productoPublicado": {
+    "description": "Aviso al publicar un producto.",
+    "placeholders": {
+      "producto": {
+        "type": "String"
+      }
+    }
+  },
+  "productoActualizado": "{producto} se actualizó",
+  "@productoActualizado": {
+    "description": "Aviso al guardar los cambios de un producto.",
+    "placeholders": {
+      "producto": {
+        "type": "String"
+      }
+    }
+  },
+  "productoEliminado": "{producto} se eliminó",
+  "@productoEliminado": {
+    "description": "Aviso al eliminar un producto.",
+    "placeholders": {
+      "producto": {
+        "type": "String"
+      }
+    }
+  },
+  "localGuardado": "Datos de tu local guardados",
+  "@localGuardado": {
+    "description": "Aviso al guardar los datos del local."
+  },
+  "eliminarPregunta": "¿Eliminar {producto}?",
+  "@eliminarPregunta": {
+    "description": "Título del diálogo para eliminar un producto.",
+    "placeholders": {
+      "producto": {
+        "type": "String"
+      }
+    }
+  },
+  "eliminarExplicacion": "Los compradores dejarán de verlo en el catálogo.",
+  "@eliminarExplicacion": {
+    "description": "Explicación del diálogo para eliminar."
+  },
+  "cancelar": "Cancelar",
+  "@cancelar": {
+    "description": "Botón para cerrar un diálogo sin hacer nada."
+  },
+  "eliminar": "Eliminar",
+  "@eliminar": {
+    "description": "Botón que confirma la eliminación."
+  },
+  "eliminarProducto": "Eliminar producto",
+  "@eliminarProducto": {
+    "description": "Opción del menú de un producto."
+  },
+  "cargandoMisProductos": "Cargando tus productos…",
+  "@cargandoMisProductos": {
+    "description": "Texto mientras cargan los productos del productor."
+  },
+  "misProductosVacioTitulo": "Aún no publicas productos",
+  "@misProductosVacioTitulo": {
+    "description": "Título cuando el productor no tiene productos."
+  },
+  "misProductosVacioTexto": "Toca «Publicar producto» para que los compradores te vean.",
+  "@misProductosVacioTexto": {
+    "description": "Texto cuando el productor no tiene productos."
+  },
+  "noEncontramosProductos": "No encontramos productos",
+  "@noEncontramosProductos": {
+    "description": "La búsqueda del productor no dio resultados."
+  },
+  "miCatalogo": "Mi catálogo",
+  "@miCatalogo": {
+    "description": "Título de la pantalla de productos del productor."
+  },
+  "buscarEnMiCatalogo": "Buscar en mi catálogo…",
+  "@buscarEnMiCatalogo": {
+    "description": "Sugerencia del buscador del productor."
+  },
+  "saludoProductor": "¡Hola de nuevo!",
+  "@saludoProductor": {
+    "description": "Saludo al productor sin nombre."
+  },
+  "saludoProductorNombre": "¡Hola de nuevo, {nombre}!",
+  "@saludoProductorNombre": {
+    "description": "Saludo al productor con su nombre.",
+    "placeholders": {
+      "nombre": {
+        "type": "String"
+      }
+    }
+  },
+  "verPorCategoria": "Ver por categoría",
+  "@verPorCategoria": {
+    "description": "Título de la hoja de filtros."
+  },
+  "filtroTodas": "Todas",
+  "@filtroTodas": {
+    "description": "Opción que muestra todas las categorías."
+  },
+  "filtrarPorCategoria": "Filtrar por categoría",
+  "@filtrarPorCategoria": {
+    "description": "Ayuda del botón de filtro."
+  },
+  "misProductos": "Mis productos",
+  "@misProductos": {
+    "description": "Encabezado de la cuadrícula del productor."
+  },
+  "listoParaCrecerTitulo": "¡Tu catálogo está listo para crecer!",
+  "@listoParaCrecerTitulo": {
+    "description": "Título que invita a publicar el primer producto."
+  },
+  "listoParaCrecerTexto": "Aún no publicas productos. Toca «Publicar producto» para que los compradores de Loja te vean.",
+  "@listoParaCrecerTexto": {
+    "description": "Texto que invita a publicar el primer producto."
+  },
+  "editarProductoNombre": "Editar {producto}",
+  "@editarProductoNombre": {
+    "description": "Ayuda del lápiz y título de la hoja para editar.",
+    "placeholders": {
+      "producto": {
+        "type": "String"
+      }
+    }
+  },
+  "masOpcionesDe": "Más opciones de {producto}",
+  "@masOpcionesDe": {
+    "description": "Ayuda del botón de tres puntos.",
+    "placeholders": {
+      "producto": {
+        "type": "String"
+      }
+    }
+  },
+  "porUnidad": " por {unidad}",
+  "@porUnidad": {
+    "description": "Va después del precio, con un espacio delante.",
+    "placeholders": {
+      "unidad": {
+        "type": "String"
+      }
+    }
+  },
+  "porUnidadTitulo": "Por {unidad}",
+  "@porUnidadTitulo": {
+    "description": "Subtítulo de cada presentación al editar.",
+    "placeholders": {
+      "unidad": {
+        "type": "String"
+      }
+    }
+  },
+  "disponiblesCantidad": "Disponibles: {cantidad}",
+  "@disponiblesCantidad": {
+    "description": "Unidades que quedan de un producto.",
+    "placeholders": {
+      "cantidad": {
+        "type": "int"
+      }
+    }
+  },
+  "agotado": "Agotado",
+  "@agotado": {
+    "description": "El producto no tiene unidades."
+  },
+  "errorNombreProducto": "Escribe el nombre del producto.",
+  "@errorNombreProducto": {
+    "description": "Error al guardar sin nombre."
+  },
+  "errorPrecioCantidad": "Revisa el precio y la cantidad.",
+  "@errorPrecioCantidad": {
+    "description": "Error de precio o cantidad al guardar."
+  },
+  "nombreProducto": "Nombre del producto",
+  "@nombreProducto": {
+    "description": "Etiqueta del campo del nombre."
+  },
+  "precio": "Precio",
+  "@precio": {
+    "description": "Etiqueta del campo del precio."
+  },
+  "precioPorUnidad": "Precio por {unidad}",
+  "@precioPorUnidad": {
+    "description": "Etiqueta del precio con su unidad.",
+    "placeholders": {
+      "unidad": {
+        "type": "String"
+      }
+    }
+  },
+  "disponibles": "Disponibles",
+  "@disponibles": {
+    "description": "Etiqueta del campo de cantidad disponible."
+  },
+  "guardarCambios": "Guardar cambios",
+  "@guardarCambios": {
+    "description": "Botón que guarda el producto editado."
+  },
+  "accesoIniciarSesion": "Iniciar sesión",
+  "@accesoIniciarSesion": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoExplorarProductos": "Explorar productos",
+  "@accesoExplorarProductos": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoRepartidorRegistrate": "¿Eres repartidor? Regístrate",
+  "@accesoRepartidorRegistrate": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoLema": "Del surco a tu mesa.",
+  "@accesoLema": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoSublema": "Productores de Loja, directo contigo.",
+  "@accesoSublema": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoSelloCompleto": "100% PRODUCTO LOCAL",
+  "@accesoSelloCompleto": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoSelloProducto": "PRODUCTO",
+  "@accesoSelloProducto": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoSelloLocal": "LOCAL",
+  "@accesoSelloLocal": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoSelloLugar": "LOJA, ECUADOR",
+  "@accesoSelloLugar": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoQuieresRepartir": "¿Quieres repartir con nosotros?",
+  "@accesoQuieresRepartir": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoRegistroRepartidor": "Regístrate como repartidor",
+  "@accesoRegistroRepartidor": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoSinActivar": "Todavía no está activada. Abre el enlace del correo y vuelve aquí.",
+  "@accesoSinActivar": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoCorreoReenviado": "Listo, te enviamos otro correo.",
+  "@accesoCorreoReenviado": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoActivaCuenta": "Activa tu cuenta",
+  "@accesoActivaCuenta": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoRevisaCorreo": "Revisa tu correo",
+  "@accesoRevisaCorreo": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoEnlaceEnviadoA": "Te enviamos un enlace a",
+  "@accesoEnlaceEnviadoA": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoYaActive": "Ya activé mi cuenta",
+  "@accesoYaActive": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoReenviar": "Reenviar el correo",
+  "@accesoReenviar": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoContrasena": "Contraseña",
+  "@accesoContrasena": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoVerContrasena": "Ver contraseña",
+  "@accesoVerContrasena": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoOcultarContrasena": "Ocultar contraseña",
+  "@accesoOcultarContrasena": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoEscribeCorreo": "Escribe tu correo",
+  "@accesoEscribeCorreo": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoAvisoTitulo": "Tus datos personales",
+  "@accesoAvisoTitulo": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoEntendido": "Entendido",
+  "@accesoEntendido": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoEntrar": "Entrar",
+  "@accesoEntrar": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoCorreoElectronico": "Correo electrónico",
+  "@accesoCorreoElectronico": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoCorreo": "Correo",
+  "@accesoCorreo": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoCorreoEjemplo": "ejemplo@correo.com",
+  "@accesoCorreoEjemplo": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoEscribeContrasena": "Escribe tu contraseña",
+  "@accesoEscribeContrasena": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoOlvidasteContrasena": "¿Olvidaste tu contraseña?",
+  "@accesoOlvidasteContrasena": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoAceptaAviso": "Acepta el aviso de datos personales para continuar.",
+  "@accesoAceptaAviso": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoNombre": "Nombre",
+  "@accesoNombre": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoEscribeNombre": "Escribe tu nombre",
+  "@accesoEscribeNombre": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoMinimoCaracteres": "Mínimo 8 caracteres",
+  "@accesoMinimoCaracteres": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoContrasenaCorta": "La contraseña necesita al menos 8 caracteres",
+  "@accesoContrasenaCorta": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoAceptoAviso": "Acepto el aviso de datos personales",
+  "@accesoAceptoAviso": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoLeerAviso": "Leer el aviso",
+  "@accesoLeerAviso": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoRegistrarme": "Registrarme",
+  "@accesoRegistrarme": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoNotaDemostracion": "Demostración: todavía no se envían correos.",
+  "@accesoNotaDemostracion": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoNotaSpam": "Revisa también la carpeta de correo no deseado.",
+  "@accesoNotaSpam": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoSolicitudRecibida": "Solicitud recibida",
+  "@accesoSolicitudRecibida": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoRecuperarContrasena": "Recuperar contraseña",
+  "@accesoRecuperarContrasena": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoEnviando": "Enviando…",
+  "@accesoEnviando": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoEnviar": "Enviar",
+  "@accesoEnviar": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoOContinuaCon": "o continúa con",
+  "@accesoOContinuaCon": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoO": "o",
+  "@accesoO": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoGoogleSimulado": "Continuar con Google (simulado)",
+  "@accesoGoogleSimulado": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoGoogle": "Continuar con Google",
+  "@accesoGoogle": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoCreaTuCuenta": "Crea tu cuenta",
+  "@accesoCreaTuCuenta": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoComoUsar": "¿Cómo vas a usar Surca?",
+  "@accesoComoUsar": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoCrearCuenta": "Crear cuenta",
+  "@accesoCrearCuenta": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoUnete": "Únete a Surca",
+  "@accesoUnete": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoHolaDeNuevo": "Hola de nuevo",
+  "@accesoHolaDeNuevo": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoSeParte": "Sé parte de nuestra comunidad",
+  "@accesoSeParte": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoBuenoVerte": "¡Qué bueno tenerte de vuelta!",
+  "@accesoBuenoVerte": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoRolProductor": "Vendo lo que cultivo o produzco",
+  "@accesoRolProductor": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoRolComprador": "Compro directo a productores de Loja",
+  "@accesoRolComprador": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoBienvenido": "¡Bienvenido!",
+  "@accesoBienvenido": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoOExplora": "o explora sin cuenta",
+  "@accesoOExplora": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoEresRepartidor": "¿Eres repartidor?",
+  "@accesoEresRepartidor": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoRegistrateAqui": "Regístrate aquí",
+  "@accesoRegistrateAqui": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoYaTienesCuenta": "¿Ya tienes cuenta?",
+  "@accesoYaTienesCuenta": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoSinCuenta": "¿Aún no tienes cuenta?",
+  "@accesoSinCuenta": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoEntraYSigue": "Entra y sigue donde lo dejaste.",
+  "@accesoEntraYSigue": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoCreaLaTuya": "Crea la tuya y conéctate con los productores de Loja.",
+  "@accesoCreaLaTuya": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoAbreCorreo": "Ábrelo para activar tu cuenta: Surca entra sola en unos segundos. Si no lo ves, mira en la carpeta de spam.",
+  "@accesoAbreCorreo": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoAvisoTexto": "Usaremos tu nombre, tu correo y, si los escribes, tu teléfono y tu sector solo para manejar tu cuenta y tus pedidos en Surca. Según la Ley de Protección de Datos Personales puedes pedir verlos, corregirlos o eliminarlos.",
+  "@accesoAvisoTexto": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoRecuperarExplicacion": "Escribe tu correo y te enviaremos los pasos para crear una contraseña nueva.",
+  "@accesoRecuperarExplicacion": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoConecta": "Conecta con el campo lojano y compra fresco directo del productor",
+  "@accesoConecta": {
+    "description": "Texto de bienvenida, ingreso o registro."
+  },
+  "accesoReenviarEn": "Reenviar el correo en {segundos} s",
+  "@accesoReenviarEn": {
+    "description": "Botón mientras se espera para reenviar el correo.",
+    "placeholders": {
+      "segundos": {
+        "type": "int"
+      }
+    }
+  },
+  "accesoRecuperarEnviado": "Si ese correo está registrado, recibirás los pasos para crear una contraseña nueva.\n\n{nota}",
+  "@accesoRecuperarEnviado": {
+    "description": "Mensaje al pedir una contraseña nueva.",
+    "placeholders": {
+      "nota": {
+        "type": "String"
+      }
+    }
+  },
+  "legalTerminos": "Términos y condiciones",
+  "@legalTerminos": {
+    "description": "Nombre del documento de términos."
+  },
+  "legalPrivacidad": "Política de privacidad",
+  "@legalPrivacidad": {
+    "description": "Nombre del documento de privacidad."
+  },
+  "legalCookies": "Política de cookies",
+  "@legalCookies": {
+    "description": "Nombre del documento de cookies."
+  },
+  "legalAceptoInicio": "Acepto los ",
+  "@legalAceptoInicio": {
+    "description": "Primera parte de la frase de aceptación, antes del enlace a los términos."
+  },
+  "legalAceptoMedio": " y la ",
+  "@legalAceptoMedio": {
+    "description": "Une los enlaces a los términos y a la política de privacidad."
+  },
+  "legalAceptaParaContinuar": "Acepta los términos y la política de privacidad para continuar.",
+  "@legalAceptaParaContinuar": {
+    "description": "Aviso cuando falta marcar la casilla de aceptación."
+  },
+  "legalVersion": "Versión {version} · vigente desde {fecha}",
+  "@legalVersion": {
+    "description": "Versión y fecha de los documentos legales.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "fecha": {
+        "type": "String"
+      }
+    }
+  },
+  "legalAvisoPrueba": "Surca es un proyecto de la UIDE Loja. Esta es una versión de prueba y los datos de ejemplo son simulados.",
+  "@legalAvisoPrueba": {
+    "description": "Nota al inicio de los documentos legales."
+  },
+  "legalRevisionPendiente": "Borrador por revisar antes de publicar la app.",
+  "@legalRevisionPendiente": {
+    "description": "Nota de que los textos legales aún no son definitivos."
+  },
+  "cookiesTitulo": "Usamos almacenamiento en tu navegador",
+  "@cookiesTitulo": {
+    "description": "Título del aviso de cookies."
+  },
+  "cookiesTexto": "Guardamos lo necesario para mantener tu sesión y recordar esta elección. No usamos publicidad ni analítica. Puedes cambiarla cuando quieras.",
+  "@cookiesTexto": {
+    "description": "Texto del aviso de cookies."
+  },
+  "cookiesNecesarias": "Necesarias",
+  "@cookiesNecesarias": {
+    "description": "Tipo de cookies que siempre están activas."
+  },
+  "cookiesNecesariasDetalle": "Mantienen tu sesión y recuerdan esta elección. Siempre activas.",
+  "@cookiesNecesariasDetalle": {
+    "description": "Explica las cookies necesarias."
+  },
+  "cookiesPreferencias": "Preferencias",
+  "@cookiesPreferencias": {
+    "description": "Tipo de cookies opcionales."
+  },
+  "cookiesPreferenciasDetalle": "Recuerdan tu idioma y el modo oscuro.",
+  "@cookiesPreferenciasDetalle": {
+    "description": "Explica las cookies de preferencias."
+  },
+  "cookiesAceptarTodas": "Aceptar todas",
+  "@cookiesAceptarTodas": {
+    "description": "Botón del aviso de cookies."
+  },
+  "cookiesSoloNecesarias": "Solo las necesarias",
+  "@cookiesSoloNecesarias": {
+    "description": "Botón del aviso de cookies."
+  },
+  "cookiesPersonalizar": "Personalizar",
+  "@cookiesPersonalizar": {
+    "description": "Botón que abre las opciones de cookies."
+  },
+  "cookiesGuardar": "Guardar mi elección",
+  "@cookiesGuardar": {
+    "description": "Botón que guarda las cookies elegidas."
+  },
+  "cookiesMasInformacion": "Más información",
+  "@cookiesMasInformacion": {
+    "description": "Enlace a la política de cookies."
+  },
+  "cookiesPreferenciasMenu": "Preferencias de cookies",
+  "@cookiesPreferenciasMenu": {
+    "description": "Opción para cambiar la elección de cookies."
   }
 }

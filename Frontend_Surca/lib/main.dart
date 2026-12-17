@@ -33,9 +33,18 @@ import 'widgets/marco_telefono.dart';
 import 'widgets/ruta_privada.dart';
 import 'widgets/siempre_claro.dart';
 import 'widgets/surca_logo.dart';
+import 'data/preferencias.dart';
+import 'legal/control_cookies.dart';
+import 'legal/documentos.dart';
+import 'screens/documento_legal_screen.dart';
+import 'widgets/legal/banner_cookies.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Lo que la persona eligió sobre las cookies en su visita anterior (web).
+  ControlCookies.instancia.iniciar();
+  // En el teléfono, el modo oscuro y el idioma que la persona eligió antes.
+  await Preferencias.iniciar();
   // El logo se carga antes de mostrar la primera pantalla.
   await SurcaLogo.precargar();
   // Firebase y Google, si el teléfono tiene google-services.json. No se espera:
@@ -188,12 +197,37 @@ class _SurcaAppState extends State<SurcaApp> with WidgetsBindingObserver {
       // notaba un salto. La suavidad la pone FundidoTema.
       themeAnimationStyle: AnimationStyle.noAnimation,
       initialRoute: WelcomeScreen.ruta,
-      builder: (context, child) => FundidoTema(
-        key: _fundido,
-        // Solo si se pide, el navegador muestra un marco de teléfono.
-        child: kIsWeb && MarcoTelefono.activo
-            ? MarcoTelefono(child: child!)
-            : child!,
+      builder: (context, child) => Stack(
+        children: [
+          Positioned.fill(
+            child: FundidoTema(
+              key: _fundido,
+              // Solo si se pide, el navegador muestra un marco de teléfono.
+              child: kIsWeb && MarcoTelefono.activo
+                  ? MarcoTelefono(child: child!)
+                  : child!,
+            ),
+          ),
+          // Aviso de cookies, siempre por encima de las pantallas.
+          ListenableBuilder(
+            listenable: ControlCookies.instancia,
+            builder: (context, _) => ControlCookies.instancia.mostrar
+                ? Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: BannerCookies(
+                      alVerPolitica: () => _navegador.currentState?.push(
+                        MaterialPageRoute<void>(
+                          builder: (_) =>
+                              const DocumentoLegalScreen(TipoLegal.cookies),
+                        ),
+                      ),
+                    ),
+                  )
+                : const SizedBox.shrink(),
+          ),
+        ],
       ),
       // El ingreso, el catálogo y el registro de repartidor se abren como una
       // gota desde el centro.
@@ -228,7 +262,12 @@ class _SurcaAppState extends State<SurcaApp> with WidgetsBindingObserver {
             const RutaPrivada(rol: Rol.admin, child: AdminScreen()),
         VerificarCorreoScreen.ruta: (_) => const VerificarCorreoScreen(),
         // Vista de prueba con datos simulados, sin cuenta de repartidor.
-        RepartidorScreen.ruta: (_) => const RepartidorScreen(),
+        RepartidorScreen.ruta: (_) {
+          final usuario = ServicioCuentas.instancia.usuarioActual;
+          return RepartidorScreen(
+            nombre: usuario?.rol == Rol.repartidor ? usuario!.nombre : null,
+          );
+        },
         PlaceholderScreen.ruta: (context) => PlaceholderScreen(
           titulo:
               ModalRoute.of(context)?.settings.arguments as String? ?? 'Surca',

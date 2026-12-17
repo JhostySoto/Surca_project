@@ -4,6 +4,7 @@ import 'package:surca/data/api_admin.dart';
 import 'package:surca/models/usuario.dart';
 import 'package:surca/screens/admin_screen.dart';
 import 'package:surca/screens/welcome_screen.dart';
+import 'package:surca/widgets/admin/metricas_admin.dart';
 import 'package:surca/widgets/selector_rol.dart';
 
 // Todos los datos son los simulados del panel.
@@ -140,5 +141,54 @@ void main() {
     expect(find.text('Productor'), findsOneWidget);
     expect(find.text('Comprador'), findsOneWidget);
     expect(find.text('Administrador'), findsNothing);
+  });
+
+  test('las métricas se calculan con la lista de pedidos', () {
+    final hoy = DateTime(2026, 12, 14, 12);
+    Map<String, dynamic> pedido(
+      int diasAtras,
+      String estado,
+      int centavos, {
+      String producto = 'Papa',
+      String productor = 'Finca',
+    }) => {
+      'producto': producto,
+      'productor': productor,
+      'estado': estado,
+      'total_centavos': centavos,
+      'creado_en': hoy.subtract(Duration(days: diasAtras)).toIso8601String(),
+    };
+    final m = Metricas.desde([
+      pedido(0, 'entregado', 200),
+      pedido(0, 'enviado', 100, producto: 'Mango'),
+      pedido(3, 'entregado', 400, productor: 'Granja'),
+      pedido(5, 'rechazado', 50, producto: 'Mango'),
+      pedido(30, 'entregado', 600),
+    ], hoy: hoy);
+
+    expect(m.total, 5);
+    expect(m.porDia, hasLength(Metricas.dias));
+    expect(m.porDia.last.pedidos, 2);
+    // El de hace 30 días queda fuera del gráfico.
+    expect(m.porDia.fold<int>(0, (s, d) => s + d.pedidos), 4);
+    expect(m.tasaEntrega, closeTo(0.6, 0.001));
+    expect(m.tasaRechazo, closeTo(0.2, 0.001));
+    expect(m.ticketPromedioCentavos, 400);
+    expect(m.productos.first, (nombre: 'Papa', pedidos: 3));
+    expect(m.productores.first, (nombre: 'Finca', centavos: 800));
+  });
+
+  testWidgets('el resumen muestra las métricas', (tester) async {
+    await _abrir(tester);
+    for (final clave in [
+      'metrica_por_dia',
+      'metrica_estados',
+      'metrica_productos',
+      'metrica_productores',
+    ]) {
+      await tester.scrollUntilVisible(find.byKey(Key(clave)), 200);
+      expect(find.byKey(Key(clave)), findsOneWidget);
+    }
+    expect(tester.takeException(), isNull);
   });
 }

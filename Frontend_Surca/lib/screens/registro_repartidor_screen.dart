@@ -15,6 +15,7 @@ import '../widgets/repartidor/tarjeta_opcion.dart';
 import 'repartidor_screen.dart';
 import 'welcome_screen.dart';
 import '../l10n/traductor.dart';
+import '../widgets/legal/texto_aceptacion.dart';
 
 /// Vehículo con el que se reparte. Los de motor piden placa y licencia.
 enum Vehiculo {
@@ -188,28 +189,6 @@ class _RegistroRepartidorScreenState extends State<RegistroRepartidorScreen> {
     );
   }
 
-  void _verAviso() {
-    showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text('Tus datos personales'.tr),
-        content: Text(
-          'Pedimos estos datos para saber quién entrega los pedidos. Según la '
-                  'Ley de Protección de Datos Personales (LOPDP) puedes pedir verlos, '
-                  'corregirlos o borrarlos. En esta versión de prueba no se envían ni '
-                  'se guardan.'
-              .tr,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text('Entendido'.tr),
-          ),
-        ],
-      ),
-    );
-  }
-
   OutlineInputBorder _borde(Color color, [double ancho = 1.2]) =>
       OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
@@ -353,7 +332,7 @@ class _RegistroRepartidorScreenState extends State<RegistroRepartidorScreen> {
           'nombre@ejemplo.com',
           _correo,
           teclado: TextInputType.emailAddress,
-          validar: validarCorreo,
+          validar: (v) => validarCorreo(context, v),
         ),
         _campo(
           'repartidor_telefono',
@@ -523,23 +502,19 @@ class _RegistroRepartidorScreenState extends State<RegistroRepartidorScreen> {
         crossAxisAlignment: WrapCrossAlignment.center,
         spacing: 8,
         children: [
-          _casilla(
-            'Acepto el aviso de datos personales'.tr,
-            _acepta,
-            (v) => _acepta = v,
-          ),
-          TextButton(
-            onPressed: _verAviso,
-            style: TextButton.styleFrom(
-              foregroundColor: SurcaFijos.verdeOscuro,
-            ),
-            child: Text(
-              'Leer el aviso de privacidad'.tr,
-              style: const TextStyle(
-                fontSize: 13,
-                decoration: TextDecoration.underline,
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Checkbox(
+                key: const Key('repartidor_acepta'),
+                value: _acepta,
+                activeColor: SurcaFijos.verdeOscuro,
+                visualDensity: VisualDensity.compact,
+                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                onChanged: (v) => setState(() => _acepta = v ?? false),
               ),
-            ),
+              const Flexible(child: TextoAceptacion()),
+            ],
           ),
         ],
       ),

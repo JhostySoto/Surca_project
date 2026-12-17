@@ -20,10 +20,11 @@ class BarraSuperior extends StatelessWidget {
     required this.actual,
     required this.alElegir,
     required this.filtro,
-    required this.carrito,
+    this.carrito,
     required this.alBuscar,
-    required this.alVerFavoritos,
-    required this.alVerCarrito,
+    this.alVerFavoritos,
+    this.alVerCarrito,
+    this.sugerencia,
     this.alEnviarBusqueda,
     this.menuCuenta,
   });
@@ -37,12 +38,17 @@ class BarraSuperior extends StatelessWidget {
   final int actual;
   final ValueChanged<int> alElegir;
   final FiltroCatalogo filtro;
-  final Carrito carrito;
+
+  /// Sin carrito (el productor) tampoco salen favoritos.
+  final Carrito? carrito;
+
+  /// Texto de ayuda del buscador.
+  final String? sugerencia;
 
   /// Al tocar el buscador desde otra sección hay que volver al catálogo.
   final VoidCallback alBuscar;
-  final VoidCallback alVerFavoritos;
-  final VoidCallback alVerCarrito;
+  final VoidCallback? alVerFavoritos;
+  final VoidCallback? alVerCarrito;
 
   /// Al presionar Enter en el buscador.
   final VoidCallback? alEnviarBusqueda;
@@ -74,6 +80,7 @@ class BarraSuperior extends StatelessWidget {
                       onPointerDown: (_) => alBuscar(),
                       child: CampoBusqueda(
                         controlador: filtro.busqueda,
+                        sugerencia: sugerencia,
                         margen: EdgeInsets.zero,
                         alEnviar: alEnviarBusqueda,
                       ),
@@ -100,13 +107,15 @@ class BarraSuperior extends StatelessWidget {
                   ),
                   const SizedBox(width: 12),
                   const BotonIdiomaRedondo(),
-                  const SizedBox(width: 4),
-                  BotonFavoritos(
-                    filtro: filtro,
-                    alVerFavoritos: alVerFavoritos,
-                  ),
-                  const SizedBox(width: 4),
-                  BotonCarrito(carrito: carrito, alPulsar: alVerCarrito),
+                  if (carrito case final carrito?) ...[
+                    const SizedBox(width: 4),
+                    BotonFavoritos(
+                      filtro: filtro,
+                      alVerFavoritos: alVerFavoritos!,
+                    ),
+                    const SizedBox(width: 4),
+                    BotonCarrito(carrito: carrito, alPulsar: alVerCarrito!),
+                  ],
                   const SizedBox(width: 12),
                   _Cuenta(
                     seccion: secciones[perfil],
@@ -271,7 +280,7 @@ class _Cuenta extends StatelessWidget {
       overflow: TextOverflow.ellipsis,
     );
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 170),
+      constraints: const BoxConstraints(maxWidth: 220),
       child: Tooltip(
         message: seccion.texto,
         child: FilledButton.icon(

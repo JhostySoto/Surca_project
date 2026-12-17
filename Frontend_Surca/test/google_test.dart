@@ -34,6 +34,27 @@ void main() {
     expect(boton, findsNothing);
   });
 
+  testWidgets('en la web el cuadro de cuenta nueva queda centrado', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1534, 872);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    ProveedorGoogle.instancia = _GoogleFalso(
+      const CuentaGoogle(nombre: 'Ana Prueba', correo: 'ana@surca.test'),
+    );
+    await abrirIngreso(tester);
+    await tester.ensureVisible(boton);
+    await tester.tap(boton);
+    await tester.pump(const Duration(milliseconds: 600));
+
+    final cuadro = find
+        .descendant(of: find.byType(Dialog), matching: find.byType(Material))
+        .first;
+    expect(tester.getSize(cuadro).width, 520);
+    expect(tester.getCenter(cuadro), const Offset(767, 436));
+  });
+
   testWidgets('una cuenta nueva elige el tipo y acepta el aviso', (
     tester,
   ) async {
@@ -59,7 +80,12 @@ void main() {
       isNull,
     );
     await tester.tap(find.text('Productor'));
-    await tester.tap(find.byKey(const Key('acepta_aviso_google')));
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const Key('acepta_aviso_google')),
+        matching: find.byType(Checkbox),
+      ),
+    );
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.widgetWithText(FilledButton, 'Crear cuenta'));
     await pasarEntrada(tester);
