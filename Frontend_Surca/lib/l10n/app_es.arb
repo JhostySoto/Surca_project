@@ -687,6 +687,7 @@
   "@accesoAceptaAviso": {
     "description": "Texto de bienvenida, ingreso o registro."
   },
+  "accesoTuNombre": "Tu nombre",
   "accesoNombre": "Nombre",
   "@accesoNombre": {
     "description": "Texto de bienvenida, ingreso o registro."
@@ -873,9 +874,9 @@
   "@legalAceptoInicio": {
     "description": "Primera parte de la frase de aceptación, antes del enlace a los términos."
   },
-  "legalAceptoMedio": " y la ",
-  "@legalAceptoMedio": {
-    "description": "Une los enlaces a los términos y a la política de privacidad."
+  "legalAceptoPrivacidad": "Acepto la ",
+  "@legalAceptoPrivacidad": {
+    "description": "Frase de aceptación, antes del enlace a la política de privacidad."
   },
   "legalAceptaParaContinuar": "Acepta los términos y la política de privacidad para continuar.",
   "@legalAceptaParaContinuar": {

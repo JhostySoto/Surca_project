@@ -22,12 +22,13 @@ void main() {
     await tester.pump(const Duration(seconds: 6));
     expect(find.text('Explorar productos'), findsOneWidget);
 
-    await tester.tap(find.text('EN'));
+    // Primero está en español; al pulsarlo pasa a inglés.
+    await tester.tap(find.text('ES'));
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('Explore products'), findsOneWidget);
     expect(find.text('Explorar productos'), findsNothing);
 
-    await tester.tap(find.text('ES'));
+    await tester.tap(find.text('EN'));
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('Explorar productos'), findsOneWidget);
     expect(tester.takeException(), isNull);

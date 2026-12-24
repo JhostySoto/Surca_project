@@ -13,6 +13,8 @@ const motivo = z.string().trim().max(200).default('');
 const cambioCuenta = z.object({ activo: z.boolean(), motivo });
 const cambioProducto = z.object({ bloqueado: z.boolean(), motivo });
 
+const decisionFoto = z.object({ decision: z.enum(['aprobar', 'rechazar', 'bloquear']) });
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function adminRouter(pool: Pool, verificar: VerificarToken) {
@@ -22,7 +24,7 @@ export function adminRouter(pool: Pool, verificar: VerificarToken) {
   const freno = limiteEstricto(30);
 
   router.get('/admin/resumen', async (_req, res) => {
-    const [cuentas, productos, pedidos, masPedidos] = await Promise.all([
+    const [cuentas, productos, pedidos, masPedidos, repartidores] = await Promise.all([
       pool.query(`SELECT count(*) FILTER (WHERE rol = 'productor')::int AS productores,
                          count(*) FILTER (WHERE rol = 'comprador')::int AS compradores FROM usuarios`),
       pool.query(`SELECT count(*) FILTER (WHERE activo AND NOT bloqueado)::int AS publicados,
@@ -33,6 +35,10 @@ export function adminRouter(pool: Pool, verificar: VerificarToken) {
       pool.query(`SELECT nombre_producto AS producto, unidad, sum(cantidad)::int AS cantidad
                     FROM pedidos WHERE estado <> 'rechazado'
                    GROUP BY nombre_producto, unidad ORDER BY sum(cantidad) DESC LIMIT 5`),
+      pool.query(`SELECT count(*)::int AS total,
+                         count(*) FILTER (WHERE u.activo AND coalesce(r.disponible, true))::int AS activos
+                    FROM usuarios u LEFT JOIN repartidores r ON r.usuario_id = u.id
+                   WHERE u.rol = 'repartidor'`),
     ]);
     const porEstado = { enviado: 0, confirmado: 0, rechazado: 0, entregado: 0 };
     let totalEntregado = 0;
@@ -48,6 +54,8 @@ export function adminRouter(pool: Pool, verificar: VerificarToken) {
       pedidos: porEstado,
       total_entregado_centavos: totalEntregado,
       mas_pedidos: masPedidos.rows,
+      repartidores: repartidores.rows[0].total,
+      repartidores_activos: repartidores.rows[0].activos,
     });
   });
 
@@ -100,6 +108,26 @@ export function adminRouter(pool: Pool, verificar: VerificarToken) {
         ORDER BY a.creado_en DESC LIMIT 500`,
     );
     res.json(rows);
+  });
+
+  router.get('/admin/alertas', async (_req, res) => {
+    try {
+      const { rows } = await pool.query(
+        `SELECT a.id, p.nombre AS producto, COALESCE(l.nombre_local, u.nombre) AS productor,
+                p.productor_id, a.motivo, a.puntaje, '/fotos/' || a.foto_id AS imagen, a.creado_en
+           FROM alertas_contenido a
+           JOIN productos p ON p.id = a.producto_id
+           JOIN usuarios u ON u.id = p.productor_id
+           LEFT JOIN locales l ON l.usuario_id = u.id
+          WHERE a.estado = 'pendiente' AND a.foto_id IS NOT NULL
+          ORDER BY a.creado_en LIMIT 100`,
+      );
+      res.json(rows);
+    } catch (error) {
+      // Mientras no se aplique el cambio 009 la tabla no existe: no hay alertas.
+      if ((error as { code?: string }).code !== '42P01') throw error;
+      res.json([]);
+    }
   });
 
   /** El cambio y su anotación entran juntos o ninguno. */
@@ -170,6 +198,45 @@ export function adminRouter(pool: Pool, verificar: VerificarToken) {
       await anotar(con, usuarioDe(req).id, datos.bloqueado ? 'ocultar_producto' : 'mostrar_producto', id, datos.motivo);
     });
     res.json({ id, bloqueado: datos.bloqueado });
+  });
+
+  router.patch('/admin/alertas/:id', freno, async (req, res) => {
+    const { decision } = decisionFoto.parse(req.body);
+    const id = idDe(req.params.id);
+    const admin = usuarioDe(req).id;
+    await conRegistro(async (con) => {
+      const { rows } = await con.query(
+        `SELECT a.producto_id, a.foto_id, a.estado, a.estaba_bloqueado, p.productor_id
+           FROM alertas_contenido a JOIN productos p ON p.id = a.producto_id
+          WHERE a.id = $1 FOR UPDATE OF a`,
+        [id],
+      );
+      const alerta = rows[0];
+      if (!alerta) throw new ErrorApi(404, 'No encontramos esa alerta.');
+      // Repetir el envío no decide ni anota dos veces.
+      if (alerta.estado !== 'pendiente') return;
+      const aprobada = decision === 'aprobar';
+      await con.query(
+        'UPDATE alertas_contenido SET estado = $2, decidido_por = $3, decidido_en = now() WHERE id = $1',
+        [id, aprobada ? 'aprobada' : 'rechazada', admin],
+      );
+      // Una foto rechazada se borra; el producto queda sin ella y se puede subir otra.
+      if (!aprobada) await con.query('DELETE FROM fotos WHERE id = $1', [alerta.foto_id]);
+      await con.query('UPDATE productos SET bloqueado = $1 WHERE id = $2 OR presentacion_de = $2', [
+        alerta.estaba_bloqueado,
+        alerta.producto_id,
+      ]);
+      const porQue = aprobada ? '' : 'Foto sospechosa';
+      await anotar(con, admin, aprobada ? 'aprobar_producto' : 'rechazar_producto', alerta.producto_id, porQue);
+      if (decision === 'bloquear') {
+        const cuenta = await con.query(
+          `UPDATE usuarios SET activo = FALSE WHERE id = $1 AND activo AND rol <> 'admin'`,
+          [alerta.productor_id],
+        );
+        if (cuenta.rowCount) await anotar(con, admin, 'desactivar_cuenta', alerta.productor_id, porQue);
+      }
+    });
+    res.json({ id, decision });
   });
 
   return router;

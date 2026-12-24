@@ -93,12 +93,19 @@ void main() {
 
     await tocar(tester, 'Tarde');
     await tester.tap(find.byKey(const Key('repartidor_acepta')));
+    await tester.tap(find.byKey(const Key('repartidor_acepta_privacidad')));
     await tester.pump();
     expect(sobra(), 0);
     await tocar(tester, 'Registrarme');
 
     expect(find.byType(RepartidorScreen), findsOneWidget);
-    expect(find.text('Repartidor Prueba'), findsOneWidget);
+    // El nombre se ve al abrir el perfil, pulsando la foto.
+    final perfil = find.byTooltip('Perfil').evaluate().isNotEmpty
+        ? find.byTooltip('Perfil')
+        : find.byTooltip('Ver mi perfil');
+    await tester.tap(perfil);
+    await tester.pumpAndSettle();
+    expect(find.text('Repartidor Prueba'), findsWidgets);
     expect(find.byTooltip('Volver'), findsNothing);
   });
 

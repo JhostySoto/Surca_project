@@ -544,6 +544,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'Acepta el aviso de datos personales para continuar.';
 
   @override
+  String get accesoTuNombre => 'Tu nombre';
+
+  @override
   String get accesoNombre => 'Nombre';
 
   @override
@@ -688,7 +691,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get legalAceptoInicio => 'Acepto los ';
 
   @override
-  String get legalAceptoMedio => ' y la ';
+  String get legalAceptoPrivacidad => 'Acepto la ';
 
   @override
   String get legalAceptaParaContinuar =>

@@ -44,8 +44,19 @@ void main() {
 
     await tocar(tester, find.text('Granja El Mirador').first);
     expect(find.text('Productor'), findsOneWidget); // título de la pantalla
-    expect(find.textContaining('Parroquia Vilcabamba, Loja'), findsOneWidget);
     expect(find.text('Datos de ejemplo (simulados)'), findsOneWidget);
+    // En el teléfono los datos del local se abren con un botón.
+    expect(find.textContaining('Parroquia Vilcabamba, Loja'), findsNothing);
+    await tocar(tester, find.byKey(const Key('ver_local')));
+    expect(find.textContaining('Parroquia Vilcabamba, Loja'), findsOneWidget);
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    // Los productos van debajo de los datos del local.
+    await tester.scrollUntilVisible(
+      find.text('Queso fresco'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(find.text('Queso fresco'), findsOneWidget);
     expect(find.text('Huevos de campo'), findsOneWidget);
     expect(find.text('Papa chola'), findsNothing);

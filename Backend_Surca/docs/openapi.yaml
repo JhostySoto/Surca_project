@@ -12,6 +12,36 @@ servers:
 security:
   - firebase: []
 paths:
+  /correos/verificacion:
+    post:
+      summary: Manda el correo para activar la cuenta, con el diseño de Surca
+      description: El destinatario sale del token. Sirve con el correo aún sin verificar.
+      security:
+        - firebase: []
+      responses:
+        '200': { description: Enviado (o la cuenta ya estaba verificada) }
+        '401': { description: Sin sesión }
+        '429': { description: Demasiados intentos }
+        '503': { description: Envío no configurado; la app usa Firebase }
+  /correos/recuperacion:
+    post:
+      summary: Manda el correo para cambiar la contraseña
+      description: Responde igual exista o no la cuenta.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [correo]
+              properties:
+                correo: { type: string, format: email }
+      responses:
+        '200': { description: Recibido }
+        '400': { description: Correo mal escrito }
+        '429': { description: Demasiados intentos }
+        '503': { description: Envío no configurado; la app usa Firebase }
   /salud:
     get:
       summary: Comprobar que la API está viva (implementada)
@@ -94,6 +124,76 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Local' }
         '409': { $ref: '#/components/responses/Error' }
+  /repartidores/yo:
+    get:
+      summary: Datos propios del repartidor
+      responses:
+        '200': { description: Celular, sector, vehículo, placa, licencia y turnos }
+        '403': { $ref: '#/components/responses/Error' }
+    put:
+      summary: Guardar los datos propios del repartidor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [telefono, sector, vehiculo, cilindraje, placa]
+              properties:
+                telefono: { type: string }
+                sector: { type: string, maxLength: 60 }
+                vehiculo: { type: string, maxLength: 20 }
+                cilindraje: { type: string, maxLength: 8 }
+                placa: { type: string, maxLength: 10 }
+                licencia: { type: boolean }
+                turnos: { type: array, items: { type: string, enum: [manana, tarde, noche] } }
+      responses:
+        '200': { description: Lo guardado }
+        '400': { $ref: '#/components/responses/Error' }
+  /repartidores/yo/disponible:
+    put:
+      summary: Activar o desactivar la disponibilidad del repartidor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [disponible]
+              properties:
+                disponible: { type: boolean }
+      responses:
+        '200': { description: El estado guardado }
+        '403': { $ref: '#/components/responses/Error' }
+  /usuarios/yo/foto:
+    get:
+      summary: Foto de perfil propia
+      responses:
+        '200': { description: La imagen }
+        '404': { $ref: '#/components/responses/Error' }
+    put:
+      summary: Subir o reemplazar la foto de perfil (JPG, PNG o WEBP, máximo 2 MB, en el cuerpo)
+      responses:
+        '204': { description: Guardada }
+        '400': { $ref: '#/components/responses/Error' }
+  /productos/{id}/foto:
+    put:
+      summary: Subir la foto de un producto propio (productor)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Dirección de la imagen }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /fotos/{id}:
+    get:
+      summary: Foto de un producto (sin sesión)
+      security: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: La imagen }
+        '404': { $ref: '#/components/responses/Error' }
   /productos:
     get:
       summary: Catálogo de productos activos
@@ -206,6 +306,30 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
+  /calificaciones:
+    get:
+      summary: Promedio de estrellas por productor y lo que puso quien pregunta
+      responses:
+        '200': { description: 'Listas "productores" (productor, promedio, total) y "mias" (productor, estrellas)' }
+  /pedidos/{id}/calificacion:
+    put:
+      summary: El comprador califica al productor de un pedido propio ya entregado
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [estrellas]
+              properties:
+                estrellas: { type: integer, minimum: 1, maximum: 5 }
+      responses:
+        '200': { description: Calificación guardada (una por comprador y productor) }
+        '404': { description: El pedido no existe o no es de quien pregunta }
+        '409': { description: El pedido todavía no está entregado }
+        '503': { description: Falta aplicar db/010_calificaciones.sql }
   /pedidos/recibidos:
     get:
       summary: Pedidos de los productos propios (productor)
@@ -290,6 +414,30 @@ paths:
         "400": { description: "Falta el motivo" }
         "403": { description: "La cuenta no es de administrador" }
         "404": { description: "No existe" }
+  /admin/alertas:
+    get:
+      summary: "Fotos sospechosas que esperan decisión (vacío si no hay detector o falta el cambio 009)"
+      responses:
+        "200": { description: "Lista de alertas" }
+        "403": { description: "La cuenta no es de administrador" }
+  /admin/alertas/{id}:
+    patch:
+      summary: "Aprobar o rechazar una foto, o rechazarla y desactivar al productor"
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision]
+              properties:
+                decision: { type: string, enum: [aprobar, rechazar, bloquear] }
+      responses:
+        "200": { description: "Decisión guardada y registrada" }
+        "403": { description: "La cuenta no es de administrador" }
+        "404": { description: "No existe" }
   /admin/pedidos:
     get:
       summary: "Pedidos con el nombre de quien compra y de quien vende"
@@ -366,7 +514,7 @@ components:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
   schemas:
-    Rol: { type: string, enum: [productor, comprador] }
+    Rol: { type: string, enum: [productor, comprador, repartidor] }
     Categoria: { type: string, enum: [hortalizas, tuberculos, legumbres, cereales, frutas, hierbas, lacteos, huevos, carnes, cafe, dulces, otros] }
     Clave: { type: string, minLength: 8, maxLength: 100, description: Única por cada intento de la persona }
     Error:

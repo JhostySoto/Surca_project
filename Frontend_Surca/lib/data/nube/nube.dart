@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../../models/pedido.dart';
 import '../../models/perfil_productor.dart';
 import '../../models/producto.dart';
@@ -62,6 +64,52 @@ abstract class Nube {
   Future<List<({String uid, Producto producto})>> productos();
 }
 
+/// Lo que se guarda del repartidor en la base.
+typedef FichaRepartidor = ({
+  String telefono,
+  String sector,
+  String vehiculo,
+  String cilindraje,
+  String placa,
+});
+
+/// Una nube que además guarda la foto de perfil.
+abstract class NubeConFotos implements Nube {
+  /// La foto propia, o null si no ha subido ninguna.
+  Future<Uint8List?> leerFotoPerfil();
+
+  Future<void> subirFotoPerfil(Uint8List foto);
+}
+
+/// Una nube que además guarda cuentas de repartidor.
+abstract class NubeConRepartidor implements Nube {
+  Future<FichaRepartidor> leerRepartidor();
+
+  Future<bool> leerDisponible();
+
+  Future<void> cambiarDisponible(bool disponible);
+
+  /// [licencia] y [turnos] solo se mandan al registrarse.
+  Future<void> guardarRepartidor(
+    FichaRepartidor ficha, {
+    bool? licencia,
+    List<String>? turnos,
+  });
+}
+
+/// Una nube que además guarda las estrellas de los productores.
+abstract class NubeConCalificaciones implements Nube {
+  Future<
+    ({
+      Map<String, ({double promedio, int total})> promedios,
+      Map<String, int> mias,
+    })
+  >
+  leerCalificaciones();
+
+  Future<void> calificarPedido(String pedidoId, int estrellas);
+}
+
 /// Una nube que habla con la API de Surca: además publica sin duplicar y
 /// maneja los pedidos. El servidor decide precios y existencias.
 abstract class NubeConPedidos implements Nube {
@@ -79,6 +127,7 @@ abstract class NubeConPedidos implements Nube {
     required int cantidad,
     required String descripcion,
     required String claveIdempotencia,
+    String imagen,
   });
 
   /// Guarda nombre, precios y existencias de un producto propio.

@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../../data/almacen_productores.dart';
+import '../../data/calificaciones.dart';
 import '../../l10n/textos.dart';
+import '../../l10n/traductor.dart';
 import '../../models/producto.dart';
+import '../../tema/tema_app.dart';
+import '../estrellas_productor.dart';
 
 /// Fila de productores (fincas, haciendas y granjas). Al tocar uno se abre su
 /// perfil con su origen y todo lo que vende.
@@ -12,7 +17,11 @@ class FilaProductores extends StatelessWidget {
     required this.alAbrirProductor,
     this.compacta = false,
     this.amplia = false,
+    this.accion,
   });
+
+  /// En computadora, lo que va a la derecha del título (el orden).
+  final Widget? accion;
 
   final List<Producto> productos;
 
@@ -40,6 +49,7 @@ class FilaProductores extends StatelessWidget {
         alAbrirProductor: alAbrirProductor,
       );
     }
+    if (amplia) return _destacados(context, cantidades);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -60,66 +70,130 @@ class FilaProductores extends StatelessWidget {
             ),
           ],
         ),
-        if (amplia)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Wrap(
+        ListenableBuilder(
+          listenable: Calificaciones.instancia,
+          // El alto crece con la letra para que el nombre quepa en dos líneas,
+          // y deja sitio a la estrella si alguien ya opinó.
+          builder: (context, lista) => SizedBox(
+            height:
+                66 +
+                MediaQuery.textScalerOf(context).scale(30) +
+                (Calificaciones.instancia.hayAlguna
+                    ? MediaQuery.textScalerOf(context).scale(22)
+                    : 0),
+            child: lista,
+          ),
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: cantidades.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 8),
+            itemBuilder: (context, i) {
+              final nombre = cantidades.keys.elementAt(i);
+              return _Productor(
+                nombre: nombre,
+                cantidad: cantidades[nombre]!,
+                alTocar: () => alAbrirProductor(nombre),
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: 8),
+      ],
+    );
+  }
+
+  /// En computadora: título y las tarjetas en línea.
+  Widget _destacados(BuildContext context, Map<String, int> cantidades) {
+    final colores = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Productores destacados'.tr,
+                    style: TextStyle(
+                      fontFamily: 'NotoSerif',
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      color: colores.primary,
+                    ),
+                  ),
+                  Text(
+                    'Directo de fincas locales'.tr,
+                    style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                      fontSize: 14,
+                      color: colores.onSurface.withValues(alpha: 0.65),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            ?accion,
+          ],
+        ),
+        const SizedBox(height: 10),
+        LayoutBuilder(
+          builder: (context, espacio) {
+            // Cajas compactas: no se estiran para llenar la línea.
+            final ancho = espacio.maxWidth < 360 ? espacio.maxWidth : 360.0;
+            return Wrap(
               spacing: 12,
-              runSpacing: 12,
+              runSpacing: 10,
               children: [
-                for (final (i, nombre) in cantidades.keys.indexed)
-                  _TarjetaProductor(
-                    nombre: nombre,
-                    cantidad: cantidades[nombre]!,
-                    icono: _iconos[i % _iconos.length],
-                    alTocar: () => alAbrirProductor(nombre),
+                for (final nombre in cantidades.keys)
+                  SizedBox(
+                    width: ancho,
+                    child: _TarjetaProductor(
+                      nombre: nombre,
+                      cantidad: cantidades[nombre]!,
+                      // Solo para saber si es un local de muestra.
+                      muestra: productos.firstWhere(
+                        (p) => p.productor == nombre,
+                      ),
+                      alTocar: () => alAbrirProductor(nombre),
+                    ),
                   ),
               ],
-            ),
-          )
-        else
-          SizedBox(
-            // El alto crece con la letra para que el nombre quepa en dos líneas.
-            height: 66 + MediaQuery.textScalerOf(context).scale(30),
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: cantidades.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 8),
-              itemBuilder: (context, i) {
-                final nombre = cantidades.keys.elementAt(i);
-                return _Productor(
-                  nombre: nombre,
-                  cantidad: cantidades[nombre]!,
-                  icono: _iconos[i % _iconos.length],
-                  alTocar: () => alAbrirProductor(nombre),
-                );
-              },
-            ),
-          ),
-        const SizedBox(height: 8),
+            );
+          },
+        ),
+        const SizedBox(height: 16),
       ],
     );
   }
 }
 
-/// Productor en computadora: ícono grande, nombre y cuántos productos tiene.
+/// Productor en computadora: foto de perfil, nombre y de dónde es. Toda la
+/// tarjeta lleva a su perfil.
 class _TarjetaProductor extends StatelessWidget {
   const _TarjetaProductor({
     required this.nombre,
     required this.cantidad,
-    required this.icono,
+    required this.muestra,
     required this.alTocar,
   });
 
   final String nombre;
   final int cantidad;
-  final IconData icono;
+  final Producto muestra;
   final VoidCallback alTocar;
 
   @override
   Widget build(BuildContext context) {
     final colores = Theme.of(context).colorScheme;
     final texto = Theme.of(context).textTheme;
+    final claro = colores.brightness == Brightness.light;
+    // Sin el "Parroquia" del inicio, para que quepa en una línea.
+    final perfil = AlmacenProductores.instancia.paraMostrar(nombre, [muestra]);
+    final origen = perfil?.origen.replaceFirst('Parroquia ', '');
+    final productos = context.textos.numeroProductos(cantidad);
+    final borde = BorderRadius.circular(14);
     return Semantics(
       button: true,
       label: context.textos.productorConProductos(nombre, cantidad),
@@ -127,54 +201,69 @@ class _TarjetaProductor extends StatelessWidget {
       onTap: alTocar,
       child: Material(
         color: colores.surfaceContainerLow,
+        elevation: 1,
+        shadowColor: ColoresMarca.sombraSuave,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: colores.outlineVariant, width: 1.5),
+          borderRadius: borde,
+          side: BorderSide(
+            color: claro ? ColoresMarca.dorado : colores.outlineVariant,
+          ),
         ),
         child: InkWell(
           onTap: alTocar,
-          borderRadius: BorderRadius.circular(20),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 260, maxWidth: 340),
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  CircleAvatar(
-                    radius: 30,
-                    backgroundColor: colores.primaryContainer.withValues(
-                      alpha: 0.55,
-                    ),
-                    child: Icon(icono, size: 30, color: colores.primary),
+          borderRadius: borde,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(10, 8, 12, 8),
+            child: Row(
+              children: [
+                // Los productores aún no muestran foto propia: va la de
+                // perfil por defecto.
+                CircleAvatar(
+                  radius: 18,
+                  backgroundColor: colores.primaryContainer.withValues(
+                    alpha: 0.6,
                   ),
-                  const SizedBox(width: 14),
-                  Flexible(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          nombre,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: texto.titleMedium!.copyWith(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w700,
-                            color: colores.onSurface,
-                          ),
-                        ),
-                        Text(
-                          context.textos.numeroProductos(cantidad),
-                          style: texto.bodyMedium!.copyWith(
-                            fontSize: 14,
-                            color: colores.secondary,
-                          ),
-                        ),
-                      ],
-                    ),
+                  child: Icon(
+                    Icons.person_rounded,
+                    size: 23,
+                    color: colores.primary,
                   ),
-                ],
-              ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        nombre,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: texto.titleMedium!.copyWith(
+                          fontSize: 15,
+                          height: 1.2,
+                          fontWeight: FontWeight.w700,
+                          color: colores.primary,
+                        ),
+                      ),
+                      Text(
+                        origen == null || origen.isEmpty
+                            ? productos
+                            : '$origen • $productos',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: texto.bodyMedium!.copyWith(
+                          fontSize: 12,
+                          height: 1.3,
+                          color: colores.onSurface.withValues(alpha: 0.65),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                // El promedio de estrellas, si alguien ya opinó.
+                PromedioProductor(nombre, tamano: 12),
+              ],
             ),
           ),
         ),
@@ -183,24 +272,15 @@ class _TarjetaProductor extends StatelessWidget {
   }
 }
 
-/// Íconos que se reparten entre los productores.
-const _iconos = [
-  Icons.agriculture_rounded,
-  Icons.landscape_rounded,
-  Icons.eco_rounded,
-];
-
 class _Productor extends StatelessWidget {
   const _Productor({
     required this.nombre,
     required this.cantidad,
-    required this.icono,
     required this.alTocar,
   });
 
   final String nombre;
   final int cantidad;
-  final IconData icono;
   final VoidCallback alTocar;
 
   @override
@@ -234,7 +314,11 @@ class _Productor extends StatelessWidget {
                     shape: BoxShape.circle,
                     color: colores.primaryContainer.withValues(alpha: 0.55),
                   ),
-                  child: Icon(icono, size: 22, color: colores.primary),
+                  child: Icon(
+                    Icons.person_rounded,
+                    size: 26,
+                    color: colores.primary,
+                  ),
                 ),
               ),
               const SizedBox(height: 4),
@@ -250,6 +334,7 @@ class _Productor extends StatelessWidget {
                   color: colores.onSurface,
                 ),
               ),
+              PromedioProductor(nombre, tamano: 12),
             ],
           ),
         ),

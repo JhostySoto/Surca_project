@@ -46,6 +46,8 @@ dependencies:
   http: ^1.6.0
   path_provider: ^2.1.6
   shared_preferences: ^2.5.6
+  flutter_map: ^8.4.0
+  latlong2: ^0.10.1
 
 dev_dependencies:
   flutter_test:
@@ -77,6 +79,7 @@ flutter:
     - assets/images/campo_tierra.webp
     - assets/images/campo_nubes.webp
     - assets/images/campo_gente.webp
+    - assets/images/paisaje_acceso.webp
     - assets/images/logo/
     # Incluye solas las variantes de 2.0x/ y 3.0x/.
     - assets/images/marca/

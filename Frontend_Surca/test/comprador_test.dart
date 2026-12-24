@@ -47,6 +47,19 @@ class _CompartidorFalso extends Compartidor {
   }
 }
 
+Future<void> verMasCategorias(WidgetTester tester) async {
+  final boton = find.byKey(const Key('mas_categorias'));
+  await tester.scrollUntilVisible(
+    boton,
+    200,
+    scrollable: find.byType(Scrollable).last,
+  );
+  await tester.ensureVisible(boton);
+  await tester.pumpAndSettle();
+  await tester.tap(boton);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   setUp(() {
     ServicioCuentas.instancia.limpiar();
@@ -76,6 +89,7 @@ void main() {
     expect(find.text('Papa chola'), findsNothing);
 
     await tocar(tester, find.text('Categorías'));
+    await verMasCategorias(tester);
     await tester.scrollUntilVisible(
       find.text('Lácteos'),
       200,
@@ -92,6 +106,9 @@ void main() {
     await entrar(tester);
     await tocar(tester, find.text('Categorías'));
     expect(find.text('Explora por categorías'), findsOneWidget);
+    // Al entrar solo hay cuatro; el resto sale con "Mostrar más".
+    expect(find.text('Café y cacao'), findsNothing);
+    await verMasCategorias(tester);
     for (final texto in ['Queso fresco, quesillo y leche', 'Café y cacao']) {
       await tester.scrollUntilVisible(
         find.text(texto),

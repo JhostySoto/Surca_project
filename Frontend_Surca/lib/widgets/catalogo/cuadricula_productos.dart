@@ -35,7 +35,7 @@ class CuadriculaProductos extends StatelessWidget {
         // Acostado entran más columnas, así cada tarjeta es más baja.
         final bajo = MediaQuery.sizeOf(context).height < 500;
         // En computadora las tarjetas son más anchas y los nombres no se cortan.
-        final tarjeta = RielCatalogo.deComputadora(context) ? 220 : 190;
+        final tarjeta = RielCatalogo.deComputadora(context) ? 270 : 190;
         final columnas = (ancho / tarjeta).ceil().clamp(2, 6);
         final anchoTarjeta = (ancho - hueco * (columnas - 1)) / columnas;
         final escala = MediaQuery.textScalerOf(context);
@@ -55,7 +55,15 @@ class CuadriculaProductos extends StatelessWidget {
                 crossAxisCount: columnas,
                 mainAxisSpacing: hueco,
                 crossAxisSpacing: hueco,
-                mainAxisExtent: anchoTarjeta + escala.scale(122),
+                // En computadora la foto va apaisada, para que el precio y el
+                // botón se vean sin desplazarse.
+                // En el teléfono los textos son más chicos y la tarjeta, más
+                // baja.
+                mainAxisExtent: MediaQuery.sizeOf(context).width < 600
+                    ? anchoTarjeta * 0.8 + escala.scale(96)
+                    : anchoTarjeta *
+                              (RielCatalogo.deComputadora(context) ? 0.7 : 1) +
+                          escala.scale(122),
               );
         return CustomScrollView(
           slivers: [

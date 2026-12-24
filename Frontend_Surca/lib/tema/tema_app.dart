@@ -22,6 +22,12 @@ class ColoresMarca {
   static const transparente = Color(0x00000000);
   static const tinta = Color(0xFF1B1B18);
 
+  // Catálogo del comprador: borde dorado suave y globo del carrito.
+  static const dorado = Color(0xFFD9BE7A);
+  static const terracota = Color(0xFFA8552F);
+  static const amarillo = Color(0xFFF2C14E);
+  static const amarilloFuerte = Color(0xFFDFA92B);
+
   // Ilustraciones de la bienvenida, el ingreso y el productor (Félix).
   static const verdeOscuro = colorCliente;
   static const verdeSuave = Color(0xFF8DB580);

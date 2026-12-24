@@ -41,6 +41,9 @@ class SelectorRol extends StatelessWidget {
           alTocar: () => alCambiar(rol),
         ),
     ];
+    if (EstiloAcceso.enTarjeta(context)) {
+      return _Pestanas(valor: valor, alCambiar: alCambiar);
+    }
     if (detalle) {
       return Column(
         children: [tarjetas.first, const SizedBox(height: 10), tarjetas.last],
@@ -113,8 +116,7 @@ class _Tarjeta extends StatelessWidget {
       size: 24,
       color: elegido ? verde : borde,
     );
-    final compacta = EstiloAcceso.enTarjeta(context);
-    final radio = BorderRadius.circular(compacta ? 12 : 18);
+    final radio = BorderRadius.circular(18);
     return Semantics(
       button: true,
       selected: elegido,
@@ -128,34 +130,8 @@ class _Tarjeta extends StatelessWidget {
           onTap: alTocar,
           customBorder: RoundedRectangleBorder(borderRadius: radio),
           child: Padding(
-            padding: compacta
-                ? const EdgeInsets.symmetric(horizontal: 10, vertical: 7)
-                : const EdgeInsets.all(14),
-            child: compacta
-                ? Row(
-                    children: [
-                      Icon(icono.icon, size: 20, color: verde),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              rol.etiqueta,
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w800,
-                                color: verde,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      Icon(marca.icon, size: 19, color: marca.color),
-                    ],
-                  )
-                : detalle
+            padding: const EdgeInsets.all(14),
+            child: detalle
                 ? Row(
                     children: [
                       icono,
@@ -195,6 +171,87 @@ class _Tarjeta extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Dos pestañas con una raya que se corre bajo la elegida.
+class _Pestanas extends StatelessWidget {
+  const _Pestanas({required this.valor, required this.alCambiar});
+
+  final Rol valor;
+  final ValueChanged<Rol> alCambiar;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget pestana(Rol rol) {
+      final elegido = rol == valor;
+      return Expanded(
+        child: Semantics(
+          button: true,
+          selected: elegido,
+          child: InkWell(
+            onTap: () => alCambiar(rol),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 11),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  rol.etiqueta,
+                  style: TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: elegido ? FontWeight.w700 : FontWeight.w500,
+                    color: elegido
+                        ? EstiloAcceso.de(context).verde
+                        : EstiloAcceso.de(context).textoSuave,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Stack(
+      children: [
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: SizedBox(
+            height: 1,
+            child: ColoredBox(color: EstiloAcceso.de(context).borde),
+          ),
+        ),
+        Material(
+          type: MaterialType.transparency,
+          child: Row(
+            children: [pestana(Rol.productor), pestana(Rol.comprador)],
+          ),
+        ),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: AnimatedAlign(
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : const Duration(milliseconds: 240),
+            curve: Curves.easeOutCubic,
+            alignment: valor == Rol.productor
+                ? Alignment.centerLeft
+                : Alignment.centerRight,
+            child: FractionallySizedBox(
+              widthFactor: .5,
+              child: SizedBox(
+                height: 2.5,
+                child: ColoredBox(color: EstiloAcceso.de(context).verde),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

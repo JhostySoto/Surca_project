@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../../data/api_simulada.dart';
 import '../../l10n/textos.dart';
+import '../../l10n/traductor.dart';
 import '../../models/producto.dart';
 import '../catalogo/campo_busqueda.dart';
 import '../catalogo/riel_catalogo.dart';
-import '../icono_alimento.dart';
 import 'comunes.dart';
+import 'icono_categoria_linea.dart';
 
 /// Categorías: título, buscador y una tarjeta por categoría con cuántos
 /// productos tiene. En teléfono van dos tarjetas por fila.
@@ -26,6 +27,10 @@ class CategoriasAmplias extends StatefulWidget {
 
 class _CategoriasAmpliasState extends State<CategoriasAmplias> {
   final _busqueda = TextEditingController();
+
+  /// En el teléfono se ven pocas categorías hasta pedir más.
+  static const _primeras = 4;
+  bool _todas = false;
   late final Future<List<Producto>> _productos = widget.api.obtenerProductos();
 
   @override
@@ -58,7 +63,7 @@ class _CategoriasAmpliasState extends State<CategoriasAmplias> {
           return CustomScrollView(
             slivers: [
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(32, 36, 32, 24),
+                padding: const EdgeInsets.fromLTRB(32, 24, 32, 16),
                 sliver: SliverToBoxAdapter(
                   child: Stack(
                     alignment: Alignment.topCenter,
@@ -95,7 +100,7 @@ class _CategoriasAmpliasState extends State<CategoriasAmplias> {
                   child: Align(
                     alignment: Alignment.centerLeft,
                     child: SizedBox(
-                      width: 340,
+                      width: 290,
                       child: CampoBusqueda(
                         controlador: _busqueda,
                         sugerencia: textos.buscarCategorias,
@@ -109,15 +114,15 @@ class _CategoriasAmpliasState extends State<CategoriasAmplias> {
                 padding: const EdgeInsets.symmetric(horizontal: 32),
                 sliver: SliverGrid(
                   gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                    maxCrossAxisExtent: 240,
-                    mainAxisSpacing: 16,
-                    crossAxisSpacing: 16,
+                    maxCrossAxisExtent: 235,
+                    mainAxisSpacing: 14,
+                    crossAxisSpacing: 14,
                     mainAxisExtent:
-                        190 + MediaQuery.textScalerOf(context).scale(60),
+                        126 + MediaQuery.textScalerOf(context).scale(60),
                   ),
                   delegate: SliverChildListDelegate([
                     for (final c in categorias)
-                      _tarjeta(
+                      _tarjetaAmplia(
                         context,
                         c,
                         datos.data?.where((p) => p.categoria == c).length,
@@ -156,10 +161,10 @@ class _CategoriasAmpliasState extends State<CategoriasAmplias> {
     // Con la letra muy grande dos tarjetas por fila quedan apretadas.
     final columnas =
         MediaQuery.sizeOf(context).width < 320 || letra.scale(10) > 14 ? 1 : 2;
-    // El margen derecho deja libre el sol del paisaje.
     final encabezado = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // A la izquierda; el margen derecho deja pasar el sol en su curva.
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 16, 130, 14),
           child: Column(
@@ -169,7 +174,7 @@ class _CategoriasAmpliasState extends State<CategoriasAmplias> {
                 textos.exploraCategorias,
                 style: tema.headlineSmall!.copyWith(
                   fontFamily: 'NotoSerif',
-                  fontSize: 26,
+                  fontSize: 23,
                   height: 1.15,
                   fontWeight: FontWeight.w700,
                   color: colores.primary,
@@ -179,7 +184,7 @@ class _CategoriasAmpliasState extends State<CategoriasAmplias> {
               Text(
                 textos.exploraSubtitulo,
                 style: tema.bodySmall!.copyWith(
-                  fontSize: 13,
+                  fontSize: 12.5,
                   height: 1.35,
                   color: colores.secondary,
                 ),
@@ -195,13 +200,18 @@ class _CategoriasAmpliasState extends State<CategoriasAmplias> {
         const SizedBox(height: 14),
       ],
     );
+    // Al buscar se ven todas las que coinciden.
+    final recortar = _busqueda.text.trim().isEmpty;
+    final visibles = recortar && !_todas
+        ? categorias.take(_primeras).toList()
+        : categorias;
     // Con el teléfono acostado el encabezado se desplaza con las tarjetas.
     final fijo = MediaQuery.sizeOf(context).height >= 600;
     final lista = ListView(
       padding: EdgeInsets.zero,
       children: [
         if (!fijo) encabezado,
-        for (var i = 0; i < categorias.length; i += columnas)
+        for (var i = 0; i < visibles.length; i += columnas)
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
             // Las tarjetas de una fila miden lo mismo.
@@ -212,14 +222,14 @@ class _CategoriasAmpliasState extends State<CategoriasAmplias> {
                   for (var j = i; j < i + columnas; j++) ...[
                     if (j > i) const SizedBox(width: 12),
                     Expanded(
-                      child: j < categorias.length
-                          ? _tarjeta(
+                      child: j < visibles.length
+                          ? _tarjetaAmplia(
                               context,
-                              categorias[j],
+                              visibles[j],
                               productos
-                                  ?.where((p) => p.categoria == categorias[j])
+                                  ?.where((p) => p.categoria == visibles[j])
                                   .length,
-                              compacta: true,
+                              chica: true,
                             )
                           : const SizedBox.shrink(),
                     ),
@@ -230,13 +240,36 @@ class _CategoriasAmpliasState extends State<CategoriasAmplias> {
           ),
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
-          child: Text(
-            categorias.isEmpty
-                ? textos.sinResultados
-                : textos.mostrandoCategorias(categorias.length),
-            textAlign: TextAlign.center,
-            style: tema.bodyMedium!.copyWith(color: colores.secondary),
-          ),
+          child: categorias.isEmpty
+              ? Text(
+                  textos.sinResultados,
+                  textAlign: TextAlign.center,
+                  style: tema.bodyMedium!.copyWith(color: colores.secondary),
+                )
+              : recortar && categorias.length > _primeras
+              ? OutlinedButton.icon(
+                  key: const Key('mas_categorias'),
+                  onPressed: () => setState(() => _todas = !_todas),
+                  icon: Icon(
+                    _todas
+                        ? Icons.expand_less_rounded
+                        : Icons.expand_more_rounded,
+                    color: doradoCategorias,
+                  ),
+                  label: Text(_todas ? 'Mostrar menos'.tr : 'Mostrar más'.tr),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: colores.primary,
+                    backgroundColor: fondoCaja(context),
+                    side: const BorderSide(color: doradoCategorias, width: 1.2),
+                    minimumSize: const Size.fromHeight(46),
+                    textStyle: const TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                )
+              : const SizedBox.shrink(),
         ),
       ],
     );
@@ -249,104 +282,84 @@ class _CategoriasAmpliasState extends State<CategoriasAmplias> {
     );
   }
 
-  Widget _tarjeta(
+  /// Cantidad arriba a la derecha, ícono de línea y borde dorado. Es la misma
+  /// en la computadora y en el teléfono, donde la letra es más chica.
+  Widget _tarjetaAmplia(
     BuildContext context,
     Categoria c,
     int? cantidad, {
-    bool compacta = false,
+    bool chica = false,
   }) {
     final textos = context.textos;
     final colores = Theme.of(context).colorScheme;
     final tema = Theme.of(context).textTheme;
+    const radio = BorderRadius.all(Radius.circular(14));
     return Material(
       color: fondoCaja(context),
-      elevation: 2,
-      shadowColor: Colors.black26,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: BorderSide(color: colores.outlineVariant),
+      shape: const RoundedRectangleBorder(
+        borderRadius: radio,
+        side: BorderSide(color: doradoCategorias, width: 1.2),
       ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: radio,
         onTap: () => widget.alElegir(c),
         child: Padding(
-          padding: compacta
-              ? const EdgeInsets.fromLTRB(10, 16, 10, 14)
-              : const EdgeInsets.all(14),
+          padding: chica
+              ? const EdgeInsets.all(8)
+              : const EdgeInsets.fromLTRB(10, 10, 10, 8),
           child: Column(
             children: [
-              IconoAlimento(
-                iconoCategoria(c),
-                color: colores.primary,
-                tamano: compacta ? 40 : 48,
+              Align(
+                alignment: Alignment.centerRight,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 1,
+                  ),
+                  decoration: BoxDecoration(
+                    color: doradoCategorias.withValues(alpha: 0.3),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    cantidad == null ? '…' : textos.numeroProductos(cantidad),
+                    style: tema.labelSmall!.copyWith(color: colores.onSurface),
+                  ),
+                ),
               ),
-              SizedBox(height: compacta ? 10 : 8),
-              // En una sola línea, achicando si hace falta: así todas las
-              // tarjetas dejan los mismos espacios.
+              SizedBox(height: chica ? 0 : 4),
+              IconoCategoriaLinea(
+                c,
+                color: colores.primary,
+                tamano: chica ? 34 : 42,
+              ),
+              SizedBox(height: chica ? 4 : 8),
               FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
                   textos.categoria(c),
                   maxLines: 1,
                   style: tema.titleMedium!.copyWith(
-                    fontSize: compacta ? 15.5 : 17,
+                    fontSize: chica ? 15 : null,
+                    fontFamily: 'NotoSerif',
                     fontWeight: FontWeight.w700,
-                    color: colores.onSurface,
+                    color: colores.primary,
                   ),
                 ),
               ),
-              const SizedBox(height: 6),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 2,
-                ),
-                decoration: BoxDecoration(
-                  color: colores.primaryContainer.withValues(alpha: 0.55),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  cantidad == null ? '…' : textos.numeroProductos(cantidad),
-                  style: tema.bodySmall!.copyWith(color: colores.onSurface),
-                ),
-              ),
-              SizedBox(height: compacta ? 10 : 8),
+              SizedBox(height: chica ? 3 : 6),
               Expanded(
                 child: Text(
                   textos.descripcionCategoria(c.name),
                   textAlign: TextAlign.center,
-                  maxLines: compacta ? 5 : 3,
+                  // En el teléfono la tarjeta crece lo que pida el texto.
+                  maxLines: chica ? 5 : 3,
                   overflow: TextOverflow.ellipsis,
                   style: tema.bodySmall!.copyWith(
-                    fontSize: compacta ? 12.5 : 13,
-                    height: compacta ? 1.35 : null,
+                    fontSize: chica ? 11.5 : null,
+                    height: chica ? 1.35 : null,
                     color: colores.onSurface,
                   ),
                 ),
-              ),
-              if (compacta) const SizedBox(height: 12),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Flexible(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        textos.explorar,
-                        style: tema.bodyMedium!.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: colores.primary,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Icon(
-                    Icons.arrow_forward_rounded,
-                    size: 18,
-                    color: colores.primary,
-                  ),
-                ],
               ),
             ],
           ),

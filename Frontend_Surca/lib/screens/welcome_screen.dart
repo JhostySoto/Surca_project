@@ -8,6 +8,7 @@ import '../tema/tema_app.dart';
 import '../widgets/adornos_bienvenida.dart';
 import '../widgets/amplio/columna_entrar.dart';
 import '../widgets/boton_grande.dart';
+import '../widgets/catalogo/cabecera_catalogo.dart';
 import '../widgets/fondo_campo.dart';
 import '../widgets/fondo_gota.dart';
 import '../widgets/formulario_cuenta.dart';
@@ -35,7 +36,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 3000),
+    duration: const Duration(milliseconds: 2400),
   );
 
   // El movimiento del fondo. Se pausa cuando esta pantalla no se ve.
@@ -222,6 +223,20 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                       child: FondoCampo(vaiven: _vaiven),
                     ),
                   ),
+                  // En modo oscuro el paisaje se apaga un poco.
+                  if (Theme.of(context).brightness == Brightness.dark)
+                    Positioned(
+                      left: 0,
+                      top: 0,
+                      bottom: 0,
+                      right: panel,
+                      child: FadeTransition(
+                        opacity: _fondo,
+                        child: const IgnorePointer(
+                          child: ColoredBox(color: Color(0x80000000)),
+                        ),
+                      ),
+                    ),
                   if (columnas) ...[
                     Positioned(
                       left: 0,
@@ -413,6 +428,32 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                         ),
                       ),
                     ),
+                  // En el teléfono va a la izquierda: a la derecha no cabe sin
+                  // pisar la etiqueta del centro.
+                  if (!columnas)
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      child: SafeArea(
+                        // Mientras no se ve, tampoco se puede tocar.
+                        child: AnimatedBuilder(
+                          animation: _fondo,
+                          builder: (context, child) => IgnorePointer(
+                            ignoring: _fondo.value < 0.5,
+                            child: child,
+                          ),
+                          child: FadeTransition(
+                            opacity: _fondo,
+                            child: const Padding(
+                              padding: EdgeInsets.only(left: 28, top: 18),
+                              child: BotonModoOscuro(
+                                medida: medidaBotonCabecera,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   // Aparece junto con el resto de la bienvenida.
                   Positioned(
                     top: 0,
@@ -420,9 +461,22 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                     child: SafeArea(
                       child: FadeTransition(
                         opacity: _fondo,
-                        child: const Padding(
-                          padding: EdgeInsets.all(8),
-                          child: BotonIdioma(),
+                        child: Padding(
+                          // En el teléfono, separado de la esquina igual que
+                          // el del tema.
+                          padding: columnas
+                              ? const EdgeInsets.all(8)
+                              : const EdgeInsets.only(right: 18, top: 18),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (columnas) ...const [
+                                BotonModoOscuro(medida: medidaBotonCabecera),
+                                SizedBox(width: 8),
+                              ],
+                              const BotonIdioma(),
+                            ],
+                          ),
                         ),
                       ),
                     ),

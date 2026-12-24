@@ -40,7 +40,7 @@ class CabeceraCatalogo extends StatelessWidget {
         .split(' ')
         .first;
     final saludo = nombre == null || nombre.isEmpty
-        ? context.textos.bienvenido
+        ? (conAcciones ? context.textos.bienvenido : '¡Bienvenido a Surca!'.tr)
         : context.textos.bienvenidoNombre(nombre);
     // En el teléfono, con nombre, el saludo va en dos líneas: junto al logotipo
     // y los botones una sola línea quedaba demasiado pequeña.
@@ -85,7 +85,8 @@ class CabeceraCatalogo extends StatelessWidget {
                                         : saludo,
                                     maxLines: enDosLineas ? 2 : 1,
                                     style: texto.headlineMedium!.copyWith(
-                                      fontSize: enDosLineas ? 20 : 26,
+                                      fontFamily: 'NotoSerif',
+                                      fontSize: enDosLineas ? 20 : 28,
                                       height: enDosLineas ? 1.1 : null,
                                       fontWeight: FontWeight.w700,
                                       color: colores.primary,
@@ -114,7 +115,10 @@ class CabeceraCatalogo extends StatelessWidget {
                             fit: BoxFit.scaleDown,
                             alignment: Alignment.centerLeft,
                             child: Text(
-                              context.textos.frescoDeLoja,
+                              conAcciones
+                                  ? context.textos.frescoDeLoja
+                                  : 'Alimentos frescos directo de Loja, Ecuador'
+                                        .tr,
                               maxLines: 1,
                               style: texto.bodyLarge!.copyWith(
                                 fontSize: 17,
@@ -162,10 +166,19 @@ ButtonStyle _estiloRedondo(ColorScheme colores) => IconButton.styleFrom(
   shadowColor: ColoresMarca.sombraSuave,
 );
 
-/// Idioma en un círculo, del mismo tamaño que el corazón y el carrito. Muestra
-/// el idioma al que se va a pasar.
+/// Botón sin círculo, para la barra verde de computadora.
+ButtonStyle _estiloBarraVerde() => IconButton.styleFrom(
+  foregroundColor: ColoresMarca.blanco,
+  minimumSize: const Size(40, 40),
+  fixedSize: const Size(40, 40),
+  padding: EdgeInsets.zero,
+);
+
+/// Idioma en un círculo, del mismo tamaño que el corazón y el carrito.
 class BotonIdiomaRedondo extends StatelessWidget {
-  const BotonIdiomaRedondo({super.key});
+  const BotonIdiomaRedondo({super.key, this.enBarra = false});
+
+  final bool enBarra;
 
   @override
   Widget build(BuildContext context) {
@@ -173,9 +186,28 @@ class BotonIdiomaRedondo extends StatelessWidget {
     final ingles = ControlIdioma.instancia.esIngles;
     return IconButton(
       tooltip: ingles ? 'Cambiar a español' : 'Switch to English',
-      style: _estiloRedondo(colores),
+      style: enBarra ? _estiloBarraVerde() : _estiloRedondo(colores),
       onPressed: ControlIdioma.instancia.alternar,
-      icon: BanderaIdioma(ingles: !ingles, ancho: 26, redonda: true),
+      // En el teléfono, como en el ingreso: la bandera y las letras. En la
+      // barra de computadora, solo la bandera.
+      icon: enBarra
+          ? BanderaIdioma(ingles: ingles, ancho: 26, redonda: true)
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                BanderaIdioma(ingles: ingles, ancho: 17),
+                const SizedBox(height: 1),
+                Text(
+                  ingles ? 'EN' : 'ES',
+                  textScaler: TextScaler.noScaling,
+                  style: const TextStyle(
+                    fontSize: 9.5,
+                    height: 1.2,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
     );
   }
 }
@@ -186,10 +218,12 @@ class BotonFavoritos extends StatelessWidget {
     super.key,
     required this.filtro,
     required this.alVerFavoritos,
+    this.enBarra = false,
   });
 
   final FiltroCatalogo filtro;
   final VoidCallback alVerFavoritos;
+  final bool enBarra;
 
   @override
   Widget build(BuildContext context) {
@@ -201,7 +235,7 @@ class BotonFavoritos extends StatelessWidget {
             ? context.textos.verTodos
             : context.textos.misFavoritos,
         iconSize: 22,
-        style: _estiloRedondo(colores),
+        style: enBarra ? _estiloBarraVerde() : _estiloRedondo(colores),
         onPressed: filtro.soloFavoritos
             ? filtro.quitarFavoritos
             : alVerFavoritos,
@@ -217,7 +251,13 @@ class BotonFavoritos extends StatelessWidget {
 
 /// Cambia entre modo claro y oscuro: luna para oscurecer, sol para aclarar.
 class BotonModoOscuro extends StatelessWidget {
-  const BotonModoOscuro({super.key});
+  const BotonModoOscuro({super.key, this.medida, this.enBarra = false});
+
+  /// Sin círculo, para la barra verde de computadora.
+  final bool enBarra;
+
+  /// Con tamaño se vuelve un círculo igual al del idioma.
+  final Size? medida;
 
   @override
   Widget build(BuildContext context) {
@@ -225,8 +265,24 @@ class BotonModoOscuro extends StatelessWidget {
     final oscuro = tema.brightness == Brightness.dark;
     return IconButton(
       tooltip: oscuro ? context.textos.modoClaro : context.textos.modoOscuro,
-      iconSize: 22,
-      style: _estiloRedondo(tema.colorScheme),
+      iconSize: medida == null ? 22 : 19,
+      style: enBarra
+          ? _estiloBarraVerde()
+          : medida == null
+          ? _estiloRedondo(tema.colorScheme)
+          : IconButton.styleFrom(
+              backgroundColor: oscuro
+                  ? tema.colorScheme.surfaceContainerLow
+                  : Colors.white,
+              foregroundColor: tema.colorScheme.secondary,
+              side: BorderSide(color: tema.colorScheme.outlineVariant),
+              shape: const StadiumBorder(),
+              fixedSize: medida,
+              minimumSize: medida,
+              padding: EdgeInsets.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              visualDensity: VisualDensity.standard,
+            ),
       onPressed: () => ControlTema.instancia.value = oscuro
           ? ThemeMode.light
           : ThemeMode.dark,
@@ -241,10 +297,12 @@ class BotonCarrito extends StatelessWidget {
     super.key,
     required this.carrito,
     required this.alPulsar,
+    this.enBarra = false,
   });
 
   final Carrito carrito;
   final VoidCallback alPulsar;
+  final bool enBarra;
 
   @override
   Widget build(BuildContext context) {
@@ -254,13 +312,13 @@ class BotonCarrito extends StatelessWidget {
       builder: (context, _) => IconButton(
         tooltip: context.textos.miCarrito,
         iconSize: 22,
-        style: _estiloRedondo(colores),
+        style: enBarra ? _estiloBarraVerde() : _estiloRedondo(colores),
         onPressed: alPulsar,
         icon: Badge(
           isLabelVisible: !carrito.vacio,
           label: Text('${carrito.unidades}'),
-          backgroundColor: colores.primary,
-          textColor: colores.onPrimary,
+          backgroundColor: enBarra ? ColoresMarca.terracota : colores.primary,
+          textColor: enBarra ? ColoresMarca.blanco : colores.onPrimary,
           child: const Icon(Icons.shopping_cart_outlined),
         ),
       ),

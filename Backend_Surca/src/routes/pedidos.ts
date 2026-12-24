@@ -15,8 +15,11 @@ const nuevoPedido = z.object({
 
 const nuevoEstado = z.object({ estado: z.enum(['confirmado', 'rechazado', 'entregado']) });
 
-// Todavía no hay subida de fotos: la imagen va vacía.
-const COLUMNAS = `p.id, p.producto_id, p.nombre_producto AS producto, '' AS imagen, p.unidad,
+// La foto es la del producto; en la otra presentación, la del principal.
+const IMAGEN = `COALESCE((SELECT COALESCE('/fotos/' || x.foto_id, x.imagen_clave)
+  FROM productos y JOIN productos x ON x.id = COALESCE(y.presentacion_de, y.id)
+ WHERE y.id = p.producto_id), '')`;
+const COLUMNAS = `p.id, p.producto_id, p.nombre_producto AS producto, ${IMAGEN} AS imagen, p.unidad,
   p.cantidad, p.precio_unitario_centavos, p.total_centavos, p.estado, p.creado_en,
   ${columnaProductor('p')}`;
 

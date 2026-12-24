@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/carrito.dart';
 import '../l10n/textos.dart';
 import '../models/producto.dart';
+import '../tema/tema_app.dart';
 import 'imagen_producto.dart';
 
 /// Cuadro de un producto en el catálogo. Avisa con [onTap] cuando lo tocan y,
@@ -38,18 +39,23 @@ class TarjetaProducto extends StatelessWidget {
     }
     final colores = Theme.of(context).colorScheme;
     final texto = Theme.of(context).textTheme;
-    final borde = BorderRadius.circular(22);
+    final borde = BorderRadius.circular(16);
+    // En el teléfono todo es más chico, con la misma distribución que en la
+    // computadora: el precio y la unidad en una sola línea.
+    final chica = _enTelefono(context);
     return Material(
       color: colores.surfaceContainerLow,
+      elevation: 1,
+      shadowColor: ColoresMarca.sombraSuave,
       shape: RoundedRectangleBorder(
         borderRadius: borde,
-        side: BorderSide(color: colores.outlineVariant, width: 1.5),
+        side: BorderSide(color: _colorBorde(colores), width: 1.2),
       ),
       child: InkWell(
         borderRadius: borde,
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(10),
+          padding: EdgeInsets.all(chica ? 7 : 10),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -64,8 +70,8 @@ class TarjetaProducto extends StatelessWidget {
                       alto: double.infinity,
                     ),
                     Positioned(
-                      top: 8,
-                      right: 8,
+                      top: chica ? 6 : 8,
+                      right: chica ? 6 : 8,
                       child: _PastillaCategoria(
                         context.textos.categoria(producto.categoria),
                       ),
@@ -88,13 +94,13 @@ class TarjetaProducto extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 10),
+              SizedBox(height: chica ? 7 : 10),
               Text(
                 producto.nombre,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: texto.titleMedium!.copyWith(
-                  fontSize: 19,
+                  fontSize: chica ? 14.5 : 19,
                   height: 1.15,
                   fontWeight: FontWeight.w700,
                   color: colores.primary,
@@ -105,57 +111,25 @@ class TarjetaProducto extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: texto.bodyMedium!.copyWith(
-                  fontSize: 14,
+                  fontSize: chica ? 11 : 14,
                   height: 1.3,
                   color: colores.onSurface.withValues(alpha: 0.65),
                 ),
               ),
-              const SizedBox(height: 6),
+              SizedBox(height: chica ? 2 : 6),
               Row(
                 children: [
-                  // La unidad va debajo para que todos los precios se vean del
-                  // mismo tamaño, aunque la unidad sea larga.
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Solo se achica si la persona usa letra muy grande.
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            dinero(producto.precioCentavos),
-                            style: texto.titleMedium!.copyWith(
-                              fontSize: 21,
-                              height: 1.15,
-                              fontWeight: FontWeight.w800,
-                              color: colores.secondary,
-                            ),
-                          ),
-                        ),
-                        Text(
-                          '/ ${context.textos.unidadDeVenta(producto.unidad)}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: texto.bodyMedium!.copyWith(
-                            fontSize: 14,
-                            height: 1.15,
-                            color: colores.onSurface.withValues(alpha: 0.65),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                  Expanded(child: _Precio(producto: producto)),
                   if (alAgregar != null)
                     IconButton.filled(
                       tooltip: context.textos.agregarAlCarrito(producto.nombre),
                       onPressed: alAgregar,
                       // Círculo chico; el área para tocar sigue siendo amplia.
-                      iconSize: 20,
+                      iconSize: chica ? 18 : 20,
                       padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints.tightFor(
-                        width: 34,
-                        height: 34,
+                      constraints: BoxConstraints.tightFor(
+                        width: chica ? 30 : 34,
+                        height: chica ? 30 : 34,
                       ),
                       icon: const Icon(Icons.add_rounded),
                     ),
@@ -169,6 +143,92 @@ class TarjetaProducto extends StatelessWidget {
   }
 }
 
+bool _enTelefono(BuildContext context) =>
+    MediaQuery.sizeOf(context).width < 600;
+
+/// Borde dorado en modo claro; en oscuro, el de siempre.
+Color _colorBorde(ColorScheme colores) => colores.brightness == Brightness.light
+    ? ColoresMarca.dorado
+    : colores.outlineVariant;
+
+/// Precio y unidad. En el teléfono y en las tarjetas anchas van en la misma
+/// línea; en una tarjeta angosta de computadora la unidad baja.
+class _Precio extends StatelessWidget {
+  const _Precio({required this.producto});
+
+  final Producto producto;
+
+  @override
+  Widget build(BuildContext context) {
+    final colores = Theme.of(context).colorScheme;
+    final texto = Theme.of(context).textTheme;
+    final chica = _enTelefono(context);
+    // Solo se achica si la persona usa letra muy grande.
+    final precio = FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerLeft,
+      child: Text(
+        dinero(producto.precioCentavos),
+        style: texto.titleMedium!.copyWith(
+          fontSize: 21,
+          height: 1.15,
+          fontWeight: FontWeight.w800,
+          color: colores.primary,
+        ),
+      ),
+    );
+    final unidad = Text(
+      '/ ${context.textos.unidadDeVenta(producto.unidad)}',
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: texto.bodyMedium!.copyWith(
+        fontSize: chica ? 11 : 14,
+        height: 1.15,
+        color: colores.onSurface.withValues(alpha: 0.65),
+      ),
+    );
+    if (chica) {
+      // Si no alcanza el ancho, se achican juntos en vez de cortarse.
+      return FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerLeft,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Text(
+              dinero(producto.precioCentavos),
+              style: texto.titleMedium!.copyWith(
+                fontSize: 16,
+                height: 1.15,
+                fontWeight: FontWeight.w800,
+                color: colores.primary,
+              ),
+            ),
+            const SizedBox(width: 3),
+            unidad,
+          ],
+        ),
+      );
+    }
+    return LayoutBuilder(
+      builder: (context, espacio) => espacio.maxWidth >= 170
+          ? Row(
+              children: [
+                precio,
+                const SizedBox(width: 5),
+                Flexible(child: unidad),
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [precio, unidad],
+            ),
+    );
+  }
+}
+
 /// Categoría del producto, sobre la foto.
 class _PastillaCategoria extends StatelessWidget {
   const _PastillaCategoria(this.texto);
@@ -178,18 +238,23 @@ class _PastillaCategoria extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colores = Theme.of(context).colorScheme;
+    final chica = _enTelefono(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: EdgeInsets.symmetric(
+        horizontal: chica ? 8 : 10,
+        vertical: chica ? 2 : 4,
+      ),
       decoration: BoxDecoration(
-        color: colores.surface.withValues(alpha: 0.9),
+        color: colores.surface.withValues(alpha: 0.92),
         borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: _colorBorde(colores)),
       ),
       child: Text(
         texto,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: Theme.of(context).textTheme.bodySmall!.copyWith(
-          fontSize: 13,
+          fontSize: chica ? 10.5 : 13,
           fontWeight: FontWeight.w500,
           color: colores.primary,
         ),
@@ -215,12 +280,14 @@ class _TarjetaHorizontal extends StatelessWidget {
   Widget build(BuildContext context) {
     final colores = Theme.of(context).colorScheme;
     final texto = Theme.of(context).textTheme;
-    final borde = BorderRadius.circular(22);
+    final borde = BorderRadius.circular(16);
     return Material(
       color: colores.surfaceContainerLow,
+      elevation: 1,
+      shadowColor: ColoresMarca.sombraSuave,
       shape: RoundedRectangleBorder(
         borderRadius: borde,
-        side: BorderSide(color: colores.outlineVariant, width: 1.5),
+        side: BorderSide(color: _colorBorde(colores), width: 1.2),
       ),
       child: InkWell(
         borderRadius: borde,

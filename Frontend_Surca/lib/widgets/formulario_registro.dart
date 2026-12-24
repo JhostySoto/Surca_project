@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../tema/tema_app.dart';
 import '../data/api_simulada.dart';
 import '../data/servicio_cuentas.dart';
+import '../legal/documentos.dart';
 import '../models/usuario.dart';
-import 'boton_google.dart';
 import 'escalonado.dart';
+import 'estilo_acceso.dart';
 import 'formulario_cuenta.dart';
 import 'selector_rol.dart';
 import '../l10n/textos.dart';
@@ -29,7 +29,8 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
   final _correo = TextEditingController();
   final _contrasena = TextEditingController();
   Rol _rol = Rol.comprador;
-  bool _acepta = false;
+  bool _aceptaTerminos = false;
+  bool _aceptaPrivacidad = false;
   bool _enviando = false;
 
   @override
@@ -42,7 +43,7 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
 
   Future<void> _registrar() async {
     if (!_formulario.currentState!.validate()) return;
-    if (!_acepta) {
+    if (!_aceptaTerminos || !_aceptaPrivacidad) {
       mostrarError(context, context.textos.legalAceptaParaContinuar);
       return;
     }
@@ -70,6 +71,62 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
     child: child,
   );
 
+  /// En la tarjeta de computadora la casilla va pequeña y sin fondo.
+  Widget _aceptacion(TipoLegal tipo) {
+    final terminos = tipo == TipoLegal.terminos;
+    final clave = Key(terminos ? 'acepta_terminos' : 'acepta_privacidad');
+    final valor = terminos ? _aceptaTerminos : _aceptaPrivacidad;
+    void marcar(bool? nuevo) => setState(() {
+      if (terminos) {
+        _aceptaTerminos = nuevo ?? false;
+      } else {
+        _aceptaPrivacidad = nuevo ?? false;
+      }
+    });
+    if (!EstiloAcceso.enTarjeta(context)) {
+      return CheckboxListTile(
+        key: clave,
+        value: valor,
+        onChanged: marcar,
+        controlAffinity: ListTileControlAffinity.leading,
+        contentPadding: EdgeInsets.zero,
+        dense: true,
+        visualDensity: VisualDensity.compact,
+        horizontalTitleGap: 6,
+        activeColor: EstiloAcceso.de(context).verde,
+        checkColor: EstiloAcceso.de(context).sobreVerde,
+        title: TextoAceptacion(tipo),
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 20,
+            height: 20,
+            child: Checkbox(
+              key: clave,
+              value: valor,
+              onChanged: marcar,
+              activeColor: EstiloAcceso.de(context).verde,
+              checkColor: EstiloAcceso.de(context).sobreVerde,
+              side: BorderSide(
+                color: EstiloAcceso.de(context).textoSuave,
+                width: 1.4,
+              ),
+              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              visualDensity: VisualDensity.compact,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(child: TextoAceptacion(tipo, tamano: 13, discreto: true)),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Form(
@@ -80,7 +137,7 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
           _entra(
             0,
             SelectorRol(
-              siempreClaro: true,
+              siempreClaro: Theme.of(context).brightness == Brightness.light,
               valor: _rol,
               alCambiar: (rol) => setState(() => _rol = rol),
             ),
@@ -103,6 +160,9 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
                   context,
                   siempreClaro: true,
                   context.textos.accesoNombre,
+                  pista: EstiloAcceso.enTarjeta(context)
+                      ? context.textos.accesoTuNombre
+                      : null,
                   icono: Icons.person_outline_rounded,
                 ),
               ),
@@ -143,19 +203,8 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
             ),
           ),
           const SizedBox(height: 4),
-          _entra(
-            4,
-            CheckboxListTile(
-              value: _acepta,
-              onChanged: (v) => setState(() => _acepta = v ?? false),
-              controlAffinity: ListTileControlAffinity.leading,
-              contentPadding: EdgeInsets.zero,
-              dense: true,
-              horizontalTitleGap: 6,
-              activeColor: ColoresMarca.verdeOscuro,
-              title: const TextoAceptacion(),
-            ),
-          ),
+          _entra(4, _aceptacion(TipoLegal.terminos)),
+          _entra(5, _aceptacion(TipoLegal.privacidad)),
           const SizedBox(height: 6),
           _entra(
             6,
@@ -165,7 +214,6 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
               alPulsar: _registrar,
             ),
           ),
-          _entra(7, const BotonGoogle()),
         ],
       ),
     );

@@ -3,7 +3,7 @@ import type { Pool } from 'pg';
 import type { Sesion, VerificarToken } from '../auth/firebase.js';
 import { ErrorApi } from '../errores.js';
 
-export type Rol = 'productor' | 'comprador' | 'admin';
+export type Rol = 'productor' | 'comprador' | 'repartidor' | 'admin';
 
 export interface Usuario {
   id: string;

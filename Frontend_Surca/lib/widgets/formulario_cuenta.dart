@@ -60,25 +60,30 @@ InputDecoration decoracionCampo(
   bool pildora = false,
   String? pista,
 }) {
+  // Con el teléfono en oscuro, los campos siguen al tema.
+  final claro =
+      siempreClaro && Theme.of(context).brightness == Brightness.light;
   if (EstiloAcceso.enTarjeta(context)) {
+    final paleta = EstiloAcceso.de(context);
     OutlineInputBorder linea(Color color, [double ancho = 1]) =>
         OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           borderSide: BorderSide(color: color, width: ancho),
         );
     // La etiqueta va arriba (ver [conEtiqueta]); aquí solo la pista.
     return InputDecoration(
       hintText: pista,
+      // Más tenue que lo escrito, para que no parezca un dato puesto.
+      hintStyle: TextStyle(fontSize: 14.5, color: paleta.pista),
       helperText: ayuda,
-      prefixIcon: icono == null ? null : Icon(icono, size: 20),
       suffixIcon: sufijo,
       isDense: true,
       filled: true,
-      fillColor: ColoresMarca.blanco,
+      fillColor: paleta.tarjeta,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-      border: linea(EstiloAcceso.borde),
-      enabledBorder: linea(EstiloAcceso.borde),
-      focusedBorder: linea(EstiloAcceso.verde, 1.6),
+      border: linea(paleta.borde),
+      enabledBorder: linea(paleta.borde),
+      focusedBorder: linea(paleta.verde, 1.6),
     );
   }
   return InputDecoration(
@@ -87,7 +92,7 @@ InputDecoration decoracionCampo(
     prefixIcon: icono == null ? null : Icon(icono),
     suffixIcon: sufijo,
     filled: true,
-    fillColor: siempreClaro
+    fillColor: claro
         ? ColoresMarca.blanco
         : Theme.of(context).colorScheme.surfaceContainerLow,
     // Con ícono (ingreso y registro) los campos van algo más bajos.
@@ -104,7 +109,7 @@ InputDecoration decoracionCampo(
       borderSide: pildora
           ? BorderSide.none
           : BorderSide(
-              color: siempreClaro
+              color: claro
                   ? bordeCampoClaro
                   : Theme.of(context).colorScheme.outline,
             ),
@@ -123,7 +128,11 @@ Widget conEtiqueta(BuildContext context, String etiqueta, Widget campo) {
         padding: const EdgeInsets.only(bottom: 5),
         child: Text(
           etiqueta,
-          style: const TextStyle(fontSize: 13.5, color: EstiloAcceso.texto),
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: EstiloAcceso.de(context).texto,
+          ),
         ),
       ),
       campo,
@@ -227,13 +236,13 @@ class BotonEnviar extends StatelessWidget {
       child: FilledButton(
         onPressed: enviando ? null : alPulsar,
         style: FilledButton.styleFrom(
-          backgroundColor: tarjeta ? EstiloAcceso.verde : null,
-          foregroundColor: tarjeta ? ColoresMarca.blanco : null,
-          elevation: tarjeta ? 1 : 4,
+          backgroundColor: tarjeta ? EstiloAcceso.de(context).verde : null,
+          foregroundColor: tarjeta ? EstiloAcceso.de(context).sobreVerde : null,
+          elevation: tarjeta ? 0 : 4,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(
               tarjeta
-                  ? 12
+                  ? 8
                   : pildora
                   ? 30
                   : 18,

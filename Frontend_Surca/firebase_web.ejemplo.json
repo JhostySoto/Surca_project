@@ -1,0 +1,7 @@
+{
+  "SURCA_API": "http://localhost:3000/api",
+  "FIREBASE_API_KEY": "copiar de la consola de Firebase (app web)",
+  "FIREBASE_APP_ID": "copiar de la consola de Firebase (app web)",
+  "FIREBASE_PROJECT_ID": "id-del-proyecto",
+  "FIREBASE_SENDER_ID": "numero-del-proyecto"
+}

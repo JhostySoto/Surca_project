@@ -1,64 +1,30 @@
 import 'package:flutter/material.dart';
 
-import '../widgets/aviso_flotante.dart';
-
 import '../data/carrito.dart';
 import '../data/entrega_ejemplo.dart';
+import '../l10n/traductor.dart';
 import '../widgets/ancho_maximo.dart';
 import '../widgets/boton_grande.dart';
-import '../widgets/cobro/resumen_cobro.dart';
-import '../l10n/traductor.dart';
 
-/// El repartidor llegó: cobra el pedido y registra la entrega. Devuelve true
-/// al registrar. Es una vista simulada: no se mueve dinero real.
-class CobroEntregaScreen extends StatefulWidget {
+/// El repartidor llegó: ve si tiene que cobrar y confirma la entrega con un
+/// toque. La forma de pago ya la eligió el comprador, así que aquí no se
+/// escribe nada. Devuelve true al confirmar. Es una vista simulada.
+class CobroEntregaScreen extends StatelessWidget {
   const CobroEntregaScreen({super.key, required this.entrega});
 
   final EntregaSimulada entrega;
 
   @override
-  State<CobroEntregaScreen> createState() => _CobroEntregaScreenState();
-}
-
-class _CobroEntregaScreenState extends State<CobroEntregaScreen> {
-  MetodoPago _metodo = MetodoPago.efectivo;
-  final _recibido = TextEditingController();
-
-  @override
-  void dispose() {
-    _recibido.dispose();
-    super.dispose();
-  }
-
-  bool get _puedeRegistrar {
-    if (_metodo != MetodoPago.efectivo) return true;
-    final recibido = centavosDeTexto(_recibido.text);
-    return recibido != null && recibido >= widget.entrega.totalCentavos;
-  }
-
-  void _registrar() {
-    if (!_puedeRegistrar) {
-      mostrarAvisoFlotante(
-        context,
-        'Escribe cuánto te entregó el cliente'.tr,
-        tipo: TipoAviso.error,
-      );
-      return;
-    }
-    Navigator.of(context).pop(true);
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final entrega = widget.entrega;
     final tema = Theme.of(context).textTheme;
     final colores = Theme.of(context).colorScheme;
+    final cobra = entrega.seCobraAlEntregar;
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
         title: Column(
           children: [
-            Text('Cobro de pedido'.tr),
+            Text('Confirmar entrega'.tr),
             Text(
               'Pedido #{0}'.trCon([entrega.numero]),
               style: tema.bodyMedium!.copyWith(color: colores.secondary),
@@ -72,65 +38,76 @@ class _CobroEntregaScreenState extends State<CobroEntregaScreen> {
           child: Column(
             children: [
               Expanded(
-                child: ListenableBuilder(
-                  listenable: _recibido,
-                  builder: (context, _) => ListView(
-                    // En el teléfono, deslizar cierra el teclado.
-                    keyboardDismissBehavior:
-                        ScrollViewKeyboardDismissBehavior.onDrag,
-                    padding: const EdgeInsets.all(16),
-                    children: [
-                      TarjetaResumenCobro(
-                        filas: [
-                          (
-                            etiqueta: 'Productos:'.tr,
-                            centavos: entrega.productosCentavos,
+                child: ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(24),
+                      decoration: BoxDecoration(
+                        color: colores.surfaceContainerLow,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: colores.outlineVariant,
+                          width: 1.5,
+                        ),
+                      ),
+                      child: Column(
+                        children: [
+                          Icon(
+                            cobra
+                                ? Icons.payments_outlined
+                                : Icons.check_circle_rounded,
+                            size: 48,
+                            color: colores.primary,
                           ),
-                          (
-                            etiqueta: 'Costo de envío:'.tr,
-                            centavos: entrega.envioCentavos,
+                          const SizedBox(height: 10),
+                          Text(
+                            cobra
+                                ? 'Cobra en efectivo'.tr
+                                : 'Pagado por transferencia'.tr,
+                            textAlign: TextAlign.center,
+                            style: tema.titleMedium!.copyWith(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w700,
+                              color: colores.onSurface,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            cobra
+                                ? dinero(entrega.totalCentavos)
+                                : 'No cobres nada al cliente.'.tr,
+                            textAlign: TextAlign.center,
+                            style: cobra
+                                ? tema.headlineSmall!.copyWith(
+                                    fontSize: 44,
+                                    fontWeight: FontWeight.w800,
+                                    color: colores.primary,
+                                  )
+                                : tema.bodyLarge!.copyWith(
+                                    fontSize: 16,
+                                    color: colores.secondary,
+                                  ),
                           ),
                         ],
-                        totalCentavos: entrega.totalCentavos,
                       ),
-                      const SizedBox(height: 20),
-                      Text(
-                        'Método de pago'.tr,
-                        style: tema.titleMedium!.copyWith(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                        ),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      entrega.cliente,
+                      textAlign: TextAlign.center,
+                      style: tema.titleMedium!.copyWith(
+                        fontWeight: FontWeight.w700,
                       ),
-                      const SizedBox(height: 10),
-                      SelectorMetodoPago(
-                        valor: _metodo,
-                        alCambiar: (m) => setState(() => _metodo = m),
-                        detalleEfectivo: detalleVuelto(
-                          _recibido.text,
-                          entrega.totalCentavos,
-                        ),
+                    ),
+                    Text(
+                      entrega.destino,
+                      textAlign: TextAlign.center,
+                      style: tema.bodyMedium!.copyWith(
+                        color: colores.onSurfaceVariant,
                       ),
-                      if (_metodo == MetodoPago.efectivo)
-                        CampoEfectivo(
-                          controlador: _recibido,
-                          totalCentavos: entrega.totalCentavos,
-                        )
-                      else
-                        Text(
-                          _metodo == MetodoPago.qr
-                              ? 'Muestra el QR al cliente y espera su '
-                                        'confirmación.'
-                                    .tr
-                              : 'Revisa que la transferencia haya llegado '
-                                        'antes de entregar.'
-                                    .tr,
-                          style: tema.bodyMedium!.copyWith(
-                            fontSize: 15,
-                            color: colores.secondary,
-                          ),
-                        ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
               Padding(
@@ -138,14 +115,13 @@ class _CobroEntregaScreenState extends State<CobroEntregaScreen> {
                 child: Column(
                   children: [
                     BotonGrande(
-                      texto: 'Registrar cobro y entrega'.tr,
+                      texto: 'Confirmar entrega'.tr,
                       icono: Icons.check_rounded,
-                      onPressed: _registrar,
+                      onPressed: () => Navigator.of(context).pop(true),
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Datos simulados: no se cobra dinero real. Total {0}.'
-                          .trCon([dinero(entrega.totalCentavos)]),
+                      'Datos simulados: no se cobra dinero real.'.tr,
                       textAlign: TextAlign.center,
                       style: tema.bodySmall!.copyWith(
                         fontSize: 13,

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
-<title>Surca · Activar cuenta</title>
+<title>Surca · Tu cuenta</title>
 <style>
   :root { --verde:#1f4d2e; --suave:#8db580; --marron:#7a5230; --crema:#f6f0e4; }
   * { box-sizing: border-box; }
@@ -33,6 +33,21 @@
   .error .estado { background: #f3e3d5; color: var(--marron); }
   @keyframes girar { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .cargando .estado { animation: none; } }
+  [hidden] { display: none !important; }
+  form { margin-top: 20px; text-align: left; }
+  label { display: block; margin: 0 0 6px; font-size: 14px; font-weight: 600; color: var(--verde); }
+  input[type=password], input[type=text] { width: 100%; margin-bottom: 14px; padding: 13px 14px;
+    font: inherit; font-size: 16px; color: #2f2a24; background: #fff;
+    border: 1.5px solid #c9d8bf; border-radius: 12px; }
+  input:focus-visible { outline: 3px solid var(--suave); outline-offset: 1px; border-color: var(--verde); }
+  .ver { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 400;
+    color: var(--marron); margin-bottom: 12px; }
+  .ver input { width: 18px; height: 18px; accent-color: var(--verde); }
+  .ayuda { min-height: 20px; margin-bottom: 10px; font-size: 14px; color: #8a3b1c; }
+  button { width: 100%; padding: 15px; font: inherit; font-size: 16px; font-weight: 700;
+    color: #fff; background: var(--verde); border: 0; border-radius: 12px; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: wait; }
+  .formulario .estado { display: none; }
   small { display: block; margin-top: 22px; font-size: 13px; opacity: .8; }
 </style>
 </head>
@@ -49,8 +64,17 @@
   <img src="logo_surca.png" alt="Logo de Surca">
   <p class="marca">Surca</p>
   <div class="estado" id="icono" aria-hidden="true"></div>
-  <h1 id="titulo">Activando tu cuenta…</h1>
+  <h1 id="titulo">Abriendo tu enlace…</h1>
   <p id="texto">Espera un momento.</p>
+  <form id="formulario" hidden novalidate>
+    <label for="nueva">Contraseña nueva</label>
+    <input id="nueva" type="password" autocomplete="new-password" minlength="8" aria-describedby="ayuda">
+    <label for="repetida">Repítela</label>
+    <input id="repetida" type="password" autocomplete="new-password" minlength="8" aria-describedby="ayuda">
+    <label class="ver"><input id="ver" type="checkbox">Mostrar la contraseña</label>
+    <p class="ayuda" id="ayuda" role="alert"></p>
+    <button id="guardar" type="submit">Guardar contraseña</button>
+  </form>
   <small>Proyecto integrador de la UIDE Loja.</small>
 </main>
 <script>
@@ -60,39 +84,89 @@
   var codigo = datos.get('oobCode');
   var llave = datos.get('apiKey');
 
+  function el(id) { return document.getElementById(id); }
   function mostrar(clase, icono, titulo, texto) {
-    document.getElementById('tarjeta').className = clase;
-    document.getElementById('icono').textContent = icono;
-    document.getElementById('titulo').textContent = titulo;
-    document.getElementById('texto').textContent = texto;
+    el('tarjeta').className = clase;
+    el('icono').textContent = icono;
+    el('titulo').textContent = titulo;
+    el('texto').textContent = texto;
+    el('formulario').hidden = clase !== 'formulario';
   }
-  function fallo(texto) { mostrar('error', '!', 'No se pudo activar', texto); }
+  function fallo(titulo, texto) { mostrar('error', '!', titulo, texto); }
+  function llamar(accion, cuerpo) {
+    return fetch('https://identitytoolkit.googleapis.com/v1/accounts:' + accion + '?key=' + encodeURIComponent(llave), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(cuerpo)
+    });
+  }
+  var SIN_RED = 'Revisa tu conexión a internet y vuelve a abrir el enlace.';
+  var VENCIDO = 'El enlace ya se usó o venció. Vuelve a Surca y pide otro correo.';
 
-  // Los demás enlaces (por ejemplo, cambiar la contraseña) los sigue
+  // Los demás enlaces (por ejemplo, recuperar un correo cambiado) los sigue
   // atendiendo la página de Firebase.
-  if (modo && modo !== 'verifyEmail') {
+  if (modo && modo !== 'verifyEmail' && modo !== 'resetPassword') {
     location.replace('https://surca-e132c.firebaseapp.com/__/auth/action' + location.search);
     return;
   }
   if (!codigo || !llave) {
-    fallo('Abre esta página desde el enlace que llegó a tu correo.');
+    fallo('Falta el enlace', 'Abre esta página desde el enlace que llegó a tu correo.');
     return;
   }
-  fetch('https://identitytoolkit.googleapis.com/v1/accounts:update?key=' + encodeURIComponent(llave), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ oobCode: codigo })
-  }).then(function (r) {
+
+  if (modo === 'resetPassword') {
+    cambiarContrasena();
+    return;
+  }
+
+  mostrar('cargando', '', 'Activando tu cuenta…', 'Espera un momento.');
+  llamar('update', { oobCode: codigo }).then(function (r) {
     if (!r.ok) {
-      fallo('El enlace ya se usó o venció. Vuelve a Surca: si la cuenta sigue sin activar, pide otro correo.');
+      fallo('No se pudo activar', 'El enlace ya se usó o venció. Vuelve a Surca: si la cuenta sigue sin activar, pide otro correo.');
       return;
     }
     // Se quita el código de la barra de direcciones.
     history.replaceState(null, '', location.pathname);
     mostrar('listo', '✓', '¡Cuenta activada!', 'Vuelve a Surca en tu teléfono. La app entra sola.');
   }).catch(function () {
-    fallo('Revisa tu conexión a internet y vuelve a abrir el enlace.');
+    fallo('No se pudo activar', SIN_RED);
   });
+
+  function cambiarContrasena() {
+    var nueva = el('nueva'), repetida = el('repetida'), ayuda = el('ayuda'), boton = el('guardar');
+
+    // Primero se comprueba el enlace, para no pedir una contraseña en vano.
+    llamar('resetPassword', { oobCode: codigo }).then(function (r) {
+      if (!r.ok) { fallo('No se puede cambiar', VENCIDO); return; }
+      return r.json().then(function (cuenta) {
+        mostrar('formulario', '', 'Crea tu contraseña nueva', 'Para la cuenta ' + cuenta.email);
+        nueva.focus();
+      });
+    }).catch(function () { fallo('No se puede cambiar', SIN_RED); });
+
+    el('ver').addEventListener('change', function (e) {
+      nueva.type = repetida.type = e.target.checked ? 'text' : 'password';
+    });
+
+    el('formulario').addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (nueva.value.length < 8) { ayuda.textContent = 'Usa al menos 8 caracteres.'; nueva.focus(); return; }
+      if (nueva.value !== repetida.value) { ayuda.textContent = 'Las dos contraseñas no son iguales.'; repetida.focus(); return; }
+      ayuda.textContent = '';
+      boton.disabled = true;
+      boton.textContent = 'Guardando…';
+      llamar('resetPassword', { oobCode: codigo, newPassword: nueva.value }).then(function (r) {
+        if (!r.ok) { fallo('No se pudo cambiar', VENCIDO); return; }
+        nueva.value = repetida.value = '';
+        history.replaceState(null, '', location.pathname);
+        mostrar('listo', '✓', '¡Contraseña cambiada!', 'Vuelve a Surca e ingresa con tu contraseña nueva.');
+      }).catch(function () {
+        boton.disabled = false;
+        boton.textContent = 'Guardar contraseña';
+        ayuda.textContent = 'No se pudo guardar. Revisa tu conexión e inténtalo otra vez.';
+      });
+    });
+  }
 })();
 </script>
 </body>

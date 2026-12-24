@@ -390,6 +390,9 @@ const _privacidadEs = DocumentoLegal(
         'Usamos servicios técnicos de Google (Firebase) para el acceso y el '
             'almacenamiento, y un servidor propio para la API. Esos '
             'proveedores pueden tener sus servidores fuera del Ecuador.',
+        'El mapa de las entregas se descarga de OpenStreetMap, que al hacerlo '
+            'recibe la dirección IP de tu equipo. No le enviamos tu nombre ni '
+            'tus pedidos.',
         'Solo entregaremos datos a una autoridad si la ley lo exige.',
       ],
     ),
@@ -561,6 +564,9 @@ const _privacidadEn = DocumentoLegal(
         'We use Google technical services (Firebase) for sign-in and '
             'storage, and our own server for the API. Those providers may '
             'have servers outside Ecuador.',
+        'The delivery map is downloaded from OpenStreetMap, which receives '
+            'your device\'s IP address when doing so. We do not send it your '
+            'name or your orders.',
         'We will only give data to an authority if the law requires it.',
       ],
     ),

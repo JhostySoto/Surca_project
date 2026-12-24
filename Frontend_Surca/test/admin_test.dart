@@ -4,6 +4,7 @@ import 'package:surca/data/api_admin.dart';
 import 'package:surca/models/usuario.dart';
 import 'package:surca/screens/admin_screen.dart';
 import 'package:surca/screens/welcome_screen.dart';
+import 'package:surca/widgets/admin/menu_admin.dart';
 import 'package:surca/widgets/admin/metricas_admin.dart';
 import 'package:surca/widgets/selector_rol.dart';
 
@@ -34,7 +35,9 @@ void main() {
     expect(find.byType(NavigationBar), findsOneWidget);
   });
 
-  testWidgets('arriba no hay botones y se sale desde Perfil', (tester) async {
+  testWidgets('la cuenta se abre desde el círculo de arriba y ahí se sale', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(360, 804);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -55,13 +58,11 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.byTooltip('Actualizar'), findsNothing);
-    expect(find.byTooltip('Cerrar sesión'), findsNothing);
     expect(find.byType(BackButton), findsNothing);
 
-    await _ir(tester, 'Perfil');
+    await tester.tap(find.byKey(const Key('perfil_admin')));
+    await tester.pumpAndSettle();
     expect(find.text('Administrador de Surca'), findsOneWidget);
-    expect(find.text('Datos simulados de ejemplo'), findsNothing);
     await tester.tap(find.text('Cerrar sesión'));
     await tester.pumpAndSettle();
     expect(find.text('bienvenida'), findsOneWidget);
@@ -69,9 +70,109 @@ void main() {
 
   testWidgets('en pantalla ancha las secciones van a un lado', (tester) async {
     await _abrir(tester, tamano: const Size(1200, 800));
-    expect(find.byType(NavigationRail), findsOneWidget);
+    expect(find.byType(MenuAdmin), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
+    expect(find.text('Administración · Resumen'), findsOneWidget);
+    expect(find.text('Datos simulados de ejemplo'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  for (final tamano in const [
+    Size(320, 640),
+    Size(360, 804),
+    Size(800, 360),
+    Size(820, 1180),
+    Size(1000, 600),
+    Size(1536, 780),
+  ]) {
+    testWidgets('todas las secciones entran en $tamano', (tester) async {
+      await _abrir(tester, tamano: tamano);
+      expect(tester.takeException(), isNull);
+      for (final icono in [
+        Icons.people_outline_rounded,
+        Icons.storefront_outlined,
+        Icons.receipt_long_outlined,
+        Icons.history_rounded,
+      ]) {
+        await tester.tap(find.byIcon(icono).first);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: '$icono');
+      }
+    });
+  }
+
+  testWidgets('la campana lleva a los pedidos por atender', (tester) async {
+    await _abrir(tester, tamano: const Size(1536, 780));
+    await tester.tap(find.byKey(const Key('campana_admin')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('aviso_pedidos')));
+    await tester.pumpAndSettle();
+    expect(find.text('Administración · Pedidos'), findsOneWidget);
+    expect(find.text('Enviado'), findsNWidgets(3));
+    expect(find.text('Entregado'), findsNothing);
+  });
+
+  testWidgets('la campana deja aprobar fotos y bloquear al productor', (
+    tester,
+  ) async {
+    final api = await _abrir(tester, tamano: const Size(400, 2000));
+    await tester.tap(find.byKey(const Key('campana_admin')));
+    await tester.pumpAndSettle();
+    expect(find.text('Fotos por revisar (2)'), findsOneWidget);
+    expect(find.byType(ImageFiltered), findsNWidgets(2));
+
+    await tester.tap(find.byKey(const Key('ver_foto_f1')));
+    await tester.pump();
+    expect(find.byType(ImageFiltered), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('aprobar_f1')));
+    await tester.pumpAndSettle();
+    expect(find.text('Fotos por revisar (1)'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('bloquear_f2')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('confirmar_bloqueo')));
+    await tester.pumpAndSettle();
+    expect(find.text('No hay fotos por revisar.'), findsOneWidget);
+    final cuentas = await tester.runAsync(api.usuarios);
+    expect(cuentas!.firstWhere((u) => u['id'] == 'u1')['activo'], isFalse);
+  });
+
+  testWidgets('buscar en el resumen abre la sección con la búsqueda', (
+    tester,
+  ) async {
+    await _abrir(tester);
+    await tester.enterText(find.byKey(const Key('buscar_admin')), 'persona2');
+    await tester.pumpAndSettle();
+    expect(find.text('Usuarios (1)'), findsOneWidget);
+    await tester.tap(find.text('Ver en Usuarios'));
+    await tester.pumpAndSettle();
+    expect(find.text('Persona simulada 2'), findsOneWidget);
+    expect(find.text('Persona simulada 1'), findsNothing);
+  });
+
+  testWidgets('los usuarios se dividen por tipo', (tester) async {
+    await _abrir(tester, tamano: const Size(400, 3000));
+    await _ir(tester, 'Usuarios');
+    for (final titulo in ['Consumidores', 'Productores', 'Repartidores']) {
+      // Una vez en el recuadro y otra como título del grupo.
+      expect(find.text(titulo), findsNWidgets(2));
+    }
+    await tester.ensureVisible(find.byKey(const Key('filtro_admin_3')));
+    await tester.tap(find.byKey(const Key('filtro_admin_3')));
+    await tester.pumpAndSettle();
+    expect(find.text('Repartidor de Prueba'), findsOneWidget);
+    expect(find.text('Persona simulada 2'), findsNothing);
+  });
+
+  testWidgets('el período cambia las cifras del resumen', (tester) async {
+    await _abrir(tester, tamano: const Size(1536, 780));
+    expect(find.text('19'), findsNWidgets(2)); // tarjeta y menú
+    await tester.tap(find.byKey(const Key('periodo_admin')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('7 días').last);
+    await tester.pumpAndSettle();
+    expect(find.text('13 pedidos en total'), findsOneWidget);
   });
 
   testWidgets('desactivar pide el motivo y queda en el registro', (
@@ -117,7 +218,7 @@ void main() {
     await tester.tap(find.text('Mostrar'));
     await tester.pumpAndSettle();
     expect(find.text('Oculto por administración'), findsNothing);
-    expect(await tester.runAsync(api.acciones), hasLength(2));
+    expect(await tester.runAsync(api.acciones), hasLength(6));
   });
 
   test('sin la API el panel usa los datos simulados', () {
@@ -186,7 +287,11 @@ void main() {
       'metrica_productos',
       'metrica_productores',
     ]) {
-      await tester.scrollUntilVisible(find.byKey(Key(clave)), 200);
+      await tester.scrollUntilVisible(
+        find.byKey(Key(clave)),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.byKey(Key(clave)), findsOneWidget);
     }
     expect(tester.takeException(), isNull);

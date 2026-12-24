@@ -29,6 +29,11 @@ describe.skipIf(!url)('rutas de usuarios, productos y pedidos', () => {
     await pool.query(leer('../db/003_administrador.sql'));
     await pool.query(leer('../db/004_mas_categorias.sql'));
     await pool.query(leer('../db/005_sesiones.sql'));
+    await pool.query(leer('../db/006_repartidor.sql'));
+    await pool.query(leer('../db/007_fotos.sql'));
+    await pool.query(leer('../db/008_repartidor_disponible.sql'));
+    await pool.query(leer('../db/009_revision_fotos.sql'));
+    await pool.query(leer('../db/010_calificaciones.sql'));
     // En las pruebas el "token" es directamente el nombre de la persona.
     app = crearApp({
       pool,
@@ -51,6 +56,7 @@ describe.skipIf(!url)('rutas de usuarios, productos y pedidos', () => {
     get: (ruta: string) => request(app).get(ruta).auth(quien, { type: 'bearer' }),
     post: (ruta: string) => request(app).post(ruta).auth(quien, { type: 'bearer' }),
     patch: (ruta: string) => request(app).patch(ruta).auth(quien, { type: 'bearer' }),
+    put: (ruta: string) => request(app).put(ruta).auth(quien, { type: 'bearer' }),
   });
 
   const nuevo = {
@@ -72,6 +78,51 @@ describe.skipIf(!url)('rutas de usuarios, productos y pedidos', () => {
     expect(repetido.status).toBe(200);
     expect(repetido.body).toEqual({ ...perfil, correo: 'pia@prueba.ec', telefono: '', sector: '' });
     expect((await como('pia-bis').post('/api/usuarios/perfil').send(perfil)).status).toBe(409);
+  });
+
+  it('el repartidor guarda sus datos y nadie más entra a esa ruta', async () => {
+    await como('rita').post('/api/usuarios/perfil').send({ nombre: 'Rita Prueba', rol: 'repartidor' });
+    const datos = { telefono: '0999999999', sector: 'Sucre', vehiculo: 'Moto', cilindraje: '125', placa: 'ab123c' };
+    const alta = await como('rita')
+      .put('/api/repartidores/yo')
+      .send({ ...datos, licencia: true, turnos: ['tarde'] });
+    expect(alta.status).toBe(200);
+    // Editar sin licencia ni turnos conserva lo del registro.
+    await como('rita').put('/api/repartidores/yo').send({ ...datos, sector: 'El Valle' });
+    expect((await como('rita').get('/api/repartidores/yo')).body).toEqual({
+      ...datos,
+      sector: 'El Valle',
+      placa: 'AB123C',
+      licencia: true,
+      turnos: ['tarde'],
+      disponible: true,
+    });
+    await como('rita').put('/api/repartidores/yo/disponible').send({ disponible: false });
+    expect((await como('rita').get('/api/repartidores/yo')).body.disponible).toBe(false);
+    expect((await como('rita').put('/api/repartidores/yo').send({ ...datos, rol: 'admin' })).status).toBe(400);
+    await como('ana').post('/api/usuarios/perfil').send({ nombre: 'Ana', rol: 'comprador' });
+    expect((await como('ana').get('/api/repartidores/yo')).status).toBe(403);
+    expect((await request(app).get('/api/repartidores/yo')).status).toBe(401);
+    expect((await como('rita').post('/api/productos').send(nuevo)).status).toBe(403);
+  });
+
+  it('las fotos se guardan, se reemplazan y solo se aceptan imágenes', async () => {
+    await como('rita').post('/api/usuarios/perfil').send({ nombre: 'Rita Prueba', rol: 'repartidor' });
+    // Bytes inventados con la cabecera de un JPG.
+    const jpg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(20, 1)]);
+    const subir = (datos: Buffer) =>
+      como('rita').put('/api/usuarios/yo/foto').set('content-type', 'application/octet-stream').send(datos);
+    expect((await como('rita').get('/api/usuarios/yo/foto')).status).toBe(404);
+    expect((await subir(Buffer.from('<?php echo 1; ?> no es una foto'))).status).toBe(400);
+    expect((await subir(jpg)).status).toBe(204);
+    expect((await subir(jpg)).status).toBe(204);
+    expect((await pool.query('SELECT count(*)::int AS n FROM fotos')).rows[0].n).toBe(1);
+    const leida = await como('rita').get('/api/usuarios/yo/foto');
+    expect(leida.headers['content-type']).toBe('image/jpeg');
+    expect(leida.body).toEqual(jpg);
+    // La foto de perfil no sale por la ruta pública.
+    const { foto_id } = (await pool.query("SELECT foto_id FROM usuarios WHERE firebase_uid = 'rita'")).rows[0];
+    expect((await request(app).get(`/api/fotos/${foto_id}`)).status).toBe(404);
   });
 
   it('publica una sola vez y el comprador no puede publicar', async () => {
@@ -266,7 +317,7 @@ describe.skipIf(!url)('rutas de usuarios, productos y pedidos', () => {
     expect(resumen).toMatchObject({ productores: 2, compradores: 1 });
     expect(resumen.pedidos.confirmado).toBeGreaterThan(0);
     const usuarios = (await como('jefa').get('/api/admin/usuarios')).body;
-    expect(usuarios).toHaveLength(4);
+    expect(usuarios).toHaveLength(5); // incluye al repartidor
     for (const u of usuarios) {
       expect(u).not.toHaveProperty('telefono');
       expect(u).not.toHaveProperty('sector');
@@ -304,5 +355,85 @@ describe.skipIf(!url)('rutas de usuarios, productos y pedidos', () => {
     expect((await como('ana').get('/api/productos')).status).toBe(403);
     await como('jefa').patch(`/api/admin/usuarios/${de('Ana')}`).send({ activo: true });
     expect((await como('ana').get('/api/productos')).status).toBe(200);
+  });
+
+  // El detector es de mentira: marca las fotos según su último byte. No hay imágenes sensibles.
+  it('una foto sospechosa oculta el producto hasta que el administrador decide', async () => {
+    const conDetector = crearApp({
+      pool,
+      limitePorMinuto: 1000,
+      verificar: async (token) => ({ uid: token, correo: `${token}@prueba.ec`, correoVerificado: true }),
+      revisarFoto: async (datos) => {
+        if (datos.at(-1) === 2) throw new Error('sin servicio (simulado)');
+        return datos.at(-1) === 1 ? { motivo: 'violencia', puntaje: 61.6 } : null;
+      },
+    });
+    const foto = (marca: number) => Buffer.from([0xff, 0xd8, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, marca]);
+    const alta = await como('pia')
+      .post('/api/productos')
+      .send({ ...nuevo, nombre: 'Foto revisada', clave_idempotencia: 'clave-revision-1' });
+    const subir = (marca: number) =>
+      request(conDetector)
+        .put(`/api/productos/${alta.body.id}/foto`)
+        .auth('pia', { type: 'bearer' })
+        .set('Content-Type', 'image/jpeg')
+        .send(foto(marca));
+    const enCatalogo = async () =>
+      (await como('pia').get('/api/productos')).body.some((p: { id: string }) => p.id === alta.body.id);
+    const alertas = async () => (await como('jefa').get('/api/admin/alertas')).body;
+    const decidir = (id: string, decision: string) =>
+      como('jefa').patch(`/api/admin/alertas/${id}`).send({ decision });
+
+    expect((await subir(0)).status).toBe(200);
+    expect(await enCatalogo()).toBe(true);
+    await subir(1);
+    expect(await enCatalogo()).toBe(false);
+    let [alerta] = await alertas();
+    expect(alerta).toMatchObject({ producto: 'Foto revisada', motivo: 'violencia', puntaje: 62 });
+    expect((await como('pia').patch(`/api/admin/alertas/${alerta.id}`).send({ decision: 'aprobar' })).status).toBe(403);
+    expect((await decidir(alerta.id, 'aprobar')).status).toBe(200);
+    expect((await decidir(alerta.id, 'rechazar')).status).toBe(200);
+    expect(await enCatalogo()).toBe(true);
+    expect(await alertas()).toEqual([]);
+
+    // Si el detector falla, no se publica sola. Una foto limpia la reemplaza.
+    await subir(2);
+    expect((await alertas())[0].motivo).toBe('sin_revisar');
+    await subir(0);
+    expect(await alertas()).toEqual([]);
+    expect(await enCatalogo()).toBe(true);
+
+    await subir(1);
+    [alerta] = await alertas();
+    await decidir(alerta.id, 'rechazar');
+    expect((await request(app).get(`/api${alerta.imagen}`)).status).toBe(404);
+    expect(await enCatalogo()).toBe(true);
+
+    await subir(1);
+    [alerta] = await alertas();
+    await decidir(alerta.id, 'bloquear');
+    const cuenta = await pool.query('SELECT activo FROM usuarios WHERE id = $1', [alerta.productor_id]);
+    expect(cuenta.rows[0].activo).toBe(false);
+    await pool.query('UPDATE usuarios SET activo = TRUE WHERE id = $1', [alerta.productor_id]);
+  });
+
+
+  it('se califica al productor solo con un pedido propio entregado', async () => {
+    const { id, productor } = (await como('ana').get('/api/pedidos')).body.find((p: { estado: string }) => p.estado === 'confirmado');
+    const ruta = `/api/pedidos/${id}/calificacion`;
+    expect((await como('ana').put(ruta).send({ estrellas: 5 })).status).toBe(409);
+    await como('pia').patch(`/api/pedidos/${id}/estado`).send({ estado: 'entregado' });
+    expect((await como('pia').put(ruta).send({ estrellas: 5 })).status).toBe(403);
+    await como('beto').post('/api/usuarios/perfil').send({ nombre: 'Beto', rol: 'comprador' });
+    expect((await como('beto').put(ruta).send({ estrellas: 1 })).status).toBe(404);
+    expect((await como('ana').put(ruta).send({ estrellas: 6 })).status).toBe(400);
+    expect((await como('ana').put(ruta).send({ estrellas: 5 })).status).toBe(200);
+    // Calificar otra vez cambia la opinión, no suma otra.
+    expect((await como('ana').put(ruta).send({ estrellas: 4 })).status).toBe(200);
+    expect((await como('ana').get('/api/calificaciones')).body).toEqual({
+      productores: [{ productor, promedio: 4, total: 1 }],
+      mias: [{ productor, estrellas: 4 }],
+    });
+    expect((await como('beto').get('/api/calificaciones')).body.mias).toEqual([]);
   });
 });

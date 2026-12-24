@@ -8,6 +8,7 @@ import 'almacen_productores.dart';
 import 'almacen_productos.dart';
 import 'api_simulada.dart';
 import 'cuentas_prueba.dart';
+import 'disponibilidad.dart';
 import 'google/proveedor_google.dart';
 import 'nube/nube.dart';
 import 'registro_salida.dart';
@@ -226,6 +227,10 @@ class ServicioCuentas {
     return usuarioActual = usuario;
   }
 
+  /// Cuentas que viven en la app, como las de prueba: no tienen sesión en la
+  /// nube y sus datos no van a la base.
+  bool soloEnLaApp(String correo) => _cuentas.containsKey(_normaliza(correo));
+
   /// POST /api/sesion
   Future<Usuario> iniciarSesion(String correo, String contrasena) async {
     final clave = _normaliza(correo);
@@ -233,6 +238,7 @@ class ServicioCuentas {
     try {
       final usuario = await _iniciarSesion(correo, contrasena);
       _intentos.remove(clave);
+      await _marcarRepartidor(usuario, true);
       return usuario;
     } on CredencialesInvalidas {
       _anotarFallo(clave);
@@ -287,10 +293,13 @@ class ServicioCuentas {
       correoPendiente = false;
       if (usuario == null) return (usuario: null, nueva: google);
       await _cargarPerfilNube(nube, uid, usuario);
-      return (usuario: usuarioActual = usuario, nueva: null);
+      usuarioActual = usuario;
+      await _marcarRepartidor(usuario, true);
+      return (usuario: usuario, nueva: null);
     }
     final existente = _cuentas[_normaliza(google.correo)];
     if (existente != null) {
+      await _marcarRepartidor(existente.usuario, true);
       return (usuario: usuarioActual = existente.usuario, nueva: null);
     }
     return (usuario: null, nueva: google);
@@ -307,6 +316,27 @@ class ServicioCuentas {
     // Sin contraseña: esa cuenta solo entra con Google.
     _cuentas[correo] = (usuario: usuario, contrasena: '');
     return usuarioActual = usuario;
+  }
+
+  /// El repartidor queda activo al entrar e inactivo al salir. Si no se puede
+  /// avisar al servidor, entrar y salir siguen funcionando.
+  Future<void> _marcarRepartidor(Usuario usuario, bool activo) async {
+    if (usuario.rol != Rol.repartidor) return;
+    final nube = _nube;
+    if (!soloEnLaApp(usuario.correo) &&
+        nube is NubeConRepartidor &&
+        nube.uid != null) {
+      try {
+        await nube
+            .cambiarDisponible(activo)
+            .timeout(const Duration(seconds: 5));
+      } on ApiException {
+        return;
+      } on TimeoutException {
+        return;
+      }
+    }
+    AlmacenDisponibilidad.guardar(usuario.nombre, activo);
   }
 
   /// PUT /api/usuarios/yo
@@ -402,14 +432,17 @@ class ServicioCuentas {
 
   /// Con [anular], el servidor rechaza desde ahora los tokens de la sesión.
   void cerrarSesion({bool anular = true}) {
+    final saliente = usuarioActual;
     usuarioActual = null;
     correoPendiente = false;
     unawaited(salida.guardar(null));
-    unawaited(_salirDeLaNube(anular));
+    unawaited(_salirDeLaNube(anular, saliente));
     ProveedorGoogle.instancia.salir();
   }
 
-  Future<void> _salirDeLaNube(bool anular) async {
+  Future<void> _salirDeLaNube(bool anular, Usuario? saliente) async {
+    // Antes de anular la sesión, que después ya no deja escribir.
+    if (saliente != null) await _marcarRepartidor(saliente, false);
     final nube = _nube;
     if (nube == null) return;
     if (anular && nube is NubeConPedidos) await nube.anularSesion();

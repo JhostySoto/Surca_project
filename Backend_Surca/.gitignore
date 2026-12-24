@@ -13,3 +13,11 @@ coverage/
 *.tsbuildinfo
 .vscode/
 .idea/
+
+# Modelo de revisión de fotos (se descarga aparte, ver README)
+modelos/
+
+# Muestras de correos y la clave de la cuenta de servicio de Firebase (nunca a Git)
+muestras/
+*firebase-adminsdk*.json
+serviceAccount*.json

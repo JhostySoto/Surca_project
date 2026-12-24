@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../data/api_simulada.dart';
+import '../data/calificaciones.dart';
 import '../data/carrito.dart';
 import '../data/servicio_cuentas.dart';
 import '../l10n/textos.dart';
@@ -18,7 +19,6 @@ import '../widgets/catalogo/riel_catalogo.dart';
 import '../widgets/catalogo/vista_catalogo.dart';
 import '../widgets/pestana_categorias.dart';
 import '../widgets/pestana_perfil.dart';
-import '../widgets/siempre_claro.dart';
 import 'carrito_screen.dart';
 import 'detalle_producto_screen.dart';
 import 'editar_perfil_screen.dart';
@@ -77,9 +77,7 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
     if (registro) _avisar(context.textos.creaCuentaContinuar);
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => SiempreClaro(
-          child: LoginScreen(registro: registro, conVolver: true),
-        ),
+        builder: (_) => LoginScreen(registro: registro, conVolver: true),
       ),
     );
     return true;
@@ -97,6 +95,12 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
 
   // Número con el que se pide el catálogo.
   static const _version = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    Calificaciones.instancia.cargar();
+  }
 
   @override
   void dispose() {
@@ -283,6 +287,7 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
           favoritos: _favoritos,
           alAbrir: _abrirDetalle,
           alAgregar: _agregar,
+          barra: _barra,
         ),
       ),
     );

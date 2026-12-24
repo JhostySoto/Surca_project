@@ -38,7 +38,9 @@ service cloud.firestore {
       allow create: if esElDueno(uid)
         && request.resource.data.rol in ['productor', 'comprador']
         && texto(request.resource.data.nombre, 80)
-        && texto(request.resource.data.correo, 120);
+        && texto(request.resource.data.correo, 120)
+        // El correo guardado es el de la sesión, no uno inventado.
+        && request.resource.data.correo == request.auth.token.email;
       // El tipo de cuenta no se puede cambiar después.
       allow update: if esElDueno(uid)
         && request.resource.data.rol == resource.data.rol
@@ -67,13 +69,24 @@ service cloud.firestore {
         && texto(request.resource.data.nombre, 80)
         && request.resource.data.precio_centavos is int
         && request.resource.data.precio_centavos > 0
+        && request.resource.data.precio_centavos <= 100000000
         && request.resource.data.cantidad_disponible is int
-        && request.resource.data.cantidad_disponible >= 0;
+        && request.resource.data.cantidad_disponible >= 0
+        && request.resource.data.cantidad_disponible <= 1000000;
       // Reintentar un envío vuelve a escribir el mismo documento.
+      // También se validan los datos al editar: antes se podía dejar un precio
+      // negativo, un texto gigante o un número guardado como texto.
       allow update: if conSesion()
         && verificado()
         && resource.data.uid == request.auth.uid
-        && request.resource.data.uid == request.auth.uid;
+        && request.resource.data.uid == request.auth.uid
+        && texto(request.resource.data.nombre, 80)
+        && request.resource.data.precio_centavos is int
+        && request.resource.data.precio_centavos > 0
+        && request.resource.data.precio_centavos <= 100000000
+        && request.resource.data.cantidad_disponible is int
+        && request.resource.data.cantidad_disponible >= 0
+        && request.resource.data.cantidad_disponible <= 1000000;
       allow delete: if conSesion() && verificado() && resource.data.uid == request.auth.uid;
     }
   }

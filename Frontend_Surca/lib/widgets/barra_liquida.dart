@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../tema/tema_app.dart';
 import '../theme/app_theme.dart';
+import 'repartidor/colores_reparto.dart';
 
 /// Una sección de la barra de abajo.
 typedef Seccion = ({IconData icono, String texto});
@@ -17,11 +18,15 @@ class BarraLiquida extends StatefulWidget {
     required this.secciones,
     required this.actual,
     required this.alElegir,
+    this.avisos = const {},
   });
 
   final List<Seccion> secciones;
   final int actual;
   final ValueChanged<int> alElegir;
+
+  /// Globito rojo por sección: con número, o vacío para mostrar solo un punto.
+  final Map<int, String> avisos;
 
   @override
   State<BarraLiquida> createState() => _BarraLiquidaState();
@@ -119,6 +124,23 @@ class _BarraLiquidaState extends State<BarraLiquida>
       ),
     );
     final double cubierto = (1.0 - distancia * 3).clamp(0.0, 1.0);
+    final aviso = widget.avisos[i];
+    Widget icono = Icon(
+      seccion.icono,
+      color: Color.lerp(
+        SurcaFijos.verdeSuave,
+        SurcaFijos.verdeOscuro,
+        cubierto,
+      ),
+    );
+    if (aviso != null) {
+      icono = Badge(
+        label: aviso.isEmpty ? null : Text(aviso),
+        backgroundColor: tonoRojo(context).letra,
+        textColor: tonoRojo(context).fondo,
+        child: icono,
+      );
+    }
     return Expanded(
       child: Semantics(
         button: true,
@@ -131,27 +153,24 @@ class _BarraLiquidaState extends State<BarraLiquida>
           highlightColor: ColoresMarca.transparente,
           child: Column(
             children: [
-              SizedBox(
-                height: 48,
-                child: Icon(
-                  seccion.icono,
-                  color: Color.lerp(
-                    SurcaFijos.verdeSuave,
-                    SurcaFijos.verdeOscuro,
-                    cubierto,
+              SizedBox(height: 48, child: Center(child: icono)),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    seccion.texto,
+                    maxLines: 1,
+                    textScaler: MediaQuery.textScalerOf(context)
+                        .clamp(maxScaleFactor: 1.2),
+                    style: TextStyle(
+                      fontSize: 13,
+                      height: 1.1,
+                      color: elegida
+                          ? SurcaFijos.crema
+                          : ColoresMarca.textoBarra,
+                    ),
                   ),
-                ),
-              ),
-              Text(
-                seccion.texto,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textScaler: MediaQuery.textScalerOf(context)
-                    .clamp(maxScaleFactor: 1.2),
-                style: TextStyle(
-                  fontSize: 13,
-                  height: 1.1,
-                  color: elegida ? SurcaFijos.crema : ColoresMarca.textoBarra,
                 ),
               ),
             ],

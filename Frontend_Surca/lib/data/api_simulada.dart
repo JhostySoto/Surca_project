@@ -227,7 +227,6 @@ class ApiSimulada {
     required String imagen,
     required String claveIdempotencia,
   }) async {
-    // Las fotos todavía no se suben a la API.
     final servidor = _servidor;
     if (servidor != null) {
       return servidor.publicarProducto(
@@ -237,6 +236,7 @@ class ApiSimulada {
         unidad: unidad,
         cantidad: cantidad,
         descripcion: descripcion,
+        imagen: imagen,
         claveIdempotencia: claveIdempotencia,
       );
     }

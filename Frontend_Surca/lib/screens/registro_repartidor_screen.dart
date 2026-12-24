@@ -4,7 +4,11 @@ import '../widgets/aviso_flotante.dart';
 
 import 'package:flutter/services.dart';
 
+import '../data/api_simulada.dart';
 import '../data/control_repartidor.dart';
+import '../data/nube/nube.dart';
+import '../data/servicio_cuentas.dart';
+import '../models/usuario.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ancho_maximo.dart';
 import '../widgets/formulario_cuenta.dart';
@@ -16,6 +20,8 @@ import 'repartidor_screen.dart';
 import 'welcome_screen.dart';
 import '../l10n/traductor.dart';
 import '../widgets/legal/texto_aceptacion.dart';
+import '../legal/documentos.dart';
+import '../l10n/textos.dart';
 
 /// Vehículo con el que se reparte. Los de motor piden placa y licencia.
 enum Vehiculo {
@@ -42,6 +48,9 @@ enum Vehiculo {
 
   final String _etiqueta;
   String get etiqueta => _etiqueta.tr;
+
+  /// Como se guarda en la base: siempre en español.
+  String get guardado => _etiqueta;
   final String _nota;
   String get nota => _nota.tr;
   final IconData icono;
@@ -73,8 +82,8 @@ const _sectores = [
 ];
 
 /// Registro del repartidor, aparte del de comprador y productor porque pide
-/// otros datos. Va en tres pasos sobre una línea de tiempo. El servidor todavía no tiene este rol: es una prueba y lo
-/// escrito no se envía ni se guarda.
+/// otros datos. Va en tres pasos sobre una línea de tiempo. Con servidor crea
+/// la cuenta y guarda los datos; sin él es una prueba y no se guarda nada.
 class RegistroRepartidorScreen extends StatefulWidget {
   const RegistroRepartidorScreen({super.key});
 
@@ -104,16 +113,29 @@ class _RegistroRepartidorScreenState extends State<RegistroRepartidorScreen> {
   final _correo = TextEditingController();
   final _telefono = TextEditingController();
   final _placa = TextEditingController();
+  final _contrasena = TextEditingController();
+  bool _enviando = false;
+
+  /// Si hay un servidor que guarde la cuenta.
+  bool get _conServidor => Nube.instancia is NubeConRepartidor;
   final _turnos = <Turno>{};
   String? _sector;
   int _paso = 0;
   Vehiculo _vehiculo = Vehiculo.moto;
   bool _licencia = false;
-  bool _acepta = false;
+  bool _aceptaTerminos = false;
+  bool _aceptaPrivacidad = false;
 
   @override
   void dispose() {
-    for (final c in [_nombre, _cedula, _correo, _telefono, _placa]) {
+    for (final c in [
+      _nombre,
+      _cedula,
+      _correo,
+      _telefono,
+      _placa,
+      _contrasena,
+    ]) {
       c.dispose();
     }
     super.dispose();
@@ -130,7 +152,8 @@ class _RegistroRepartidorScreenState extends State<RegistroRepartidorScreen> {
     1 when _vehiculo.conMotor && !_licencia =>
       'Para repartir con motor necesitas licencia vigente.'.tr,
     2 when _turnos.isEmpty => 'Elige al menos un horario.'.tr,
-    2 when !_acepta => 'Acepta el aviso de datos personales para continuar.'.tr,
+    2 when !_aceptaTerminos || !_aceptaPrivacidad =>
+      context.textos.legalAceptaParaContinuar,
     _ => null,
   };
 
@@ -148,6 +171,10 @@ class _RegistroRepartidorScreenState extends State<RegistroRepartidorScreen> {
       _irA(_paso + 1);
       return;
     }
+    if (_conServidor) {
+      _crearCuenta();
+      return;
+    }
     final nombre = _nombre.text.trim();
     mostrarAvisoFlotante(context, 'Registro de repartidor listo (simulado)'.tr);
     // Sin flecha para regresar: ya quedó dentro de la vista del repartidor.
@@ -155,6 +182,48 @@ class _RegistroRepartidorScreenState extends State<RegistroRepartidorScreen> {
       MaterialPageRoute<void>(builder: (_) => RepartidorScreen(nombre: nombre)),
       (_) => false,
     );
+  }
+
+  /// Crea la cuenta de repartidor y guarda sus datos. La cédula no se guarda.
+  Future<void> _crearCuenta() async {
+    if (_enviando) return;
+    setState(() => _enviando = true);
+    final cuentas = ServicioCuentas.instancia;
+    try {
+      await cuentas.registrar(
+        nombre: _nombre.text.trim(),
+        correo: _correo.text,
+        contrasena: _contrasena.text,
+        rol: Rol.repartidor,
+      );
+    } on ApiException catch (e) {
+      if (mounted) {
+        setState(() => _enviando = false);
+        mostrarError(context, e.mensaje);
+      }
+      return;
+    }
+    String? pendiente;
+    try {
+      await (Nube.instancia! as NubeConRepartidor).guardarRepartidor(
+        (
+          telefono: _telefono.text,
+          sector: _sector ?? '',
+          vehiculo: _vehiculo.guardado,
+          cilindraje: '',
+          placa: _vehiculo.conMotor ? _placa.text.trim() : '',
+        ),
+        licencia: _vehiculo.conMotor && _licencia,
+        turnos: [for (final turno in _turnos) turno.name],
+      );
+    } on ApiException {
+      // La cuenta ya existe: lo que falta se completa desde el perfil.
+      pendiente = 'Tu cuenta se creó, pero faltó guardar tus datos. Complétalos en tu perfil.'
+          .tr;
+    }
+    if (!mounted) return;
+    if (pendiente != null) mostrarError(context, pendiente);
+    entrarSegunRol(context, Rol.repartidor);
   }
 
   /// Sale del registro, a donde se estaba antes.
@@ -174,10 +243,15 @@ class _RegistroRepartidorScreenState extends State<RegistroRepartidorScreen> {
       builder: (context) => AlertDialog(
         title: Text('Ayuda'.tr),
         content: Text(
-          'Son tres pasos: tus datos, tu vehículo y tu horario. Puedes volver '
-                  'a un paso hecho tocándolo en la línea de tiempo. Es una versión de '
-                  'prueba: nada se envía ni se guarda.'
-              .tr,
+          _conServidor
+              ? 'Son tres pasos: tus datos, tu vehículo y tu horario. Puedes '
+                        'volver a un paso hecho tocándolo en la línea de tiempo. '
+                        'Tu cédula no se guarda.'
+                    .tr
+              : 'Son tres pasos: tus datos, tu vehículo y tu horario. Puedes volver '
+                        'a un paso hecho tocándolo en la línea de tiempo. Es una versión de '
+                        'prueba: nada se envía ni se guarda.'
+                    .tr,
         ),
         actions: [
           TextButton(
@@ -345,6 +419,17 @@ class _RegistroRepartidorScreenState extends State<RegistroRepartidorScreen> {
           validar: controlarCelular,
         ),
       ),
+      if (_conServidor) ...[
+        const SizedBox(height: 10),
+        CampoContrasena(
+          key: const Key('repartidor_contrasena'),
+          controlador: _contrasena,
+          ayuda: context.textos.accesoMinimoCaracteres,
+          validar: (v) => (v ?? '').length < 8
+              ? context.textos.accesoContrasenaCorta
+              : null,
+        ),
+      ],
     ],
   );
 
@@ -498,31 +583,45 @@ class _RegistroRepartidorScreenState extends State<RegistroRepartidorScreen> {
           ],
         ),
       const Divider(height: 20),
-      Wrap(
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: 8,
-        children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Checkbox(
-                key: const Key('repartidor_acepta'),
-                value: _acepta,
-                activeColor: SurcaFijos.verdeOscuro,
-                visualDensity: VisualDensity.compact,
-                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                onChanged: (v) => setState(() => _acepta = v ?? false),
-              ),
-              const Flexible(child: TextoAceptacion()),
-            ],
-          ),
-        ],
+      _casillaLegal(
+        const Key('repartidor_acepta'),
+        TipoLegal.terminos,
+        _aceptaTerminos,
+        (v) => setState(() => _aceptaTerminos = v),
+      ),
+      _casillaLegal(
+        const Key('repartidor_acepta_privacidad'),
+        TipoLegal.privacidad,
+        _aceptaPrivacidad,
+        (v) => setState(() => _aceptaPrivacidad = v),
       ),
       Text(
         'Más adelante podrás cambiar tus horarios desde tu perfil.'.tr,
         style: const TextStyle(fontSize: 12, color: SurcaFijos.marron),
       ),
     ],
+  );
+
+  Widget _casillaLegal(
+    Key clave,
+    TipoLegal tipo,
+    bool valor,
+    ValueChanged<bool> alCambiar,
+  ) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 2),
+    child: Row(
+      children: [
+        Checkbox(
+          key: clave,
+          value: valor,
+          activeColor: SurcaFijos.verdeOscuro,
+          visualDensity: VisualDensity.compact,
+          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          onChanged: (v) => alCambiar(v ?? false),
+        ),
+        Flexible(child: TextoAceptacion(tipo)),
+      ],
+    ),
   );
 
   Widget _botones() {

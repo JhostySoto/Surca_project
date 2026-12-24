@@ -53,3 +53,4 @@ CLAUDE.md
 
 # Configuración de Firebase de cada integrante
 /android/app/google-services.json
+/firebase_web.json

@@ -33,7 +33,9 @@ void main() {
     await abrirIngreso(tester);
     await registrar(tester, aceptar: false);
     expect(
-      find.text('Acepta los términos y la política de privacidad para continuar.'),
+      find.text(
+        'Acepta los términos y la política de privacidad para continuar.',
+      ),
       findsOneWidget,
     );
     expect(ServicioCuentas.instancia.usuarioActual, isNull);

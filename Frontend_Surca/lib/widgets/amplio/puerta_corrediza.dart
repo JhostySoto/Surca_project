@@ -1,16 +1,14 @@
 import 'package:flutter/material.dart';
 
-import '../../tema/tema_app.dart';
-import '../estilo_acceso.dart';
-import 'campo_animado.dart';
 import '../../l10n/textos.dart';
+import '../estilo_acceso.dart';
+import 'paisaje_acceso.dart';
 
 /// El ingreso en computadora: a la izquierda entrar, a la derecha crear cuenta
 /// y, encima de uno de los dos, una puerta que se corre de lado a lado.
 ///
-/// Dentro de la puerta va una ilustración del campo, más ancho que ella:
-/// al correrse, la vista la recorre de punta a punta.
-class PuertaCorrediza extends StatelessWidget {
+/// La puerta es una ventana al campo, con la invitación a pasar al otro lado.
+class PuertaCorrediza extends StatefulWidget {
   const PuertaCorrediza({
     super.key,
     required this.avance,
@@ -18,6 +16,12 @@ class PuertaCorrediza extends StatelessWidget {
     required this.registro,
     required this.alCambiar,
   });
+
+  /// Cuánto tarda la puerta en cruzar.
+  static const duracion = Duration(milliseconds: 950);
+
+  /// Sale con calma y frena de a poco, igual de ida que de vuelta.
+  static const curva = Cubic(.6, 0, .16, 1);
 
   /// 0 deja ver el ingreso y 1 deja ver el registro.
   final Animation<double> avance;
@@ -28,17 +32,30 @@ class PuertaCorrediza extends StatelessWidget {
   final ValueChanged<bool> alCambiar;
 
   @override
+  State<PuertaCorrediza> createState() => _PuertaCorredizaState();
+}
+
+class _PuertaCorredizaState extends State<PuertaCorrediza> {
+  /// Dónde está la puerta para el paisaje: 1 a la derecha.
+  late final Animation<double> _lugar = ReverseAnimation(widget.avance);
+
+  late final Widget _paisaje = PaisajeAcceso(
+    key: const Key('imagen_puerta'),
+    avance: _lugar,
+  );
+
+  @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, espacio) {
         final mitad = espacio.maxWidth / 2;
         // Se arman una sola vez: al correr la puerta no se vuelven a dibujar.
-        final izquierda = _Lado(child: ingreso);
-        final derecha = _Lado(child: registro);
+        final izquierda = _Lado(child: widget.ingreso);
+        final derecha = _Lado(child: widget.registro);
         return AnimatedBuilder(
-          animation: avance,
+          animation: widget.avance,
           builder: (context, _) {
-            final t = Curves.easeInOutCubic.transform(avance.value);
+            final t = widget.avance.value;
             return Stack(
               children: [
                 // El lado que la puerta tapa del todo queda fuera: ni se ve ni
@@ -49,10 +66,14 @@ class PuertaCorrediza extends StatelessWidget {
                   bottom: 0,
                   width: mitad,
                   child: Offstage(
-                    offstage: avance.value == 1,
+                    offstage: t == 1,
                     child: ExcludeFocus(
-                      excluding: avance.value > .5,
-                      child: izquierda,
+                      excluding: t > .5,
+                      // Los campos acompañan un poco a la puerta.
+                      child: Transform.translate(
+                        offset: Offset(-48 * t, 0),
+                        child: izquierda,
+                      ),
                     ),
                   ),
                 ),
@@ -62,28 +83,49 @@ class PuertaCorrediza extends StatelessWidget {
                   bottom: 0,
                   width: mitad,
                   child: Offstage(
-                    offstage: avance.value == 0,
+                    offstage: t == 0,
                     child: ExcludeFocus(
-                      excluding: avance.value <= .5,
-                      child: derecha,
+                      excluding: t <= .5,
+                      child: Transform.translate(
+                        offset: Offset(48 * (1 - t), 0),
+                        child: derecha,
+                      ),
                     ),
                   ),
                 ),
+                // Se traslada en vez de cambiar de medida: no hay que volver a
+                // acomodar nada en cada cuadro.
                 Positioned(
-                  key: const Key('puerta'),
-                  left: mitad * (1 - t),
+                  left: 0,
                   top: 0,
                   bottom: 0,
                   width: mitad,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      CampoAnimado(
-                        key: const Key('imagen_puerta'),
-                        vista: 1 - 2 * t,
-                      ),
-                      _Puerta(t: t, alCambiar: alCambiar),
-                    ],
+                  child: Transform.translate(
+                    offset: Offset(mitad * (1 - t), 0),
+                    child: Stack(
+                      key: const Key('puerta'),
+                      fit: StackFit.expand,
+                      children: [
+                        _paisaje,
+                        // Primero se va un texto y después llega el otro.
+                        _Invitacion(
+                          visible: 1 - const Interval(0, .4).transform(t),
+                          desplazo: -40 * t,
+                          titulo: context.textos.accesoSinCuenta,
+                          frase: context.textos.accesoCreaLaTuya,
+                          boton: context.textos.accesoCrearCuenta,
+                          alPulsar: () => widget.alCambiar(true),
+                        ),
+                        _Invitacion(
+                          visible: const Interval(.6, 1).transform(t),
+                          desplazo: 40 * (1 - t),
+                          titulo: context.textos.accesoYaTienesCuenta,
+                          frase: context.textos.accesoEntraYSigue,
+                          boton: context.textos.accesoIniciarSesion,
+                          alPulsar: () => widget.alCambiar(false),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
@@ -115,129 +157,104 @@ class _Lado extends StatelessWidget {
   );
 }
 
-/// El título y el botón sobre la imagen, que invitan a pasar al otro lado. Van
-/// sin fondo, para que el paisaje se vea entero.
-class _Puerta extends StatelessWidget {
-  const _Puerta({required this.t, required this.alCambiar});
+/// El título, la frase y el botón, al centro, sobre la sombra del paisaje.
+class _Invitacion extends StatelessWidget {
+  const _Invitacion({
+    required this.visible,
+    required this.desplazo,
+    required this.titulo,
+    required this.frase,
+    required this.boton,
+    required this.alPulsar,
+  });
 
-  final double t;
-  final ValueChanged<bool> alCambiar;
+  /// De 0 (no está) a 1.
+  final double visible;
+  final double desplazo;
+  final String titulo;
+  final String frase;
+  final String boton;
+  final VoidCallback alPulsar;
 
-  static const _verde = Color(0xFF1F3D27);
-
-  /// El borde verde oscuro de la pregunta, con su sombra debajo.
-  static const _borde = [
-    Shadow(color: Color(0x99000000), offset: Offset(0, 5), blurRadius: 5),
-    Shadow(color: _verde, offset: Offset(2.6, 0.0)),
-    Shadow(color: _verde, offset: Offset(2.4, 0.99)),
-    Shadow(color: _verde, offset: Offset(1.84, 1.84)),
-    Shadow(color: _verde, offset: Offset(0.99, 2.4)),
-    Shadow(color: _verde, offset: Offset(0.0, 2.6)),
-    Shadow(color: _verde, offset: Offset(-0.99, 2.4)),
-    Shadow(color: _verde, offset: Offset(-1.84, 1.84)),
-    Shadow(color: _verde, offset: Offset(-2.4, 0.99)),
-    Shadow(color: _verde, offset: Offset(-2.6, 0.0)),
-    Shadow(color: _verde, offset: Offset(-2.4, -0.99)),
-    Shadow(color: _verde, offset: Offset(-1.84, -1.84)),
-    Shadow(color: _verde, offset: Offset(-0.99, -2.4)),
-    Shadow(color: _verde, offset: Offset(-0.0, -2.6)),
-    Shadow(color: _verde, offset: Offset(0.99, -2.4)),
-    Shadow(color: _verde, offset: Offset(1.84, -1.84)),
-    Shadow(color: _verde, offset: Offset(2.4, -0.99)),
-  ];
-
-  /// Una sombra oscura y fina para que el texto blanco no se pierda en el trigo.
+  static const _verde = Color(0xFF1B3F26);
+  static const _crema = Color(0xFFFFF8E6);
   static const _sombra = [
-    Shadow(color: Color(0xCC10230F), offset: Offset(0, 1), blurRadius: 3),
+    Shadow(color: Color(0x99101F12), blurRadius: 14, offset: Offset(0, 2)),
   ];
 
   @override
   Widget build(BuildContext context) {
-    // A medio camino cambia lo que dice; sale y entra desvaneciéndose.
-    final enRegistro = t > .5;
-    final quieta = (1 - 2 * t).abs().clamp(0.0, 1.0);
+    if (visible <= 0) return const SizedBox.shrink();
     return Opacity(
-      opacity: quieta,
-      child: Stack(
-        children: [
-          // El título y su explicación, encima de los agricultores.
-          Align(
-            alignment: const Alignment(0, -.17),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      enRegistro
-                          ? context.textos.accesoYaTienesCuenta
-                          : context.textos.accesoSinCuenta,
-                      style: const TextStyle(
-                        fontFamily: 'NotoSerif',
-                        fontSize: 28,
-                        height: 1.2,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                        shadows: _borde,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  // Ancho corto para que las dos líneas queden parejas y no
-                  // sobre una palabra sola.
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 300),
-                    child: Text(
-                      enRegistro
-                          ? context.textos.accesoEntraYSigue
-                          : context.textos.accesoCreaLaTuya,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        height: 1.5,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                        shadows: _sombra,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          // El botón, debajo de los agricultores, a la misma altura en los dos
-          // lados.
-          Align(
-            alignment: const Alignment(0, .29),
-            child: FilledButton(
-              onPressed: () => alCambiar(!enRegistro),
-              style: FilledButton.styleFrom(
-                backgroundColor: _verde,
-                foregroundColor: ColoresMarca.blanco,
-                shape: const StadiumBorder(),
-                minimumSize: const Size(200, 48),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    enRegistro
-                        ? context.textos.accesoIniciarSesion
-                        : context.textos.accesoCrearCuenta,
+      opacity: visible,
+      child: Transform.translate(
+        offset: Offset(desplazo, 0),
+        child: Align(
+          alignment: const Alignment(0, -.01),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 36),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    titulo,
                     style: const TextStyle(
-                      fontSize: 16,
+                      fontFamily: 'NotoSerif',
+                      fontSize: 30,
+                      height: 1.2,
                       fontWeight: FontWeight.w700,
+                      color: _crema,
+                      shadows: _sombra,
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  const Icon(Icons.arrow_forward_rounded, size: 20),
-                ],
-              ),
+                ),
+                const SizedBox(height: 6),
+                // Ancho corto para que no sobre una palabra sola.
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 300),
+                  child: Text(
+                    frase,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontFamily: 'NotoSerif',
+                      fontSize: 16,
+                      height: 1.45,
+                      color: _crema,
+                      shadows: _sombra,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                FilledButton(
+                  onPressed: alPulsar,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: _crema,
+                    foregroundColor: _verde,
+                    shape: const StadiumBorder(),
+                    elevation: 0,
+                    minimumSize: const Size(170, 48),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        boton,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      const Icon(Icons.arrow_forward_rounded, size: 19),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }

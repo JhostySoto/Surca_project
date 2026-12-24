@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../tema/tema_app.dart';
 import '../data/api_simulada.dart';
 import '../data/servicio_cuentas.dart';
-import 'adornos_bienvenida.dart';
 import 'boton_google.dart';
 import 'escalonado.dart';
 import 'formulario_cuenta.dart';
@@ -111,8 +109,8 @@ class _FormularioIngresoState extends State<FormularioIngreso> {
               child: TextButton(
                 style: TextButton.styleFrom(
                   foregroundColor: tarjeta
-                      ? EstiloAcceso.marron
-                      : ColoresMarca.marron,
+                      ? EstiloAcceso.de(context).textoSuave
+                      : EstiloAcceso.de(context).marron,
                   padding: tarjeta ? EdgeInsets.zero : null,
                 ),
                 onPressed: () =>
@@ -121,17 +119,14 @@ class _FormularioIngresoState extends State<FormularioIngreso> {
                   context.textos.accesoOlvidasteContrasena,
                   style: TextStyle(
                     fontSize: tarjeta ? 13 : 15,
-                    decoration: tarjeta ? TextDecoration.underline : null,
-                    decorationColor: tarjeta
-                        ? EstiloAcceso.marron.withValues(alpha: .45)
-                        : null,
+                    fontWeight: tarjeta ? FontWeight.w500 : null,
                   ),
                 ),
               ),
             ),
           ),
           // Las ramitas alrededor del botón son solo del teléfono.
-          _entra(3, tarjeta ? entrar : MarcoDeRamas(child: entrar)),
+          _entra(3, entrar),
           _entra(4, const BotonGoogle()),
         ],
       ),

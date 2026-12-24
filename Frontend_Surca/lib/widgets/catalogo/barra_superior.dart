@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../l10n/textos.dart';
@@ -60,13 +61,9 @@ class BarraSuperior extends StatelessWidget {
       key: const Key('barra_superior'),
       color: ColoresMarca.transparente,
       child: Ink(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [ColoresMarca.campoTinta, ColoresMarca.campoLuz],
-          ),
-        ),
+        decoration: const BoxDecoration(color: ColoresMarca.campoTinta),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
           child: LayoutBuilder(
             builder: (context, espacio) {
               final amplio = espacio.maxWidth >= 1200;
@@ -91,30 +88,30 @@ class BarraSuperior extends StatelessWidget {
                     // Si el espacio no alcanza, las secciones se achican.
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Row(
-                        children: [
-                          for (var i = 0; i < perfil; i++) ...[
-                            if (i > 0) const SizedBox(width: 6),
-                            _Seccion(
-                              seccion: secciones[i],
-                              elegida: i == actual,
-                              alPulsar: () => alElegir(i),
-                            ),
-                          ],
-                        ],
+                      child: _Secciones(
+                        secciones: secciones.sublist(0, perfil),
+                        actual: actual,
+                        alElegir: alElegir,
                       ),
                     ),
                   ),
                   const SizedBox(width: 12),
-                  const BotonIdiomaRedondo(),
+                  const BotonModoOscuro(enBarra: true),
+                  const SizedBox(width: 4),
+                  const BotonIdiomaRedondo(enBarra: true),
                   if (carrito case final carrito?) ...[
                     const SizedBox(width: 4),
                     BotonFavoritos(
                       filtro: filtro,
                       alVerFavoritos: alVerFavoritos!,
+                      enBarra: true,
                     ),
                     const SizedBox(width: 4),
-                    BotonCarrito(carrito: carrito, alPulsar: alVerCarrito!),
+                    BotonCarrito(
+                      carrito: carrito,
+                      alPulsar: alVerCarrito!,
+                      enBarra: true,
+                    ),
                   ],
                   const SizedBox(width: 12),
                   _Cuenta(
@@ -165,9 +162,159 @@ class _Marca extends StatelessWidget {
   }
 }
 
-/// Ícono en un círculo con su nombre. La elegida queda sobre una píldora.
+/// Las secciones, con un solo resaltado que se desliza de una a otra: el
+/// borde que va adelante llega primero y el de atrás lo alcanza.
+class _Secciones extends StatefulWidget {
+  const _Secciones({
+    required this.secciones,
+    required this.actual,
+    required this.alElegir,
+  });
+
+  final List<Seccion> secciones;
+
+  /// Puede no ser ninguna de estas (el perfil): ahí el resaltado se apaga.
+  final int actual;
+  final ValueChanged<int> alElegir;
+
+  @override
+  State<_Secciones> createState() => _SeccionesState();
+}
+
+class _SeccionesState extends State<_Secciones>
+    with SingleTickerProviderStateMixin {
+  late final _avance = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 420),
+    value: 1,
+  );
+  final _fila = GlobalKey();
+  late final _claves = [for (final _ in widget.secciones) GlobalKey()];
+
+  /// Dónde quedó cada sección dentro de la fila.
+  List<Rect> _lugares = const [];
+
+  /// Desde dónde sale el resaltado y la última sección donde estuvo.
+  Rect? _desde;
+  late int _ultima = widget.actual < widget.secciones.length
+      ? widget.actual
+      : 0;
+
+  bool get _visible => widget.actual < widget.secciones.length;
+
+  @override
+  void didUpdateWidget(_Secciones anterior) {
+    super.didUpdateWidget(anterior);
+    if (anterior.actual == widget.actual || !_visible) return;
+    // Desde donde se ve ahora, aunque venga a medio camino.
+    final venia = anterior.actual < widget.secciones.length;
+    _desde = venia ? _resaltado() : null;
+    _ultima = widget.actual;
+    if (_desde == null || MediaQuery.disableAnimationsOf(context)) {
+      _avance.value = 1;
+    } else {
+      _avance.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _avance.dispose();
+    super.dispose();
+  }
+
+  Rect? _resaltado() {
+    if (_ultima >= _lugares.length) return null;
+    final destino = _lugares[_ultima];
+    final desde = _desde;
+    if (desde == null || _avance.value == 1) return destino;
+    final rapido = Curves.easeOutCubic.transform(_avance.value);
+    final lento = Curves.easeInOutCubic.transform(_avance.value);
+    final derecha = destino.left > desde.left;
+    return Rect.fromLTRB(
+      desde.left + (destino.left - desde.left) * (derecha ? lento : rapido),
+      destino.top,
+      desde.right + (destino.right - desde.right) * (derecha ? rapido : lento),
+      destino.bottom,
+    );
+  }
+
+  /// Los anchos cambian con el idioma y con la letra en negrita.
+  void _medir() {
+    if (!mounted) return;
+    final fila = _fila.currentContext?.findRenderObject() as RenderBox?;
+    if (fila == null) return;
+    final nuevos = <Rect>[];
+    for (final clave in _claves) {
+      final caja = clave.currentContext?.findRenderObject() as RenderBox?;
+      if (caja == null) return;
+      nuevos.add(caja.localToGlobal(Offset.zero, ancestor: fila) & caja.size);
+    }
+    if (!listEquals(nuevos, _lugares)) setState(() => _lugares = nuevos);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback((_) => _medir());
+    return Stack(
+      key: _fila,
+      children: [
+        AnimatedBuilder(
+          animation: _avance,
+          builder: (context, _) {
+            final lugar = _resaltado();
+            if (lugar == null) return const SizedBox.shrink();
+            return Positioned.fromRect(
+              rect: lugar,
+              child: AnimatedOpacity(
+                duration: const Duration(milliseconds: 200),
+                opacity: _visible ? 1 : 0,
+                child: const _Resaltado(),
+              ),
+            );
+          },
+        ),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < widget.secciones.length; i++) ...[
+              if (i > 0) const SizedBox(width: 6),
+              _Seccion(
+                key: _claves[i],
+                seccion: widget.secciones[i],
+                elegida: i == widget.actual,
+                alPulsar: () => widget.alElegir(i),
+              ),
+            ],
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Fondo claro con una línea dorada fina abajo.
+class _Resaltado extends StatelessWidget {
+  const _Resaltado();
+
+  @override
+  Widget build(BuildContext context) => const ClipRRect(
+    borderRadius: BorderRadius.vertical(top: Radius.circular(10)),
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        color: ColoresMarca.neblinaClara,
+        border: Border(
+          bottom: BorderSide(width: 1.5, color: ColoresMarca.dorado),
+        ),
+      ),
+    ),
+  );
+}
+
+/// Ícono y nombre de una sección.
 class _Seccion extends StatelessWidget {
   const _Seccion({
+    super.key,
     required this.seccion,
     required this.elegida,
     required this.alPulsar,
@@ -183,34 +330,21 @@ class _Seccion extends StatelessWidget {
       button: true,
       selected: elegida,
       child: Material(
-        color: elegida ? ColoresMarca.neblinaClara : ColoresMarca.transparente,
-        shape: const StadiumBorder(),
+        type: MaterialType.transparency,
         child: InkWell(
-          customBorder: const StadiumBorder(),
           onTap: alPulsar,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(10)),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(6, 6, 18, 6),
+            padding: const EdgeInsets.fromLTRB(16, 13, 16, 12),
             child: Row(
               children: [
-                CircleAvatar(
-                  radius: 18,
-                  backgroundColor: elegida
-                      ? ColoresMarca.blanco
-                      : ColoresMarca.neblinaClara,
-                  child: Icon(
-                    seccion.icono,
-                    size: 20,
-                    color: elegida
-                        ? ColoresMarca.verdeOscuro
-                        : ColoresMarca.blanco,
-                  ),
-                ),
-                const SizedBox(width: 10),
+                Icon(seccion.icono, size: 20, color: ColoresMarca.blanco),
+                const SizedBox(width: 9),
                 Text(
                   seccion.texto,
                   style: Theme.of(context).textTheme.titleMedium!.copyWith(
                     fontSize: 16,
-                    fontWeight: elegida ? FontWeight.w700 : FontWeight.w600,
+                    fontWeight: elegida ? FontWeight.w700 : FontWeight.w500,
                     color: ColoresMarca.blanco,
                   ),
                 ),
@@ -260,11 +394,18 @@ class _Cuenta extends StatelessWidget {
         .split(' ')
         .first;
     final estilo = FilledButton.styleFrom(
-      backgroundColor: elegida ? ColoresMarca.verdeSuave : ColoresMarca.crema,
+      backgroundColor: elegida
+          ? ColoresMarca.amarilloFuerte
+          : ColoresMarca.amarillo,
       foregroundColor: ColoresMarca.tinta,
-      minimumSize: const Size(48, 48),
-      padding: const EdgeInsets.symmetric(horizontal: 18),
-      shape: const StadiumBorder(),
+      minimumSize: const Size(44, 44),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      textStyle: const TextStyle(
+        fontFamily: 'Poppins',
+        fontSize: 15,
+        fontWeight: FontWeight.w600,
+      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
     );
     if (!conNombre) {
       return IconButton(

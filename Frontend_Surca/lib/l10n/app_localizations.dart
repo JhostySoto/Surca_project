@@ -944,6 +944,12 @@ abstract class AppLocalizations {
   /// **'Acepta el aviso de datos personales para continuar.'**
   String get accesoAceptaAviso;
 
+  /// No description provided for @accesoTuNombre.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu nombre'**
+  String get accesoTuNombre;
+
   /// Texto de bienvenida, ingreso o registro.
   ///
   /// In es, this message translates to:
@@ -1208,11 +1214,11 @@ abstract class AppLocalizations {
   /// **'Acepto los '**
   String get legalAceptoInicio;
 
-  /// Une los enlaces a los términos y a la política de privacidad.
+  /// Frase de aceptación, antes del enlace a la política de privacidad.
   ///
   /// In es, this message translates to:
-  /// **' y la '**
-  String get legalAceptoMedio;
+  /// **'Acepto la '**
+  String get legalAceptoPrivacidad;
 
   /// Aviso cuando falta marcar la casilla de aceptación.
   ///

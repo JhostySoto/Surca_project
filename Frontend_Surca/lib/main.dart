@@ -35,6 +35,7 @@ import 'widgets/siempre_claro.dart';
 import 'widgets/surca_logo.dart';
 import 'data/preferencias.dart';
 import 'legal/control_cookies.dart';
+import 'legal/observador_vista_publica.dart';
 import 'legal/documentos.dart';
 import 'screens/documento_legal_screen.dart';
 import 'widgets/legal/banner_cookies.dart';
@@ -66,6 +67,7 @@ class SurcaApp extends StatefulWidget {
 class _SurcaAppState extends State<SurcaApp> with WidgetsBindingObserver {
   final _fundido = GlobalKey<FundidoTemaState>();
   final _navegador = GlobalKey<NavigatorState>();
+  final _vistaPublica = ObservadorVistaPublica(CatalogoScreen.rutaPublica);
   final _avisos = GlobalKey<ScaffoldMessengerState>();
 
   /// La app quedó oculta y todavía no se ha vuelto.
@@ -183,7 +185,13 @@ class _SurcaAppState extends State<SurcaApp> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Surca',
+      // Sin la barra de desplazamiento que aparece al mover la página; se sigue
+      // bajando igual con la rueda, el panel táctil, el teclado o el dedo.
+      scrollBehavior: const MaterialScrollBehavior().copyWith(
+        scrollbars: false,
+      ),
       navigatorKey: _navegador,
+      navigatorObservers: [_vistaPublica],
       scaffoldMessengerKey: _avisos,
       // El del teléfono, o el que la persona eligió con su botón.
       locale: ControlIdioma.instancia.value,
@@ -208,16 +216,13 @@ class _SurcaAppState extends State<SurcaApp> with WidgetsBindingObserver {
                   : child!,
             ),
           ),
-          // Aviso de cookies, siempre por encima de las pantallas.
+          // Aviso de cookies, por encima de las pantallas.
           ListenableBuilder(
             listenable: ControlCookies.instancia,
             builder: (context, _) => ControlCookies.instancia.mostrar
-                ? Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
+                ? Positioned.fill(
                     child: BannerCookies(
-                      alVerPolitica: () => _navegador.currentState?.push(
+                      alVerPolitica: () async => _navegador.currentState?.push(
                         MaterialPageRoute<void>(
                           builder: (_) =>
                               const DocumentoLegalScreen(TipoLegal.cookies),
@@ -233,7 +238,8 @@ class _SurcaAppState extends State<SurcaApp> with WidgetsBindingObserver {
       // gota desde el centro.
       onGenerateRoute: (ajustes) {
         final pantalla = switch (ajustes.name) {
-          LoginScreen.ruta => const SiempreClaro(child: LoginScreen()),
+          LoginScreen.ruta => const LoginScreen(),
+          LoginScreen.rutaRegistro => const LoginScreen(registro: true),
           // Se puede mirar sin cuenta; pedir sigue pidiendo iniciar sesión.
           CatalogoScreen.rutaPublica => const CatalogoScreen(publico: true),
           RegistroRepartidorScreen.ruta => const SiempreClaro(
@@ -245,8 +251,13 @@ class _SurcaAppState extends State<SurcaApp> with WidgetsBindingObserver {
             ? null
             : RutaGota<void>(settings: ajustes, constructor: (_) => pantalla);
       },
+      // Una dirección que no existe lleva a la bienvenida.
+      onUnknownRoute: (ajustes) => MaterialPageRoute<void>(
+        settings: const RouteSettings(name: WelcomeScreen.ruta),
+        builder: (_) => const WelcomeScreen(),
+      ),
       routes: {
-        WelcomeScreen.ruta: (_) => const SiempreClaro(child: WelcomeScreen()),
+        WelcomeScreen.ruta: (_) => const WelcomeScreen(),
         CatalogoScreen.ruta: (_) => const RutaPrivada(child: CatalogoScreen()),
         PedidosScreen.ruta: (context) =>
             RutaPrivada(child: PedidosScreen.desdeRuta(context)),
@@ -260,14 +271,19 @@ class _SurcaAppState extends State<SurcaApp> with WidgetsBindingObserver {
         ),
         AdminScreen.ruta: (_) =>
             const RutaPrivada(rol: Rol.admin, child: AdminScreen()),
-        VerificarCorreoScreen.ruta: (_) => const VerificarCorreoScreen(),
-        // Vista de prueba con datos simulados, sin cuenta de repartidor.
-        RepartidorScreen.ruta: (_) {
-          final usuario = ServicioCuentas.instancia.usuarioActual;
-          return RepartidorScreen(
-            nombre: usuario?.rol == Rol.repartidor ? usuario!.nombre : null,
-          );
-        },
+        // Solo tiene sentido con una sesión esperando activarse.
+        VerificarCorreoScreen.ruta: (_) =>
+            ServicioCuentas.instancia.usuarioActual == null
+            ? const WelcomeScreen()
+            : const VerificarCorreoScreen(),
+        // Solo para cuentas de repartidor. Quien recién completa el registro
+        // simulado entra directo, sin pasar por esta ruta.
+        RepartidorScreen.ruta: (_) => RutaPrivada(
+          rol: Rol.repartidor,
+          child: RepartidorScreen(
+            nombre: ServicioCuentas.instancia.usuarioActual?.nombre,
+          ),
+        ),
         PlaceholderScreen.ruta: (context) => PlaceholderScreen(
           titulo:
               ModalRoute.of(context)?.settings.arguments as String? ?? 'Surca',

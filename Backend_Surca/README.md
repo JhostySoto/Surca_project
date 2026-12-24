@@ -45,6 +45,18 @@ pnpm db:admin local correo@ejemplo.com
 
 Con `supabase` en vez de `local` se hace en la nube. Las rutas `/api/admin/...` consultan usuarios, productos y pedidos, desactivan cuentas y ocultan productos; cada cambio queda en `acciones_admin`. No entregan teléfono ni sector.
 
+## Revisión de fotos
+
+Las fotos de productos pasan por un modelo gratuito que corre en este servidor. Reconoce contenido sexual y gore; no reconoce peleas ni armas. Si sospecha, el producto se oculta hasta que el administrador decida.
+
+El modelo no está en el repositorio. Descárgalo una vez en la carpeta `modelos/`:
+
+```
+curl -L --create-dirs -o modelos/image-safety-classifier-s.onnx https://huggingface.co/OwenElliott/image-safety-classifier-s/resolve/main/onnx/image-safety-classifier-s.onnx
+```
+
+Se enciende al arrancar si está el modelo y la base ya tiene el cambio `009`.
+
 ## Estructura
 
 ```
@@ -75,3 +87,18 @@ SURCA_TEST_DB_URL=postgres://postgres:surca_root_dev@127.0.0.1:5433/postgres pnp
 ```
 
 Si ya tenías el contenedor creado con el esquema anterior, hay que reiniciarlo. Para reiniciar la base de datos desde cero: `docker compose down -v && docker compose up -d`.
+
+## Calificaciones de productores
+
+Un comprador pone de 1 a 5 estrellas a un productor desde un pedido propio ya entregado (una opinión por productor; puede cambiarla). Necesita el cambio `010`: `pnpm db:migrar supabase`. Sin él, la app no muestra estrellas.
+
+## Correos de la cuenta con el diseño de Surca
+
+Sin configurar nada, los correos de verificación y de contraseña los sigue enviando Firebase. Para que salgan de la API:
+
+1. Cree un correo para Surca (por ejemplo en Gmail), active la verificación en dos pasos y genere una **contraseña de aplicación**.
+2. En la consola de Firebase: Configuración del proyecto, Cuentas de servicio, **Generar nueva clave privada**. Guarde el archivo fuera del proyecto. Da control total del proyecto de Firebase: no lo comparta ni lo suba a Git.
+3. Complete en `.env`: `SMTP_HOST`, `SMTP_PUERTO`, `SMTP_USUARIO`, `SMTP_CLAVE` y `FIREBASE_CREDENCIALES` (ruta del archivo).
+4. Reinicie la API. Debe decir `Correos de Surca encendidos`.
+
+`pnpm correos:muestra` deja en `muestras/` cómo se ven, sin enviar nada. La app usa estos correos solo cuando se compila con `SURCA_API` y la API está encendida.

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:http/http.dart' as http;
@@ -20,7 +21,12 @@ const direccionApi = String.fromEnvironment('SURCA_API');
 
 /// Las cuentas siguen en Firebase Authentication (se heredan de
 /// [NubeFirestore]); los datos van y vienen de la API de Surca.
-class NubeApi extends NubeFirestore implements NubeConPedidos {
+class NubeApi extends NubeFirestore
+    implements
+        NubeConPedidos,
+        NubeConRepartidor,
+        NubeConFotos,
+        NubeConCalificaciones {
   NubeApi(this.base, {http.Client? cliente, Future<String?> Function()? token})
     : _cliente = cliente ?? http.Client(),
       _token = token ?? _tokenDeFirebase;
@@ -86,11 +92,84 @@ class NubeApi extends NubeFirestore implements NubeConPedidos {
     return datos;
   }
 
+  /// Manda o pide una foto. Devuelve la respuesta si salió bien, o null si
+  /// no hay ninguna.
+  Future<http.Response?> _foto(
+    String metodo,
+    String ruta, [
+    Uint8List? foto,
+  ]) async {
+    final http.Response respuesta;
+    try {
+      final pedido = http.Request(metodo, Uri.parse('$base$ruta'));
+      final token = await _token().timeout(_espera);
+      if (token != null) pedido.headers['authorization'] = 'Bearer $token';
+      if (foto != null) {
+        pedido.headers['content-type'] = 'application/octet-stream';
+        pedido.bodyBytes = foto;
+      }
+      respuesta = await http.Response.fromStream(
+        await _cliente.send(pedido).timeout(_espera),
+      ).timeout(_espera);
+    } catch (_) {
+      throw _sinConexion;
+    }
+    if (metodo == 'GET' && respuesta.statusCode == 404) return null;
+    if (respuesta.statusCode >= 300) {
+      String? mensaje;
+      try {
+        mensaje =
+            (jsonDecode(utf8.decode(respuesta.bodyBytes)) as Map)['mensaje']
+                as String?;
+      } catch (_) {
+        // Sin explicación del servidor se avisa como falta de conexión.
+      }
+      throw mensaje == null ? _sinConexion : ApiException(mensaje.tr);
+    }
+    return respuesta;
+  }
+
+  // Los correos de la cuenta salen de la API, con el diseño de Surca. Si no
+  // está configurada o no responde, los manda Firebase como antes.
+  @override
+  Future<void> enviarVerificacion() async {
+    try {
+      await _pedir('POST', '/correos/verificacion');
+    } on ApiException {
+      await super.enviarVerificacion();
+    }
+  }
+
+  @override
+  Future<void> enviarRecuperacion(String correo) async {
+    try {
+      await _pedir('POST', '/correos/recuperacion', cuerpo: {'correo': correo});
+    } on ApiException {
+      await super.enviarRecuperacion(correo);
+    }
+  }
+
+  @override
+  Future<Uint8List?> leerFotoPerfil() async =>
+      (await _foto('GET', '/usuarios/yo/foto'))?.bodyBytes;
+
+  @override
+  Future<void> subirFotoPerfil(Uint8List foto) =>
+      _foto('PUT', '/usuarios/yo/foto', foto);
+
+  /// Completa la dirección de las fotos subidas al servidor.
+  Map<String, dynamic> _conFoto(Map<String, dynamic> json) {
+    final imagen = json['imagen'];
+    return imagen is String && imagen.startsWith('/fotos/')
+        ? {...json, 'imagen': '$base$imagen'}
+        : json;
+  }
+
   Future<List<Map<String, dynamic>>> _lista(String ruta) async =>
       ((await _pedir('GET', ruta)) as List).cast<Map<String, dynamic>>();
 
   Producto _producto(Map<String, dynamic> json) {
-    final producto = Producto.fromJson(json);
+    final producto = Producto.fromJson(_conFoto(json));
     if (json['otra_presentacion'] case final Map<String, dynamic> otra) {
       _idsSegunda['${producto.id}#${otra['unidad']}'] = otra['id'] as String;
     }
@@ -164,6 +243,52 @@ class NubeApi extends NubeFirestore implements NubeConPedidos {
     );
   }
 
+  // Repartidor
+
+  @override
+  Future<FichaRepartidor> leerRepartidor() async {
+    final d = await _pedir('GET', '/repartidores/yo') as Map<String, dynamic>;
+    return (
+      telefono: d['telefono'] as String? ?? '',
+      sector: d['sector'] as String? ?? '',
+      vehiculo: d['vehiculo'] as String? ?? '',
+      cilindraje: d['cilindraje'] as String? ?? '',
+      placa: d['placa'] as String? ?? '',
+    );
+  }
+
+  @override
+  Future<bool> leerDisponible() async {
+    final d = await _pedir('GET', '/repartidores/yo') as Map<String, dynamic>;
+    return d['disponible'] as bool? ?? true;
+  }
+
+  @override
+  Future<void> cambiarDisponible(bool disponible) => _pedir(
+    'PUT',
+    '/repartidores/yo/disponible',
+    cuerpo: {'disponible': disponible},
+  );
+
+  @override
+  Future<void> guardarRepartidor(
+    FichaRepartidor ficha, {
+    bool? licencia,
+    List<String>? turnos,
+  }) => _pedir(
+    'PUT',
+    '/repartidores/yo',
+    cuerpo: {
+      'telefono': ficha.telefono,
+      'sector': ficha.sector,
+      'vehiculo': ficha.vehiculo,
+      'cilindraje': ficha.cilindraje,
+      'placa': ficha.placa,
+      'licencia': ?licencia,
+      'turnos': ?turnos,
+    },
+  );
+
   // Locales
 
   PerfilProductor _local(Map<String, dynamic> d) => PerfilProductor(
@@ -228,8 +353,9 @@ class NubeApi extends NubeFirestore implements NubeConPedidos {
     required int cantidad,
     required String descripcion,
     required String claveIdempotencia,
-  }) async => _producto(
-    await _pedir(
+    String imagen = '',
+  }) async {
+    final datos = await _pedir(
       'POST',
       '/productos',
       cuerpo: {
@@ -240,9 +366,28 @@ class NubeApi extends NubeFirestore implements NubeConPedidos {
         'cantidad': cantidad,
         'descripcion': descripcion.trim(),
         'clave_idempotencia': claveIdempotencia,
+        if (imagen.startsWith('assets/')) 'imagen': imagen,
       },
-    ) as Map<String, dynamic>,
-  );
+    ) as Map<String, dynamic>;
+    if (imagen.startsWith('data:')) {
+      // La foto propia se sube aparte. Si falla, repetir la publicación
+      // devuelve el mismo producto y vuelve a intentarlo.
+      try {
+        final subida = await _foto(
+          'PUT',
+          '/productos/${datos['id']}/foto',
+          UriData.parse(imagen).contentAsBytes(),
+        );
+        datos['imagen'] = (jsonDecode(subida!.body) as Map)['imagen'];
+      } on ApiException catch (e) {
+        throw ApiException(
+          'El producto se publicó, pero la foto no subió. Toca Publicar otra vez. {0}'
+              .trCon([e.mensaje]),
+        );
+      }
+    }
+    return _producto(datos);
+  }
 
   @override
   Future<Producto> cambiarProducto(Producto producto) async {
@@ -324,6 +469,39 @@ class NubeApi extends NubeFirestore implements NubeConPedidos {
   // Pedidos
 
   @override
+  Future<
+    ({
+      Map<String, ({double promedio, int total})> promedios,
+      Map<String, int> mias,
+    })
+  >
+  leerCalificaciones() async {
+    final d = await _pedir('GET', '/calificaciones') as Map<String, dynamic>;
+    List<Map<String, dynamic>> filas(String clave) =>
+        (d[clave] as List).cast<Map<String, dynamic>>();
+    return (
+      promedios: {
+        for (final f in filas('productores'))
+          f['productor'] as String: (
+            promedio: (f['promedio'] as num).toDouble(),
+            total: f['total'] as int,
+          ),
+      },
+      mias: {
+        for (final f in filas('mias'))
+          f['productor'] as String: f['estrellas'] as int,
+      },
+    );
+  }
+
+  @override
+  Future<void> calificarPedido(String pedidoId, int estrellas) => _pedir(
+    'PUT',
+    '/pedidos/$pedidoId/calificacion',
+    cuerpo: {'estrellas': estrellas},
+  );
+
+  @override
   Future<Pedido> crearPedido({
     required Producto producto,
     required int cantidad,
@@ -351,13 +529,16 @@ class NubeApi extends NubeFirestore implements NubeConPedidos {
 
   @override
   Future<List<Pedido>> misPedidos() async => [
-    for (final d in await _lista('/pedidos')) Pedido.fromJson(d),
+    for (final d in await _lista('/pedidos')) Pedido.fromJson(_conFoto(d)),
   ];
 
   @override
   Future<List<PedidoRecibido>> pedidosRecibidos() async => [
     for (final d in await _lista('/pedidos/recibidos'))
-      (pedido: Pedido.fromJson(d), comprador: d['comprador'] as String),
+      (
+        pedido: Pedido.fromJson(_conFoto(d)),
+        comprador: d['comprador'] as String,
+      ),
   ];
 
   @override

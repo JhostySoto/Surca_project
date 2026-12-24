@@ -21,6 +21,8 @@ const nuevoProducto = z
     unidad,
     cantidad,
     descripcion: descripcion.default(''),
+    // Solo una de las ilustraciones que trae la app; las fotos propias se suben aparte.
+    imagen: z.string().max(120).regex(/^assets\/[\w\/-]+\.(png|jpg|webp)$/).optional(),
     // Otra forma de venderlo, con su precio y su cantidad.
     otra_presentacion: z.object({ unidad, precio_centavos: precio, cantidad }).optional(),
     clave_idempotencia: z.string().min(8).max(100),
@@ -41,11 +43,11 @@ const cambios = z
 
 const disponibilidad = z.object({ disponible_visto: cantidad, disponible_nuevo: cantidad });
 
-// Todavía no hay subida de fotos: la imagen va vacía.
+// La imagen es la foto subida o, si eligió una de la app, su ruta.
 // Sale el nombre del local; si todavía no lo llenó, el nombre de la cuenta.
 const COLUMNAS = `p.id, p.nombre, p.categoria, p.productor_id,
   COALESCE(l.nombre_local, u.nombre) AS productor, p.precio_centavos,
-  p.unidad, p.descripcion, '' AS imagen, p.cantidad_disponible, p.activo, p.bloqueado,
+  p.unidad, p.descripcion, COALESCE('/fotos/' || p.foto_id, p.imagen_clave, '') AS imagen, p.cantidad_disponible, p.activo, p.bloqueado,
   CASE WHEN o.id IS NOT NULL THEN json_build_object('id', o.id, 'unidad', o.unidad,
     'precio_centavos', o.precio_centavos, 'cantidad_disponible', o.cantidad_disponible)
   END AS otra_presentacion`;
@@ -109,8 +111,8 @@ export function productosRouter(pool: Pool, verificar: VerificarToken) {
     const alta = await pool.query(
       `WITH principal AS (
          INSERT INTO productos (productor_id, nombre, categoria, precio_centavos, unidad,
-           descripcion, cantidad_disponible, clave_idempotencia)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+           descripcion, cantidad_disponible, clave_idempotencia, imagen_clave)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $12)
          ON CONFLICT (productor_id, clave_idempotencia) DO NOTHING
          RETURNING id, productor_id, nombre, categoria, descripcion
        ), segunda AS (
@@ -133,6 +135,7 @@ export function productosRouter(pool: Pool, verificar: VerificarToken) {
         otra?.unidad ?? null,
         otra?.precio_centavos ?? null,
         otra?.cantidad ?? null,
+        datos.imagen ?? null,
       ],
     );
     const id =

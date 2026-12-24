@@ -7,7 +7,7 @@ import '../../tema/tema_app.dart';
 import '../icono_alimento.dart';
 
 /// Cuántas categorías quedan a la vista; las demás van en el botón "Más".
-const _aLaVista = 5;
+const _aLaVista = 6;
 
 /// Filtros de computadora: píldoras centradas y un botón "Más" que despliega
 /// el resto de categorías y se vuelve a cerrar.
@@ -27,7 +27,11 @@ class FiltrosCentrados extends StatelessWidget {
     final textos = context.textos;
     final soloFavoritos = filtro.soloFavoritos;
     final elegida = soloFavoritos ? null : filtro.categoria;
+    // Hortalizas y café van antes que las demás categorías todavía sin productos.
     final visibles = categorias.take(_aLaVista).toList();
+    if (visibles.length == _aLaVista && !visibles.contains(Categoria.cafe)) {
+      visibles.last = Categoria.cafe;
+    }
     // Si se elige una de las escondidas, sale a la vista para saber cuál es.
     if (elegida != null && !visibles.contains(elegida)) visibles.add(elegida);
     final resto = [
@@ -132,33 +136,25 @@ class _BotonMas extends StatelessWidget {
   }
 }
 
-/// Dibujo o ícono dentro de un círculo suave.
+/// Dibujo dentro de un círculo suave, para la lista de "Más".
 class _Circulo extends StatelessWidget {
-  const _Circulo({this.alimento, this.icono, this.elegido = false});
+  const _Circulo({required this.alimento});
 
-  final Alimento? alimento;
-  final IconData? icono;
-  final bool elegido;
+  final Alimento alimento;
 
   @override
   Widget build(BuildContext context) {
     final colores = Theme.of(context).colorScheme;
-    final color = elegido ? colores.primary : colores.secondary;
-    final dibujo = alimento;
     return Container(
       width: 34,
       height: 34,
       padding: const EdgeInsets.all(7),
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: elegido
-            ? colores.onPrimary
-            : colores.primaryContainer.withValues(alpha: 0.55),
+        color: colores.primaryContainer.withValues(alpha: 0.55),
       ),
       child: FittedBox(
-        child: dibujo == null
-            ? Icon(icono, color: color)
-            : IconoAlimento(dibujo, color: color),
+        child: IconoAlimento(alimento, color: colores.secondary),
       ),
     );
   }
@@ -182,36 +178,47 @@ class _Pildora extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colores = Theme.of(context).colorScheme;
+    final claro = colores.brightness == Brightness.light;
+    final color = elegida ? colores.onPrimary : colores.secondary;
+    final forma = StadiumBorder(
+      side: BorderSide(
+        color: elegida
+            ? colores.primary
+            : claro
+            ? ColoresMarca.dorado
+            : colores.outlineVariant,
+      ),
+    );
+    final dibujo = alimento;
     return Semantics(
       button: true,
       selected: elegida,
       child: Material(
-        color: elegida
-            ? colores.primary
-            : colores.brightness == Brightness.light
-            ? ColoresMarca.blanco
-            : colores.surfaceContainerLow,
+        color: elegida ? colores.primary : colores.surfaceContainerLow,
         elevation: 2,
         shadowColor: ColoresMarca.sombraSuave,
-        shape: StadiumBorder(
-          side: BorderSide(
-            color: elegida ? colores.primary : colores.outlineVariant,
-          ),
-        ),
+        shape: forma,
         child: InkWell(
           customBorder: const StadiumBorder(),
           onTap: alPulsar,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(10, 9, 22, 9),
+            padding: const EdgeInsets.fromLTRB(14, 10, 18, 10),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _Circulo(alimento: alimento, icono: icono, elegido: elegida),
-                const SizedBox(width: 10),
+                SizedBox.square(
+                  dimension: 20,
+                  child: FittedBox(
+                    child: dibujo == null
+                        ? Icon(icono, color: color)
+                        : IconoAlimento(dibujo, color: color),
+                  ),
+                ),
+                const SizedBox(width: 8),
                 Text(
                   texto,
                   style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                    fontSize: 16,
+                    fontSize: 15,
                     fontWeight: FontWeight.w600,
                     color: elegida ? colores.onPrimary : colores.onSurface,
                   ),

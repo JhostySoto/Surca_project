@@ -27,6 +27,8 @@ final Map<String, ImageProvider> _propias = {};
 
 /// La imagen de un producto, sea una de la app o una foto propia.
 ImageProvider imagenDeProducto(String ruta) {
+  // Las subidas al servidor llegan como dirección.
+  if (ruta.startsWith('http')) return NetworkImage(ruta);
   if (!ruta.startsWith('data:')) return AssetImage(ruta);
   // Se guarda para no convertir el texto cada vez que se dibuja.
   return _propias.putIfAbsent(

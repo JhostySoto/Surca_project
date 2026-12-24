@@ -44,7 +44,19 @@ Future<void> registrar(
     'prueba@surca.test',
   );
   await tester.enterText(find.byKey(const Key('campo_contrasena')), contrasena);
-  if (aceptar) await _tocar(tester, find.byType(Checkbox));
+  if (aceptar) {
+    // Se toca la casilla: en medio del renglón está el enlace al documento.
+    for (final clave in ['acepta_terminos', 'acepta_privacidad']) {
+      await _tocar(
+        tester,
+        find.descendant(
+          of: find.byKey(Key(clave)),
+          matching: find.byType(Checkbox),
+          matchRoot: true,
+        ),
+      );
+    }
+  }
   await _tocar(tester, find.text('Registrarme'));
 }
 

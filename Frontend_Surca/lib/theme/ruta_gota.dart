@@ -11,10 +11,10 @@ class RutaGota<T> extends PageRoute<T> {
   final WidgetBuilder constructor;
 
   @override
-  Duration get transitionDuration => const Duration(milliseconds: 520);
+  Duration get transitionDuration => const Duration(milliseconds: 420);
 
   @override
-  Duration get reverseTransitionDuration => const Duration(milliseconds: 360);
+  Duration get reverseTransitionDuration => const Duration(milliseconds: 300);
 
   @override
   bool get maintainState => true;
@@ -64,43 +64,54 @@ class RutaGota<T> extends PageRoute<T> {
     const pantalla = Interval(0.08, 1, curve: Curves.easeInOutCubic);
     return AnimatedBuilder(
       animation: animation,
-      child: child,
+      child: ColoredBox(color: SurcaFijos.crema, child: child),
       builder: (context, child) {
         final t = animation.value;
-        return Stack(
-          fit: StackFit.expand,
-          children: [
-            ClipPath(
-              clipper: _Circulo(onda.transform(t)),
-              child: const ColoredBox(color: SurcaFijos.verdeSuave),
-            ),
-            // La pantalla nueva se descubre dentro de la gota desde el inicio:
-            // nunca hay un círculo vacío esperando.
-            ClipPath(
-              clipper: _Circulo(pantalla.transform(t)),
-              child: ColoredBox(color: SurcaFijos.crema, child: child),
-            ),
-          ],
+        // La onda se pinta como un círculo y solo la pantalla se recorta: con
+        // un recorte en vez de dos, pesa la mitad en teléfonos modestos.
+        return CustomPaint(
+          painter: t < 1 ? _Onda(onda.transform(t)) : null,
+          child: ClipOval(
+            clipper: _Circulo(pantalla.transform(t)),
+            clipBehavior: t < 1 ? Clip.hardEdge : Clip.none,
+            child: child,
+          ),
         );
       },
     );
   }
 }
 
+/// Radio que cubre hasta las esquinas cuando [avance] llega a 1.
+Rect _circulo(Size size, double avance) => Rect.fromCircle(
+  center: size.center(Offset.zero),
+  radius: size.center(Offset.zero).distance * avance,
+);
+
+/// La onda verde que va por delante de la pantalla.
+class _Onda extends CustomPainter {
+  const _Onda(this.avance);
+
+  final double avance;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawOval(
+    _circulo(size, avance),
+    Paint()..color = SurcaFijos.verdeSuave,
+  );
+
+  @override
+  bool shouldRepaint(_Onda anterior) => anterior.avance != avance;
+}
+
 /// Círculo que crece desde el centro hasta cubrir toda la pantalla.
-class _Circulo extends CustomClipper<Path> {
+class _Circulo extends CustomClipper<Rect> {
   const _Circulo(this.avance);
 
   final double avance;
 
   @override
-  Path getClip(Size size) {
-    final centro = size.center(Offset.zero);
-    // La distancia del centro a las esquinas.
-    final total = centro.distance;
-    return Path()
-      ..addOval(Rect.fromCircle(center: centro, radius: total * avance));
-  }
+  Rect getClip(Size size) => _circulo(size, avance);
 
   @override
   bool shouldReclip(_Circulo anterior) => anterior.avance != avance;

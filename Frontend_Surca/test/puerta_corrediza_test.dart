@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:surca/main.dart';
 import 'package:surca/screens/login_screen.dart';
-import 'package:surca/widgets/amplio/campo_animado.dart';
+import 'package:surca/widgets/amplio/fondo_enredaderas.dart';
+import 'package:surca/widgets/amplio/paisaje_acceso.dart';
 
 void main() {
   testWidgets('la puerta se corre a crear cuenta y regresa', (tester) async {
@@ -23,11 +24,7 @@ void main() {
     final nombre = find.byKey(const Key('campo_nombre'));
     final aLaDerecha = tester.getTopLeft(puerta).dx;
     expect(nombre, findsNothing);
-    // La vista recorre la ilustración de un extremo al otro.
-    double vista() => tester
-        .widget<CampoAnimado>(find.byKey(const Key('imagen_puerta')))
-        .vista;
-    expect(vista(), 1);
+    expect(find.byType(PaisajeAcceso), findsOneWidget);
     await tester.enterText(correo, 'prueba@correo.com');
 
     await tester.tap(find.widgetWithText(FilledButton, 'Crear cuenta'));
@@ -35,7 +32,6 @@ void main() {
     expect(tester.getTopLeft(puerta).dx, lessThan(aLaDerecha));
     expect(nombre, findsOneWidget);
     expect(correo, findsOneWidget);
-    expect(vista(), -1);
 
     await tester.tap(find.widgetWithText(FilledButton, 'Iniciar sesión'));
     await tester.pumpAndSettle();
@@ -46,15 +42,15 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('el campo se mueve, salvo que se pida sin animaciones', (
+  testWidgets('el paisaje se mueve, salvo que se pida sin animaciones', (
     tester,
   ) async {
-    CampoAnimado.animar = true;
-    addTearDown(() => CampoAnimado.animar = false);
+    PaisajeAcceso.animar = true;
+    addTearDown(() => PaisajeAcceso.animar = false);
     Widget campo({required bool sinAnimaciones}) => MaterialApp(
       home: MediaQuery(
         data: MediaQueryData(disableAnimations: sinAnimaciones),
-        child: const CampoAnimado(vista: 0),
+        child: const PaisajeAcceso(),
       ),
     );
     bool seMueve() => tester.binding.hasScheduledFrame;
@@ -66,5 +62,52 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(seMueve(), isFalse);
+  });
+
+  testWidgets('el viento espera mientras corre la puerta y luego sigue', (
+    tester,
+  ) async {
+    PaisajeAcceso.animar = true;
+    addTearDown(() => PaisajeAcceso.animar = false);
+    final puerta = AnimationController(
+      vsync: tester,
+      duration: const Duration(milliseconds: 400),
+    );
+    addTearDown(puerta.dispose);
+    await tester.pumpWidget(MaterialApp(home: PaisajeAcceso(avance: puerta)));
+    await tester.pump(const Duration(milliseconds: 100));
+    // El viento es lo único que se mueve con la puerta quieta.
+    expect(tester.binding.transientCallbackCount, 1);
+    puerta.forward();
+    await tester.pump(const Duration(milliseconds: 100));
+    // Ahora solo se mueve la puerta.
+    expect(tester.binding.transientCallbackCount, 1);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(puerta.isCompleted, isTrue);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(tester.binding.transientCallbackCount, 1);
+  });
+
+  testWidgets('las enredaderas brotan y vuelven a brotar', (tester) async {
+    PaisajeAcceso.animar = true;
+    addTearDown(() => PaisajeAcceso.animar = false);
+    Widget fondo(int brote) => MaterialApp(
+      home: FondoEnredaderas(
+        oscuro: false,
+        color: const Color(0xFFFAF6EC),
+        brote: brote,
+      ),
+    );
+
+    await tester.pumpWidget(fondo(0));
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(tester.hasRunningAnimations, isTrue);
+    await tester.pumpAndSettle();
+
+    await tester.pumpWidget(fondo(1));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(tester.hasRunningAnimations, isTrue);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
   });
 }

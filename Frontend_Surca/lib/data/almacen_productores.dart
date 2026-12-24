@@ -1,4 +1,5 @@
 import '../models/perfil_productor.dart';
+import '../models/producto.dart';
 import 'nube/nube.dart';
 
 /// Locales de muestra, para trabajar sin la API. SON SIMULADOS: los nombres y
@@ -66,6 +67,18 @@ class AlmacenProductores {
       if (perfil.nombreLocal == nombre) return perfil;
     }
     return null;
+  }
+
+  /// El local que se enseña al comprador. Los productos de muestra (con dibujo
+  /// de la app) toman los datos de su local de muestra, que es simulado.
+  PerfilProductor? paraMostrar(String nombre, List<Producto> productos) {
+    final perfil = porNombre(nombre);
+    if (perfil != null) return perfil;
+    final esDeMuestra = productos.any(
+      (p) => p.productor == nombre && p.imagen.startsWith('assets/'),
+    );
+    if (!esDeMuestra) return null;
+    return perfilesEjemplo.where((p) => p.nombreLocal == nombre).firstOrNull;
   }
 
   /// Si otro local ya usa ese nombre. Se ignoran mayúsculas y la cuenta que

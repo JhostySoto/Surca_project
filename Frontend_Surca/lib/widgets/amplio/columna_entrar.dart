@@ -4,6 +4,7 @@ import '../../recursos/imagenes.dart';
 import '../../tema/tema_app.dart';
 import '../../theme/app_theme.dart';
 import '../../l10n/textos.dart';
+import '../estilo_acceso.dart';
 import '../legal/enlaces_legales.dart';
 
 /// Columna derecha de la bienvenida en computadora: entrar con cuenta, mirar
@@ -28,6 +29,7 @@ class ColumnaEntrar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final paleta = EstiloAcceso.de(context);
     return AnimatedBuilder(
       animation: entrada,
       // Mientras no se ve, tampoco se puede tocar.
@@ -36,7 +38,9 @@ class ColumnaEntrar extends StatelessWidget {
       child: FadeTransition(
         opacity: entrada,
         child: Material(
-          color: SurcaFijos.crema,
+          color: paleta.fondo == PaletaAcceso.claro.fondo
+              ? SurcaFijos.crema
+              : paleta.tarjeta,
           child: Center(
             child: Padding(
               padding: const EdgeInsets.all(24),
@@ -54,9 +58,14 @@ class ColumnaEntrar extends StatelessWidget {
 
   Widget _contenido(BuildContext context) {
     final tema = Theme.of(context).textTheme;
+    final paleta = EstiloAcceso.de(context);
+    final oscuro = Theme.of(context).brightness == Brightness.dark;
+    final tinta = oscuro ? paleta.texto : ColoresMarca.tinta;
+    final marron = oscuro ? const Color(0xFFD9B48E) : ColoresMarca.marron;
+    final verde = oscuro ? paleta.verde : SurcaFijos.verdeOscuro;
     final nota = tema.bodyMedium!.copyWith(
       fontSize: 13,
-      color: ColoresMarca.tinta.withValues(alpha: 0.72),
+      color: tinta.withValues(alpha: 0.72),
     );
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -70,21 +79,19 @@ class ColumnaEntrar extends StatelessWidget {
             fontFamily: 'NotoSerif',
             fontSize: 46,
             fontWeight: FontWeight.w700,
-            color: SurcaFijos.verdeOscuro,
+            color: verde,
           ),
         ),
         const SizedBox(height: 12),
         Text(
           context.textos.accesoConecta,
           textAlign: TextAlign.center,
-          style: tema.bodyLarge!.copyWith(
-            fontSize: 17,
-            color: ColoresMarca.tinta,
-          ),
+          style: tema.bodyLarge!.copyWith(fontSize: 17, color: tinta),
         ),
         const SizedBox(height: 26),
         _Boton(
-          color: SurcaFijos.verdeOscuro,
+          color: verde,
+          sobre: oscuro ? paleta.sobreVerde : SurcaFijos.crema,
           icono: Icons.person_outline_rounded,
           texto: context.textos.accesoIniciarSesion,
           conFlecha: true,
@@ -107,6 +114,7 @@ class ColumnaEntrar extends StatelessWidget {
         const SizedBox(height: 18),
         _Boton(
           color: ColoresMarca.marron,
+          sobre: SurcaFijos.crema,
           icono: Icons.storefront_outlined,
           texto: context.textos.accesoExplorarProductos,
           alPulsar: alExplorar,
@@ -117,17 +125,13 @@ class ColumnaEntrar extends StatelessWidget {
           alignment: WrapAlignment.center,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            const Icon(
-              Icons.pedal_bike_rounded,
-              size: 18,
-              color: ColoresMarca.marron,
-            ),
+            Icon(Icons.pedal_bike_rounded, size: 18, color: marron),
             const SizedBox(width: 6),
             Text(context.textos.accesoEresRepartidor, style: nota),
             TextButton(
               onPressed: alRepartidor,
               style: TextButton.styleFrom(
-                foregroundColor: ColoresMarca.marron,
+                foregroundColor: marron,
                 padding: const EdgeInsets.symmetric(horizontal: 6),
               ),
               child: Text(
@@ -142,7 +146,7 @@ class ColumnaEntrar extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 14),
-        const EnlacesLegales(color: ColoresMarca.tinta),
+        EnlacesLegales(color: tinta),
       ],
     );
   }
@@ -192,6 +196,7 @@ class _Canasta extends StatelessWidget {
 class _Boton extends StatelessWidget {
   const _Boton({
     required this.color,
+    required this.sobre,
     required this.icono,
     required this.texto,
     required this.alPulsar,
@@ -199,6 +204,9 @@ class _Boton extends StatelessWidget {
   });
 
   final Color color;
+
+  /// El color del texto y los íconos.
+  final Color sobre;
   final IconData icono;
   final String texto;
   final VoidCallback alPulsar;
@@ -213,7 +221,7 @@ class _Boton extends StatelessWidget {
         onPressed: alPulsar,
         style: FilledButton.styleFrom(
           backgroundColor: color,
-          foregroundColor: SurcaFijos.crema,
+          foregroundColor: sobre,
           elevation: 3,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),

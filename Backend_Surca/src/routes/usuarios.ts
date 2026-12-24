@@ -9,7 +9,7 @@ import { telefono } from './locales.js';
 
 const nuevoPerfil = z.object({
   nombre: z.string().trim().min(1).max(120),
-  rol: z.enum(['productor', 'comprador']),
+  rol: z.enum(['productor', 'comprador', 'repartidor']),
 });
 
 // El correo y el rol no se cambian desde aquí.

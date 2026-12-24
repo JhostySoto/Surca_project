@@ -4,6 +4,7 @@ import '../../models/demanda.dart';
 import '../../models/pedido.dart';
 import '../avance_pedido.dart';
 import '../estado_pago.dart';
+import '../estrellas_productor.dart';
 import '../grupo_pedidos.dart';
 import '../imagen_producto.dart';
 import 'comunes.dart';
@@ -191,6 +192,7 @@ class _Tarjeta extends StatelessWidget {
                         ),
                       ),
                       EstadoPago(pedidoId: pedido.id),
+                      CalificarProductor(pedido: pedido),
                     ],
                   ),
                 ),

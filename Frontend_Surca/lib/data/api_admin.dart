@@ -1,10 +1,15 @@
 import 'api_simulada.dart';
+import 'disponibilidad.dart';
+import 'entrega_ejemplo.dart';
 import 'nube/nube.dart';
 import 'nube/nube_api.dart';
 import '../l10n/traductor.dart';
 
 /// Una fila tal como la devuelve la API de administración.
 typedef Fila = Map<String, dynamic>;
+
+/// Qué hacer con una foto marcada como sospechosa.
+enum DecisionFoto { aprobar, rechazar, bloquear }
 
 /// Lo que el administrador puede ver y hacer (rutas /api/admin/...).
 abstract class ApiAdmin {
@@ -26,6 +31,10 @@ abstract class ApiAdmin {
   Future<List<Fila>> acciones();
   Future<void> cambiarCuenta(String id, bool activo, String motivo);
   Future<void> bloquearProducto(String id, bool bloqueado, String motivo);
+
+  /// Fotos que la revisión automática dejó pendientes de aprobar.
+  Future<List<Fila>> alertas();
+  Future<void> resolverAlerta(String id, DecisionFoto decision);
 }
 
 class ApiAdminNube implements ApiAdmin {
@@ -54,6 +63,23 @@ class ApiAdminNube implements ApiAdmin {
 
   @override
   Future<List<Fila>> acciones() => _lista('acciones');
+
+  @override
+  Future<List<Fila>> alertas() async {
+    try {
+      return [
+        for (final a in await _lista('alertas'))
+          {...a, 'imagen': '${nube.base}${a['imagen']}'},
+      ];
+    } on ApiException {
+      // Una API que todavía no las tiene no debe dejar sin panel al resto.
+      return const [];
+    }
+  }
+
+  @override
+  Future<void> resolverAlerta(String id, DecisionFoto decision) =>
+      nube.pedirAdmin('PATCH', 'alertas/$id', {'decision': decision.name});
 
   @override
   Future<void> cambiarCuenta(String id, bool activo, String motivo) =>
@@ -106,6 +132,20 @@ class ApiAdminSimulada implements ApiAdmin {
       'creado_en': '2026-11-24T15:30:00Z',
       'local': null,
     },
+    // Los mismos dos repartidores de ejemplo que cuenta el resumen.
+    for (final (id, nombre, correo, creado) in [
+      ('u3', repartidorEjemplo.nombre, 'repartidor1', '2026-11-18T09:00:00Z'),
+      ('u4', 'Repartidor de Prueba', 'repartidor2', '2026-11-19T09:00:00Z'),
+    ])
+      {
+        'id': id,
+        'nombre': nombre,
+        'correo': '$correo@ejemplo.test',
+        'rol': 'repartidor',
+        'activo': true,
+        'creado_en': creado,
+        'local': null,
+      },
   ];
 
   final List<Fila> _productos = [
@@ -189,7 +229,77 @@ class ApiAdminSimulada implements ApiAdmin {
     ];
   }
 
-  final List<Fila> _acciones = [];
+  // DATOS SIMULADOS: acciones inventadas. Cada cambio se deshizo después, así
+  // que coinciden con cómo están hoy la cuenta y el producto.
+  final List<Fila> _acciones = [
+    for (final (i, (dias, accion, objetivo, motivo)) in const [
+      (1, 'mostrar_producto', 'Mango (simulado)', ''),
+      (2, 'ocultar_producto', 'Mango (simulado)', 'Foto equivocada (simulado)'),
+      (4, 'activar_cuenta', 'Persona simulada 1', ''),
+      (
+        5,
+        'desactivar_cuenta',
+        'Persona simulada 1',
+        'Datos por revisar (simulado)',
+      ),
+    ].indexed)
+      {
+        'id': 's$i',
+        'accion': accion,
+        'motivo': motivo,
+        'objetivo': objetivo,
+        'admin': 'Administrador de Prueba',
+        'creado_en': DateTime.now()
+            .subtract(Duration(days: dias, hours: i))
+            .toIso8601String(),
+      },
+  ];
+
+  // DATOS SIMULADOS: la IA todavía no revisa nada. Las fotos son los dibujos
+  // de la app, sin contenido sensible.
+  final List<Fila> _alertas = [
+    {
+      'id': 'f1',
+      'producto': 'Papa chola (simulada)',
+      'productor': 'Finca simulada',
+      'productor_id': 'u1',
+      'motivo': 'violencia',
+      'puntaje': 62,
+      'imagen': 'assets/images/productos/papa.jpg',
+    },
+    {
+      'id': 'f2',
+      'producto': 'Mango (simulado)',
+      'productor': 'Finca simulada',
+      'productor_id': 'u1',
+      'motivo': 'sexual',
+      'puntaje': 48,
+      'imagen': 'assets/images/productos/mango.jpg',
+    },
+  ];
+
+  @override
+  Future<List<Fila>> alertas() => _tras(_copia(_alertas));
+
+  @override
+  Future<void> resolverAlerta(String id, DecisionFoto decision) async {
+    await Future<void>.delayed(demora);
+    final alerta = _buscar(_alertas, id);
+    final producto = alerta['producto'] as String;
+    if (decision == DecisionFoto.aprobar) {
+      _anotar('aprobar_producto', producto, '');
+    } else {
+      _anotar('rechazar_producto', producto, 'Foto sospechosa (simulado)');
+    }
+    _alertas.remove(alerta);
+    if (decision == DecisionFoto.bloquear) {
+      await cambiarCuenta(
+        alerta['productor_id'] as String,
+        false,
+        'Foto sospechosa (simulado)',
+      );
+    }
+  }
 
   Future<T> _tras<T>(T valor) => Future.delayed(demora, () => valor);
 
@@ -199,7 +309,10 @@ class ApiAdminSimulada implements ApiAdmin {
   Future<Fila> resumen() {
     int contar(List<Fila> filas, bool Function(Fila) si) =>
         filas.where(si).length;
+    final repartidores = AlmacenDisponibilidad.simulados();
     return _tras({
+      'repartidores': repartidores.total,
+      'repartidores_activos': repartidores.activos,
       'productores': contar(_usuarios, (u) => u['rol'] == 'productor'),
       'compradores': contar(_usuarios, (u) => u['rol'] == 'comprador'),
       'productos_publicados': contar(_productos, (p) => p['bloqueado'] != true),

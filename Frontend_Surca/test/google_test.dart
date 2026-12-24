@@ -34,6 +34,24 @@ void main() {
     expect(boton, findsNothing);
   });
 
+  for (final (donde, medida) in const [
+    ('el teléfono', Size(360, 900)),
+    ('la web', Size(1280, 720)),
+  ]) {
+    testWidgets('en $donde el registro no ofrece Google', (tester) async {
+      tester.view.physicalSize = medida;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      ProveedorGoogle.instancia = _GoogleFalso(null);
+      await abrirIngreso(tester);
+      expect(boton, findsOneWidget);
+      await tester.tap(find.text('Crear cuenta').first);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('campo_nombre')), findsOneWidget);
+      expect(boton, findsNothing);
+    });
+  }
+
   testWidgets('en la web el cuadro de cuenta nueva queda centrado', (
     tester,
   ) async {
@@ -80,12 +98,19 @@ void main() {
       isNull,
     );
     await tester.tap(find.text('Productor'));
-    await tester.tap(
-      find.descendant(
-        of: find.byKey(const Key('acepta_aviso_google')),
+    for (final clave in [
+      'acepta_terminos_google',
+      'acepta_privacidad_google',
+    ]) {
+      final casilla = find.descendant(
+        of: find.byKey(Key(clave)),
         matching: find.byType(Checkbox),
-      ),
-    );
+      );
+      await tester.ensureVisible(casilla);
+      await tester.pump();
+      await tester.tap(casilla);
+      await tester.pump();
+    }
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.widgetWithText(FilledButton, 'Crear cuenta'));
     await pasarEntrada(tester);

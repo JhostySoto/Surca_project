@@ -4,9 +4,15 @@ import '../l10n/traductor.dart';
 import '../tema/tema_app.dart';
 import 'bandera_idioma.dart';
 
-/// Cambia entre español e inglés. Muestra el idioma al que se va a pasar.
+/// Tamaño de los botones redondos de tema e idioma, para que se vean iguales.
+const medidaBotonCabecera = Size(38, 38);
+
+/// Cambia entre español e inglés. Muestra el idioma que está puesto.
 class BotonIdioma extends StatelessWidget {
-  const BotonIdioma({super.key});
+  const BotonIdioma({super.key, this.medida = medidaBotonCabecera});
+
+  /// Tamaño fijo, para igualarlo con el botón de al lado.
+  final Size medida;
 
   @override
   Widget build(BuildContext context) {
@@ -14,7 +20,7 @@ class BotonIdioma extends StatelessWidget {
     final ingles = ControlIdioma.instancia.esIngles;
     return Tooltip(
       message: ingles ? 'Cambiar a español' : 'Switch to English',
-      child: TextButton.icon(
+      child: TextButton(
         onPressed: ControlIdioma.instancia.alternar,
         style: TextButton.styleFrom(
           backgroundColor: colores.brightness == Brightness.light
@@ -22,13 +28,29 @@ class BotonIdioma extends StatelessWidget {
               : colores.surfaceContainerLow,
           foregroundColor: colores.secondary,
           side: BorderSide(color: colores.outlineVariant),
-          minimumSize: const Size(0, 36),
-          padding: const EdgeInsets.symmetric(horizontal: 10),
+          shape: const CircleBorder(),
+          minimumSize: medida,
+          fixedSize: medida,
+          padding: EdgeInsets.zero,
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          visualDensity: VisualDensity.standard,
         ),
-        icon: BanderaIdioma(ingles: !ingles, ancho: 22),
-        label: Text(
-          ingles ? 'ES' : 'EN',
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+        // La bandera arriba y las letras abajo, para que quepan en el círculo.
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            BanderaIdioma(ingles: ingles, ancho: 17),
+            const SizedBox(height: 1),
+            Text(
+              ingles ? 'EN' : 'ES',
+              textScaler: TextScaler.noScaling,
+              style: const TextStyle(
+                fontSize: 9.5,
+                height: 1.2,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
         ),
       ),
     );

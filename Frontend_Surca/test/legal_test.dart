@@ -87,14 +87,21 @@ void main() {
       await abrirIngreso(tester);
       await tester.tap(find.text('Crear cuenta').first);
       await tester.pumpAndSettle();
-      expect(find.byType(Checkbox), findsOneWidget);
+      expect(find.byType(Checkbox), findsNWidgets(2));
+      expect(
+        find.textContaining(
+          'Acepto la Política de privacidad',
+          findRichText: true,
+        ),
+        findsOneWidget,
+      );
       final texto = find.textContaining(
         'Acepto los Términos y condiciones',
         findRichText: true,
       );
       expect(texto, findsOneWidget);
 
-      await tester.ensureVisible(find.byType(Checkbox));
+      await tester.ensureVisible(find.byKey(const Key('acepta_terminos')));
       await tester.pumpAndSettle();
       // Tocar el nombre abre el documento, sin marcar la casilla.
       final rico = tester.widget<RichText>(texto);
@@ -113,21 +120,39 @@ void main() {
       // Al volver, la casilla sigue sin marcar.
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
-      expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isFalse);
+      for (final casilla in tester.widgetList<Checkbox>(
+        find.byType(Checkbox),
+      )) {
+        expect(casilla.value, isFalse);
+      }
     });
   });
 
   group('aviso de cookies', () {
+    Future<void> entrarSinCuenta(WidgetTester tester) async {
+      await pasarEntrada(tester);
+      await tester.ensureVisible(find.text('Explorar productos'));
+      await tester.tap(find.text('Explorar productos'));
+      await tester.pumpAndSettle();
+    }
+
     testWidgets('no sale en el teléfono', (tester) async {
       await tester.pumpWidget(const SurcaApp());
       await pasarEntrada(tester);
       expect(find.byKey(const Key('banner_cookies')), findsNothing);
     });
 
-    testWidgets('sale en la web y se va al elegir', (tester) async {
+    testWidgets('en la web no sale en la bienvenida', (tester) async {
       ControlCookies.soloWeb = true;
       await tester.pumpWidget(const SurcaApp());
       await pasarEntrada(tester);
+      expect(find.byKey(const Key('banner_cookies')), findsNothing);
+    });
+
+    testWidgets('sale al mirar sin cuenta y se va al elegir', (tester) async {
+      ControlCookies.soloWeb = true;
+      await tester.pumpWidget(const SurcaApp());
+      await entrarSinCuenta(tester);
       expect(find.byKey(const Key('banner_cookies')), findsOneWidget);
       expect(
         find.text('Usamos almacenamiento en tu navegador'),
@@ -143,8 +168,11 @@ void main() {
     testWidgets('se pueden aceptar solo las preferencias', (tester) async {
       ControlCookies.soloWeb = true;
       await tester.pumpWidget(const SurcaApp());
-      await pasarEntrada(tester);
+      await entrarSinCuenta(tester);
       await tester.tap(find.byKey(const Key('cookies_personalizar')));
+      await tester.pumpAndSettle();
+      // En la esquina hay menos alto: el interruptor puede quedar más abajo.
+      await tester.ensureVisible(find.byKey(const Key('cookies_preferencias')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('cookies_preferencias')));
       await tester.pumpAndSettle();
@@ -159,11 +187,35 @@ void main() {
     ) async {
       ControlCookies.soloWeb = true;
       await tester.pumpWidget(const SurcaApp());
-      await pasarEntrada(tester);
+      await entrarSinCuenta(tester);
       await tester.tap(find.text('Más información'));
       await tester.pumpAndSettle();
       expect(find.byType(DocumentoLegalScreen), findsOneWidget);
       expect(find.text('Política de cookies'), findsOneWidget);
+    });
+
+    testWidgets('cerrar con la X no acepta las preferencias', (tester) async {
+      ControlCookies.soloWeb = true;
+      await tester.pumpWidget(const SurcaApp());
+      await entrarSinCuenta(tester);
+      await tester.tap(find.byKey(const Key('cookies_cerrar')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('banner_cookies')), findsNothing);
+      expect(ControlCookies.instancia.preferencias, isFalse);
+    });
+
+    testWidgets('cerrar al reabrir conserva la elección', (tester) async {
+      ControlCookies.soloWeb = true;
+      await tester.pumpWidget(const SurcaApp());
+      await entrarSinCuenta(tester);
+      await tester.tap(find.byKey(const Key('cookies_aceptar')));
+      await tester.pumpAndSettle();
+      ControlCookies.instancia.reabrir();
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('cookies_cerrar')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('banner_cookies')), findsNothing);
+      expect(ControlCookies.instancia.preferencias, isTrue);
     });
 
     testWidgets('se puede volver a abrir para cambiar la elección', (
@@ -171,7 +223,7 @@ void main() {
     ) async {
       ControlCookies.soloWeb = true;
       await tester.pumpWidget(const SurcaApp());
-      await pasarEntrada(tester);
+      await entrarSinCuenta(tester);
       await tester.tap(find.byKey(const Key('cookies_aceptar')));
       await tester.pumpAndSettle();
       expect(ControlCookies.instancia.preferencias, isTrue);

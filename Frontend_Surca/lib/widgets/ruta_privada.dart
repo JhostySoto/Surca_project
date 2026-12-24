@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../data/servicio_cuentas.dart';
 import '../models/usuario.dart';
 import '../screens/welcome_screen.dart';
-import 'siempre_claro.dart';
 
 /// Guarda de las rutas privadas: sin sesión activada, o con el tipo de cuenta
 /// equivocado, se muestra la bienvenida en lugar de la pantalla pedida.
@@ -32,5 +31,5 @@ class _RutaPrivadaState extends State<RutaPrivada> {
 
   @override
   Widget build(BuildContext context) =>
-      _permitida ? widget.child : const SiempreClaro(child: WelcomeScreen());
+      _permitida ? widget.child : const WelcomeScreen();
 }

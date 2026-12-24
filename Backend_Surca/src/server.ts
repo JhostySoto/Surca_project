@@ -2,11 +2,46 @@ import { crearApp } from './app.js';
 import { crearVerificador } from './auth/firebase.js';
 import { env } from './config/env.js';
 import { pool } from './db/pool.js';
+import { crearDetector } from './services/detector_local.js';
+import { crearCorreos } from './services/correos.js';
+
+// La revisión de fotos se enciende solo si está el modelo y la base ya tiene el cambio 009:
+// sin la tabla de alertas, subir una foto fallaría.
+async function revisionDeFotos() {
+  try {
+    const { rows } = await pool.query("SELECT to_regclass('public.alertas_contenido') IS NOT NULL AS lista");
+    if (!rows[0].lista) {
+      console.log('Revisión de fotos apagada: falta aplicar db/009_revision_fotos.sql');
+      return undefined;
+    }
+    const detector = await crearDetector();
+    console.log(detector ? 'Revisión de fotos encendida' : 'Revisión de fotos apagada: falta el modelo en modelos/');
+    return detector;
+  } catch (error) {
+    console.error('Revisión de fotos apagada:', (error as Error).message);
+    return undefined;
+  }
+}
+
+// Si la clave o el archivo están mal, la API arranca igual y los correos los manda Firebase.
+function correosDeSurca() {
+  try {
+    const correos = crearCorreos(env);
+    console.log(correos ? 'Correos de Surca encendidos' : 'Correos de Surca apagados: faltan datos en .env (ver README)');
+    return correos;
+  } catch (error) {
+    console.error('Correos de Surca apagados:', (error as Error).name);
+    return undefined;
+  }
+}
 
 crearApp({
+  correos: correosDeSurca(),
   proxies: env.TRUST_PROXY,
+  origenes: env.CORS_ORIGENES,
   pool,
   verificar: crearVerificador(env.FIREBASE_PROJECT_ID),
+  revisarFoto: await revisionDeFotos(),
 }).listen(env.PORT, () => {
   console.log(`API de Surca escuchando en http://localhost:${env.PORT}/api`);
 });

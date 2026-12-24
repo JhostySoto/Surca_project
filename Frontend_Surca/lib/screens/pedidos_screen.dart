@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../data/api_simulada.dart';
+import '../data/calificaciones.dart';
 import '../models/demanda.dart';
 import '../models/pedido.dart';
 import '../widgets/amplio/pedidos_amplios.dart';
 import '../widgets/avance_pedido.dart';
 import '../widgets/estado_pago.dart';
+import '../widgets/estrellas_productor.dart';
 import '../widgets/catalogo/riel_catalogo.dart';
 import '../widgets/carga_datos.dart';
 import '../widgets/grupo_pedidos.dart';
@@ -44,7 +46,16 @@ class _PedidosScreenState extends State<PedidosScreen> {
   /// Grupo que se ve en el teléfono. Se conserva al actualizar.
   GrupoPedidos _grupo = GrupoPedidos.activos;
 
-  Future<void> _actualizar() async => setState(() => _version++);
+  @override
+  void initState() {
+    super.initState();
+    Calificaciones.instancia.cargar();
+  }
+
+  Future<void> _actualizar() async {
+    Calificaciones.instancia.cargar();
+    setState(() => _version++);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -215,6 +226,7 @@ class _TarjetaPedido extends StatelessWidget {
           EstadoPago(pedidoId: pedido.id),
           const SizedBox(height: 14),
           AvancePedido(estado: pedido.estado),
+          CalificarProductor(pedido: pedido),
         ],
       ),
     );

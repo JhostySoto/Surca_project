@@ -10,6 +10,7 @@ import 'estilo_acceso.dart';
 import 'logo_google.dart';
 import '../l10n/textos.dart';
 import 'legal/texto_aceptacion.dart';
+import '../legal/documentos.dart';
 
 /// Separador "o" y botón para continuar con Google. No aparece si Google no
 /// está disponible en este teléfono.
@@ -66,7 +67,9 @@ class _BotonGoogleState extends State<BotonGoogle> {
     if (!ProveedorGoogle.instancia.disponible) return const SizedBox.shrink();
     final colores = Theme.of(context).colorScheme;
     final tarjeta = EstiloAcceso.enTarjeta(context);
-    final linea = tarjeta ? EstiloAcceso.borde : colores.outlineVariant;
+    final linea = tarjeta
+        ? EstiloAcceso.de(context).borde
+        : colores.outlineVariant;
     return Column(
       children: [
         const SizedBox(height: 14),
@@ -97,12 +100,14 @@ class _BotonGoogleState extends State<BotonGoogle> {
             onPressed: _enviando ? null : _entrar,
             style: OutlinedButton.styleFrom(
               backgroundColor: tarjeta
-                  ? const Color(0xFFFFFFFF)
+                  ? EstiloAcceso.de(context).tarjeta
                   : colores.surfaceContainerLow,
-              foregroundColor: tarjeta ? EstiloAcceso.texto : colores.onSurface,
+              foregroundColor: tarjeta
+                  ? EstiloAcceso.de(context).texto
+                  : colores.onSurface,
               side: BorderSide(color: tarjeta ? linea : colores.outline),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(tarjeta ? 12 : 18),
+                borderRadius: BorderRadius.circular(tarjeta ? 8 : 18),
               ),
             ),
             icon: _enviando
@@ -145,7 +150,29 @@ class _DialogoCuentaNuevaState extends State<_DialogoCuentaNueva> {
   static const _rojo = Color(0xFFB5524A);
 
   Rol _rol = Rol.comprador;
-  bool _acepta = false;
+  bool _aceptaTerminos = false;
+  bool _aceptaPrivacidad = false;
+
+  /// Casilla y su texto juntos; todo el renglón se puede tocar.
+  Widget _casilla(
+    Key clave,
+    TipoLegal tipo,
+    bool valor,
+    ValueChanged<bool> alCambiar,
+  ) => InkWell(
+    key: clave,
+    borderRadius: BorderRadius.circular(12),
+    onTap: () => alCambiar(!valor),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        children: [
+          Checkbox(value: valor, onChanged: (v) => alCambiar(v ?? false)),
+          Expanded(child: TextoAceptacion(tipo, tamano: 15)),
+        ],
+      ),
+    ),
+  );
 
   bool _resaltado(Set<WidgetState> estados) =>
       estados.contains(WidgetState.hovered) ||
@@ -203,30 +230,25 @@ class _DialogoCuentaNuevaState extends State<_DialogoCuentaNueva> {
                 alCambiar: (rol) => setState(() => _rol = rol),
               ),
               const SizedBox(height: 14),
-              // Casilla y su texto juntos; todo el renglón se puede tocar.
-              InkWell(
-                key: const Key('acepta_aviso_google'),
-                borderRadius: BorderRadius.circular(12),
-                onTap: () => setState(() => _acepta = !_acepta),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Row(
-                    children: [
-                      Checkbox(
-                        value: _acepta,
-                        onChanged: (v) => setState(() => _acepta = v ?? false),
-                      ),
-                      Expanded(child: const TextoAceptacion(tamano: 15)),
-                    ],
-                  ),
-                ),
+              // Cada documento se acepta por separado.
+              _casilla(
+                const Key('acepta_terminos_google'),
+                TipoLegal.terminos,
+                _aceptaTerminos,
+                (v) => setState(() => _aceptaTerminos = v),
+              ),
+              _casilla(
+                const Key('acepta_privacidad_google'),
+                TipoLegal.privacidad,
+                _aceptaPrivacidad,
+                (v) => setState(() => _aceptaPrivacidad = v),
               ),
               const SizedBox(height: 16),
               // Primero la acción principal y debajo, separada, la salida.
               // Van centrados y cortos, no a todo el ancho del cuadro.
               Center(
                 child: FilledButton(
-                  onPressed: _acepta
+                  onPressed: _aceptaTerminos && _aceptaPrivacidad
                       ? () => Navigator.of(context).pop(_rol)
                       : null,
                   style: FilledButton.styleFrom(

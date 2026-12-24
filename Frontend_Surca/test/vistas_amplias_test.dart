@@ -99,7 +99,7 @@ void main() {
           body: CategoriasAmplias(api: api, alElegir: (_) {}),
         ),
       );
-      expect(find.text('Explorar'), findsWidgets);
+      expect(find.text('Hortalizas'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
       await tester.runAsync(
