@@ -21,10 +21,13 @@ export interface AjustesCorreo {
   FIREBASE_CREDENCIALES?: string;
 }
 
+/** El nombre que la persona puso al registrarse, si tiene perfil. */
+export type NombreDe = (correo: string) => Promise<string | undefined>;
+
 const SIN_CUENTA = new Set(['auth/user-not-found', 'auth/email-not-found']);
 
 /** Devuelve undefined si falta algún dato: la app usa entonces los correos de Firebase. */
-export function crearCorreos(ajustes: AjustesCorreo): CorreosDeCuenta | undefined {
+export function crearCorreos(ajustes: AjustesCorreo, nombreGuardado?: NombreDe): CorreosDeCuenta | undefined {
   const { SMTP_HOST, SMTP_PUERTO, SMTP_USUARIO, SMTP_CLAVE, FIREBASE_CREDENCIALES } = ajustes;
   if (!SMTP_HOST || !SMTP_USUARIO || !SMTP_CLAVE || !FIREBASE_CREDENCIALES) return undefined;
 
@@ -40,7 +43,6 @@ export function crearCorreos(ajustes: AjustesCorreo): CorreosDeCuenta | undefine
     connectionTimeout: 8_000,
     socketTimeout: 10_000,
   });
-  const logo = new URL('../../recursos/logo_correo.png', import.meta.url);
 
   const enviar = async (para: string, mensaje: Correo) => {
     await transporte.sendMail({
@@ -49,15 +51,23 @@ export function crearCorreos(ajustes: AjustesCorreo): CorreosDeCuenta | undefine
       subject: mensaje.asunto,
       html: mensaje.html,
       text: mensaje.texto,
-      attachments: [{ filename: 'surca.png', content: readFileSync(logo), cid: 'logo-surca' }],
+      attachments: mensaje.imagenes.map((nombre) => ({
+        filename: `${nombre}.png`,
+        content: readFileSync(new URL(`../../recursos/${nombre}.png`, import.meta.url)),
+        cid: nombre,
+      })),
     });
   };
 
+  // Primero el perfil de Surca; si no hay, el de la cuenta de Google. Sin
+  // ninguno, el correo saluda con un «Hola:» y se envía igual.
+  const nombreDe = async (correo: string) =>
+    (await nombreGuardado?.(correo).catch(() => undefined)) ?? (await auth.getUserByEmail(correo)).displayName;
+
   return {
     async verificacion(correo) {
-      const usuario = await auth.getUserByEmail(correo);
       const enlace = await auth.generateEmailVerificationLink(correo);
-      await enviar(correo, correoVerificacion(enlace, usuario.displayName));
+      await enviar(correo, correoVerificacion(enlace, await nombreDe(correo)));
     },
     async recuperacion(correo) {
       let enlace: string;
@@ -67,7 +77,7 @@ export function crearCorreos(ajustes: AjustesCorreo): CorreosDeCuenta | undefine
         if (SIN_CUENTA.has((error as { code?: string }).code ?? '')) return;
         throw error;
       }
-      await enviar(correo, correoRecuperacion(enlace));
+      await enviar(correo, correoRecuperacion(enlace, await nombreDe(correo)));
     },
   };
 }

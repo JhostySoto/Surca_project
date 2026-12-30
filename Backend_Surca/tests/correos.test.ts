@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import request from 'supertest';
 import { crearApp } from '../src/app.js';
@@ -63,6 +64,11 @@ describe('correos de la cuenta', () => {
       expect(correo.html).toContain('x=1&#38;y=2');
       expect(correo.texto).toContain(enlace);
       expect(correo.html).not.toContain('<b>Ana</b>');
+      // Cada dibujo que pide el HTML existe y se adjunta.
+      for (const nombre of correo.imagenes) {
+        expect(correo.html).toContain(`cid:${nombre}`);
+        expect(existsSync(new URL(`../recursos/${nombre}.png`, import.meta.url))).toBe(true);
+      }
     }
   });
 });

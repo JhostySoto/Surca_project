@@ -452,6 +452,8 @@ const ingles = <String, String>{
   'Entrar': 'Enter',
   'Nombre': 'Name',
   'Mínimo 8 caracteres': 'At least 8 characters',
+  'No se permite código ni etiquetas HTML en los datos.':
+      'Code and HTML tags are not allowed.',
   'La contraseña necesita al menos 8 caracteres':
       'The password needs at least 8 characters',
   'Texto copiado para compartir': 'Text copied for sharing',

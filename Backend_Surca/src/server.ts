@@ -26,7 +26,10 @@ async function revisionDeFotos() {
 // Si la clave o el archivo están mal, la API arranca igual y los correos los manda Firebase.
 function correosDeSurca() {
   try {
-    const correos = crearCorreos(env);
+    const correos = crearCorreos(env, async (correo) => {
+      const { rows } = await pool.query<{ nombre: string }>('SELECT nombre FROM usuarios WHERE lower(correo) = lower($1)', [correo]);
+      return rows[0]?.nombre;
+    });
     console.log(correos ? 'Correos de Surca encendidos' : 'Correos de Surca apagados: faltan datos en .env (ver README)');
     return correos;
   } catch (error) {

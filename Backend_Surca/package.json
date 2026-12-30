@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit",
     "db:migrar": "tsx src/db/migrar-cli.ts",
     "db:admin": "tsx src/db/admin-cli.ts",
+    "correos:dibujos": "node recursos/dibujar.mjs",
     "correos:muestra": "tsx src/services/muestra_correos.ts"
   },
   "devDependencies": {

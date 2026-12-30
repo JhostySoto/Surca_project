@@ -16,6 +16,7 @@ import { productosRouter } from './routes/productos.js';
 import { repartidoresRouter } from './routes/repartidores.js';
 import { usuariosRouter } from './routes/usuarios.js';
 import { healthRouter } from './routes/health.js';
+import { sinScripts } from './middleware/sin_scripts.js';
 import { limiteGeneral, limiteFallosSesion } from './middleware/limites.js';
 
 interface OpcionesApp {
@@ -47,6 +48,7 @@ export function crearApp(opciones: OpcionesApp = {}) {
   app.use(limiteGeneral(opciones.limitePorMinuto));
   app.use(limiteFallosSesion(opciones.fallosDeSesion));
   app.use(express.json());
+  app.use(sinScripts);
 
   app.use('/api', healthRouter);
   if (opciones.verificar) app.use('/api', correosRouter(opciones.verificar, opciones.correos));

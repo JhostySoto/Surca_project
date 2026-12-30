@@ -249,14 +249,13 @@ describe.skipIf(!url)('ataques contra la API', () => {
   describe('scripts y datos maliciosos en el perfil', () => {
     const scripts = ['<script>alert(1)</script>', '<img src=x onerror=alert(1)>', '"><svg onload=alert(1)>', 'javascript:alert(1)'];
 
-    it('se devuelven como texto plano en JSON, sin cambiar y con el tipo de contenido correcto', async () => {
+    it('se rechazan y el perfil queda como estaba', async () => {
+      const antes = (await como('compra').get('/api/usuarios/yo')).body.nombre;
       for (const carga of scripts) {
-        const respuesta = await como('compra').patch('/api/usuarios/yo').send({ nombre: carga, sector: carga.slice(0, 60) });
-        expect(respuesta.status).toBe(200);
-        expect(respuesta.headers['content-type']).toMatch(/application\/json/);
-        expect(respuesta.headers['x-content-type-options']).toBe('nosniff');
-        expect(respuesta.body.nombre).toBe(carga);
+        const respuesta = await como('compra').patch('/api/usuarios/yo').send({ nombre: carga });
+        expect(respuesta.status).toBe(400);
       }
+      expect((await como('compra').get('/api/usuarios/yo')).body.nombre).toBe(antes);
     });
   });
 
