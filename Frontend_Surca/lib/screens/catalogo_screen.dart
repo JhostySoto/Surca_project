@@ -6,6 +6,7 @@ import '../data/calificaciones.dart';
 import '../data/carrito.dart';
 import '../data/servicio_cuentas.dart';
 import '../l10n/textos.dart';
+import '../l10n/traductor.dart';
 import '../models/filtro_catalogo.dart';
 import '../models/producto.dart';
 import '../tema/tema_app.dart';
@@ -93,8 +94,8 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
 
   int _pestana = _pestanaCatalogo;
 
-  // Número con el que se pide el catálogo.
-  static const _version = 0;
+  // Número con el que se pide el catálogo. Sube al reintentar sin conexión.
+  int _version = 0;
 
   @override
   void initState() {
@@ -146,8 +147,15 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
     mostrarAvisoFlotante(context, mensaje);
   }
 
+  /// Con la copia guardada solo se mira: sin conexión no se piden productos.
+  bool _soloLectura() {
+    if (_api.copiaDesde.value == null) return false;
+    _avisar('Sin conexión no se pueden hacer pedidos.'.tr);
+    return true;
+  }
+
   void _agregar(Producto producto) {
-    if (_pedirCuenta()) return;
+    if (_pedirCuenta() || _soloLectura()) return;
     final agregado = _carrito.agregar(
       producto,
       disponibles: _api.disponibles(producto),
@@ -190,7 +198,7 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
   }
 
   void _agregarVarias(Producto opcion, int cantidad) {
-    if (_pedirCuenta()) return;
+    if (_pedirCuenta() || _soloLectura()) return;
     var agregadas = 0;
     while (agregadas < cantidad &&
         _carrito.agregar(opcion, disponibles: _api.disponibles(opcion))) {
@@ -362,6 +370,7 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
                               child: VistaCatalogo(
                                 api: _api,
                                 version: _version,
+                                alReintentar: () => setState(() => _version++),
                                 filtro: _filtro,
                                 favoritos: _favoritos,
                                 carrito: _carrito,

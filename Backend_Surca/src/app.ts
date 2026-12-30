@@ -3,6 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import type { Pool } from 'pg';
 import type { VerificarToken } from './auth/firebase.js';
+import { demandaRouter } from './routes/demanda.js';
 import { adminRouter } from './routes/admin.js';
 import { calificacionesRouter } from './routes/calificaciones.js';
 import { correosRouter } from './routes/correos.js';
@@ -35,6 +36,8 @@ interface OpcionesApp {
   revisarFoto?: RevisarFoto;
   /** Envío de correos con el diseño de Surca. Sin él, los manda Firebase. */
   correos?: CorreosDeCuenta;
+  /** Se llama cuando se guardó un producto o un local, para traducirlo. */
+  alGuardarTextos?: () => unknown;
 }
 
 // La app se separa del servidor para poder probarla sin abrir un puerto.
@@ -50,11 +53,20 @@ export function crearApp(opciones: OpcionesApp = {}) {
   app.use(express.json());
   app.use(sinScripts);
 
+  const { alGuardarTextos } = opciones;
+  if (alGuardarTextos) {
+    app.use(['/api/productos', '/api/productores'], (req, res, next) => {
+      if (req.method !== 'GET') res.on('finish', () => void (res.statusCode < 300 && alGuardarTextos()));
+      next();
+    });
+  }
+
   app.use('/api', healthRouter);
   if (opciones.verificar) app.use('/api', correosRouter(opciones.verificar, opciones.correos));
   if (opciones.pool && opciones.verificar) {
     app.use('/api', usuariosRouter(opciones.pool, opciones.verificar));
     app.use('/api', productosRouter(opciones.pool, opciones.verificar));
+    app.use('/api', demandaRouter(opciones.pool, opciones.verificar));
     app.use('/api', pedidosRouter(opciones.pool, opciones.verificar));
     app.use('/api', localesRouter(opciones.pool, opciones.verificar));
     app.use('/api', calificacionesRouter(opciones.pool, opciones.verificar));

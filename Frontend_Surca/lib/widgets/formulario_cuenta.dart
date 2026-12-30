@@ -98,7 +98,7 @@ InputDecoration decoracionCampo(
     // Con ícono (ingreso y registro) los campos van algo más bajos.
     contentPadding: icono == null
         ? null
-        : const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+        : const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
     // En píldora no lleva borde: el campo blanco resalta solo sobre el paisaje.
     border: OutlineInputBorder(
       borderRadius: BorderRadius.circular(pildora ? 30 : 16),
@@ -212,7 +212,11 @@ class BotonEnviar extends StatelessWidget {
     required this.alPulsar,
     this.icono,
     this.pildora = false,
+    this.amarillo = false,
   });
+
+  /// En amarillo, como en el ingreso y el registro.
+  final bool amarillo;
 
   /// Extremos del todo redondos, como en el ingreso.
   final bool pildora;
@@ -230,14 +234,25 @@ class BotonEnviar extends StatelessWidget {
       width: double.infinity,
       height: tarjeta
           ? 48
+          : amarillo
+          ? 48
           : pildora
           ? 56
           : 60,
       child: FilledButton(
         onPressed: enviando ? null : alPulsar,
         style: FilledButton.styleFrom(
-          backgroundColor: tarjeta ? EstiloAcceso.de(context).verde : null,
-          foregroundColor: tarjeta ? EstiloAcceso.de(context).sobreVerde : null,
+          backgroundColor: amarillo
+              ? const Color(0xFFF2C230)
+              : tarjeta
+              ? EstiloAcceso.de(context).verde
+              : null,
+          // Letra oscura sobre el amarillo, para que se lea bien.
+          foregroundColor: amarillo
+              ? const Color(0xFF2E2300)
+              : tarjeta
+              ? EstiloAcceso.de(context).sobreVerde
+              : null,
           elevation: tarjeta ? 0 : 4,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(
@@ -261,7 +276,11 @@ class BotonEnviar extends StatelessWidget {
                     child: Text(
                       texto,
                       style: TextStyle(
-                        fontSize: tarjeta ? 16 : 20,
+                        fontSize: tarjeta
+                            ? 16
+                            : amarillo
+                            ? 18
+                            : 20,
                         fontWeight: tarjeta ? FontWeight.w600 : FontWeight.w700,
                       ),
                     ),

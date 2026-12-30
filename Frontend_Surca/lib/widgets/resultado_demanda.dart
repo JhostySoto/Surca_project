@@ -24,6 +24,16 @@ class ResultadoDemanda extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
+        if (demanda.aviso.isNotEmpty) ...[
+          Text(
+            demanda.aviso.tr,
+            style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+              fontWeight: FontWeight.w600,
+              color: Theme.of(context).colorScheme.secondary,
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
         _Resumen(demanda: demanda, disponibles: disponibles),
         const SizedBox(height: 12),
         for (final semana in demanda.semanas) ...[
@@ -35,7 +45,9 @@ class ResultadoDemanda extends StatelessWidget {
           const SizedBox(height: 16),
         ],
         Text(
-          'Es una guía para planificar, no una venta segura. Una semana es alta o baja cuando cambia 15 % o más frente a tu promedio.\nCalculado el {0}'
+          (demanda.anteriores.isEmpty
+                  ? 'Es una guía para planificar, no una venta segura.\nCalculado el {0}'
+                  : 'Es una guía para planificar, no una venta segura. Una semana es alta o baja cuando cambia 15 % o más frente a tu promedio.\nCalculado el {0}')
               .trCon([fechaCorta(demanda.generadoEn)]),
           style: Theme.of(context).textTheme.bodyMedium!.copyWith(
             fontSize: 14,
@@ -196,23 +208,25 @@ class _Semana extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Row(
-                  children: [
-                    Icon(
-                      icono,
-                      size: 20,
-                      color: Theme.of(context).colorScheme.secondary,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      nivel.etiqueta,
-                      style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                        fontSize: 16,
+                // Sin semanas anteriores no hay con qué compararla.
+                if (demanda.anteriores.isNotEmpty)
+                  Row(
+                    children: [
+                      Icon(
+                        icono,
+                        size: 20,
                         color: Theme.of(context).colorScheme.secondary,
                       ),
-                    ),
-                  ],
-                ),
+                      const SizedBox(width: 6),
+                      Text(
+                        nivel.etiqueta,
+                        style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                          fontSize: 16,
+                          color: Theme.of(context).colorScheme.secondary,
+                        ),
+                      ),
+                    ],
+                  ),
                 if (demanda.anteriores.isNotEmpty)
                   Text(
                     comparacion,

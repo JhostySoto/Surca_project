@@ -47,6 +47,7 @@ const disponibilidad = z.object({ disponible_visto: cantidad, disponible_nuevo: 
 // Sale el nombre del local; si todavía no lo llenó, el nombre de la cuenta.
 const COLUMNAS = `p.id, p.nombre, p.categoria, p.productor_id,
   COALESCE(l.nombre_local, u.nombre) AS productor, p.precio_centavos,
+  to_jsonb(p)->>'nombre_en' AS nombre_en, to_jsonb(p)->>'descripcion_en' AS descripcion_en,
   p.unidad, p.descripcion, COALESCE('/fotos/' || p.foto_id, p.imagen_clave, '') AS imagen, p.cantidad_disponible, p.activo, p.bloqueado,
   CASE WHEN o.id IS NOT NULL THEN json_build_object('id', o.id, 'unidad', o.unidad,
     'precio_centavos', o.precio_centavos, 'cantidad_disponible', o.cantidad_disponible)

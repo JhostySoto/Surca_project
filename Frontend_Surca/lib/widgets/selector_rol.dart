@@ -82,10 +82,11 @@ class _Tarjeta extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colores = Theme.of(context).colorScheme;
-    final verde = siempreClaro ? SurcaFijos.verdeOscuro : colores.primary;
-    final fondoElegido = siempreClaro
-        ? SurcaFijos.verdeSuave
-        : colores.primaryContainer;
+    // Cada tipo de cuenta con su color.
+    final acento = rol == Rol.productor
+        ? EstiloAcceso.de(context).verde
+        : EstiloAcceso.de(context).marron;
+    final fondoElegido = acento.withValues(alpha: .14);
     final fondo = siempreClaro ? SurcaFijos.crema : colores.surface;
     final borde = siempreClaro ? bordeTarjetaClaro : colores.outlineVariant;
     final texto = siempreClaro ? SurcaFijos.marron : colores.secondary;
@@ -93,8 +94,8 @@ class _Tarjeta extends StatelessWidget {
       rol == Rol.productor
           ? Icons.agriculture_outlined
           : Icons.shopping_basket_outlined,
-      size: detalle ? 30 : 28,
-      color: verde,
+      size: detalle ? 30 : 22,
+      color: acento,
     );
     final titulo = FittedBox(
       fit: BoxFit.scaleDown,
@@ -105,16 +106,16 @@ class _Tarjeta extends StatelessWidget {
         maxLines: 1,
         softWrap: false,
         style: TextStyle(
-          fontSize: detalle ? 19 : 18,
+          fontSize: detalle ? 19 : 15,
           fontWeight: FontWeight.w800,
-          color: verde,
+          color: acento,
         ),
       ),
     );
     final marca = Icon(
       elegido ? Icons.check_circle_rounded : Icons.circle_outlined,
-      size: 24,
-      color: elegido ? verde : borde,
+      size: detalle ? 24 : 18,
+      color: elegido ? acento : borde,
     );
     final radio = BorderRadius.circular(18);
     return Semantics(
@@ -124,13 +125,15 @@ class _Tarjeta extends StatelessWidget {
         color: elegido ? fondoElegido : fondo,
         shape: RoundedRectangleBorder(
           borderRadius: radio,
-          side: BorderSide(color: elegido ? verde : borde, width: 2),
+          side: BorderSide(color: elegido ? acento : borde, width: 2),
         ),
         child: InkWell(
           onTap: alTocar,
           customBorder: RoundedRectangleBorder(borderRadius: radio),
           child: Padding(
-            padding: const EdgeInsets.all(14),
+            padding: detalle
+                ? const EdgeInsets.all(14)
+                : const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             child: detalle
                 ? Row(
                     children: [
@@ -157,15 +160,12 @@ class _Tarjeta extends StatelessWidget {
                       marca,
                     ],
                   )
-                : Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                : Row(
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [icono, marca],
-                      ),
-                      const SizedBox(height: 8),
-                      Align(alignment: Alignment.centerLeft, child: titulo),
+                      icono,
+                      const SizedBox(width: 6),
+                      Expanded(child: titulo),
+                      if (elegido) ...[const SizedBox(width: 2), marca],
                     ],
                   ),
           ),
@@ -202,7 +202,7 @@ class _Pestanas extends StatelessWidget {
                     fontSize: 14.5,
                     fontWeight: elegido ? FontWeight.w700 : FontWeight.w500,
                     color: elegido
-                        ? EstiloAcceso.de(context).verde
+                        ? EstiloAcceso.de(context).marron
                         : EstiloAcceso.de(context).textoSuave,
                   ),
                 ),
@@ -246,7 +246,7 @@ class _Pestanas extends StatelessWidget {
               widthFactor: .5,
               child: SizedBox(
                 height: 2.5,
-                child: ColoredBox(color: EstiloAcceso.de(context).verde),
+                child: ColoredBox(color: EstiloAcceso.de(context).marron),
               ),
             ),
           ),

@@ -6,6 +6,7 @@ import '../../l10n/textos.dart';
 import '../../models/filtro_catalogo.dart';
 import '../../models/producto.dart';
 import '../carga_datos.dart';
+import 'aviso_sin_conexion.dart';
 import 'cabecera_catalogo.dart';
 import 'campo_busqueda.dart';
 import 'lista_catalogo.dart';
@@ -25,6 +26,7 @@ class VistaCatalogo extends StatelessWidget {
     required this.alAgregar,
     required this.alAbrirProductor,
     this.conBarraSuperior = false,
+    this.alReintentar,
   });
 
   final ApiSimulada api;
@@ -42,6 +44,9 @@ class VistaCatalogo extends StatelessWidget {
 
   /// Con la barra de arriba, aquí queda solo el saludo.
   final bool conBarraSuperior;
+
+  /// Vuelve a pedir el catálogo cuando se está viendo la copia guardada.
+  final VoidCallback? alReintentar;
 
   @override
   Widget build(BuildContext context) {
@@ -81,6 +86,15 @@ class VistaCatalogo extends StatelessWidget {
             ],
           ),
         SizedBox(height: bajo ? 4 : 12),
+        ValueListenableBuilder<DateTime?>(
+          valueListenable: api.copiaDesde,
+          builder: (context, desde, _) => desde == null
+              ? const SizedBox.shrink()
+              : AvisoSinConexion(
+                  desde: desde,
+                  alReintentar: alReintentar ?? () {},
+                ),
+        ),
         Expanded(
           child: CargaDatos<List<Producto>>(
             key: ValueKey(version),

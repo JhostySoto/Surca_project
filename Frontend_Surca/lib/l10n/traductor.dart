@@ -31,10 +31,15 @@ class ControlIdioma extends ValueNotifier<Locale> {
   }
 }
 
+/// Lo que escriben los productores, ya traducido por el servidor: español → inglés.
+final contenidoTraducido = <String, String>{};
+
 /// Traduce un texto escrito en español al idioma elegido.
 extension Traducido on String {
   String get tr =>
-      ControlIdioma.instancia.esIngles ? (ingles[this] ?? this) : this;
+      ControlIdioma.instancia.esIngles
+      ? (ingles[this] ?? contenidoTraducido[this] ?? this)
+      : this;
 
   /// Como [tr], poniendo los datos en el lugar de {0}, {1}…
   String trCon(List<Object?> datos) => tr.replaceAllMapped(

@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import '../../l10n/traductor.dart';
 
 /// Cuenta que Google entrega al iniciar sesión.
@@ -14,7 +16,12 @@ class CuentaGoogle {
 /// Quien habla con Google. En las pruebas se reemplaza por uno falso.
 abstract class ProveedorGoogle {
   /// Mientras Firebase no esté configurado no hay inicio con Google.
-  static ProveedorGoogle instancia = const _SinGoogle();
+  static ProveedorGoogle get instancia => actual.value;
+  static set instancia(ProveedorGoogle nuevo) => actual.value = nuevo;
+
+  /// Firebase tarda en prepararse: el botón escucha aquí para aparecer apenas
+  /// esté listo, aunque la pantalla ya esté abierta.
+  static final actual = ValueNotifier<ProveedorGoogle>(const _SinGoogle());
 
   /// Si se puede mostrar el botón de Google.
   bool get disponible;

@@ -34,6 +34,7 @@ class DemandaEstimada {
     required this.generadoEn,
     required this.semanas,
     this.anteriores = const [],
+    this.aviso = '',
   });
 
   factory DemandaEstimada.fromJson(Map<String, dynamic> json) =>
@@ -57,6 +58,9 @@ class DemandaEstimada {
 
   /// Semanas estimadas, de la más cercana a la más lejana.
   final List<SemanaEstimada> semanas;
+
+  /// Lo que hay que saber de la cifra, por ejemplo que es simulada.
+  final String aviso;
 
   /// Lo que se pidió en las semanas anteriores.
   final List<SemanaEstimada> anteriores;

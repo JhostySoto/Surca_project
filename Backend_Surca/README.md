@@ -102,3 +102,15 @@ Sin configurar nada, los correos de verificación y de contraseña los sigue env
 4. Reinicie la API. Debe decir `Correos de Surca encendidos`.
 
 `pnpm correos:muestra` deja en `muestras/` cómo se ven, sin enviar nada. La app usa estos correos solo cuando se compila con `SURCA_API` y la API está encendida.
+
+## Traducción al inglés de lo que escribe el productor
+
+1. `pnpm db:migrar supabase` (aplica `011_traducciones.sql`, que agrega columnas en inglés).
+2. `pnpm modelo:traductor` (baja el modelo libre `opus-mt-es-en`, unos 120 MB, a `modelos/`).
+3. Reinicie la API. Debe decir `Traducción al inglés encendida`.
+
+Se traducen el nombre y la descripción del producto y la historia del local; no los nombres de fincas, personas ni lugares. Al guardar se traduce aparte; mientras tanto se ve en español. La traducción es automática y puede tener errores.
+
+## Estimación de demanda
+
+`GET /api/demanda?producto=&semanas=2` (solo productores, solo sus productos). `producto` es opcional y `semanas` es 1 o 2. La API solo lee la tabla `estimaciones`; la llena el script `surca_ai.estimar` de `AI_Surca`, que necesita el cambio `012_ia_nombres.sql`.

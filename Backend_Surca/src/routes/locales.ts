@@ -21,7 +21,7 @@ const local = z.object({
   telefono: telefono.default(''),
 });
 
-const COLUMNAS = 'l.usuario_id AS id, l.nombre_local, l.tipo, l.origen, l.historia, l.telefono';
+const COLUMNAS = 'l.usuario_id AS id, l.nombre_local, l.tipo, l.origen, l.historia, l.telefono, to_jsonb(l)->>\'historia_en\' AS historia_en';
 
 export function localesRouter(pool: Pool, verificar: VerificarToken) {
   const router = Router();

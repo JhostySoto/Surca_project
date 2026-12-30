@@ -16,7 +16,7 @@ CREATE POLICY api_estimaciones ON estimaciones FOR ALL TO surca_api USING (true)
 CREATE ROLE surca_ia LOGIN PASSWORD 'CAMBIAR_IA' CONNECTION LIMIT 3;
 GRANT USAGE ON SCHEMA public TO surca_ia;
 GRANT SELECT ON v_demanda_pedidos TO surca_ia;
-GRANT SELECT (id, categoria, unidad) ON productos TO surca_ia;
+GRANT SELECT (id, nombre, categoria, unidad, activo, presentacion_de) ON productos TO surca_ia;
 GRANT SELECT, INSERT, UPDATE ON estimaciones TO surca_ia;
 CREATE POLICY ia_productos ON productos FOR SELECT TO surca_ia USING (true);
 CREATE POLICY ia_estimaciones_leer ON estimaciones FOR SELECT TO surca_ia USING (true);

@@ -135,7 +135,7 @@ class CarritoAmplio extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${producto.nombre} (${producto.categoria.etiqueta})',
+                  '${producto.nombre.tr} (${producto.categoria.etiqueta})',
                   style: tema.titleMedium!.copyWith(
                     fontSize: 17,
                     fontWeight: FontWeight.w600,

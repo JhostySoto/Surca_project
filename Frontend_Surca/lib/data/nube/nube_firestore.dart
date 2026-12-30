@@ -26,7 +26,7 @@ class NubeFirestore implements Nube {
 
   FirebaseFirestore get _bd => FirebaseFirestore.instance;
 
-  static ApiException get _sinConexion => ApiException(
+  static ApiException get _sinConexion => SinConexion(
     'No pudimos conectarnos. Revisa tu internet e inténtalo otra vez.'.tr,
   );
 

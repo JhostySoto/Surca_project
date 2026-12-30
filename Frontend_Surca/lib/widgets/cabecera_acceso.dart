@@ -4,19 +4,17 @@ import 'adornos_bienvenida.dart';
 import 'estilo_acceso.dart';
 import 'logo_en_circulo.dart';
 import '../l10n/textos.dart';
+import '../l10n/traductor.dart';
 
-/// Parte de arriba del ingreso: título, frase y el logo.
+/// Parte de arriba del ingreso y del registro: el logo y el saludo.
 class CabeceraAcceso extends StatelessWidget {
   const CabeceraAcceso({
     super.key,
-    required this.avance,
     required this.registro,
     this.conVolver = false,
     this.botones = const [],
   });
 
-  /// 0 es iniciar sesión y 1 es crear cuenta.
-  final Animation<double> avance;
   final bool registro;
 
   /// Solo cuando hay a dónde regresar: quien explora sin cuenta.
@@ -52,29 +50,26 @@ class CabeceraAcceso extends StatelessWidget {
   );
 
   Widget _contenido(BuildContext context, double arriba) {
-    return Column(
-      children: [
-        SizedBox(height: arriba + 14),
-        _barra(context),
-        const SizedBox(height: 10),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 46),
-          child: TituloAcceso(registro: registro),
-        ),
-        const SizedBox(height: 8),
-        // En el registro el logo se achica para dar espacio.
-        AnimatedBuilder(
-          animation: avance,
-          builder: (context, _) {
-            final diametro =
-                112 - 24 * Curves.easeInOut.transform(avance.value);
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 14),
-              child: LogoEnCirculo(diametro: diametro),
-            );
-          },
-        ),
-      ],
+    return Padding(
+      padding: EdgeInsets.only(top: arriba + 4, bottom: 10),
+      child: Column(
+        children: [
+          // El logo al centro y los botones a los lados, sin gastar otra fila.
+          Stack(
+            alignment: Alignment.topCenter,
+            children: [const LogoEnCirculo(diametro: 64), _barra(context)],
+          ),
+          const SizedBox(height: 4),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 46),
+            child: TituloAcceso(
+              registro: registro,
+              sencillo: true,
+              centrar: true,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -85,7 +80,11 @@ class TituloAcceso extends StatelessWidget {
     super.key,
     required this.registro,
     this.sencillo = false,
+    this.centrar = false,
   });
+
+  /// Al centro aunque sea el registro, como en el teléfono.
+  final bool centrar;
 
   final bool registro;
 
@@ -111,11 +110,9 @@ class TituloAcceso extends StatelessWidget {
     child: _Titulo(
       key: ValueKey(registro),
       sencillo: sencillo,
-      titulo: registro
-          ? context.textos.accesoUnete
-          : sencillo
-          ? context.textos.saludoProductor
-          : context.textos.accesoHolaDeNuevo,
+      compacto: centrar,
+      centrado: centrar || !sencillo || !registro,
+      titulo: registro ? context.textos.accesoUnete : '¡Bienvenido!'.tr,
       frase: registro
           ? context.textos.accesoSeParte
           : context.textos.accesoBuenoVerte,
@@ -129,17 +126,23 @@ class _Titulo extends StatelessWidget {
     required this.titulo,
     required this.frase,
     required this.sencillo,
+    required this.centrado,
+    this.compacto = false,
   });
 
+  /// Letra más pequeña, para que en el teléfono quepa todo.
+  final bool compacto;
+
+  final bool centrado;
   final String titulo;
   final String frase;
   final bool sencillo;
 
   @override
   Widget build(BuildContext context) => Column(
-    crossAxisAlignment: sencillo
-        ? CrossAxisAlignment.start
-        : CrossAxisAlignment.center,
+    crossAxisAlignment: centrado
+        ? CrossAxisAlignment.center
+        : CrossAxisAlignment.start,
     children: [
       FittedBox(
         fit: BoxFit.scaleDown,
@@ -158,7 +161,11 @@ class _Titulo extends StatelessWidget {
               titulo,
               style: TextStyle(
                 fontFamily: sencillo ? null : 'NotoSerif',
-                fontSize: sencillo ? 26 : 30,
+                fontSize: compacto
+                    ? 22
+                    : sencillo
+                    ? 26
+                    : 30,
                 height: 1.2,
                 fontWeight: FontWeight.w700,
                 color: sencillo
@@ -180,9 +187,13 @@ class _Titulo extends StatelessWidget {
       const SizedBox(height: 2),
       Text(
         frase,
-        textAlign: sencillo ? TextAlign.start : TextAlign.center,
+        textAlign: centrado ? TextAlign.center : TextAlign.start,
         style: TextStyle(
-          fontSize: sencillo ? 14 : 16,
+          fontSize: compacto
+              ? 13
+              : sencillo
+              ? 14
+              : 16,
           color: sencillo
               ? EstiloAcceso.de(context).textoSuave
               : EstiloAcceso.de(context).marron,

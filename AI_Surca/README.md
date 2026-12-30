@@ -129,3 +129,18 @@ python -m surca_ai.evaluar_simulado
 Salidas: `data/raw/pedidos_simulados.csv` (no se sube a Git), `reports/resultados_simulado.md` y `reports/estimaciones_simuladas.csv`.
 
 Los errores medidos aquí solo prueban que el proceso funciona: el modelo aprende patrones que pusimos nosotros.
+
+## Guardar las estimaciones en la base
+
+> **El modelo se entrena con datos simulados.** Las cifras son de referencia.
+
+Necesita el cambio `012_ia_nombres.sql` del backend, los pedidos simulados (`surca_ai.data.simular`) y `DATABASE_URL` en `.env` con la cuenta `surca_ia`.
+
+```powershell
+pip install -r requirements.txt
+$env:PYTHONPATH="src"
+python -m surca_ai.estimar --ver
+python -m surca_ai.estimar
+```
+
+`--ver` solo muestra; sin él, guarda. Se corre una vez al día. Cada producto publicado usa sus propios pedidos confirmados o entregados si lleva 8 semanas vendiendo; si no, la serie simulada de Loja del mismo nombre, convertida a su unidad (kg, libra, arroba o quintal) y repartida entre quienes lo publican. Con otro nombre o unidad no se estima.

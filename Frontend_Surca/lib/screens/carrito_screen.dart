@@ -418,7 +418,7 @@ class _CarritoScreenState extends State<CarritoScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  producto.nombre,
+                  producto.nombre.tr,
                   style: tema.titleMedium!.copyWith(
                     fontSize: 17,
                     fontWeight: FontWeight.w600,

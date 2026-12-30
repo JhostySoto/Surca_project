@@ -114,7 +114,7 @@ class _Datos extends StatelessWidget {
   Widget build(BuildContext context) {
     final colores = Theme.of(context).colorScheme;
     final datos = perfil;
-    final historia = datos?.historia ?? '';
+    final historia = (datos?.historia ?? '').tr;
     final telefono = datos?.telefono ?? '';
     final angosto = MediaQuery.sizeOf(context).width < 600;
 

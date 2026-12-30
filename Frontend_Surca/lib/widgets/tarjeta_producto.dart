@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/traductor.dart';
 import '../data/carrito.dart';
 import '../l10n/textos.dart';
 import '../models/producto.dart';
@@ -96,7 +97,7 @@ class TarjetaProducto extends StatelessWidget {
               ),
               SizedBox(height: chica ? 7 : 10),
               Text(
-                producto.nombre,
+                producto.nombre.tr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: texto.titleMedium!.copyWith(
@@ -331,7 +332,7 @@ class _TarjetaHorizontal extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      producto.nombre,
+                      producto.nombre.tr,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: texto.titleMedium!.copyWith(
@@ -387,7 +388,7 @@ class _TarjetaHorizontal extends StatelessWidget {
                         if (alAgregar != null)
                           IconButton.filled(
                             tooltip: context.textos.agregarAlCarrito(
-                              producto.nombre,
+                              producto.nombre.tr,
                             ),
                             onPressed: alAgregar,
                             iconSize: 18,

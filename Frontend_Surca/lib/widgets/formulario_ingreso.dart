@@ -62,9 +62,10 @@ class _FormularioIngresoState extends State<FormularioIngreso> {
     final tarjeta = EstiloAcceso.enTarjeta(context);
     final entrar = BotonEnviar(
       texto: context.textos.accesoEntrar,
-      icono: Icons.arrow_forward_rounded,
       enviando: _enviando,
       alPulsar: _entrar,
+      pildora: !tarjeta,
+      amarillo: true,
     );
     return Form(
       key: _formulario,
@@ -91,7 +92,7 @@ class _FormularioIngresoState extends State<FormularioIngreso> {
               ),
             ),
           ),
-          SizedBox(height: tarjeta ? 12 : 16),
+          SizedBox(height: tarjeta ? 12 : 10),
           _entra(
             1,
             CampoContrasena(
@@ -110,8 +111,10 @@ class _FormularioIngresoState extends State<FormularioIngreso> {
                 style: TextButton.styleFrom(
                   foregroundColor: tarjeta
                       ? EstiloAcceso.de(context).textoSuave
-                      : EstiloAcceso.de(context).marron,
-                  padding: tarjeta ? EdgeInsets.zero : null,
+                      : EstiloAcceso.de(context).verde,
+                  padding: EdgeInsets.zero,
+                  minimumSize: const Size(48, 34),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
                 onPressed: () =>
                     recuperarContrasena(context, correo: _correo.text.trim()),
@@ -119,7 +122,7 @@ class _FormularioIngresoState extends State<FormularioIngreso> {
                   context.textos.accesoOlvidasteContrasena,
                   style: TextStyle(
                     fontSize: tarjeta ? 13 : 15,
-                    fontWeight: tarjeta ? FontWeight.w500 : null,
+                    fontWeight: tarjeta ? FontWeight.w500 : FontWeight.w600,
                   ),
                 ),
               ),

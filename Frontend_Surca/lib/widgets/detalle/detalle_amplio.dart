@@ -136,7 +136,7 @@ class DetalleAmplio extends StatelessWidget {
             text: 'Catálogo  /  {0}  /  '.trCon([producto.categoria.etiqueta]),
           ),
           TextSpan(
-            text: producto.nombre,
+            text: producto.nombre.tr,
             style: TextStyle(
               fontWeight: FontWeight.w700,
               color: colores.onSurface,
@@ -249,7 +249,7 @@ class DetalleAmplio extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            producto.nombre,
+            producto.nombre.tr,
             style: tema.headlineMedium!.copyWith(
               fontFamily: 'NotoSerif',
               fontSize: 34,
@@ -302,7 +302,7 @@ class DetalleAmplio extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          Text(producto.descripcion, style: cuerpo),
+          Text(producto.descripcion.tr, style: cuerpo),
           if (producto.opciones.length > 1) ...[
             const SizedBox(height: 18),
             Text(

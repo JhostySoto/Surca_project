@@ -52,30 +52,7 @@ void main() {
     });
   }
 
-  testWidgets('en la web el cuadro de cuenta nueva queda centrado', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(1534, 872);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    ProveedorGoogle.instancia = _GoogleFalso(
-      const CuentaGoogle(nombre: 'Ana Prueba', correo: 'ana@surca.test'),
-    );
-    await abrirIngreso(tester);
-    await tester.ensureVisible(boton);
-    await tester.tap(boton);
-    await tester.pump(const Duration(milliseconds: 600));
-
-    final cuadro = find
-        .descendant(of: find.byType(Dialog), matching: find.byType(Material))
-        .first;
-    expect(tester.getSize(cuadro).width, 520);
-    expect(tester.getCenter(cuadro), const Offset(767, 436));
-  });
-
-  testWidgets('una cuenta nueva elige el tipo y acepta el aviso', (
-    tester,
-  ) async {
+  testWidgets('una cuenta nueva entra directo como comprador', (tester) async {
     tester.view.physicalSize = const Size(360, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -83,43 +60,33 @@ void main() {
       const CuentaGoogle(nombre: 'Ana Prueba', correo: 'Ana@Surca.test'),
     );
     await abrirIngreso(tester);
+    expect(find.byKey(const Key('aviso_google')), findsOneWidget);
     await tester.ensureVisible(boton);
     await tester.tap(boton);
     await tester.pump(const Duration(milliseconds: 600));
-
-    expect(find.text('Crea tu cuenta'), findsOneWidget);
-    // Sin aceptar el aviso no se puede crear.
-    expect(
-      tester
-          .widget<FilledButton>(
-            find.widgetWithText(FilledButton, 'Crear cuenta'),
-          )
-          .onPressed,
-      isNull,
-    );
-    await tester.tap(find.text('Productor'));
-    for (final clave in [
-      'acepta_terminos_google',
-      'acepta_privacidad_google',
-    ]) {
-      final casilla = find.descendant(
-        of: find.byKey(Key(clave)),
-        matching: find.byType(Checkbox),
-      );
-      await tester.ensureVisible(casilla);
-      await tester.pump();
-      await tester.tap(casilla);
-      await tester.pump();
-    }
-    await tester.pump(const Duration(milliseconds: 300));
-    await tester.tap(find.widgetWithText(FilledButton, 'Crear cuenta'));
     await pasarEntrada(tester);
 
+    expect(find.byType(Dialog), findsNothing);
     final usuario = ServicioCuentas.instancia.usuarioActual!;
     expect(usuario.correo, 'ana@surca.test');
-    expect(usuario.rol.etiqueta, 'Productor');
-    await llenarDatosProductor(tester);
-    expect(find.text('Mi catálogo'), findsOneWidget);
+    expect(usuario.rol, Rol.comprador);
+    expect(find.text('Fresco de Loja'), findsOneWidget);
+  });
+
+  test('un correo no puede tener dos roles', () async {
+    await ServicioCuentas.instancia.registrarConGoogle(
+      const CuentaGoogle(nombre: 'Eva', correo: 'eva@surca.test'),
+      Rol.comprador,
+    );
+    await expectLater(
+      ServicioCuentas.instancia.registrar(
+        nombre: 'Eva',
+        correo: 'eva@surca.test',
+        contrasena: 'clave-de-prueba-1',
+        rol: Rol.productor,
+      ),
+      throwsA(isA<Exception>()),
+    );
   });
 
   testWidgets('quien ya tiene cuenta entra directo', (tester) async {

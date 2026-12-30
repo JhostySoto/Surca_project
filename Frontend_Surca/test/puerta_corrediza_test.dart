@@ -42,50 +42,11 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('el paisaje se mueve, salvo que se pida sin animaciones', (
-    tester,
-  ) async {
-    PaisajeAcceso.animar = true;
-    addTearDown(() => PaisajeAcceso.animar = false);
-    Widget campo({required bool sinAnimaciones}) => MaterialApp(
-      home: MediaQuery(
-        data: MediaQueryData(disableAnimations: sinAnimaciones),
-        child: const PaisajeAcceso(),
-      ),
-    );
-    bool seMueve() => tester.binding.hasScheduledFrame;
-
-    await tester.pumpWidget(campo(sinAnimaciones: false));
+  testWidgets('el cuadro verde de la puerta se queda quieto', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: PaisajeAcceso()));
     await tester.pump(const Duration(milliseconds: 100));
-    expect(seMueve(), isTrue);
-    await tester.pumpWidget(campo(sinAnimaciones: true));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
-    expect(seMueve(), isFalse);
-  });
-
-  testWidgets('el viento espera mientras corre la puerta y luego sigue', (
-    tester,
-  ) async {
-    PaisajeAcceso.animar = true;
-    addTearDown(() => PaisajeAcceso.animar = false);
-    final puerta = AnimationController(
-      vsync: tester,
-      duration: const Duration(milliseconds: 400),
-    );
-    addTearDown(puerta.dispose);
-    await tester.pumpWidget(MaterialApp(home: PaisajeAcceso(avance: puerta)));
-    await tester.pump(const Duration(milliseconds: 100));
-    // El viento es lo único que se mueve con la puerta quieta.
-    expect(tester.binding.transientCallbackCount, 1);
-    puerta.forward();
-    await tester.pump(const Duration(milliseconds: 100));
-    // Ahora solo se mueve la puerta.
-    expect(tester.binding.transientCallbackCount, 1);
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(puerta.isCompleted, isTrue);
-    await tester.pump(const Duration(milliseconds: 100));
-    expect(tester.binding.transientCallbackCount, 1);
+    expect(tester.binding.hasScheduledFrame, isFalse);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('las enredaderas brotan y vuelven a brotar', (tester) async {

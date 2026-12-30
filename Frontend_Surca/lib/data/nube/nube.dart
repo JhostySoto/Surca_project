@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import '../../models/demanda.dart';
 import '../../models/pedido.dart';
 import '../../models/perfil_productor.dart';
 import '../../models/producto.dart';
@@ -117,6 +118,9 @@ abstract class NubeConPedidos implements Nube {
   Future<void> anularSesion();
 
   Future<List<Producto>> misProductos();
+
+  /// La estimación guardada de un producto propio; null si todavía no hay.
+  Future<DemandaEstimada?> leerDemanda(Producto producto);
 
   /// Repetir la misma [claveIdempotencia] devuelve el producto ya publicado.
   Future<Producto> publicarProducto({

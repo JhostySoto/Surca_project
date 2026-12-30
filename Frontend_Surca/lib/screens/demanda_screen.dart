@@ -109,7 +109,7 @@ class _DemandaScreenState extends State<DemandaScreen> {
                             demanda == null || demanda.semanas.isEmpty,
                         textoCarga: 'Calculando la demanda…'.tr,
                         tituloVacio: 'Todavía no hay estimación'.tr,
-                        textoVacio: 'Se necesitan más ventas de este producto para calcularla.'
+                        textoVacio: 'Por ahora solo se estima para algunos productos o cuando llevas 8 semanas vendiéndolo.'
                             .tr,
                         conDatos: (context, demanda) => ResultadoDemanda(
                           demanda: demanda!,

@@ -9,6 +9,7 @@ import 'estilo_acceso.dart';
 import 'formulario_cuenta.dart';
 import 'selector_rol.dart';
 import '../l10n/textos.dart';
+import '../l10n/traductor.dart';
 import 'legal/texto_aceptacion.dart';
 
 /// Campos para crear una cuenta de productor o comprador, con consentimiento de
@@ -92,10 +93,12 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
         contentPadding: EdgeInsets.zero,
         dense: true,
         visualDensity: VisualDensity.compact,
+        minTileHeight: 32,
+        minVerticalPadding: 0,
         horizontalTitleGap: 6,
-        activeColor: EstiloAcceso.de(context).verde,
+        activeColor: EstiloAcceso.de(context).marron,
         checkColor: EstiloAcceso.de(context).sobreVerde,
-        title: TextoAceptacion(tipo),
+        title: TextoAceptacion(tipo, tamano: 13),
       );
     }
     return Padding(
@@ -110,7 +113,7 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
               key: clave,
               value: valor,
               onChanged: marcar,
-              activeColor: EstiloAcceso.de(context).verde,
+              activeColor: EstiloAcceso.de(context).marron,
               checkColor: EstiloAcceso.de(context).sobreVerde,
               side: BorderSide(
                 color: EstiloAcceso.de(context).textoSuave,
@@ -129,11 +132,24 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
 
   @override
   Widget build(BuildContext context) {
+    final tarjeta = EstiloAcceso.enTarjeta(context);
     return Form(
       key: _formulario,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (!tarjeta)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text(
+                'Soy:'.tr,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: EstiloAcceso.de(context).texto,
+                ),
+              ),
+            ),
           _entra(
             0,
             SelectorRol(
@@ -142,7 +158,7 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
               alCambiar: (rol) => setState(() => _rol = rol),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           _entra(
             1,
             conEtiqueta(
@@ -160,15 +176,13 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
                   context,
                   siempreClaro: true,
                   context.textos.accesoNombre,
-                  pista: EstiloAcceso.enTarjeta(context)
-                      ? context.textos.accesoTuNombre
-                      : null,
+                  pista: context.textos.accesoTuNombre,
                   icono: Icons.person_outline_rounded,
                 ),
               ),
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           _entra(
             2,
             conEtiqueta(
@@ -190,7 +204,7 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
               ),
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           _entra(
             3,
             CampoContrasena(
@@ -212,6 +226,8 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
               texto: context.textos.accesoRegistrarme,
               enviando: _enviando,
               alPulsar: _registrar,
+              pildora: !tarjeta,
+              amarillo: true,
             ),
           ),
         ],

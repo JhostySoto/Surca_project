@@ -37,6 +37,7 @@ import 'data/preferencias.dart';
 import 'legal/control_cookies.dart';
 import 'legal/observador_vista_publica.dart';
 import 'legal/documentos.dart';
+import 'data/cache_catalogo.dart';
 import 'screens/documento_legal_screen.dart';
 import 'widgets/legal/banner_cookies.dart';
 
@@ -46,6 +47,8 @@ Future<void> main() async {
   ControlCookies.instancia.iniciar();
   // En el teléfono, el modo oscuro y el idioma que la persona eligió antes.
   await Preferencias.iniciar();
+  // La copia del catálogo para cuando no hay internet.
+  CacheCatalogo.iniciar();
   // El logo se carga antes de mostrar la primera pantalla.
   await SurcaLogo.precargar();
   // Firebase y Google, si el teléfono tiene google-services.json. No se espera:

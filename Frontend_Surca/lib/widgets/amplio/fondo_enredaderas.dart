@@ -39,6 +39,9 @@ class FondoEnredaderas extends StatefulWidget {
   /// Dibujos del crecimiento: unos 30 por segundo bastan y cuestan la mitad.
   static const pasos = 54;
 
+  /// Brotan una sola vez mientras la app está abierta.
+  static bool yaBrotaron = false;
+
   @override
   State<FondoEnredaderas> createState() => _FondoEnredaderasState();
 }
@@ -86,6 +89,15 @@ class _FondoEnredaderasState extends State<FondoEnredaderas>
       return;
     }
     _listo = true;
+    _primerBrote();
+  }
+
+  void _primerBrote() {
+    if (FondoEnredaderas.yaBrotaron) {
+      _crece.value = 1;
+      return;
+    }
+    if (_conMovimiento ?? false) FondoEnredaderas.yaBrotaron = true;
     _nacer();
   }
 
@@ -94,7 +106,7 @@ class _FondoEnredaderasState extends State<FondoEnredaderas>
     _entrando?.removeStatusListener(_alEntrar);
     _entrando = null;
     setState(() => _listo = true);
-    _nacer();
+    _primerBrote();
   }
 
   @override

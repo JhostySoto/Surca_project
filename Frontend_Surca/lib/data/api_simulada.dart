@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
+
 import '../models/demanda.dart';
 import '../models/pedido.dart';
 import '../models/producto.dart';
@@ -7,6 +9,7 @@ import '../recursos/imagenes.dart';
 import 'almacen_pedidos.dart';
 import 'almacen_productores.dart';
 import 'almacen_productos.dart';
+import 'cache_catalogo.dart';
 import 'nube/nube.dart';
 import 'productos_ejemplo.dart';
 import 'servicio_cuentas.dart';
@@ -34,6 +37,11 @@ class ApiException implements Exception {
   String toString() => mensaje;
 }
 
+/// No se pudo llegar al servidor. Solo ante esto se muestra la copia guardada.
+class SinConexion extends ApiException {
+  const SinConexion(super.mensaje);
+}
+
 /// El correo o la contraseña no coinciden. Cuenta para el límite de intentos.
 class CredencialesInvalidas extends ApiException {
   const CredencialesInvalidas(super.mensaje);
@@ -49,6 +57,10 @@ class ApiSimulada {
 
   final Duration demora;
   ModoSimulado modo;
+
+  /// Con fecha cuando lo que se ve es la copia guardada en el teléfono; null
+  /// cuando el catálogo viene del servidor.
+  final copiaDesde = ValueNotifier<DateTime?>(null);
 
   /// La API de verdad, cuando la app está conectada a ella y hay sesión. Sin
   /// ella todo lo de abajo es simulado.
@@ -76,13 +88,7 @@ class ApiSimulada {
   /// GET /api/productos
   Future<List<Producto>> obtenerProductos() async {
     final servidor = _servidor;
-    if (servidor != null) {
-      final catalogo = [for (final p in await servidor.productos()) p.producto];
-      AlmacenProductores.instancia.cargarRemotos([
-        for (final p in await servidor.perfiles()) p.perfil,
-      ]);
-      return catalogo;
-    }
+    if (servidor != null) return _delServidor(servidor);
     final modoPedido = modo;
     final cuerpo = await _responder(
       jsonEncode([for (final p in productosEjemplo) p.toJson()]),
@@ -108,6 +114,29 @@ class ApiSimulada {
         (p) => Producto.fromJson(p as Map<String, dynamic>),
       ),
     ];
+  }
+
+  /// Pide el catálogo y guarda la copia. Sin red devuelve la última que haya.
+  Future<List<Producto>> _delServidor(NubeConPedidos servidor) async {
+    final cache = CacheCatalogo.instancia;
+    try {
+      final catalogo = [for (final p in await servidor.productos()) p.producto];
+      final locales = await servidor.perfiles();
+      AlmacenProductores.instancia.cargarRemotos([
+        for (final p in locales) p.perfil,
+      ]);
+      await cache?.guardar(catalogo, locales);
+      copiaDesde.value = null;
+      return catalogo;
+    } on SinConexion {
+      final copia = await cache?.leer();
+      if (copia == null) rethrow;
+      AlmacenProductores.instancia.cargarRemotos([
+        for (final p in copia.locales) p.perfil,
+      ]);
+      copiaDesde.value = copia.fecha;
+      return copia.productos;
+    }
   }
 
   /// GET /api/mis-productos
@@ -375,8 +404,13 @@ class ApiSimulada {
   /// GET /api/demanda?producto=&semanas=2
   /// Devuelve null cuando todavía no hay estimación para el producto.
   Future<DemandaEstimada?> obtenerDemanda(String productoId) async {
-    // La API todavía no entrega estimaciones: no se muestran las de ejemplo.
-    if (_servidor != null) return null;
+    // Con la API llegan las estimaciones guardadas, nunca las de ejemplo.
+    if (_servidor case final servidor?) {
+      for (final p in await servidor.misProductos()) {
+        if (p.id == productoId) return servidor.leerDemanda(p);
+      }
+      return null;
+    }
     final indice = productosEjemplo.indexWhere((p) => p.id == productoId);
     // Un producto recién publicado todavía no tiene ventas anteriores.
     if (indice < 0) {

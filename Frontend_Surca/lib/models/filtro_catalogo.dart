@@ -1,3 +1,4 @@
+import '../l10n/traductor.dart';
 import 'package:flutter/widgets.dart';
 
 import '../data/calificaciones.dart';
@@ -99,7 +100,7 @@ class FiltroCatalogo extends ChangeNotifier {
         if ((_categoria == null || p.categoria == _categoria) &&
             (_productor == null || p.productor == _productor) &&
             (!_soloFavoritos || favoritos.contains(p.id)) &&
-            _sinTildes('${p.nombre} ${p.categoria.etiqueta}').contains(buscado))
+            _sinTildes('${p.nombre} ${p.nombre.tr} ${p.categoria.etiqueta}').contains(buscado))
           p,
     ];
     switch (_orden) {

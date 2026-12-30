@@ -53,14 +53,11 @@ class _LoginScreenState extends State<LoginScreen>
   /// Entrada de los campos. Empieza completa porque el ingreso ya está puesto.
   late final AnimationController _entrada = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 360),
+    duration: const Duration(milliseconds: 220),
     value: 1,
   );
 
   late bool _enRegistro = widget.registro;
-
-  /// Cada vuelta al ingreso hace brotar de nuevo las enredaderas.
-  int _brote = 0;
 
   /// Conservan lo escrito si la ventana cambia de tamaño.
   final _ingreso = GlobalKey();
@@ -79,7 +76,6 @@ class _LoginScreenState extends State<LoginScreen>
     quitarAviso();
     setState(() {
       _enRegistro = registro;
-      if (!registro) _brote++;
     });
     if (MediaQuery.disableAnimationsOf(context)) {
       _cambio.value = registro ? 1 : 0;
@@ -109,44 +105,37 @@ class _LoginScreenState extends State<LoginScreen>
         registro: _enRegistro,
         alCambiar: _cambiar,
       ),
-      const SizedBox(height: 14),
-      AnimatedSize(
-        duration: const Duration(milliseconds: 260),
-        curve: Curves.easeOutCubic,
-        alignment: Alignment.topCenter,
-        // Sin recorte, para que los campos no se corten al
-        // deslizarse.
-        clipBehavior: Clip.none,
-        // Los dos formularios siguen vivos para no borrar lo
-        // escrito. Solo se reconstruyen al cambiar de lado, no en
-        // cada cuadro.
-        child: Stack(
-          children: [
-            Offstage(
-              offstage: _enRegistro,
-              child: FormularioIngreso(key: _ingreso, presencia: _entrada),
-            ),
-            Offstage(
-              offstage: !_enRegistro,
-              child: FormularioRegistro(key: _registro, presencia: _entrada),
-            ),
-          ],
-        ),
+      const SizedBox(height: 10),
+      // Los dos formularios siguen vivos para no borrar lo escrito. El alto
+      // cambia de una vez: animarlo redibujaba todo en cada cuadro.
+      Stack(
+        children: [
+          Offstage(
+            offstage: _enRegistro,
+            child: FormularioIngreso(key: _ingreso, presencia: _entrada),
+          ),
+          Offstage(
+            offstage: !_enRegistro,
+            child: FormularioRegistro(key: _registro, presencia: _entrada),
+          ),
+        ],
       ),
       const SizedBox(height: 8),
-      const Divider(height: 8),
       Text(
         context.textos.accesoQuieresRepartir,
-        style: TextStyle(fontSize: 14, color: EstiloAcceso.de(context).marron),
+        style: TextStyle(fontSize: 13, color: EstiloAcceso.de(context).marron),
       ),
       // El repartidor tiene su propio registro. Va en una sola línea: si el
       // texto no cabe (el español es más largo) se achica en vez de partirse.
-      TextButton(
+      const SizedBox(height: 4),
+      FilledButton(
         onPressed: _repartidor,
-        style: TextButton.styleFrom(
-          foregroundColor: EstiloAcceso.de(context).verde,
+        style: FilledButton.styleFrom(
+          backgroundColor: EstiloAcceso.de(context).verde,
+          foregroundColor: EstiloAcceso.de(context).sobreVerde,
+          shape: const StadiumBorder(),
           minimumSize: const Size(48, 40),
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 18),
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         ),
         child: FittedBox(
@@ -174,42 +163,38 @@ class _LoginScreenState extends State<LoginScreen>
   void _repartidor() =>
       Navigator.of(context).pushNamed(RegistroRepartidorScreen.ruta);
 
-  /// El lado de entrar, en computadora.
+  /// El lado de entrar, en computadora: todo al centro.
   Widget _ladoIngreso() => Column(
     mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      const SurcaLogo(width: 64),
+      const SurcaLogo(width: 76),
       const SizedBox(height: 10),
       const TituloAcceso(registro: false, sencillo: true),
       const SizedBox(height: 20),
       FormularioIngreso(key: _ingreso, presencia: kAlwaysCompleteAnimation),
       const SizedBox(height: 14),
-      Wrap(
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: 6,
-        children: [
-          Text(
-            context.textos.accesoQuieresRepartir,
-            style: TextStyle(
-              fontSize: 13,
-              color: EstiloAcceso.de(context).textoSuave,
-            ),
-          ),
-          TextButton(
-            onPressed: _repartidor,
-            style: TextButton.styleFrom(
-              foregroundColor: EstiloAcceso.de(context).verde,
-              minimumSize: const Size(48, 32),
-              padding: EdgeInsets.zero,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            ),
-            child: Text(
-              context.textos.accesoRegistroRepartidor,
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
-            ),
-          ),
-        ],
+      // Siempre en dos líneas, para que se vea igual en español y en inglés.
+      Text(
+        context.textos.accesoQuieresRepartir,
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          fontSize: 13,
+          color: EstiloAcceso.de(context).textoSuave,
+        ),
+      ),
+      TextButton(
+        onPressed: _repartidor,
+        style: TextButton.styleFrom(
+          foregroundColor: EstiloAcceso.de(context).marron,
+          minimumSize: const Size(48, 32),
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        ),
+        child: Text(
+          context.textos.accesoRegistroRepartidor,
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+        ),
       ),
     ],
   );
@@ -244,50 +229,34 @@ class _LoginScreenState extends State<LoginScreen>
             oscuro: Theme.of(context).brightness == Brightness.dark,
             compacto: true,
             color: paleta.fondo,
-            brote: _brote,
           ),
         ),
         SafeArea(
           // El formulario se desplaza solo entre las enredaderas de arriba y
-          // de abajo, y se desvanece antes de llegar a las hojas.
+          // de abajo.
           child: Padding(
-            padding: const EdgeInsets.only(top: 14, bottom: 42),
-            child: ShaderMask(
-              blendMode: BlendMode.dstIn,
-              shaderCallback: (marco) => LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: const [
-                  Colors.transparent,
-                  Colors.black,
-                  Colors.black,
-                  Colors.transparent,
+            padding: const EdgeInsets.only(top: 14, bottom: 34),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Column(
+                children: [
+                  CabeceraAcceso(
+                    registro: _enRegistro,
+                    conVolver: widget.conVolver,
+                    botones: const [
+                      BotonModoOscuro(medida: medidaBotonCabecera),
+                      SizedBox(width: 8),
+                      BotonIdioma(medida: medidaBotonCabecera),
+                    ],
+                  ),
+                  Centrado(
+                    ancho: 520,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 36),
+                      child: _contenido(),
+                    ),
+                  ),
                 ],
-                stops: [0, 14 / marco.height, 1 - 22 / marco.height, 1],
-              ).createShader(marco),
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.only(bottom: 24),
-                child: Column(
-                  children: [
-                    CabeceraAcceso(
-                      avance: _cambio,
-                      registro: _enRegistro,
-                      conVolver: widget.conVolver,
-                      botones: const [
-                        BotonModoOscuro(medida: medidaBotonCabecera),
-                        SizedBox(width: 8),
-                        BotonIdioma(medida: medidaBotonCabecera),
-                      ],
-                    ),
-                    Centrado(
-                      ancho: 520,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 36),
-                        child: _contenido(),
-                      ),
-                    ),
-                  ],
-                ),
               ),
             ),
           ),
@@ -305,11 +274,7 @@ class _LoginScreenState extends State<LoginScreen>
     return Stack(
       children: [
         Positioned.fill(
-          child: FondoEnredaderas(
-            oscuro: oscuro,
-            color: paleta.fondo,
-            brote: _brote,
-          ),
+          child: FondoEnredaderas(oscuro: oscuro, color: paleta.fondo),
         ),
         SafeArea(
           child: Center(

@@ -7,6 +7,7 @@ import '../models/usuario.dart';
 import 'almacen_productores.dart';
 import 'almacen_productos.dart';
 import 'api_simulada.dart';
+import 'cache_catalogo.dart';
 import 'cuentas_prueba.dart';
 import 'disponibilidad.dart';
 import 'google/proveedor_google.dart';
@@ -141,14 +142,26 @@ class ServicioCuentas {
       await nube.salir();
       await ProveedorGoogle.instancia.salir();
       await salida.guardar(null);
+      await CacheCatalogo.instancia?.borrarSesion();
       return null;
     }
-    final usuario = await nube.leerUsuario(uid);
-    if (usuario == null) return null;
-    final pendiente = !await nube.correoVerificado();
-    await _cargarPerfilNube(nube, uid, usuario);
-    correoPendiente = pendiente;
-    return usuarioActual = usuario;
+    try {
+      final usuario = await nube.leerUsuario(uid);
+      if (usuario == null) return null;
+      final pendiente = !await nube.correoVerificado();
+      await _cargarPerfilNube(nube, uid, usuario);
+      correoPendiente = pendiente;
+      if (!pendiente) {
+        await CacheCatalogo.instancia?.guardarSesion(uid, usuario);
+      }
+      return usuarioActual = usuario;
+    } on SinConexion {
+      // Sin red: entra quien ya había entrado, para ver el catálogo guardado.
+      final guardado = await CacheCatalogo.instancia?.leerSesion(uid);
+      if (guardado == null) rethrow;
+      correoPendiente = false;
+      return usuarioActual = guardado;
+    }
   }
 
   void _exigirServidor() {
@@ -312,9 +325,12 @@ class ServicioCuentas {
     final usuario = Usuario(nombre: nombre, correo: correo, rol: rol);
     final nube = _nube;
     final uid = cuenta.uid;
-    if (nube != null && uid != null) await nube.guardarUsuario(uid, usuario);
-    // Sin contraseña: esa cuenta solo entra con Google.
-    _cuentas[correo] = (usuario: usuario, contrasena: '');
+    if (nube != null && uid != null) {
+      await nube.guardarUsuario(uid, usuario);
+    } else {
+      // Sin contraseña: esa cuenta solo entra con Google.
+      _cuentas[correo] = (usuario: usuario, contrasena: '');
+    }
     return usuarioActual = usuario;
   }
 
@@ -436,6 +452,7 @@ class ServicioCuentas {
     usuarioActual = null;
     correoPendiente = false;
     unawaited(salida.guardar(null));
+    unawaited(CacheCatalogo.instancia?.borrarSesion() ?? Future.value());
     unawaited(_salirDeLaNube(anular, saliente));
     ProveedorGoogle.instancia.salir();
   }

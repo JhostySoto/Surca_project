@@ -3,9 +3,10 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../tema/tema_app.dart';
+import 'estilo_acceso.dart';
 import '../l10n/textos.dart';
 
-/// Interruptor entre iniciar sesión y crear cuenta. La pastilla verde se desliza
+/// Interruptor entre iniciar sesión y crear cuenta. La pastilla marrón se desliza
 /// de un lado a otro y se estira un poco en el camino.
 class SelectorAcceso extends StatelessWidget {
   const SelectorAcceso({
@@ -22,11 +23,13 @@ class SelectorAcceso extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final paleta = EstiloAcceso.de(context);
+    final claro = Theme.of(context).brightness == Brightness.light;
     return Container(
-      height: 58,
+      height: 48,
       padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
-        color: ColoresMarca.marron,
+        color: claro ? const Color(0xFFEDE4D3) : paleta.tarjeta,
         borderRadius: BorderRadius.circular(30),
         boxShadow: const [
           BoxShadow(
@@ -49,7 +52,7 @@ class SelectorAcceso extends StatelessWidget {
                   heightFactor: 1,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: ColoresMarca.verdeOscuro,
+                      color: Color.lerp(paleta.verde, paleta.marron, t),
                       borderRadius: BorderRadius.circular(25),
                     ),
                   ),
@@ -58,8 +61,20 @@ class SelectorAcceso extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _lado(context.textos.accesoIniciarSesion, false, 1 - t),
-                  _lado(context.textos.accesoCrearCuenta, true, t),
+                  _lado(
+                    context.textos.accesoIniciarSesion,
+                    false,
+                    1 - t,
+                    paleta.verde,
+                    paleta,
+                  ),
+                  _lado(
+                    context.textos.accesoCrearCuenta,
+                    true,
+                    t,
+                    paleta.marron,
+                    paleta,
+                  ),
                 ],
               ),
             ],
@@ -69,7 +84,13 @@ class SelectorAcceso extends StatelessWidget {
     );
   }
 
-  Widget _lado(String texto, bool esRegistro, double activo) {
+  Widget _lado(
+    String texto,
+    bool esRegistro,
+    double activo,
+    Color propio,
+    PaletaAcceso paleta,
+  ) {
     return Expanded(
       child: Semantics(
         button: true,
@@ -87,12 +108,7 @@ class SelectorAcceso extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w600,
-                    // Sobre marrón o sobre verde, el texto va claro.
-                    color: Color.lerp(
-                      ColoresMarca.crema.withValues(alpha: 0.9),
-                      ColoresMarca.blanco,
-                      activo,
-                    ),
+                    color: Color.lerp(propio, paleta.sobreVerde, activo),
                   ),
                 ),
               ),

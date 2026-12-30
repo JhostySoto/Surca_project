@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:http/http.dart' as http;
 
+import '../../models/demanda.dart';
 import '../../models/pedido.dart';
 import '../../models/perfil_productor.dart';
 import '../../models/producto.dart';
@@ -42,7 +43,7 @@ class NubeApi extends NubeFirestore
 
   /// Se llama cuando el servidor da la sesión por vencida.
   static void Function()? alVencer;
-  static ApiException get _sinConexion => ApiException(
+  static ApiException get _sinConexion => SinConexion(
     'No pudimos conectarnos. Revisa tu internet e inténtalo otra vez.'.tr,
   );
 
@@ -168,7 +169,18 @@ class NubeApi extends NubeFirestore
   Future<List<Map<String, dynamic>>> _lista(String ruta) async =>
       ((await _pedir('GET', ruta)) as List).cast<Map<String, dynamic>>();
 
+  /// Anota el inglés que mandó el servidor, para mostrarlo con `.tr`.
+  void _anotarIngles(Map<String, dynamic> json, List<String> campos) {
+    for (final campo in campos) {
+      final es = json[campo], en = json['${campo}_en'];
+      if (es is String && en is String && es.isNotEmpty && en.isNotEmpty) {
+        contenidoTraducido[es] = en;
+      }
+    }
+  }
+
   Producto _producto(Map<String, dynamic> json) {
+    _anotarIngles(json, const ['nombre', 'descripcion']);
     final producto = Producto.fromJson(_conFoto(json));
     if (json['otra_presentacion'] case final Map<String, dynamic> otra) {
       _idsSegunda['${producto.id}#${otra['unidad']}'] = otra['id'] as String;
@@ -194,6 +206,28 @@ class NubeApi extends NubeFirestore
     } catch (_) {
       // Sin conexión la sesión vence sola a la hora.
     }
+  }
+
+  @override
+  Future<DemandaEstimada?> leerDemanda(Producto producto) async {
+    final d = await _pedir('GET', '/demanda?producto=${producto.id}&semanas=2');
+    final lista = (d as Map<String, dynamic>)['productos'] as List<dynamic>;
+    if (lista.isEmpty) return null;
+    final p = lista.first as Map<String, dynamic>;
+    return DemandaEstimada(
+      producto: producto.nombre,
+      imagen: producto.imagen,
+      unidad: p['unidad'] as String,
+      generadoEn: DateTime.parse(p['generado_en'] as String),
+      aviso: d['aviso'] as String,
+      semanas: [
+        for (final s in p['semanas'] as List<dynamic>)
+          SemanaEstimada(
+            inicio: DateTime.parse(s['semana_inicio'] as String),
+            cantidad: (s['cantidad'] as num).toDouble(),
+          ),
+      ],
+    );
   }
 
   /// Rutas /admin/... El servidor revisa en cada una que la cuenta sea de
@@ -291,13 +325,16 @@ class NubeApi extends NubeFirestore
 
   // Locales
 
-  PerfilProductor _local(Map<String, dynamic> d) => PerfilProductor(
-    nombreLocal: d['nombre_local'] as String,
-    tipo: d['tipo'] as String,
-    origen: d['origen'] as String,
-    historia: d['historia'] as String? ?? '',
-    telefono: d['telefono'] as String? ?? '',
-  );
+  PerfilProductor _local(Map<String, dynamic> d) {
+    _anotarIngles(d, const ['historia']);
+    return PerfilProductor(
+      nombreLocal: d['nombre_local'] as String,
+      tipo: d['tipo'] as String,
+      origen: d['origen'] as String,
+      historia: d['historia'] as String? ?? '',
+      telefono: d['telefono'] as String? ?? '',
+    );
+  }
 
   @override
   Future<PerfilProductor?> leerPerfil(String uid) async {

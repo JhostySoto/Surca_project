@@ -100,7 +100,7 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
   void _compartir() => mostrarHojaCompartir(
     context,
     'Mira {0} en Surca: {1}. (Datos de demostración)'.trCon([
-      _producto.nombre,
+      _producto.nombre.tr,
       _opcion.precioTexto,
     ]),
   );
@@ -212,7 +212,7 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
           ? _amplio(disponibles)
           : Scaffold(
               appBar: AppBar(
-                title: Text(_producto.nombre),
+                title: Text(_producto.nombre.tr),
                 backgroundColor: colores.surface,
               ),
               body: Centrado(
@@ -353,7 +353,7 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
           style: secundario,
         ),
         const SizedBox(height: 14),
-        Text(_producto.descripcion, style: secundario.copyWith(height: 1.4)),
+        Text(_producto.descripcion.tr, style: secundario.copyWith(height: 1.4)),
         if (_producto.opciones.length > 1) ...[
           const SizedBox(height: 18),
           Text(

@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit",
     "db:migrar": "tsx src/db/migrar-cli.ts",
     "db:admin": "tsx src/db/admin-cli.ts",
+    "modelo:traductor": "tsx src/services/descargar_traductor.ts",
     "correos:dibujos": "node recursos/dibujar.mjs",
     "correos:muestra": "tsx src/services/muestra_correos.ts"
   },
@@ -29,6 +30,7 @@
     "vitest": "^5.1.0"
   },
   "dependencies": {
+    "@huggingface/transformers": "^4.4.0",
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",

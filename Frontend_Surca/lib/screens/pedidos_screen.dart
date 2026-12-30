@@ -183,7 +183,7 @@ class _TarjetaPedido extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      pedido.producto,
+                      pedido.producto.tr,
                       style: tema.titleLarge!.copyWith(
                         fontSize: 20,
                         fontWeight: FontWeight.w600,

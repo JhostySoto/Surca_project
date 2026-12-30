@@ -222,8 +222,12 @@ const ingles = <String, String>{
   'Producto': 'Product',
   'Calculando la demanda…': 'Calculating demand…',
   'Todavía no hay estimación': 'There is no estimate yet',
-  'Se necesitan más ventas de este producto para calcularla.':
-      'More sales of this product are needed to calculate it.',
+  'Por ahora solo se estima para algunos productos o cuando llevas 8 semanas vendiéndolo.':
+      'For now there are estimates only for some products, or after 8 weeks of selling it.',
+  'Es una guía para planificar, no una venta segura.\nCalculado el {0}':
+      'This is a planning guide, not a guaranteed sale.\nCalculated on {0}',
+  'Estimación de referencia: el modelo se entrenó con datos simulados, no con pedidos reales.':
+      'Reference estimate: the model was trained on simulated data, not on real orders.',
   'Mira {0} en Surca: {1}. (Datos de demostración)':
       'See {0} on Surca: {1}. (Demo data)',
   'Quitar de favoritos': 'Remove from favorites',
@@ -452,6 +456,10 @@ const ingles = <String, String>{
   'Entrar': 'Enter',
   'Nombre': 'Name',
   'Mínimo 8 caracteres': 'At least 8 characters',
+  'Sin conexión. Catálogo guardado el {0}; puede estar desactualizado.':
+      'Offline. Catalog saved on {0}; it may be out of date.',
+  'Sin conexión no se pueden hacer pedidos.':
+      'You cannot place orders while offline.',
   'No se permite código ni etiquetas HTML en los datos.':
       'Code and HTML tags are not allowed.',
   'La contraseña necesita al menos 8 caracteres':
@@ -1016,4 +1024,11 @@ const ingles = <String, String>{
   'Lugar': 'Location',
   'Tipo': 'Type',
   'Sin teléfono registrado': 'No phone on file',
+  'Con Google entras como comprador y aceptas los ': 'With Google you sign in as a buyer and accept the ',
+  ' y la ': ' and the ',
+  'Soy:': 'I am:',
+  'Del surco a tu mesa': 'From the furrow to your table',
+  'Tu nombre completo': 'Your full name',
+  'Términos': 'Terms',
+  'Aceptas los ': 'You accept the ',
 };

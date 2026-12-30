@@ -4,6 +4,8 @@ import { env } from './config/env.js';
 import { pool } from './db/pool.js';
 import { crearDetector } from './services/detector_local.js';
 import { crearCorreos } from './services/correos.js';
+import { crearTraductor } from './services/traductor.js';
+import { crearTraduccionDelCatalogo } from './services/traduccion_catalogo.js';
 
 // La revisión de fotos se enciende solo si está el modelo y la base ya tiene el cambio 009:
 // sin la tabla de alertas, subir una foto fallaría.
@@ -38,7 +40,34 @@ function correosDeSurca() {
   }
 }
 
+// La traducción al inglés necesita el modelo en modelos/ y el cambio 011 en la base.
+async function traduccionAlIngles() {
+  try {
+    const { rows } = await pool.query(
+      "SELECT 1 FROM information_schema.columns WHERE table_name = 'locales' AND column_name = 'historia_en'",
+    );
+    if (!rows.length) {
+      console.log('Traducción apagada: falta aplicar db/011_traducciones.sql');
+      return undefined;
+    }
+    const traductor = await crearTraductor();
+    if (!traductor) {
+      console.log('Traducción apagada: falta el modelo (pnpm modelo:traductor)');
+      return undefined;
+    }
+    console.log('Traducción al inglés encendida');
+    const traducir = crearTraduccionDelCatalogo(pool, traductor);
+    void traducir();
+    setInterval(() => void traducir(), 10 * 60_000).unref();
+    return traducir;
+  } catch (error) {
+    console.error('Traducción apagada:', (error as Error).name);
+    return undefined;
+  }
+}
+
 crearApp({
+  alGuardarTextos: await traduccionAlIngles(),
   correos: correosDeSurca(),
   proxies: env.TRUST_PROXY,
   origenes: env.CORS_ORIGENES,

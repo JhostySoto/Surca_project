@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../../l10n/textos.dart';
+import '../../tema/tema_app.dart';
 import '../estilo_acceso.dart';
 import 'paisaje_acceso.dart';
 
 /// El ingreso en computadora: a la izquierda entrar, a la derecha crear cuenta
 /// y, encima de uno de los dos, una puerta que se corre de lado a lado.
 ///
-/// La puerta es una ventana al campo, con la invitación a pasar al otro lado.
+/// La puerta es un cuadro verde, con la invitación a pasar al otro lado.
 class PuertaCorrediza extends StatefulWidget {
   const PuertaCorrediza({
     super.key,
@@ -36,12 +37,9 @@ class PuertaCorrediza extends StatefulWidget {
 }
 
 class _PuertaCorredizaState extends State<PuertaCorrediza> {
-  /// Dónde está la puerta para el paisaje: 1 a la derecha.
-  late final Animation<double> _lugar = ReverseAnimation(widget.avance);
-
   late final Widget _paisaje = PaisajeAcceso(
     key: const Key('imagen_puerta'),
-    avance: _lugar,
+    avance: widget.avance,
   );
 
   @override
@@ -157,7 +155,7 @@ class _Lado extends StatelessWidget {
   );
 }
 
-/// El título, la frase y el botón, al centro, sobre la sombra del paisaje.
+/// El título, la frase y el botón, al centro del cuadro verde.
 class _Invitacion extends StatelessWidget {
   const _Invitacion({
     required this.visible,
@@ -176,11 +174,9 @@ class _Invitacion extends StatelessWidget {
   final String boton;
   final VoidCallback alPulsar;
 
-  static const _verde = Color(0xFF1B3F26);
-  static const _crema = Color(0xFFFFF8E6);
-  static const _sombra = [
-    Shadow(color: Color(0x99101F12), blurRadius: 14, offset: Offset(0, 2)),
-  ];
+  static const _marron = ColoresMarca.marron;
+  static const _blanco = Colors.white;
+  static const _crema = Color(0xFFF7EBD9);
 
   @override
   Widget build(BuildContext context) {
@@ -201,12 +197,10 @@ class _Invitacion extends StatelessWidget {
                   child: Text(
                     titulo,
                     style: const TextStyle(
-                      fontFamily: 'NotoSerif',
                       fontSize: 30,
                       height: 1.2,
                       fontWeight: FontWeight.w700,
-                      color: _crema,
-                      shadows: _sombra,
+                      color: _blanco,
                     ),
                   ),
                 ),
@@ -218,11 +212,9 @@ class _Invitacion extends StatelessWidget {
                     frase,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                      fontFamily: 'NotoSerif',
                       fontSize: 16,
                       height: 1.45,
-                      color: _crema,
-                      shadows: _sombra,
+                      color: _blanco,
                     ),
                   ),
                 ),
@@ -231,24 +223,17 @@ class _Invitacion extends StatelessWidget {
                   onPressed: alPulsar,
                   style: FilledButton.styleFrom(
                     backgroundColor: _crema,
-                    foregroundColor: _verde,
+                    foregroundColor: _marron,
                     shape: const StadiumBorder(),
                     elevation: 0,
                     minimumSize: const Size(170, 48),
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        boton,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      const Icon(Icons.arrow_forward_rounded, size: 19),
-                    ],
+                  child: Text(
+                    boton,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ],
