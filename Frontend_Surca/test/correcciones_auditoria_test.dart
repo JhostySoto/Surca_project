@@ -69,13 +69,7 @@ void main() {
     cuentas.cerrarSesion();
     await expectLater(
       registrarLuis(Rol.productor),
-      throwsA(
-        isA<ApiException>().having(
-          (e) => e.mensaje,
-          'mensaje',
-          contains('ya está registrado'),
-        ),
-      ),
+      throwsA(isA<CorreoEnUso>()),
     );
     expect(cuentas.usuarioActual, isNull);
   });

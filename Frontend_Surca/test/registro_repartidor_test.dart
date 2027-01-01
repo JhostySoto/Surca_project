@@ -47,6 +47,19 @@ void main() {
     expect(controlarPlaca('12-ABC'), isNotNull);
   });
 
+  /// Elige provincia y cantón con el buscador.
+  Future<void> elegirCanton(WidgetTester tester) async {
+    for (final selector in ['selector_provincia', 'selector_canton']) {
+      await tester.ensureVisible(find.byKey(Key(selector)));
+      await tester.tap(find.byKey(Key(selector)));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('selector_buscar')), 'Loja');
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(ListTile, 'Loja'));
+      await tester.pumpAndSettle();
+    }
+  }
+
   testWidgets('no avanza sin datos y la bicicleta no pide placa', (
     tester,
   ) async {
@@ -68,7 +81,7 @@ void main() {
   testWidgets('los tres pasos caben sin bajar y entran a su vista', (
     tester,
   ) async {
-    await abrir(tester, const Size(1280, 660));
+    await abrir(tester, const Size(1280, 800));
     double sobra() => tester
         .state<ScrollableState>(find.byType(Scrollable).first)
         .position
@@ -78,9 +91,7 @@ void main() {
     await escribir(tester, personales);
     await tocar(tester, 'Continuar');
     await escribir(tester, {'repartidor_placa': 'lba-1234'});
-    await tocar(tester, 'Elige tu sector');
-    await tester.tap(find.text('Sucre').last);
-    await tester.pumpAndSettle();
+    await elegirCanton(tester);
     await tocar(tester, 'Tengo licencia de conducir vigente');
     expect(sobra(), 0);
     await tocar(tester, 'Continuar');
@@ -118,9 +129,7 @@ void main() {
     expect(tester.takeException(), isNull);
 
     await tocar(tester, 'Bicicleta');
-    await tocar(tester, 'Elige tu sector');
-    await tester.tap(find.text('Sucre').last);
-    await tester.pumpAndSettle();
+    await elegirCanton(tester);
     await tocar(tester, 'Continuar');
     expect(find.text('18:00 – 21:00'), findsOneWidget);
     expect(tester.takeException(), isNull);

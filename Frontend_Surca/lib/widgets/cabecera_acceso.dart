@@ -13,9 +13,13 @@ class CabeceraAcceso extends StatelessWidget {
     required this.registro,
     this.conVolver = false,
     this.botones = const [],
+    this.separacion = 0,
   });
 
   final bool registro;
+
+  /// Aire extra entre el saludo y lo que sigue, si la pantalla es alta.
+  final double separacion;
 
   /// Solo cuando hay a dónde regresar: quien explora sin cuenta.
   final bool conVolver;
@@ -51,15 +55,14 @@ class CabeceraAcceso extends StatelessWidget {
 
   Widget _contenido(BuildContext context, double arriba) {
     return Padding(
-      padding: EdgeInsets.only(top: arriba + 4, bottom: 10),
+      padding: EdgeInsets.only(top: arriba + 4, bottom: 10 + separacion),
       child: Column(
         children: [
-          // El logo al centro y los botones a los lados, sin gastar otra fila.
-          Stack(
-            alignment: Alignment.topCenter,
-            children: [const LogoEnCirculo(diametro: 64), _barra(context)],
-          ),
-          const SizedBox(height: 4),
+          // Los botones arriba, en su propia fila, y el logo debajo.
+          _barra(context),
+          const SizedBox(height: 6),
+          const LogoEnCirculo(diametro: 74),
+          const SizedBox(height: 10),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 46),
             child: TituloAcceso(

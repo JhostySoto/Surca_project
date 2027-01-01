@@ -88,14 +88,14 @@ void main() {
       await abrirIngreso(tester);
       await registrar(tester);
 
-      expect(find.text('Revisa tu correo'), findsOneWidget);
+      expect(find.text('Revisa tu correo electrónico'), findsOneWidget);
       expect(find.text('prueba@surca.test'), findsOneWidget);
       expect(find.textContaining('Bienvenido,'), findsNothing);
 
       // Todavía sin activar: avisa y se queda.
       await tocar(tester, find.text('Ya activé mi cuenta'));
       expect(find.textContaining('Todavía no está activada'), findsOneWidget);
-      expect(find.text('Revisa tu correo'), findsOneWidget);
+      expect(find.text('Revisa tu correo electrónico'), findsOneWidget);
 
       // Al abrir el enlace del correo, entra al catálogo.
       nube.verificarTodos();
@@ -115,7 +115,7 @@ void main() {
 
     // Mientras no se activa, sigue esperando sin molestar con avisos.
     await tester.pump(const Duration(seconds: 7));
-    expect(find.text('Revisa tu correo'), findsOneWidget);
+    expect(find.text('Revisa tu correo electrónico'), findsOneWidget);
     expect(find.textContaining('Todavía no está activada'), findsNothing);
 
     nube.verificarTodos();

@@ -47,6 +47,12 @@ class CredencialesInvalidas extends ApiException {
   const CredencialesInvalidas(super.mensaje);
 }
 
+/// No se pudo crear la cuenta porque el correo ya está en uso. No lleva mensaje
+/// para que la pantalla no diga quién está registrado.
+class CorreoEnUso extends ApiException {
+  const CorreoEnUso() : super('');
+}
+
 /// API SIMULADA: devuelve JSON de ejemplo después de una espera, como lo haría
 /// la API real. Todos los datos son inventados y se muestran como simulados.
 class ApiSimulada {

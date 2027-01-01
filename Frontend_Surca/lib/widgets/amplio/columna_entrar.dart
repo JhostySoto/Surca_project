@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../recursos/imagenes.dart';
 import '../../tema/tema_app.dart';
 import '../../theme/app_theme.dart';
 import '../../l10n/textos.dart';
@@ -70,8 +69,6 @@ class ColumnaEntrar extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const _Canasta(),
-        const SizedBox(height: 12),
         Text(
           context.textos.accesoBienvenido,
           textAlign: TextAlign.center,
@@ -148,47 +145,6 @@ class ColumnaEntrar extends StatelessWidget {
         const SizedBox(height: 14),
         EnlacesLegales(color: tinta),
       ],
-    );
-  }
-}
-
-/// La canasta del logo, sin los surcos de abajo.
-class _Canasta extends StatelessWidget {
-  const _Canasta();
-
-  static const _piezas = [
-    'hoja_izquierda',
-    'hoja_centro',
-    'rabano',
-    'manzana',
-    'botella',
-    'canasta',
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    return ExcludeSemantics(
-      child: ClipRect(
-        child: Align(
-          alignment: Alignment.topCenter,
-          // Se corta lo vacío que queda debajo de la canasta.
-          heightFactor: 0.68,
-          child: SizedBox(
-            width: 128,
-            height: 128 * 330 / 379,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                for (final pieza in _piezas)
-                  Image.asset(
-                    Imagenes.piezaLogo(pieza),
-                    filterQuality: FilterQuality.medium,
-                  ),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

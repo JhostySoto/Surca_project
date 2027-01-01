@@ -44,12 +44,20 @@ class EntregaSimulada {
     this.ruta = rutaEjemplo,
     this.pago = FormaDePago.alRecibir,
     this.telefono = telefonoDePrueba,
+    this.canton = 'Loja, Loja',
+    this.pedidoId,
   });
+
+  /// El pedido real; null en las entregas de ejemplo, que además traen mapa.
+  final String? pedidoId;
 
   final String numero;
   final String finca;
   final String destino;
   final String cliente;
+
+  /// Cantón del pedido, como "Cantón, Provincia".
+  final String canton;
   final List<ProductoEntrega> productos;
   final String notas;
   final String distancia;

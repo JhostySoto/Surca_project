@@ -8,7 +8,10 @@ enum Rol {
   repartidor('Repartidor'),
 
   /// Nadie lo elige al registrarse: se asigna en la base de datos.
-  admin('Administrador');
+  admin('Administrador'),
+
+  /// Un administrador que además cambia el rol de otras cuentas.
+  superadmin('Superadministrador');
 
   const Rol(this._etiqueta);
 

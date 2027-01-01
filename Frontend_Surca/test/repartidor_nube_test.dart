@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:surca/data/cuentas_prueba.dart';
+import 'package:surca/data/entregas.dart';
 import 'package:surca/data/nube/nube.dart';
 import 'package:surca/data/nube/nube_api.dart';
 import 'package:surca/data/nube/nube_memoria.dart';
@@ -38,10 +39,56 @@ class _NubeReparto extends NubeMemoria implements NubeConRepartidor {
     FichaRepartidor nueva, {
     bool? licencia,
     List<String>? turnos,
+    String? cedula,
   }) async {
     ficha = nueva;
     this.turnos = turnos ?? this.turnos;
   }
+}
+
+/// Además maneja entregas, con un pedido inventado.
+class _NubeEntregas extends _NubeReparto implements NubeConEntregas {
+  static const Viaje _viaje = (
+    id: 'abcd1234',
+    productos: [(texto: '2x Yuca (libra)', centavos: 120)],
+    finca: 'Finca Prueba',
+    origen: 'Vilcabamba',
+    direccion: 'Calle Inventada 1-23',
+    canton: 'Loja, Loja',
+    pago: 'al_recibir',
+    cliente: 'Cliente Prueba',
+    telefono: '0990000000',
+    entregadoEn: null,
+  );
+  bool tomado = false;
+
+  @override
+  String? get uid => 'reparto';
+
+  @override
+  Future<Repartos?> leerRepartos() async => (
+    disponibles: tomado ? <Viaje>[] : [_viaje],
+    actual: tomado ? _viaje : null,
+    hechas: <Viaje>[],
+    estrellas: 4.5,
+    opiniones: 2,
+  );
+
+  @override
+  Future<void> tomarReparto(String id) async => tomado = true;
+
+  @override
+  Future<void> entregarReparto(String id) async => tomado = false;
+
+  @override
+  Future<({bool activo, Map<String, EntregaPedido> entregas})>
+  misEntregas() async => (activo: true, entregas: <String, EntregaPedido>{});
+
+  @override
+  Future<void> guardarEntrega(String pedidoId, DatosEntrega datos) async {}
+
+  @override
+  Future<void> calificarRepartidor(String pedidoId, int estrellas) async {}
 }
 
 void main() {
@@ -61,6 +108,31 @@ void main() {
 
   // Datos inventados solo para la prueba.
   const nombre = 'Repartidor Prueba';
+
+  testWidgets('con el servidor ve y toma los pedidos reales', (tester) async {
+    tester.view.physicalSize = const Size(1400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final entregas = _NubeEntregas();
+    Nube.instancia = entregas;
+    ServicioCuentas.instancia.usuarioActual = const Usuario(
+      nombre: nombre,
+      correo: 'reparto@example.com',
+      rol: Rol.repartidor,
+    );
+    await tester.pumpWidget(
+      const MaterialApp(home: RepartidorScreen(nombre: nombre)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Pedido #ABCD'), findsOneWidget);
+    expect(find.text('Finca Prueba · Vilcabamba'), findsOneWidget);
+
+    await tester.tap(find.text('Tomar pedido'));
+    await tester.pumpAndSettle();
+    expect(entregas.tomado, isTrue);
+    expect(find.text('Cliente Prueba'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   test('queda inactivo al cerrar sesión y activo al volver a entrar', () async {
     final cuentas = ServicioCuentas.instancia;

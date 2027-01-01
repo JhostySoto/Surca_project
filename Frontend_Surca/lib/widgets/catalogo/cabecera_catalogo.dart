@@ -265,7 +265,7 @@ class BotonModoOscuro extends StatelessWidget {
     final oscuro = tema.brightness == Brightness.dark;
     return IconButton(
       tooltip: oscuro ? context.textos.modoClaro : context.textos.modoOscuro,
-      iconSize: medida == null ? 22 : 19,
+      iconSize: medida == null ? 22 : 24,
       style: enBarra
           ? _estiloBarraVerde()
           : medida == null

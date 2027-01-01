@@ -11,6 +11,7 @@ import '../../models/perfil_productor.dart';
 import '../../models/producto.dart';
 import '../../models/usuario.dart';
 import '../api_simulada.dart';
+import '../entregas.dart';
 import 'nube.dart';
 import 'nube_firestore.dart';
 import '../../l10n/traductor.dart';
@@ -26,8 +27,10 @@ class NubeApi extends NubeFirestore
     implements
         NubeConPedidos,
         NubeConRepartidor,
+        NubeConRevision,
         NubeConFotos,
-        NubeConCalificaciones {
+        NubeConCalificaciones,
+        NubeConEntregas {
   NubeApi(this.base, {http.Client? cliente, Future<String?> Function()? token})
     : _cliente = cliente ?? http.Client(),
       _token = token ?? _tokenDeFirebase;
@@ -292,6 +295,29 @@ class NubeApi extends NubeFirestore
   }
 
   @override
+  Future<RevisionRepartidor?> leerRevision() async {
+    final d = await _pedir('GET', '/repartidores/yo') as Map<String, dynamic>;
+    final estado = d['revision'] as String?;
+    if (estado == null) return null;
+    return (
+      estado: estado,
+      motivo: d['revision_motivo'] as String? ?? '',
+      documentos: (d['documentos'] as List? ?? const []).cast<String>(),
+    );
+  }
+
+  @override
+  Future<void> subirDocumento(String documento, Uint8List foto) =>
+      _foto('PUT', '/repartidores/yo/documentos/$documento', foto);
+
+  /// La foto de evidencia de un repartidor, para el administrador.
+  Future<Uint8List?> leerDocumento(String id, String documento) async =>
+      (await _foto(
+        'GET',
+        '/admin/repartidores/$id/documentos/$documento',
+      ))?.bodyBytes;
+
+  @override
   Future<bool> leerDisponible() async {
     final d = await _pedir('GET', '/repartidores/yo') as Map<String, dynamic>;
     return d['disponible'] as bool? ?? true;
@@ -309,6 +335,7 @@ class NubeApi extends NubeFirestore
     FichaRepartidor ficha, {
     bool? licencia,
     List<String>? turnos,
+    String? cedula,
   }) => _pedir(
     'PUT',
     '/repartidores/yo',
@@ -320,6 +347,7 @@ class NubeApi extends NubeFirestore
       'placa': ficha.placa,
       'licencia': ?licencia,
       'turnos': ?turnos,
+      'cedula': ?cedula,
     },
   );
 
@@ -550,7 +578,7 @@ class NubeApi extends NubeFirestore
     if (id == null) {
       throw ApiException('Vuelve a abrir el catálogo e inténtalo otra vez.'.tr);
     }
-    return Pedido.fromJson(
+    final pedido = Pedido.fromJson(
       await _pedir(
         'POST',
         '/pedidos',
@@ -562,7 +590,97 @@ class NubeApi extends NubeFirestore
         },
       ) as Map<String, dynamic>,
     );
+    final entrega = Entregas.elegida;
+    if (entrega != null) {
+      // El pedido ya está hecho: si esto falla, la dirección se puede poner
+      // después desde "Mis pedidos".
+      try {
+        await guardarEntrega(pedido.id, entrega);
+      } on ApiException {
+        // Nada más que hacer aquí.
+      }
+    }
+    return pedido;
   }
+
+  @override
+  Future<({bool activo, Map<String, EntregaPedido> entregas})>
+  misEntregas() async {
+    final d = await _pedir('GET', '/pedidos/entregas') as Map<String, dynamic>;
+    return (
+      activo: d['activo'] == true,
+      entregas: {
+        for (final f in (d['entregas'] as List).cast<Map<String, dynamic>>())
+          f['pedido_id'] as String: (
+            direccion: f['direccion'] as String,
+            canton: f['canton'] as String,
+            telefono: f['telefono'] as String,
+            repartidor: f['repartidor'] as String,
+            estrellas: f['estrellas'] as int,
+          ),
+      },
+    );
+  }
+
+  @override
+  Future<void> guardarEntrega(String pedidoId, DatosEntrega datos) => _pedir(
+    'PUT',
+    '/pedidos/$pedidoId/entrega',
+    cuerpo: {
+      'direccion': datos.direccion,
+      'canton': datos.canton,
+      'telefono': datos.telefono,
+      'pago': datos.pago,
+    },
+  );
+
+  @override
+  Future<void> calificarRepartidor(String pedidoId, int estrellas) => _pedir(
+    'PUT',
+    '/pedidos/$pedidoId/calificacion-repartidor',
+    cuerpo: {'estrellas': estrellas},
+  );
+
+  static Viaje _viaje(Map<String, dynamic> v) => (
+    id: v['id'] as String,
+    productos: [
+      for (final p in (v['productos'] as List).cast<Map<String, dynamic>>())
+        (texto: p['texto'] as String, centavos: p['centavos'] as int),
+    ],
+    finca: v['finca'] as String,
+    origen: v['origen'] as String,
+    direccion: v['direccion'] as String,
+    canton: v['canton'] as String,
+    pago: v['pago'] as String,
+    cliente: v['cliente'] as String,
+    telefono: v['telefono'] as String,
+    entregadoEn: DateTime.tryParse('${v['entregado_en'] ?? ''}'),
+  );
+
+  @override
+  Future<Repartos?> leerRepartos() async {
+    final d = await _pedir('GET', '/repartos') as Map<String, dynamic>;
+    if (d['activo'] != true) return null;
+    List<Viaje> lista(String clave) => [
+      for (final v in (d[clave] as List).cast<Map<String, dynamic>>())
+        _viaje(v),
+    ];
+    final actual = d['actual'] as Map<String, dynamic>?;
+    return (
+      disponibles: lista('disponibles'),
+      actual: actual == null ? null : _viaje(actual),
+      hechas: lista('hechas'),
+      estrellas: (d['estrellas'] as num?)?.toDouble(),
+      opiniones: d['opiniones'] as int? ?? 0,
+    );
+  }
+
+  @override
+  Future<void> tomarReparto(String id) => _pedir('POST', '/repartos/$id/tomar');
+
+  @override
+  Future<void> entregarReparto(String id) =>
+      _pedir('POST', '/repartos/$id/entregado');
 
   @override
   Future<List<Pedido>> misPedidos() async => [

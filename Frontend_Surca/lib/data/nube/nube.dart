@@ -5,6 +5,7 @@ import '../../models/pedido.dart';
 import '../../models/perfil_productor.dart';
 import '../../models/producto.dart';
 import '../../models/usuario.dart';
+import '../entregas.dart';
 
 /// La base de datos en internet (Firebase). Mientras [instancia] sea null la
 /// app guarda todo en memoria, como antes.
@@ -90,13 +91,30 @@ abstract class NubeConRepartidor implements Nube {
 
   Future<void> cambiarDisponible(bool disponible);
 
-  /// [licencia] y [turnos] solo se mandan al registrarse.
+  /// [licencia], [turnos] y [cedula] solo se mandan al registrarse.
   Future<void> guardarRepartidor(
     FichaRepartidor ficha, {
     bool? licencia,
     List<String>? turnos,
+    String? cedula,
   });
 }
+
+/// Un servidor que además revisa a los repartidores antes de que trabajen.
+abstract class NubeConRevision implements NubeConRepartidor {
+  /// Cómo va la revisión de la cuenta, o null si el servidor todavía no revisa.
+  Future<RevisionRepartidor?> leerRevision();
+
+  /// Sube una foto de evidencia: 'vehiculo', 'vehiculo2' o 'licencia'.
+  Future<void> subirDocumento(String documento, Uint8List foto);
+}
+
+/// [estado] es 'pendiente', 'aprobado' o 'rechazado'.
+typedef RevisionRepartidor = ({
+  String estado,
+  String motivo,
+  List<String> documentos,
+});
 
 /// Una nube que además guarda las estrellas de los productores.
 abstract class NubeConCalificaciones implements Nube {
@@ -109,6 +127,23 @@ abstract class NubeConCalificaciones implements Nube {
   leerCalificaciones();
 
   Future<void> calificarPedido(String pedidoId, int estrellas);
+}
+
+/// Una nube que además maneja las entregas a domicilio.
+abstract class NubeConEntregas implements Nube {
+  /// [activo] es falso si el servidor todavía no tiene entregas.
+  Future<({bool activo, Map<String, EntregaPedido> entregas})> misEntregas();
+
+  Future<void> guardarEntrega(String pedidoId, DatosEntrega datos);
+
+  Future<void> calificarRepartidor(String pedidoId, int estrellas);
+
+  /// Lo que ve el repartidor, o null si todavía no hay entregas.
+  Future<Repartos?> leerRepartos();
+
+  Future<void> tomarReparto(String id);
+
+  Future<void> entregarReparto(String id);
 }
 
 /// Una nube que habla con la API de Surca: además publica sin duplicar y

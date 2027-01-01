@@ -83,9 +83,12 @@ class _LoginScreenState extends State<LoginScreen>
     }
     // En computadora corre la puerta; los campos ya están detrás.
     final puerta = RielCatalogo.deComputadora(context);
-    // En el teléfono los campos nuevos entran de inmediato, sin esperar a que
-    // salgan los otros.
-    if (!puerta) _entrada.forward(from: 0);
+    // Los campos nuevos entran de inmediato, sin esperar a que salgan los
+    // otros. En computadora van al paso de la puerta que los descubre.
+    _entrada.duration = puerta
+        ? PuertaCorrediza.duracion
+        : const Duration(milliseconds: 220);
+    _entrada.forward(from: 0);
     _cambio.animateTo(
       registro ? 1 : 0,
       duration: puerta
@@ -97,7 +100,10 @@ class _LoginScreenState extends State<LoginScreen>
 
   /// En el teléfono: el interruptor, los dos formularios y el acceso del
   /// repartidor.
-  Widget _contenido() => Column(
+  ///
+  /// `holgura` es el alto que sobra en la pantalla: se reparte entre los
+  /// bloques para que no quede todo arriba y un vacío abajo.
+  Widget _contenido(double holgura) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
       SelectorAcceso(
@@ -105,7 +111,7 @@ class _LoginScreenState extends State<LoginScreen>
         registro: _enRegistro,
         alCambiar: _cambiar,
       ),
-      const SizedBox(height: 10),
+      SizedBox(height: 10 + holgura * .2),
       // Los dos formularios siguen vivos para no borrar lo escrito. El alto
       // cambia de una vez: animarlo redibujaba todo en cada cuadro.
       Stack(
@@ -120,7 +126,7 @@ class _LoginScreenState extends State<LoginScreen>
           ),
         ],
       ),
-      const SizedBox(height: 8),
+      SizedBox(height: 10 + holgura * .1),
       Text(
         context.textos.accesoQuieresRepartir,
         style: TextStyle(fontSize: 13, color: EstiloAcceso.de(context).marron),
@@ -134,8 +140,8 @@ class _LoginScreenState extends State<LoginScreen>
           backgroundColor: EstiloAcceso.de(context).verde,
           foregroundColor: EstiloAcceso.de(context).sobreVerde,
           shape: const StadiumBorder(),
-          minimumSize: const Size(48, 40),
-          padding: const EdgeInsets.symmetric(horizontal: 18),
+          minimumSize: const Size(48, 32),
+          padding: const EdgeInsets.symmetric(horizontal: 14),
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         ),
         child: FittedBox(
@@ -143,13 +149,13 @@ class _LoginScreenState extends State<LoginScreen>
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.pedal_bike_rounded, size: 20),
-              const SizedBox(width: 8),
+              const Icon(Icons.pedal_bike_rounded, size: 16),
+              const SizedBox(width: 6),
               Text(
                 context.textos.accesoRegistroRepartidor,
                 maxLines: 1,
                 style: const TextStyle(
-                  fontSize: 15,
+                  fontSize: 13,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -171,7 +177,12 @@ class _LoginScreenState extends State<LoginScreen>
       const SizedBox(height: 10),
       const TituloAcceso(registro: false, sencillo: true),
       const SizedBox(height: 20),
-      FormularioIngreso(key: _ingreso, presencia: kAlwaysCompleteAnimation),
+      // Solo se mueve el lado al que se llega; el otro queda quieto mientras
+      // la puerta lo tapa.
+      FormularioIngreso(
+        key: _ingreso,
+        presencia: _enRegistro ? kAlwaysCompleteAnimation : _entrada,
+      ),
       const SizedBox(height: 14),
       // Siempre en dos líneas, para que se vea igual en español y en inglés.
       Text(
@@ -206,7 +217,10 @@ class _LoginScreenState extends State<LoginScreen>
     children: [
       const TituloAcceso(registro: true, sencillo: true),
       const SizedBox(height: 16),
-      FormularioRegistro(key: _registro, presencia: kAlwaysCompleteAnimation),
+      FormularioRegistro(
+        key: _registro,
+        presencia: _enRegistro ? _entrada : kAlwaysCompleteAnimation,
+      ),
     ],
   );
 
@@ -215,6 +229,16 @@ class _LoginScreenState extends State<LoginScreen>
   Widget _angosto() {
     final ventana = MediaQuery.sizeOf(context);
     final paleta = EstiloAcceso.de(context);
+    // El alto de la ventana, no el que deja el teclado, para que nada salte al
+    // escribir. El ingreso ocupa unos 600 puntos y el registro unos 700.
+    final alto = ventana.height - MediaQuery.paddingOf(context).vertical;
+    // El margen de arriba es igual en los dos, así el logo no se mueve al
+    // cambiar de pestaña.
+    final arriba = ((alto - 740) * .5).clamp(0.0, 24.0);
+    final holgura = (alto - (_enRegistro ? 750 : 672) - arriba).clamp(
+      0.0,
+      _enRegistro ? 40.0 : 150.0,
+    );
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -240,7 +264,9 @@ class _LoginScreenState extends State<LoginScreen>
               padding: const EdgeInsets.only(bottom: 4),
               child: Column(
                 children: [
+                  SizedBox(height: arriba),
                   CabeceraAcceso(
+                    separacion: holgura * .2,
                     registro: _enRegistro,
                     conVolver: widget.conVolver,
                     botones: const [
@@ -253,7 +279,7 @@ class _LoginScreenState extends State<LoginScreen>
                     ancho: 520,
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 36),
-                      child: _contenido(),
+                      child: _contenido(holgura),
                     ),
                   ),
                 ],

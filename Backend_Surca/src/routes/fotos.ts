@@ -18,7 +18,7 @@ export function tipoDeImagen(datos: Buffer): string | null {
   return null;
 }
 
-function imagenDe(req: Request): { datos: Buffer; tipo: string } {
+export function imagenDe(req: Request): { datos: Buffer; tipo: string } {
   const datos = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
   const tipo = tipoDeImagen(datos);
   if (!tipo) throw new ErrorApi(400, 'Esa imagen no se puede usar. Elige una foto JPG, PNG o WEBP.');

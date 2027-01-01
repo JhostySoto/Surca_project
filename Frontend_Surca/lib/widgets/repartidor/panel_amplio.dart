@@ -38,8 +38,13 @@ class PanelRepartidorAmplio extends StatelessWidget {
     required this.alRestaurar,
     required this.enLinea,
     required this.alCambiarLinea,
+    this.canton,
     this.conVolver = true,
+    this.real = false,
   });
+
+  /// Con pedidos de la base no se muestra nada de ejemplo.
+  final bool real;
 
   final bool enLinea;
   final ValueChanged<bool> alCambiarLinea;
@@ -59,6 +64,7 @@ class PanelRepartidorAmplio extends StatelessWidget {
   final VoidCallback alReportar;
 
   final List<EntregaSimulada> disponibles;
+  final String? canton;
 
   /// Las entregas terminadas hoy.
   final List<EntregaHecha> hoy;
@@ -75,6 +81,7 @@ class PanelRepartidorAmplio extends StatelessWidget {
       switch (pestana) {
         0 => PedidosDisponibles(
           pedidos: disponibles,
+          canton: canton,
           activo: enLinea,
           ocupado: _ocupado,
           alTomar: alTomar,
@@ -83,7 +90,7 @@ class PanelRepartidorAmplio extends StatelessWidget {
           conTitulo: angosto,
         ),
         2 => _ganancias(context, angosto: angosto),
-        _ => HistorialRepartidor(hoy: hoy),
+        _ => HistorialRepartidor(hoy: hoy, real: real),
       };
 
   @override
@@ -249,7 +256,10 @@ class PanelRepartidorAmplio extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  'Vista de prueba con datos simulados.'.tr,
+                  (real
+                          ? 'El costo del envío es simulado.'
+                          : 'Vista de prueba con datos simulados.')
+                      .tr,
                   style: tema.bodySmall!.copyWith(
                     color: colores.onSurfaceVariant,
                   ),
@@ -319,8 +329,10 @@ class PanelRepartidorAmplio extends StatelessWidget {
                   Text('Productos:'.tr, style: _tenue(context)),
                   for (final p in entrega.productos)
                     _fila(p.texto, dinero(p.centavos)),
-                  const SizedBox(height: 16),
-                  NotaEntrega(entrega.notas),
+                  if (entrega.notas.isNotEmpty) ...[
+                    const SizedBox(height: 16),
+                    NotaEntrega(entrega.notas),
+                  ],
                 ],
               ),
             ),
@@ -358,13 +370,22 @@ class PanelRepartidorAmplio extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(
-          child: MapaReal(
-            key: ValueKey(entrega.numero),
-            puntos: entrega.ruta,
-            distancia: entrega.distancia,
-            minutos: entrega.minutos,
-            alto: double.infinity,
-          ),
+          child: entrega.ruta.isEmpty
+              // Un pedido real no trae mapa: solo la dirección escrita.
+              ? Center(
+                  child: Icon(
+                    Icons.local_shipping_outlined,
+                    size: 96,
+                    color: colores.outline,
+                  ),
+                )
+              : MapaReal(
+                  key: ValueKey(entrega.numero),
+                  puntos: entrega.ruta,
+                  distancia: entrega.distancia,
+                  minutos: entrega.minutos,
+                  alto: double.infinity,
+                ),
         ),
         const SizedBox(height: 14),
         _Tarjeta(
@@ -440,11 +461,12 @@ class PanelRepartidorAmplio extends StatelessWidget {
         '{0} entregas'.trCon([hoy.length]),
         tonoAmarillo(context),
       ),
-      cifra(
-        'Semana de ejemplo'.tr,
-        dinero(total * costoEnvioSimuladoCentavos),
-        '{0} entregas'.trCon([total]),
-      ),
+      if (!real)
+        cifra(
+          'Semana de ejemplo'.tr,
+          dinero(total * costoEnvioSimuladoCentavos),
+          '{0} entregas'.trCon([total]),
+        ),
       cifra(
         'Por entrega'.tr,
         dinero(costoEnvioSimuladoCentavos),
@@ -467,63 +489,64 @@ class PanelRepartidorAmplio extends StatelessWidget {
             ],
           ),
         const SizedBox(height: 16),
-        _Tarjeta(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'Ganancias de la semana de ejemplo'.tr,
-                style: const TextStyle(fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: 16),
-              SizedBox(
-                height: 200,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    for (final d in semana)
-                      Expanded(
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: angosto ? 3 : 8,
-                          ),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
-                              FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(
-                                  dinero(
-                                    d.entregas * costoEnvioSimuladoCentavos,
-                                  ),
-                                  style: _tenue(context),
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Container(
-                                height: 140 * d.entregas / mayor,
-                                decoration: BoxDecoration(
-                                  // El mejor día, en amarillo.
-                                  color: d.entregas == mayor
-                                      ? const Color(0xFFD99A00)
-                                      : colores.primary,
-                                  borderRadius: const BorderRadius.vertical(
-                                    top: Radius.circular(8),
+        if (!real)
+          _Tarjeta(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'Ganancias de la semana de ejemplo'.tr,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 16),
+                SizedBox(
+                  height: 200,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      for (final d in semana)
+                        Expanded(
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: angosto ? 3 : 8,
+                            ),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    dinero(
+                                      d.entregas * costoEnvioSimuladoCentavos,
+                                    ),
+                                    style: _tenue(context),
                                   ),
                                 ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(d.dia.tr, style: _tenue(context)),
-                            ],
+                                const SizedBox(height: 4),
+                                Container(
+                                  height: 140 * d.entregas / mayor,
+                                  decoration: BoxDecoration(
+                                    // El mejor día, en amarillo.
+                                    color: d.entregas == mayor
+                                        ? const Color(0xFFD99A00)
+                                        : colores.primary,
+                                    borderRadius: const BorderRadius.vertical(
+                                      top: Radius.circular(8),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(d.dia.tr, style: _tenue(context)),
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
       ],
     );
   }

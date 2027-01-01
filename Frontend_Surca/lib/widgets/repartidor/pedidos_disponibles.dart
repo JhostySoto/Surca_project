@@ -17,7 +17,11 @@ class PedidosDisponibles extends StatelessWidget {
     required this.alDescartar,
     required this.alRestaurar,
     this.conTitulo = false,
+    this.canton,
   });
+
+  /// Cantón del repartidor: solo se listan pedidos de ahí.
+  final String? canton;
 
   /// En el teléfono la cuenta va sobre la lista; en computadora ya está el
   /// título arriba.
@@ -72,6 +76,13 @@ class PedidosDisponibles extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
+        ],
+        if (canton != null) ...[
+          Text(
+            'Solo ves pedidos de {0}'.trCon([canton!]),
+            style: TextStyle(color: colores.onSurfaceVariant),
+          ),
+          const SizedBox(height: 10),
         ],
         if (ocupado) ...[
           Container(
@@ -218,38 +229,47 @@ class PedidosDisponibles extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              decoration: BoxDecoration(
-                color: colores.primaryContainer.withValues(alpha: 0.45),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.timer_outlined, size: 17, color: colores.primary),
-                  const SizedBox(width: 5),
-                  Text('{0} min'.trCon([p.minutos]), style: texto),
-                  Text('  •  ', style: texto),
-                  Icon(
-                    Icons.location_on_outlined,
-                    size: 17,
-                    color: colores.primary,
-                  ),
-                  const SizedBox(width: 5),
-                  Flexible(
-                    child: Text(
-                      '{0} de distancia'.trCon([p.distancia]),
-                      style: texto,
-                      overflow: TextOverflow.ellipsis,
+          // Un pedido real no trae tiempo ni distancia.
+          if (p.minutos > 0)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: colores.primaryContainer.withValues(alpha: 0.45),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.timer_outlined,
+                      size: 17,
+                      color: colores.primary,
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 5),
+                    Text('{0} min'.trCon([p.minutos]), style: texto),
+                    Text('  •  ', style: texto),
+                    Icon(
+                      Icons.location_on_outlined,
+                      size: 17,
+                      color: colores.primary,
+                    ),
+                    const SizedBox(width: 5),
+                    Flexible(
+                      child: Text(
+                        '{0} de distancia'.trCon([p.distancia]),
+                        style: texto,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
           const SizedBox(height: 14),
           lugar(
             Icons.agriculture_rounded,

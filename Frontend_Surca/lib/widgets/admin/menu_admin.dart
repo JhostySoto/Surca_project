@@ -5,6 +5,7 @@ import '../../l10n/traductor.dart';
 import '../../theme/control_tema.dart';
 import '../bandera_idioma.dart';
 import '../boton_salir.dart';
+import '../logo_en_circulo.dart';
 import 'datos_admin.dart';
 import 'piezas_admin.dart';
 
@@ -75,7 +76,7 @@ class MenuAdmin extends StatelessWidget {
   Widget _marca(BuildContext context) {
     final colores = Theme.of(context).colorScheme;
     return Container(
-      height: 104,
+      height: 100,
       padding: const EdgeInsets.symmetric(horizontal: 18),
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: colores.outlineVariant)),
@@ -86,8 +87,8 @@ class MenuAdmin extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.eco_outlined, size: 24, color: colores.primary),
-              const SizedBox(width: 6),
+              const LogoEnCirculo(diametro: 46),
+              const SizedBox(width: 10),
               Text('Surca', style: letraTitulo(context, 24)),
             ],
           ),

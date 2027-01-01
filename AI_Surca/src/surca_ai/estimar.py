@@ -82,6 +82,26 @@ def semanas_de_pedidos(pedidos: pd.DataFrame, hoy: date) -> pd.Series:
     return suma.reindex(pd.date_range(suma.index.min(), ultima, freq="7D"), fill_value=0).astype(float)
 
 
+def ventas_del_producto(
+    producto_id: str, kilos: float | None, productos: pd.DataFrame, pedidos: pd.DataFrame
+) -> pd.DataFrame:
+    """Los pedidos del producto más los de su otra presentación (por ejemplo,
+    quintal además de libra), pasados a la unidad del producto principal.
+
+    Solo se convierten unidades de peso: un atado o una cubeta no pesan siempre
+    lo mismo, así que esas ventas no se mezclan.
+    """
+    partes = [pedidos[pedidos.producto_id == producto_id]]
+    if kilos:
+        for otra in productos[productos.presentacion_de == producto_id].itertuples():
+            kilos_otra = KILOS_POR_UNIDAD.get(sin_tildes(otra.unidad))
+            suyos = pedidos[pedidos.producto_id == otra.id]
+            if kilos_otra and not suyos.empty:
+                partes.append(suyos.assign(cantidad=suyos.cantidad * kilos_otra / kilos))
+    partes = [p for p in partes if not p.empty] or partes[:1]
+    return pd.concat(partes)
+
+
 def estimar_serie(
     modelo: ModeloDemanda, familia: str, valores: list[float], semana: date
 ) -> float:
@@ -123,8 +143,8 @@ def calcular(
 
     filas = []
     for producto in publicados.itertuples():
-        propios = semanas_de_pedidos(pedidos[pedidos.producto_id == producto.id], hoy)
         kilos = KILOS_POR_UNIDAD.get(sin_tildes(producto.unidad))
+        propios = semanas_de_pedidos(ventas_del_producto(producto.id, kilos, productos, pedidos), hoy)
         serie = coincide[producto.id]
         if len(propios) >= SEMANAS_DE_HISTORIA_PROPIA and propios.mean() > 0:
             familia, valores = f"surca{SEPARADOR}{producto.id}", propios.tolist()

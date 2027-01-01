@@ -2,13 +2,120 @@
 /// aviso para la persona, o null si el dato está bien.
 library;
 
+import 'package:flutter/services.dart';
+
 import '../l10n/traductor.dart';
 
+const _letras = 'a-zA-ZáéíóúàèìòùäëïöüâêîôûñçÁÉÍÓÚÀÈÌÒÙÄËÏÖÜÂÊÎÔÛÑÇ';
+
+/// Lo que se puede teclear en un nombre: ni números, ni signos, ni código.
+List<TextInputFormatter> filtrosNombre() => [
+  FilteringTextInputFormatter.allow(RegExp("[$_letras' .-]")),
+  LengthLimitingTextInputFormatter(60),
+];
+
+/// Palabras que no son nombres: parentescos, bromas y groserías. Van sin
+/// tildes. La misma lista está en el servidor (routes/usuarios.ts).
+const _noSonNombres = {
+  'mama',
+  'papa',
+  'mami',
+  'papi',
+  'mamita',
+  'papito',
+  'abuelo',
+  'abuela',
+  'abuelito',
+  'abuelita',
+  'tio',
+  'tia',
+  'hijo',
+  'hija',
+  'nombre',
+  'apellido',
+  'anonimo',
+  'nadie',
+  'fulano',
+  'fulana',
+  'mengano',
+  'zutano',
+  'admin',
+  'administrador',
+  'asdf',
+  'qwerty',
+  'lol',
+  'xd',
+  'troll',
+  'bot',
+  'null',
+  'undefined',
+  'jaja',
+  'jajaja',
+  'jeje',
+  'jejeje',
+  'jiji',
+  'jijiji',
+  'jojo',
+  'puta',
+  'puto',
+  'mierda',
+  'verga',
+  'pendejo',
+  'pendeja',
+  'idiota',
+  'estupido',
+  'estupida',
+  'imbecil',
+  'huevon',
+  'cabron',
+  'culo',
+  'pene',
+  'vagina',
+  'chucha',
+  'maricon',
+  'marica',
+  'perra',
+  'zorra',
+  'carajo',
+  'cojudo',
+  'longo',
+};
+
+String _sinTildes(String texto) {
+  const con = 'áéíóúàèìòùäëïöüâêîôû';
+  const sin = 'aeiouaeiouaeiouaeiou';
+  return texto.toLowerCase().split('').map((c) {
+    final i = con.indexOf(c);
+    return i < 0 ? c : sin[i];
+  }).join();
+}
+
+/// Nombre y apellido. No puede saber si es el verdadero, pero sí descartar lo
+/// que claramente es teclear al azar: palabras sin vocales, la misma letra
+/// tres veces o cinco consonantes seguidas.
 String? controlarNombre(String? valor) {
-  final partes = (valor ?? '').trim().split(RegExp(r'\s+'));
-  return partes.length < 2 || partes.any((p) => p.length < 2)
-      ? 'Escribe tu nombre y apellido'.tr
-      : null;
+  final texto = (valor ?? '').trim();
+  if (texto.isNotEmpty && !RegExp("^[$_letras' .-]+\$").hasMatch(texto)) {
+    return 'El nombre solo lleva letras'.tr;
+  }
+  final partes = texto.split(RegExp(r'\s+'));
+  if (partes.where((p) => p.length >= 2).length < 2) {
+    return 'Escribe tu nombre y apellido'.tr;
+  }
+  const vocales = 'aeiouyáéíóúàèìòùäëïöüâêîôû';
+  final raro = partes.any((parte) {
+    final p = parte.toLowerCase();
+    return (p.length >= 2 && !p.split('').any(vocales.contains)) ||
+        RegExp(r'(.)\1\1').hasMatch(p) ||
+        RegExp('[bcdfghjklmnñpqrstvwxz]{5}').hasMatch(p);
+  });
+  final planas = [
+    for (final parte in partes) _sinTildes(parte).replaceAll('.', ''),
+  ];
+  // También "Juan Juan": todas las palabras iguales.
+  final broma =
+      planas.any(_noSonNombres.contains) || planas.toSet().length == 1;
+  return raro || broma ? 'Revisa tu nombre: no parece real'.tr : null;
 }
 
 /// Cédula ecuatoriana: provincia, tercer dígito y dígito verificador.

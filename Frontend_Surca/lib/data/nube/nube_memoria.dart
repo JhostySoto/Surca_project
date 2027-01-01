@@ -46,7 +46,7 @@ class NubeMemoria implements Nube {
   Future<String> registrarCorreo(String correo, String contrasena) async {
     _revisar();
     if (_cuentas.containsKey(correo)) {
-      throw ApiException('Ese correo ya está registrado. Inicia sesión.'.tr);
+      throw const CorreoEnUso();
     }
     final uid = 'c${_contador++}';
     _cuentas[correo] = (uid: uid, contrasena: contrasena);

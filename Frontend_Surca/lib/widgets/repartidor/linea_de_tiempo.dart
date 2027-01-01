@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../theme/app_theme.dart';
 import '../../l10n/traductor.dart';
+import '../../theme/app_theme.dart';
+import 'colores_registro.dart';
 
-/// Pasos unidos por una línea. Los ya hechos quedan marcados y se pueden tocar
-/// para volver a ellos.
+/// Los tres pasos, unidos por una vía gruesa que se va pintando al avanzar.
+/// Los ya hechos se pueden tocar para volver a ellos.
 class LineaDeTiempo extends StatelessWidget {
   const LineaDeTiempo({
     super.key,
@@ -17,27 +18,29 @@ class LineaDeTiempo extends StatelessWidget {
   final int actual;
   final ValueChanged<int> alVolver;
 
-  static const _apagado = Color(0xFFD5DDCF);
+  static const _cambio = Duration(milliseconds: 350);
+
+  /// Lo que falta por recorrer: un gris que sí se distingue sobre el blanco.
+  static const _viaPendiente = Color(0xFFD5D8C8);
 
   @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (var i = 0; i < pasos.length; i++) Expanded(child: _paso(i)),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      for (var i = 0; i < pasos.length; i++) Expanded(child: _paso(i)),
+    ],
+  );
 
-  Widget _tramo(bool visible, bool hecho) => Expanded(
+  /// Medio tramo de la vía, a un lado del círculo.
+  Widget _tramo({required bool hay, required bool recorrido}) => Expanded(
     child: AnimatedContainer(
-      duration: const Duration(milliseconds: 300),
-      height: 4,
-      color: !visible
+      duration: _cambio,
+      height: 6,
+      color: !hay
           ? Colors.transparent
-          : hecho
-          ? SurcaFijos.verdeOscuro
-          : _apagado,
+          : recorrido
+          ? ColoresRegistro.verde
+          : _viaPendiente,
     ),
   );
 
@@ -45,6 +48,55 @@ class LineaDeTiempo extends StatelessWidget {
     final (nombre, icono) = pasos[i];
     final hecho = i < actual;
     final aqui = i == actual;
+    final circulo = AnimatedContainer(
+      duration: _cambio,
+      width: 44,
+      height: 44,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: hecho
+            ? ColoresRegistro.verde
+            : aqui
+            ? ColoresRegistro.amarillo
+            : Colors.white,
+        border: Border.all(
+          width: 3,
+          color: hecho || aqui ? ColoresRegistro.verde : _viaPendiente,
+        ),
+        // El paso actual lleva un halo para que salte a la vista.
+        boxShadow: [
+          BoxShadow(
+            color: ColoresRegistro.amarillo.withValues(alpha: aqui ? .35 : 0),
+            spreadRadius: aqui ? 6 : 0,
+          ),
+        ],
+      ),
+      child: Icon(
+        hecho ? Icons.check_rounded : icono,
+        size: 21,
+        color: hecho
+            ? SurcaFijos.crema
+            : aqui
+            ? ColoresRegistro.verde
+            : ColoresRegistro.suave,
+      ),
+    );
+    final estado = Text(
+      hecho
+          ? 'Completado'.tr
+          : aqui
+          ? 'En curso'.tr
+          : 'Pendiente'.tr,
+      style: TextStyle(
+        fontSize: 11,
+        fontWeight: aqui ? FontWeight.w700 : FontWeight.w500,
+        color: aqui
+            ? ColoresRegistro.texto
+            : hecho
+            ? ColoresRegistro.verde
+            : ColoresRegistro.suave,
+      ),
+    );
     return Semantics(
       button: hecho,
       selected: aqui,
@@ -53,57 +105,38 @@ class LineaDeTiempo extends StatelessWidget {
         onTap: hecho ? () => alVolver(i) : null,
         child: Column(
           children: [
+            const SizedBox(height: 5),
             Row(
               children: [
-                _tramo(i > 0, i <= actual),
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 300),
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: hecho || aqui
-                        ? SurcaFijos.verdeOscuro
-                        : SurcaFijos.crema,
-                    border: Border.all(
-                      color: hecho || aqui ? SurcaFijos.verdeOscuro : _apagado,
-                      width: 3,
-                    ),
-                  ),
-                  child: Icon(
-                    hecho ? Icons.check_rounded : icono,
-                    size: 20,
-                    color: hecho || aqui ? SurcaFijos.crema : SurcaFijos.marron,
-                  ),
-                ),
-                // Desde el paso actual sale medio tramo marcado.
-                _tramo(i < pasos.length - 1, i <= actual),
+                _tramo(hay: i > 0, recorrido: i <= actual),
+                circulo,
+                _tramo(hay: i < pasos.length - 1, recorrido: hecho),
               ],
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 7),
+            // Si la letra es grande, el nombre se recorta en vez de salirse.
             Text(
               '${i + 1}. $nombre',
-              textAlign: TextAlign.center,
               maxLines: 1,
+              softWrap: false,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 14,
+                fontSize: 13,
                 fontWeight: aqui ? FontWeight.w800 : FontWeight.w600,
-                color: aqui || hecho
-                    ? SurcaFijos.verdeOscuro
-                    : SurcaFijos.marron,
+                color: hecho || aqui
+                    ? ColoresRegistro.texto
+                    : ColoresRegistro.suave,
               ),
             ),
-            Text(
-              hecho
-                  ? 'Completado'.tr
-                  : aqui
-                  ? 'En curso'.tr
-                  : 'Pendiente'.tr,
-              style: TextStyle(
-                fontSize: 12,
-                color: SurcaFijos.marron.withValues(alpha: .8),
+            const SizedBox(height: 3),
+            AnimatedContainer(
+              duration: _cambio,
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+              decoration: BoxDecoration(
+                color: ColoresRegistro.amarillo.withValues(alpha: aqui ? 1 : 0),
+                borderRadius: BorderRadius.circular(10),
               ),
+              child: estado,
             ),
           ],
         ),

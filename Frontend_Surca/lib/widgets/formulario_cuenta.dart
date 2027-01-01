@@ -12,6 +12,7 @@ import '../screens/verificar_correo_screen.dart';
 import '../screens/mi_catalogo_screen.dart';
 import '../screens/repartidor_screen.dart';
 import '../screens/welcome_screen.dart';
+import 'bienvenida_entrada.dart';
 import 'estilo_acceso.dart';
 import '../l10n/textos.dart';
 import '../screens/documento_legal_screen.dart';
@@ -25,11 +26,14 @@ import '../legal/documentos.dart';
 ///
 /// Un productor que todavía no llenó los datos de su local pasa primero por esa
 /// pantalla, para que los compradores puedan ver quién es.
-void entrarSegunRol(BuildContext context, Rol rol) {
+///
+/// Al ingresar, todos menos el consumidor ven la apertura; [saludar] se apaga
+/// cuando la sesión ya estaba abierta.
+void entrarSegunRol(BuildContext context, Rol rol, {bool saludar = true}) {
   final String destino;
   if (ServicioCuentas.instancia.correoPendiente) {
     destino = VerificarCorreoScreen.ruta;
-  } else if (rol == Rol.admin) {
+  } else if (rol == Rol.admin || rol == Rol.superadmin) {
     destino = AdminScreen.ruta;
   } else if (rol == Rol.repartidor) {
     destino = RepartidorScreen.ruta;
@@ -40,10 +44,14 @@ void entrarSegunRol(BuildContext context, Rol rol) {
   } else {
     destino = MiCatalogoScreen.ruta;
   }
+  final capa = Overlay.of(context, rootOverlay: true);
   Navigator.of(context).pushNamedAndRemoveUntil(
     destino,
     (ruta) => ruta.settings.name == WelcomeScreen.ruta,
   );
+  if (saludar && destino != VerificarCorreoScreen.ruta) {
+    BienvenidaEntrada.mostrar(capa, rol: rol);
+  }
 }
 
 /// Borde fino de los campos en las pantallas de entrada, siempre claras.
@@ -70,8 +78,14 @@ InputDecoration decoracionCampo(
           borderRadius: BorderRadius.circular(8),
           borderSide: BorderSide(color: color, width: ancho),
         );
-    // La etiqueta va arriba (ver [conEtiqueta]); aquí solo la pista.
+    // El nombre flota sobre el borde al escribir; la pista sale al tocar.
     return InputDecoration(
+      labelText: etiqueta,
+      labelStyle: TextStyle(fontSize: 14.5, color: paleta.pista),
+      floatingLabelStyle: TextStyle(
+        fontWeight: FontWeight.w600,
+        color: paleta.verde,
+      ),
       hintText: pista,
       // Más tenue que lo escrito, para que no parezca un dato puesto.
       hintStyle: TextStyle(fontSize: 14.5, color: paleta.pista),
@@ -117,29 +131,6 @@ InputDecoration decoracionCampo(
   );
 }
 
-/// En la tarjeta de computadora el nombre del campo va encima; en el teléfono
-/// el campo ya lo trae dentro y se devuelve igual.
-Widget conEtiqueta(BuildContext context, String etiqueta, Widget campo) {
-  if (!EstiloAcceso.enTarjeta(context)) return campo;
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Padding(
-        padding: const EdgeInsets.only(bottom: 5),
-        child: Text(
-          etiqueta,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            color: EstiloAcceso.de(context).texto,
-          ),
-        ),
-      ),
-      campo,
-    ],
-  );
-}
-
 /// Campo de contraseña con el botón para verla u ocultarla.
 class CampoContrasena extends StatefulWidget {
   const CampoContrasena({
@@ -162,31 +153,25 @@ class _CampoContrasenaState extends State<CampoContrasena> {
 
   @override
   Widget build(BuildContext context) {
-    return conEtiqueta(
-      context,
-      context.textos.accesoContrasena,
-      TextFormField(
-        controller: widget.controlador,
-        obscureText: _oculta,
-        validator: widget.validar,
-        decoration: decoracionCampo(
-          context,
-          siempreClaro: true,
-          context.textos.accesoContrasena,
-          pista: '••••••••',
-          icono: Icons.lock_outline_rounded,
-          ayuda: widget.ayuda,
-          sufijo: IconButton(
-            tooltip: _oculta
-                ? context.textos.accesoVerContrasena
-                : context.textos.accesoOcultarContrasena,
-            icon: Icon(
-              _oculta
-                  ? Icons.visibility_outlined
-                  : Icons.visibility_off_outlined,
-            ),
-            onPressed: () => setState(() => _oculta = !_oculta),
+    return TextFormField(
+      controller: widget.controlador,
+      obscureText: _oculta,
+      validator: widget.validar,
+      decoration: decoracionCampo(
+        context,
+        siempreClaro: true,
+        context.textos.accesoContrasena,
+        pista: '••••••••',
+        icono: Icons.lock_outline_rounded,
+        ayuda: widget.ayuda,
+        sufijo: IconButton(
+          tooltip: _oculta
+              ? context.textos.accesoVerContrasena
+              : context.textos.accesoOcultarContrasena,
+          icon: Icon(
+            _oculta ? Icons.visibility_outlined : Icons.visibility_off_outlined,
           ),
+          onPressed: () => setState(() => _oculta = !_oculta),
         ),
       ),
     );
@@ -197,7 +182,13 @@ class _CampoContrasenaState extends State<CampoContrasena> {
 String? validarCorreo(BuildContext context, String? valor) {
   final texto = valor?.trim() ?? '';
   if (texto.isEmpty) return context.textos.accesoEscribeCorreo;
-  if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(texto)) {
+  // Solo lo que de verdad lleva un correo: sin espacios, etiquetas ni comillas
+  // dobles, y sin puntos seguidos.
+  final formato = RegExp(
+    r"^[A-Za-z0-9_%+'-]+(\.[A-Za-z0-9_%+'-]+)*"
+    r'@([A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,}$',
+  );
+  if (texto.length > 254 || !formato.hasMatch(texto)) {
     return context.textos.accesoRevisaCorreo;
   }
   return null;
@@ -302,5 +293,8 @@ void verAvisoDatos(BuildContext context) =>
     DocumentoLegalScreen.abrir(context, TipoLegal.privacidad);
 
 /// Muestra un error como aviso arriba de la pantalla.
-void mostrarError(BuildContext context, String mensaje) =>
-    mostrarAvisoFlotante(context, mensaje, tipo: TipoAviso.error);
+void mostrarError(BuildContext context, String mensaje) {
+  // Un error sin mensaje se calla a propósito (ver [CorreoEnUso]).
+  if (mensaje.isEmpty) return;
+  mostrarAvisoFlotante(context, mensaje, tipo: TipoAviso.error);
+}

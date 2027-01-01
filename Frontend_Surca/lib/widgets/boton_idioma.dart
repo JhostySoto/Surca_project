@@ -5,7 +5,7 @@ import '../tema/tema_app.dart';
 import 'bandera_idioma.dart';
 
 /// Tamaño de los botones redondos de tema e idioma, para que se vean iguales.
-const medidaBotonCabecera = Size(38, 38);
+const medidaBotonCabecera = Size(48, 48);
 
 /// Cambia entre español e inglés. Muestra el idioma que está puesto.
 class BotonIdioma extends StatelessWidget {
@@ -39,13 +39,13 @@ class BotonIdioma extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            BanderaIdioma(ingles: ingles, ancho: 17),
+            BanderaIdioma(ingles: ingles, ancho: 22),
             const SizedBox(height: 1),
             Text(
               ingles ? 'EN' : 'ES',
               textScaler: TextScaler.noScaling,
               style: const TextStyle(
-                fontSize: 9.5,
+                fontSize: 12,
                 height: 1.2,
                 fontWeight: FontWeight.w700,
               ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../data/control_repartidor.dart';
 import '../data/api_simulada.dart';
 import '../data/servicio_cuentas.dart';
 import '../models/usuario.dart';
@@ -154,8 +155,9 @@ class _EditarPerfilScreenState extends State<EditarPerfilScreen> {
     controller: _nombre,
     textCapitalization: TextCapitalization.words,
     textInputAction: TextInputAction.next,
-    inputFormatters: [LengthLimitingTextInputFormatter(60)],
-    validator: (v) => (v?.trim() ?? '').isEmpty ? 'Escribe tu nombre'.tr : null,
+    inputFormatters: filtrosNombre(),
+    validator: (v) =>
+        (v?.trim() ?? '').isEmpty ? 'Escribe tu nombre'.tr : controlarNombre(v),
     decoration: decoracionCampo(
       context,
       'Nombre completo'.tr,

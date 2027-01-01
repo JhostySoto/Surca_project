@@ -34,6 +34,13 @@ describe.skipIf(!url)('rutas de usuarios, productos y pedidos', () => {
     await pool.query(leer('../db/008_repartidor_disponible.sql'));
     await pool.query(leer('../db/009_revision_fotos.sql'));
     await pool.query(leer('../db/010_calificaciones.sql'));
+    await pool.query(leer('../db/011_traducciones.sql'));
+    await pool.query(leer('../db/012_ia_nombres.sql'));
+    await pool.query(leer('../db/013_cedula_repartidor.sql'));
+    await pool.query(leer('../db/014_revision_repartidor.sql'));
+    await pool.query(leer('../db/015_entregas.sql'));
+    await pool.query(leer('../db/016_segunda_foto.sql'));
+    await pool.query(leer('../db/017_superadministrador.sql'));
     // En las pruebas el "token" es directamente el nombre de la persona.
     app = crearApp({
       pool,
@@ -89,13 +96,14 @@ describe.skipIf(!url)('rutas de usuarios, productos y pedidos', () => {
     expect(alta.status).toBe(200);
     // Editar sin licencia ni turnos conserva lo del registro.
     await como('rita').put('/api/repartidores/yo').send({ ...datos, sector: 'El Valle' });
-    expect((await como('rita').get('/api/repartidores/yo')).body).toEqual({
+    expect((await como('rita').get('/api/repartidores/yo')).body).toMatchObject({
       ...datos,
       sector: 'El Valle',
       placa: 'AB123C',
       licencia: true,
       turnos: ['tarde'],
       disponible: true,
+      revision: 'pendiente',
     });
     await como('rita').put('/api/repartidores/yo/disponible').send({ disponible: false });
     expect((await como('rita').get('/api/repartidores/yo')).body.disponible).toBe(false);
@@ -309,6 +317,8 @@ describe.skipIf(!url)('rutas de usuarios, productos y pedidos', () => {
     }
     expect((await como('jefa').get('/api/admin/resumen')).status).toBe(200);
     expect((await como('ana').get('/api/admin/usuarios')).status).toBe(403);
+    expect((await como('ana').get('/api/admin/ia')).status).toBe(403);
+    expect((await como('jefa').get('/api/admin/ia')).status).toBe(200);
     expect((await como('pia').get('/api/admin/pedidos')).status).toBe(403);
   });
 
@@ -435,5 +445,99 @@ describe.skipIf(!url)('rutas de usuarios, productos y pedidos', () => {
       mias: [{ productor, estrellas: 4 }],
     });
     expect((await como('beto').get('/api/calificaciones')).body.mias).toEqual([]);
+  });
+
+  it('un repartidor aprobado toma el pedido, lo entrega y recibe estrellas', async () => {
+    const crear = (quien: string, nombre: string, rol: string) =>
+      como(quien).post('/api/usuarios/perfil').send({ nombre, rol });
+    expect((await crear('vera', 'Finca Vera', 'productor')).status).toBe(201);
+    expect((await crear('ciro', 'Ciro Prueba', 'comprador')).status).toBe(201);
+    expect((await crear('nina', 'Nina Prueba', 'repartidor')).status).toBe(201);
+
+    const producto = (
+      await como('vera')
+        .post('/api/productos')
+        .send({ ...nuevo, nombre: 'Yuca de prueba', clave_idempotencia: 'clave-yuca-1' })
+    ).body;
+    const pedido = (
+      await como('ciro').post('/api/pedidos').send({
+        producto_id: producto.id,
+        cantidad: 2,
+        precio_unitario_centavos: nuevo.precio_centavos,
+        clave_idempotencia: 'clave-pedido-reparto',
+      })
+    ).body;
+    const entrega = {
+      direccion: 'Calle Inventada 1-23',
+      canton: 'Loja, Loja',
+      telefono: '0990000000',
+      pago: 'al_recibir',
+    };
+    expect((await como('ciro').put(`/api/pedidos/${pedido.id}/entrega`).send(entrega)).status).toBe(204);
+    await como('vera').patch(`/api/pedidos/${pedido.id}/estado`).send({ estado: 'confirmado' });
+
+    // Sin aprobación no ve ni toma nada.
+    expect((await como('nina').get('/api/repartos')).body.disponibles).toEqual([]);
+    expect((await como('nina').post(`/api/repartos/${pedido.id}/tomar`)).status).toBe(403);
+    await pool.query(
+      `INSERT INTO repartidores (usuario_id, revision)
+       SELECT id, 'aprobado' FROM usuarios WHERE nombre = 'Nina Prueba'
+       ON CONFLICT (usuario_id) DO UPDATE SET revision = 'aprobado'`,
+    );
+
+    const antes = (await como('nina').get('/api/repartos')).body;
+    expect(antes.disponibles).toHaveLength(1);
+    expect(antes.disponibles[0]).toMatchObject({ cliente: '', telefono: '' });
+    expect((await como('nina').post(`/api/repartos/${pedido.id}/tomar`)).status).toBe(204);
+    expect((await como('nina').get('/api/repartos')).body.actual.cliente).toBe('Ciro Prueba');
+
+    // El productor ya no puede darlo por entregado.
+    const cerrar = await como('vera').patch(`/api/pedidos/${pedido.id}/estado`).send({ estado: 'entregado' });
+    expect(cerrar.status).toBe(409);
+    const temprano = await como('ciro').put(`/api/pedidos/${pedido.id}/calificacion-repartidor`).send({ estrellas: 5 });
+    expect(temprano.status).toBe(409);
+
+    expect((await como('nina').post(`/api/repartos/${pedido.id}/entregado`)).status).toBe(204);
+    // Repetirlo no mueve nada otra vez.
+    expect((await como('nina').post(`/api/repartos/${pedido.id}/entregado`)).status).toBe(204);
+    expect((await como('nina').get('/api/repartos')).body.hechas).toHaveLength(1);
+
+    const calificar = await como('ciro').put(`/api/pedidos/${pedido.id}/calificacion-repartidor`).send({ estrellas: 4 });
+    expect(calificar.status).toBe(200);
+    expect((await como('nina').get('/api/repartos')).body).toMatchObject({ estrellas: 4, opiniones: 1 });
+    expect((await como('ciro').get('/api/pedidos/entregas')).body.entregas[0]).toMatchObject({
+      repartidor: 'Nina Prueba',
+      estrellas: 4,
+    });
+  });
+
+  it('solo el superadministrador cambia roles, y su cuenta no se toca desde la app', async () => {
+    for (const quien of ['teo', 'uma']) {
+      await como(quien).post('/api/usuarios/perfil').send({ nombre: quien === 'teo' ? 'Teo' : 'Uma', rol: 'comprador' });
+    }
+    const cliente = await pool.connect();
+    try {
+      await darAdministrador(cliente as unknown as pg.Client, 'teo@prueba.ec', 'superadmin');
+    } finally {
+      cliente.release();
+    }
+    const cuentas = (await como('teo').get('/api/admin/usuarios')).body as { id: string; correo: string }[];
+    const idDe = (correo: string) => cuentas.find((u) => u.correo === correo)!.id;
+    const rutaRol = (correo: string) => `/api/admin/usuarios/${idDe(correo)}/rol`;
+
+    expect((await como('jefa').patch(rutaRol('uma@prueba.ec')).send({ rol: 'admin' })).status).toBe(403);
+    expect((await como('teo').patch(rutaRol('uma@prueba.ec')).send({ rol: 'superadmin' })).status).toBe(400);
+    expect((await como('teo').patch(rutaRol('teo@prueba.ec')).send({ rol: 'comprador' })).status).toBe(403);
+    expect((await como('teo').patch(rutaRol('ana@prueba.ec')).send({ rol: 'admin' })).status).toBe(409);
+    expect((await como('teo').patch(rutaRol('uma@prueba.ec')).send({ rol: 'admin' })).status).toBe(200);
+    expect((await como('uma').get('/api/admin/resumen')).status).toBe(200);
+    // Un administrador no puede desactivar al superadministrador.
+    const apagar = await como('jefa').patch(`/api/admin/usuarios/${idDe('teo@prueba.ec')}`).send({
+      activo: false,
+      motivo: 'Prueba',
+    });
+    expect(apagar.status).toBe(403);
+    const acciones = (await como('teo').get('/api/admin/acciones')).body;
+    expect(acciones[0]).toMatchObject({ accion: 'cambiar_rol', motivo: 'De comprador a admin' });
   });
 });

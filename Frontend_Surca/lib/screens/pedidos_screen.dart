@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../data/api_simulada.dart';
 import '../data/calificaciones.dart';
+import '../data/entregas.dart';
+import '../widgets/formulario_entrega.dart';
 import '../models/demanda.dart';
 import '../models/pedido.dart';
 import '../widgets/amplio/pedidos_amplios.dart';
@@ -50,10 +52,12 @@ class _PedidosScreenState extends State<PedidosScreen> {
   void initState() {
     super.initState();
     Calificaciones.instancia.cargar();
+    Entregas.instancia.cargar();
   }
 
   Future<void> _actualizar() async {
     Calificaciones.instancia.cargar();
+    Entregas.instancia.cargar();
     setState(() => _version++);
   }
 
@@ -227,6 +231,7 @@ class _TarjetaPedido extends StatelessWidget {
           const SizedBox(height: 14),
           AvancePedido(estado: pedido.estado),
           CalificarProductor(pedido: pedido),
+          EntregaDelPedido(pedido: pedido),
         ],
       ),
     );

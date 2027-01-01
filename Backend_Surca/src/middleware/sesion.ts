@@ -3,7 +3,7 @@ import type { Pool } from 'pg';
 import type { Sesion, VerificarToken } from '../auth/firebase.js';
 import { ErrorApi } from '../errores.js';
 
-export type Rol = 'productor' | 'comprador' | 'repartidor' | 'admin';
+export type Rol = 'productor' | 'comprador' | 'repartidor' | 'admin' | 'superadmin';
 
 export interface Usuario {
   id: string;
@@ -75,7 +75,8 @@ export function requierePerfil(pool: Pool, rol?: Rol): RequestHandler {
     const usuario = rows[0];
     if (!usuario) throw new ErrorApi(404, 'Todavía no has creado tu perfil.');
     if (!usuario.activo) throw new ErrorApi(403, 'Tu cuenta está desactivada.');
-    if (rol && usuario.rol !== rol) {
+    // El superadministrador también puede todo lo del administrador.
+    if (rol && usuario.rol !== rol && !(rol === 'admin' && usuario.rol === 'superadmin')) {
       throw new ErrorApi(403, `Esta opción es solo para cuentas de ${rol}.`);
     }
     const { ingresadoEn } = req.sesion!;

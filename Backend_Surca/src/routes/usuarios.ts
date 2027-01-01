@@ -7,15 +7,50 @@ import { requierePerfil, requiereSesion, usuarioDe, type Usuario } from '../midd
 import { limiteEstricto } from '../middleware/limites.js';
 import { telefono } from './locales.js';
 
+// Un nombre de persona lleva letras, espacios, apóstrofos, puntos y guiones.
+const SOBRA = /[^\p{L}\p{M}' .-]/gu;
+// Parentescos, bromas y groserías, sin tildes. La misma lista está en la app
+// (lib/data/control_repartidor.dart).
+const NO_SON_NOMBRES = new Set(
+  (
+    'mama papa mami papi mamita papito abuelo abuela abuelito abuelita tio tia hijo hija ' +
+    'nombre apellido anonimo nadie fulano fulana mengano zutano admin administrador asdf ' +
+    'qwerty lol xd troll bot null undefined jaja jajaja jeje jejeje jiji jijiji jojo puta ' +
+    'puto mierda verga pendejo pendeja idiota estupido estupida imbecil huevon cabron culo ' +
+    'pene vagina chucha maricon marica perra zorra carajo cojudo longo'
+  ).split(' '),
+);
+
+const sinTildes = (texto: string) =>
+  texto.toLowerCase().replace(/[^ñ]/g, (c) => c.normalize('NFD').replace(/\p{M}/gu, ''));
+
+const nombreCreible = (nombre: string) =>
+  !sinTildes(nombre)
+    .split(/\s+/)
+    .some((parte) => NO_SON_NOMBRES.has(parte.replaceAll('.', '')));
+
+const nombrePersona = z
+  .string()
+  .trim()
+  .min(2)
+  .max(120)
+  .refine(nombreCreible, 'Revisa tu nombre: no parece real.');
+
 const nuevoPerfil = z.object({
-  nombre: z.string().trim().min(1).max(120),
+  // Las cuentas de Google pueden traer números o dibujos: se quitan al crear.
+  nombre: z
+    .string()
+    .max(200)
+    .transform((n) => n.replace(SOBRA, '').replace(/\s+/g, ' ').trim())
+    .pipe(nombrePersona),
   rol: z.enum(['productor', 'comprador', 'repartidor']),
 });
 
 // El correo y el rol no se cambian desde aquí.
 const cambios = z
   .strictObject({
-    nombre: z.string().trim().min(1).max(120),
+    // Al cambiarlo se rechaza en vez de limpiarlo.
+    nombre: nombrePersona.refine((n) => !n.match(SOBRA)),
     telefono,
     sector: z.string().trim().max(60),
   })

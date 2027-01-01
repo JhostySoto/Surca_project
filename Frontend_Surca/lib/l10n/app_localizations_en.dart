@@ -651,7 +651,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accesoAbreCorreo =>
-      'Open it to activate your account: Surca signs you in within seconds. If you don\'t see it, check your spam folder.';
+      'Open it to activate your account: Surca will continue by itself in a few seconds. If you can\'t find it, check your spam folder.';
 
   @override
   String get accesoAvisoTexto =>
@@ -667,7 +667,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String accesoReenviarEn(int segundos) {
-    return 'Resend the email in $segundos s';
+    return 'Resend in $segundos s';
   }
 
   @override

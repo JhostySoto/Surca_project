@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../data/nube/nube.dart';
 import '../widgets/barra_liquida.dart';
 import '../widgets/aviso_flotante.dart';
 
@@ -13,6 +14,7 @@ import '../widgets/catalogo/riel_catalogo.dart';
 import '../widgets/repartidor/colores_reparto.dart';
 import '../widgets/repartidor/estrellas.dart';
 import '../data/api_simulada.dart';
+import '../data/cantones_ecuador.dart';
 import '../data/reparto_en_nube.dart';
 import '../widgets/formulario_cuenta.dart';
 import '../widgets/repartidor/fichas_entrega.dart';
@@ -22,8 +24,11 @@ import '../widgets/repartidor/panel_amplio.dart';
 import '../widgets/repartidor/pedidos_disponibles.dart';
 import '../widgets/repartidor/perfil_repartidor.dart';
 import '../widgets/repartidor/perfil_telefono.dart';
+import '../widgets/repartidor/revision_repartidor.dart';
 import 'cobro_entrega_screen.dart';
 import '../l10n/traductor.dart';
+import '../data/entregas.dart';
+import '../data/almacen_pagos.dart';
 
 /// Vista del repartidor con el pedido que lleva en este momento. Es una vista
 /// de prueba con datos simulados: el reparto aún no existe en la API.
@@ -58,6 +63,7 @@ class _RepartidorScreenState extends State<RepartidorScreen> {
   Future<void> _cambiarLinea(bool disponible) async {
     try {
       await guardarDisponibilidad(_cuenta, disponible);
+      await _cargarRepartos();
     } on ApiException catch (e) {
       if (mounted) mostrarError(context, e.mensaje);
     }
@@ -71,11 +77,151 @@ class _RepartidorScreenState extends State<RepartidorScreen> {
 
   bool get _ocupado => _actual != null && !_entregado;
 
+  /// El servidor de entregas; null deja la vista de ejemplo.
+  NubeConEntregas? _nube;
+  Repartos? _repartos;
+  final _ocultos = <String>{};
+  bool _enviando = false;
+
+  /// Verdadero cuando los pedidos son los de la base.
+  bool get _real => _repartos != null;
+
+  static EntregaSimulada _aEntrega(Viaje v) => EntregaSimulada(
+    pedidoId: v.id,
+    numero: v.id.substring(0, 4).toUpperCase(),
+    finca: v.origen.isEmpty ? v.finca : '${v.finca} · ${v.origen}',
+    destino: '${v.direccion}, ${v.canton}',
+    cliente: v.cliente,
+    productos: v.productos,
+    notas: '',
+    distancia: '',
+    minutos: 0,
+    envioCentavos: costoEnvioSimuladoCentavos,
+    ruta: const [],
+    pago: v.pago == 'transferencia'
+        ? FormaDePago.transferencia
+        : FormaDePago.alRecibir,
+    telefono: v.telefono,
+    canton: v.canton,
+  );
+
+  Future<void> _cargarRepartos() async {
+    final nube = _nube;
+    if (nube == null) return;
+    try {
+      final repartos = await nube.leerRepartos();
+      if (!mounted) return;
+      setState(() {
+        _repartos = repartos;
+        if (repartos == null) return;
+        final actual = repartos.actual;
+        // La recién entregada se sigue viendo hasta tomar otra.
+        if (actual != null) {
+          _actual = _aEntrega(actual);
+          _entregado = false;
+        } else if (!_entregado) {
+          _actual = null;
+        }
+        _hoy
+          ..clear()
+          ..addAll([
+            for (final v in repartos.hechas.reversed)
+              (
+                numero: v.id.substring(0, 4).toUpperCase(),
+                finca: v.finca,
+                destino: '${v.direccion}, ${v.canton}',
+                envioCentavos: costoEnvioSimuladoCentavos,
+                hora: _hora((v.entregadoEn ?? DateTime.now()).toLocal()),
+                km: 0.0,
+                productos: v.productos.map((p) => p.texto).join(' • '),
+              ),
+          ]);
+      });
+    } on ApiException catch (e) {
+      if (mounted) mostrarError(context, e.mensaje);
+    }
+  }
+
+  /// Toma o entrega en el servidor y vuelve a leer. Verdadero si salió bien.
+  Future<bool> _enServidor(Future<void> Function() accion) async {
+    if (_enviando) return false;
+    _enviando = true;
+    var bien = true;
+    try {
+      await accion();
+    } on ApiException catch (e) {
+      bien = false;
+      if (mounted) mostrarError(context, e.mensaje);
+    }
+    _enviando = false;
+    await _cargarRepartos();
+    return bien;
+  }
+
+  void _elegirPestana(int i) {
+    setState(() => _pestana = i);
+    _cargarRepartos();
+  }
+
+  String get _calificacion {
+    if (widget.nombre == null) return repartidorEjemplo.calificacion;
+    final estrellas = _repartos?.estrellas;
+    // Quien recién empieza todavía no tiene calificación.
+    return estrellas == null
+        ? 'Nuevo'.tr
+        : estrellas.toStringAsFixed(1).replaceAll('.', ',');
+  }
+
+  /// El cantón donde reparte, o null si todavía no lo eligió.
+  String? get _canton {
+    final guardado = AlmacenRepartidor.de(_cuenta).sector;
+    return leerUbicacion(guardado) == null ? null : guardado;
+  }
+
+  /// Solo ve los pedidos de su cantón.
+  List<EntregaSimulada> get _porTomar => _real
+      // El servidor ya manda solo los del cantón.
+      ? [
+          for (final v in _repartos!.disponibles)
+            if (!_ocultos.contains(v.id)) _aEntrega(v),
+        ]
+      : [
+          for (final pedido in _disponibles)
+            if (_canton == null || pedido.canton == _canton) pedido,
+        ];
+
   @override
   void initState() {
     super.initState();
     final cuenta = widget.nombre;
     if (cuenta != null) _cargarFicha(cuenta);
+    if (cuenta != null) {
+      _nube = entregasDe(cuenta);
+      _cargarRepartos();
+    }
+    if (cuenta != null && conRevision(cuenta)) {
+      _revisando = true;
+      _cargarRevision();
+    }
+  }
+
+  /// Mientras el administrador no apruebe no se ve el panel.
+  RevisionRepartidor? _revision;
+  bool _revisando = false;
+  String? _errorRevision;
+
+  Future<void> _cargarRevision() async {
+    try {
+      final revision = await cargarRevision(widget.nombre!);
+      if (!mounted) return;
+      setState(() {
+        _revision = revision;
+        _revisando = false;
+        _errorRevision = null;
+      });
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _errorRevision = e.mensaje);
+    }
   }
 
   /// Lo que la persona ya tenía guardado en la base.
@@ -87,7 +233,7 @@ class _RepartidorScreenState extends State<RepartidorScreen> {
     }
   }
 
-  void _tomar(EntregaSimulada pedido) {
+  Future<void> _tomar(EntregaSimulada pedido) async {
     if (_ocupado) return;
     if (!_enLinea) {
       mostrarAvisoFlotante(
@@ -95,6 +241,18 @@ class _RepartidorScreenState extends State<RepartidorScreen> {
         'Estás inactivo. Actívate para aceptar pedidos.'.tr,
         tipo: TipoAviso.info,
       );
+      return;
+    }
+    if (pedido.pedidoId != null) {
+      _entregado = false;
+      if (await _enServidor(() => _nube!.tomarReparto(pedido.pedidoId!)) &&
+          mounted) {
+        setState(() => _pestana = 1);
+        mostrarAvisoFlotante(
+          context,
+          'Tomaste el pedido #{0}'.trCon([pedido.numero]),
+        );
+      }
       return;
     }
     setState(() {
@@ -110,11 +268,16 @@ class _RepartidorScreenState extends State<RepartidorScreen> {
   }
 
   void _descartar(EntregaSimulada pedido) => setState(() {
+    if (pedido.pedidoId != null) {
+      _ocultos.add(pedido.pedidoId!);
+      return;
+    }
     _disponibles.remove(pedido);
     _descartados.add(pedido);
   });
 
   void _restaurar() => setState(() {
+    _ocultos.clear();
     _disponibles.addAll(_descartados);
     _descartados.clear();
   });
@@ -125,6 +288,17 @@ class _RepartidorScreenState extends State<RepartidorScreen> {
     );
     if (registrado != true || !mounted) return;
     final hecha = _actual!;
+    final id = hecha.pedidoId;
+    if (id != null) {
+      setState(() => _entregado = true);
+      if (!await _enServidor(() => _nube!.entregarReparto(id))) {
+        if (mounted) setState(() => _entregado = false);
+        await _cargarRepartos();
+      } else if (mounted) {
+        mostrarAvisoFlotante(context, 'Entrega completada'.tr);
+      }
+      return;
+    }
     setState(() {
       _entregado = true;
       _hoy.insert(0, (
@@ -173,7 +347,8 @@ class _RepartidorScreenState extends State<RepartidorScreen> {
 
   PanelRepartidorAmplio _panel(BuildContext context) => PanelRepartidorAmplio(
     entrega: _actual,
-    disponibles: _disponibles,
+    disponibles: _porTomar,
+    canton: _canton,
     hoy: _hoy,
     enLinea: _enLinea,
     alCambiarLinea: _cambiarLinea,
@@ -182,14 +357,12 @@ class _RepartidorScreenState extends State<RepartidorScreen> {
     alRestaurar: _restaurar,
     conVolver: widget.nombre == null,
     nombre: widget.nombre ?? repartidorEjemplo.nombre,
-    // Quien recién se registra todavía no tiene calificación.
-    calificacion: widget.nombre == null
-        ? repartidorEjemplo.calificacion
-        : 'Nuevo'.tr,
+    calificacion: _calificacion,
+    real: _real,
     // La pestaña "Perfil" del teléfono en computadora está en la esquina.
     pestana: _pestana > 3 ? 0 : _pestana,
     entregado: _entregado,
-    alElegir: (i) => setState(() => _pestana = i),
+    alElegir: _elegirPestana,
     alConfirmar: _confirmarLlegada,
     alContactar: _contactar,
     alReportar: _reportar,
@@ -202,10 +375,46 @@ class _RepartidorScreenState extends State<RepartidorScreen> {
   );
 
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder(
-    valueListenable: AlmacenDisponibilidad.cambios,
-    builder: (context, _, _) => _vista(context),
+  Widget build(BuildContext context) => ListenableBuilder(
+    // El cantón del perfil también cambia qué pedidos se ven.
+    listenable: Listenable.merge([
+      AlmacenDisponibilidad.cambios,
+      AlmacenRepartidor.cambios,
+    ]),
+    builder: (context, _) => _segunRevision(context),
   );
+
+  Widget _segunRevision(BuildContext context) {
+    // Sin respuesta no se deja pasar: se ofrece intentar otra vez.
+    if (_revisando) {
+      return Scaffold(
+        body: Center(
+          child: _errorRevision == null
+              ? const CircularProgressIndicator()
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(_errorRevision!, textAlign: TextAlign.center),
+                    const SizedBox(height: 12),
+                    FilledButton(
+                      onPressed: _cargarRevision,
+                      child: Text('Reintentar'.tr),
+                    ),
+                  ],
+                ),
+        ),
+      );
+    }
+    final revision = _revision;
+    if (revision != null && revision.estado != 'aprobado') {
+      return RevisionPendiente(
+        cuenta: _cuenta,
+        revision: revision,
+        alActualizar: _cargarRevision,
+      );
+    }
+    return _vista(context);
+  }
 
   Widget _vista(BuildContext context) {
     // En computadora hay un diseño propio, con menú a la izquierda.
@@ -227,6 +436,7 @@ class _RepartidorScreenState extends State<RepartidorScreen> {
                   enLinea: _enLinea,
                   alCambiarLinea: _cambiarLinea,
                   alVerPerfil: () => setState(() => _pestana = 4),
+                  calificacion: _calificacion,
                   alPedirSoporte: () => mostrarAvisoFlotante(
                     context,
                     'Soporte simulado: todavía no se envía a nadie.'.tr,
@@ -244,15 +454,12 @@ class _RepartidorScreenState extends State<RepartidorScreen> {
                 child: switch (_pestana) {
                   1 =>
                     _actual == null
-                        ? SinEntrega(
-                            alVerPedidos: () => setState(() => _pestana = 0),
-                          )
+                        ? SinEntrega(alVerPedidos: () => _elegirPestana(0))
                         : _pedidoActivo(context),
                   4 => PerfilTelefono(
                     cuenta: widget.nombre ?? repartidorEjemplo.nombre,
-                    calificacion: widget.nombre == null
-                        ? repartidorEjemplo.calificacion
-                        : 'Nuevo'.tr,
+                    calificacion: _calificacion,
+                    real: _real,
                     hoy: _hoy,
                     enCurso: _ocupado,
                   ),
@@ -274,10 +481,10 @@ class _RepartidorScreenState extends State<RepartidorScreen> {
       ),
       bottomNavigationBar: BarraLiquida(
         actual: _pestana,
-        alElegir: (i) => setState(() => _pestana = i),
+        alElegir: _elegirPestana,
         // El número son los pedidos por tomar; el punto, la entrega pendiente.
         avisos: {
-          if (_enLinea && _disponibles.isNotEmpty) 0: '${_disponibles.length}',
+          if (_enLinea && _porTomar.isNotEmpty) 0: '${_porTomar.length}',
           if (_ocupado) 1: '',
         },
         secciones: [
@@ -397,13 +604,15 @@ class _RepartidorScreenState extends State<RepartidorScreen> {
           ),
         ),
         const SizedBox(height: 12),
-        MapaReal(
-          key: ValueKey(entrega.numero),
-          puntos: entrega.ruta,
-          distancia: entrega.distancia,
-          minutos: entrega.minutos,
-          alto: 300,
-        ),
+        // Un pedido real no trae mapa: solo la dirección escrita.
+        if (entrega.ruta.isNotEmpty)
+          MapaReal(
+            key: ValueKey(entrega.numero),
+            puntos: entrega.ruta,
+            distancia: entrega.distancia,
+            minutos: entrega.minutos,
+            alto: 300,
+          ),
         tarjeta([
           parada(
             Icons.check_circle_rounded,
@@ -453,8 +662,10 @@ class _RepartidorScreenState extends State<RepartidorScreen> {
             ),
         ]),
         const SizedBox(height: 12),
-        NotaEntrega(entrega.notas),
-        const SizedBox(height: 12),
+        if (entrega.notas.isNotEmpty) ...[
+          NotaEntrega(entrega.notas),
+          const SizedBox(height: 12),
+        ],
         CobroEntrega(entrega),
         const SizedBox(height: 12),
         TextButton.icon(
@@ -471,7 +682,10 @@ class _RepartidorScreenState extends State<RepartidorScreen> {
         ),
         const SizedBox(height: 10),
         Text(
-          'Vista de prueba con datos simulados.'.tr,
+          (entrega.pedidoId == null
+                  ? 'Vista de prueba con datos simulados.'
+                  : 'El costo del envío es simulado.')
+              .tr,
           textAlign: TextAlign.center,
           style: tema.bodySmall!.copyWith(color: colores.onSurfaceVariant),
         ),
@@ -491,7 +705,11 @@ class _Cabecera extends StatelessWidget {
     required this.alPedirSoporte,
     required this.alVerAvisos,
     required this.alVerPerfil,
+    required this.calificacion,
   });
+
+  /// "4,9", o un texto si todavía no tiene.
+  final String calificacion;
 
   /// Al pulsar la tarjeta de la cuenta.
   final VoidCallback alVerPerfil;
@@ -512,8 +730,6 @@ class _Cabecera extends StatelessWidget {
     final colores = Theme.of(context).colorScheme;
     final datos = AlmacenRepartidor.de(this.nombre ?? repartidorEjemplo.nombre);
     final nombre = datos.nombre;
-    // Quien recién se registra todavía no tiene calificación.
-    final nuevo = this.nombre != null;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
       child: Row(
@@ -680,11 +896,7 @@ class _Cabecera extends StatelessWidget {
                 const SizedBox(height: 3),
                 // Quien recién se registra todavía no tiene calificaciones.
                 EstrellasCalificacion(
-                  nuevo
-                      ? 0
-                      : double.parse(
-                          repartidorEjemplo.calificacion.replaceAll(',', '.'),
-                        ),
+                  double.tryParse(calificacion.replaceAll(',', '.')) ?? 0,
                 ),
               ],
             ),

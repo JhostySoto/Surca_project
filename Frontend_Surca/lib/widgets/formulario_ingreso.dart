@@ -73,22 +73,18 @@ class _FormularioIngresoState extends State<FormularioIngreso> {
         children: [
           _entra(
             0,
-            conEtiqueta(
-              context,
-              context.textos.accesoCorreoElectronico,
-              TextFormField(
-                key: const Key('campo_correo'),
-                controller: _correo,
-                keyboardType: TextInputType.emailAddress,
-                textInputAction: TextInputAction.next,
-                validator: (v) => validarCorreo(context, v),
-                decoration: decoracionCampo(
-                  context,
-                  siempreClaro: true,
-                  context.textos.accesoCorreo,
-                  pista: context.textos.accesoCorreoEjemplo,
-                  icono: Icons.mail_outline_rounded,
-                ),
+            TextFormField(
+              key: const Key('campo_correo'),
+              controller: _correo,
+              keyboardType: TextInputType.emailAddress,
+              textInputAction: TextInputAction.next,
+              validator: (v) => validarCorreo(context, v),
+              decoration: decoracionCampo(
+                context,
+                siempreClaro: true,
+                context.textos.accesoCorreo,
+                pista: context.textos.accesoCorreoEjemplo,
+                icono: Icons.mail_outline_rounded,
               ),
             ),
           ),
@@ -103,6 +99,7 @@ class _FormularioIngresoState extends State<FormularioIngreso> {
                   : null,
             ),
           ),
+          if (!tarjeta) const SizedBox(height: 10),
           _entra(
             2,
             Align(
@@ -128,7 +125,8 @@ class _FormularioIngresoState extends State<FormularioIngreso> {
               ),
             ),
           ),
-          // Las ramitas alrededor del botón son solo del teléfono.
+          // En el teléfono el botón va un poco separado de la pregunta.
+          if (!tarjeta) const SizedBox(height: 12),
           _entra(3, entrar),
           _entra(4, const BotonGoogle()),
         ],

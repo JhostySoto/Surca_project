@@ -845,7 +845,7 @@ abstract class AppLocalizations {
   /// Texto de bienvenida, ingreso o registro.
   ///
   /// In es, this message translates to:
-  /// **'Revisa tu correo'**
+  /// **'Revisa tu correo electrónico'**
   String get accesoRevisaCorreo;
 
   /// Texto de bienvenida, ingreso o registro.
@@ -1157,7 +1157,7 @@ abstract class AppLocalizations {
   /// Texto de bienvenida, ingreso o registro.
   ///
   /// In es, this message translates to:
-  /// **'Ábrelo para activar tu cuenta: Surca entra sola en unos segundos. Si no lo ves, mira en la carpeta de spam.'**
+  /// **'Ábrelo para activar tu cuenta: Surca entra sola en unos segundos. Si no lo encuentras, revisa la carpeta de spam.'**
   String get accesoAbreCorreo;
 
   /// Texto de bienvenida, ingreso o registro.
@@ -1181,7 +1181,7 @@ abstract class AppLocalizations {
   /// Botón mientras se espera para reenviar el correo.
   ///
   /// In es, this message translates to:
-  /// **'Reenviar el correo en {segundos} s'**
+  /// **'Reenviar en {segundos} s'**
   String accesoReenviarEn(int segundos);
 
   /// Mensaje al pedir una contraseña nueva.

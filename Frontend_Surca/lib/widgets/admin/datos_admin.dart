@@ -13,9 +13,11 @@ class DatosAdmin {
     required this.pedidos,
     required this.acciones,
     this.alertas = const [],
+    this.estimaciones = const [],
   });
 
   final List<Fila> alertas;
+  final List<Fila> estimaciones;
 
   final Fila resumen;
   final List<Fila> usuarios;
@@ -33,16 +35,30 @@ class DatosAdmin {
       api.pedidos(),
       api.acciones(),
       api.alertas(),
+      api.repartidores(),
+      api.estimaciones(),
     ]);
+    // Cada repartidor lleva los datos de su revisión junto a la cuenta.
+    final revisiones = {for (final r in partes[6]) r['id']: r};
     return DatosAdmin(
       resumen: partes[0].first,
-      usuarios: partes[1],
+      usuarios: [
+        for (final u in partes[1])
+          revisiones[u['id']] == null
+              ? u
+              : {...u, 'reparto': revisiones[u['id']]},
+      ],
       productos: partes[2],
       pedidos: partes[3],
       acciones: partes[4],
       alertas: partes[5],
+      estimaciones: partes[7],
     );
   }
+
+  int get porRevisar => usuarios
+      .where((u) => (u['reparto'] as Map?)?['revision'] == 'pendiente')
+      .length;
 
   int get porAtender => pedidos.where((p) => p['estado'] == 'enviado').length;
 }

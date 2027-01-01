@@ -44,6 +44,18 @@ void main() {
     );
   });
 
+  testWidgets('muestra lo que más se consume, marcado como simulado', (
+    tester,
+  ) async {
+    await tester.pumpWidget(enApp(DemandaScreen(api: ApiSimulada())));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('ver_consumo')));
+    await tester.pumpAndSettle();
+    expect(find.text('Lo que más se consume en Loja'), findsOneWidget);
+    expect(find.textContaining('datos simulados'), findsOneWidget);
+    expect(find.textContaining('1. '), findsOneWidget);
+  });
+
   testWidgets('avisa cuando el producto sí alcanza', (tester) async {
     await tester.pumpWidget(enApp(DemandaScreen(api: ApiSimulada())));
     await tester.pumpAndSettle();

@@ -279,7 +279,7 @@ void main() {
 
     await tester.enterText(
       find.byKey(const Key('perfil_nombre')),
-      'Nombre Cambiado',
+      'Persona Cambiada',
     );
     await tester.enterText(
       find.byKey(const Key('perfil_telefono')),
@@ -291,7 +291,7 @@ void main() {
     );
     await tocar(tester, find.text('Guardar cambios'));
     expect(find.text('Perfil actualizado'), findsOneWidget);
-    expect(find.text('Nombre Cambiado'), findsOneWidget);
+    expect(find.text('Persona Cambiada'), findsOneWidget);
     expect(find.text('0900000000'), findsOneWidget);
     expect(find.text('Sector de ejemplo'), findsOneWidget);
 
@@ -300,7 +300,7 @@ void main() {
     await tocar(tester, find.text('Iniciar sesión').first);
     await ingresar(tester);
     await tocar(tester, find.text('Perfil'));
-    expect(find.text('Nombre Cambiado'), findsOneWidget);
+    expect(find.text('Persona Cambiada'), findsOneWidget);
   });
 
   testWidgets('cerrar sesión está al final del perfil', (tester) async {

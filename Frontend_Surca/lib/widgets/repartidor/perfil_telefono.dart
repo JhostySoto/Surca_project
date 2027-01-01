@@ -18,12 +18,16 @@ class PerfilTelefono extends StatelessWidget {
     required this.calificacion,
     required this.hoy,
     required this.enCurso,
+    this.real = false,
   });
 
   final String cuenta;
   final String calificacion;
   final List<EntregaHecha> hoy;
   final bool enCurso;
+
+  /// Con pedidos de la base no se muestran cifras de ejemplo.
+  final bool real;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -51,20 +55,21 @@ class PerfilTelefono extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          _par(
-            _cifra(
-              context,
-              resumenEjemplo.enLinea,
-              'Tiempo en línea'.tr,
-              'Simulado'.tr,
+          if (!real)
+            _par(
+              _cifra(
+                context,
+                resumenEjemplo.enLinea,
+                'Tiempo en línea'.tr,
+                'Simulado'.tr,
+              ),
+              _cifra(
+                context,
+                resumenEjemplo.recorrido,
+                'Recorrido'.tr,
+                'Simulado'.tr,
+              ),
             ),
-            _cifra(
-              context,
-              resumenEjemplo.recorrido,
-              'Recorrido'.tr,
-              'Simulado'.tr,
-            ),
-          ),
           _titulo(context, 'Mis datos'.tr),
           _caja(
             context,

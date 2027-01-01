@@ -492,7 +492,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get accesoActivaCuenta => 'Activa tu cuenta';
 
   @override
-  String get accesoRevisaCorreo => 'Revisa tu correo';
+  String get accesoRevisaCorreo => 'Revisa tu correo electrónico';
 
   @override
   String get accesoEnlaceEnviadoA => 'Te enviamos un enlace a';
@@ -654,7 +654,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get accesoAbreCorreo =>
-      'Ábrelo para activar tu cuenta: Surca entra sola en unos segundos. Si no lo ves, mira en la carpeta de spam.';
+      'Ábrelo para activar tu cuenta: Surca entra sola en unos segundos. Si no lo encuentras, revisa la carpeta de spam.';
 
   @override
   String get accesoAvisoTexto =>
@@ -670,7 +670,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String accesoReenviarEn(int segundos) {
-    return 'Reenviar el correo en $segundos s';
+    return 'Reenviar en $segundos s';
   }
 
   @override

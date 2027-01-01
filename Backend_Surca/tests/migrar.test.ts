@@ -9,6 +9,25 @@ import { CARPETA, migrar, revisar } from '../src/db/migrar.js';
 // Necesita un PostgreSQL desechable (ver pedidos.test.ts). Nunca apuntar a Supabase.
 const url = process.env.SURCA_TEST_DB_URL;
 
+const CAMBIOS = [
+  '002_local_y_presentacion.sql',
+  '003_administrador.sql',
+  '004_mas_categorias.sql',
+  '005_sesiones.sql',
+  '006_repartidor.sql',
+  '007_fotos.sql',
+  '008_repartidor_disponible.sql',
+  '009_revision_fotos.sql',
+  '010_calificaciones.sql',
+  '011_traducciones.sql',
+  '012_ia_nombres.sql',
+  '013_cedula_repartidor.sql',
+  '014_revision_repartidor.sql',
+  '015_entregas.sql',
+  '016_segunda_foto.sql',
+  '017_superadministrador.sql',
+];
+
 describe.skipIf(!url)('migraciones', () => {
   const bases: string[] = [];
   const clientes: pg.Client[] = [];
@@ -39,7 +58,7 @@ describe.skipIf(!url)('migraciones', () => {
 
   it('en una base vacía aplica todo una sola vez', async () => {
     const base = await baseVacia();
-    expect(await migrar(base)).toEqual(['schema.sql', '002_local_y_presentacion.sql', '003_administrador.sql', '004_mas_categorias.sql', '005_sesiones.sql', '006_repartidor.sql', '007_fotos.sql', '008_repartidor_disponible.sql', '009_revision_fotos.sql', '010_calificaciones.sql']);
+    expect(await migrar(base)).toEqual(['schema.sql', ...CAMBIOS]);
     expect(await migrar(base)).toEqual([]);
     await expect(base.query('SELECT * FROM locales')).resolves.toBeDefined();
   });
@@ -50,9 +69,9 @@ describe.skipIf(!url)('migraciones', () => {
     await base.query(readFileSync(join(CARPETA, 'schema.sql'), 'utf8'));
     expect(await revisar(base)).toEqual({
       porAnotar: ['schema.sql'],
-      pendientes: ['002_local_y_presentacion.sql', '003_administrador.sql', '004_mas_categorias.sql', '005_sesiones.sql', '006_repartidor.sql', '007_fotos.sql', '008_repartidor_disponible.sql', '009_revision_fotos.sql', '010_calificaciones.sql'],
+      pendientes: CAMBIOS,
     });
-    expect(await migrar(base)).toEqual(['002_local_y_presentacion.sql', '003_administrador.sql', '004_mas_categorias.sql', '005_sesiones.sql', '006_repartidor.sql', '007_fotos.sql', '008_repartidor_disponible.sql', '009_revision_fotos.sql', '010_calificaciones.sql']);
+    expect(await migrar(base)).toEqual(CAMBIOS);
   });
 
   it('un cambio con error no deja nada a medias', async () => {

@@ -234,7 +234,7 @@ class ServicioCuentas {
     }
     await Future<void>.delayed(demora);
     if (_cuentas.containsKey(clave)) {
-      throw ApiException('Ese correo ya está registrado. Inicia sesión.'.tr);
+      throw const CorreoEnUso();
     }
     _cuentas[clave] = (usuario: usuario, contrasena: contrasena);
     return usuarioActual = usuario;
@@ -281,7 +281,8 @@ class ServicioCuentas {
     }
     await Future<void>.delayed(demora);
     if (cuenta != null && cuenta.contrasena.isEmpty) {
-      throw ApiException('Esa cuenta entra con Google.'.tr);
+      // Tampoco aquí se revela que la cuenta existe.
+      throw CredencialesInvalidas('Correo o contraseña incorrectos.'.tr);
     }
     // El mensaje es el mismo en los dos casos para no revelar si el correo existe.
     if (cuenta == null || cuenta.contrasena != contrasena) {

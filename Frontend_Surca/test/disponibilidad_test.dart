@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:surca/data/entrega_ejemplo.dart';
 import 'package:surca/data/api_admin.dart';
 import 'package:surca/data/disponibilidad.dart';
 import 'package:surca/screens/repartidor_screen.dart';
@@ -39,7 +40,8 @@ void main() {
   test('el administrador cuenta los repartidores activos', () async {
     final admin = ApiAdminSimulada(demora: Duration.zero);
     final antes = await admin.resumen();
-    AlmacenDisponibilidad.guardar('Repartidor de Prueba', false);
+    // Solo los aprobados cuentan: se apaga al que ya está aprobado.
+    AlmacenDisponibilidad.guardar(repartidorEjemplo.nombre, false);
     final despues = await admin.resumen();
     expect(
       despues['repartidores_activos'],

@@ -7,6 +7,7 @@ import '../../data/api_simulada.dart';
 import '../../data/control_repartidor.dart';
 import '../../data/reparto_en_nube.dart';
 import '../formulario_cuenta.dart';
+import '../selector_canton.dart';
 import '../../data/fotos.dart';
 import '../../l10n/traductor.dart';
 import '../aviso_flotante.dart';
@@ -105,14 +106,13 @@ class _EditarPerfilState extends State<EditarPerfilRepartidor> {
   late final _inicial = AlmacenRepartidor.de(widget.cuenta);
   late final _nombre = TextEditingController(text: _inicial.nombre);
   late final _celular = TextEditingController(text: _inicial.celular);
-  late final _sector = TextEditingController(text: _inicial.sector);
+  late String _sector = _inicial.sector;
   late Uint8List? _foto = _inicial.foto;
 
   @override
   void dispose() {
     _nombre.dispose();
     _celular.dispose();
-    _sector.dispose();
     super.dispose();
   }
 
@@ -120,11 +120,13 @@ class _EditarPerfilState extends State<EditarPerfilRepartidor> {
     try {
       final foto = await AlmacenRepartidor.elegirFoto(ImageSource.gallery);
       if (foto != null && mounted) setState(() => _foto = foto);
-    } catch (_) {
+    } catch (error) {
       if (!mounted) return;
       mostrarAvisoFlotante(
         context,
-        'No pudimos abrir la foto. Intenta con otra.'.tr,
+        error is FotoNoAdmitida
+            ? error.mensaje
+            : 'No pudimos abrir la foto. Intenta con otra.'.tr,
         tipo: TipoAviso.info,
       );
     }
@@ -141,7 +143,7 @@ class _EditarPerfilState extends State<EditarPerfilRepartidor> {
         datos: (
           nombre: _nombre.text.trim(),
           celular: _celular.text.trim(),
-          sector: _sector.text.trim(),
+          sector: _sector,
           foto: _foto,
         ),
       );
@@ -185,6 +187,7 @@ class _EditarPerfilState extends State<EditarPerfilRepartidor> {
                 TextFormField(
                   controller: _nombre,
                   maxLength: 60,
+                  inputFormatters: filtrosNombre(),
                   textCapitalization: TextCapitalization.words,
                   decoration: InputDecoration(labelText: 'Nombre'.tr),
                   validator: controlarNombre,
@@ -196,12 +199,8 @@ class _EditarPerfilState extends State<EditarPerfilRepartidor> {
                   decoration: InputDecoration(labelText: 'Celular'.tr),
                   validator: (v) => opcional(v, controlarCelular),
                 ),
-                TextFormField(
-                  controller: _sector,
-                  maxLength: 60,
-                  decoration: InputDecoration(labelText: 'Sector'.tr),
-                  validator: (v) => opcional(v, controlarSector),
-                ),
+                const SizedBox(height: 8),
+                SelectorCanton(valor: _sector, alCambiar: (v) => _sector = v),
               ],
             ),
           ),

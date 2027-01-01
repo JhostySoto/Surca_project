@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'api_simulada.dart';
 import 'disponibilidad.dart';
 import 'entrega_ejemplo.dart';
@@ -30,11 +32,24 @@ abstract class ApiAdmin {
   Future<List<Fila>> pedidos();
   Future<List<Fila>> acciones();
   Future<void> cambiarCuenta(String id, bool activo, String motivo);
+
+  /// Solo para el superadministrador.
+  Future<void> cambiarRol(String id, String rol);
   Future<void> bloquearProducto(String id, bool bloqueado, String motivo);
 
   /// Fotos que la revisión automática dejó pendientes de aprobar.
   Future<List<Fila>> alertas();
   Future<void> resolverAlerta(String id, DecisionFoto decision);
+
+  /// La demanda estimada, una fila por producto y semana.
+  Future<List<Fila>> estimaciones();
+
+  /// Los repartidores con sus datos y el estado de su revisión.
+  Future<List<Fila>> repartidores();
+
+  /// La foto de evidencia ('vehiculo', 'vehiculo2' o 'licencia'), o null si no la subió.
+  Future<Uint8List?> documento(String id, String documento);
+  Future<void> revisarRepartidor(String id, bool aprobado, String motivo);
 }
 
 class ApiAdminNube implements ApiAdmin {
@@ -56,7 +71,13 @@ class ApiAdminNube implements ApiAdmin {
   Future<List<Fila>> usuarios() => _lista('usuarios');
 
   @override
-  Future<List<Fila>> productos() => _lista('productos');
+  Future<List<Fila>> productos() async => [
+    for (final p in await _lista('productos'))
+      // Las fotos subidas llegan como ruta del servidor.
+      '${p['imagen'] ?? ''}'.startsWith('/')
+          ? {...p, 'imagen': '${nube.base}${p['imagen']}'}
+          : p,
+  ];
 
   @override
   Future<List<Fila>> pedidos() => _lista('pedidos');
@@ -78,8 +99,43 @@ class ApiAdminNube implements ApiAdmin {
   }
 
   @override
+  Future<List<Fila>> estimaciones() async {
+    try {
+      return await _lista('ia');
+    } on ApiException {
+      // Una API que todavía no las entrega no debe dejar sin panel al resto.
+      return const [];
+    }
+  }
+
+  @override
   Future<void> resolverAlerta(String id, DecisionFoto decision) =>
       nube.pedirAdmin('PATCH', 'alertas/$id', {'decision': decision.name});
+
+  @override
+  Future<List<Fila>> repartidores() async {
+    try {
+      return await _lista('repartidores');
+    } on ApiException {
+      // Una API que todavía no revisa no debe dejar sin panel al resto.
+      return const [];
+    }
+  }
+
+  @override
+  Future<Uint8List?> documento(String id, String documento) =>
+      nube.leerDocumento(id, documento);
+
+  @override
+  Future<void> revisarRepartidor(String id, bool aprobado, String motivo) =>
+      nube.pedirAdmin('PATCH', 'repartidores/$id/revision', {
+        'decision': aprobado ? 'aprobado' : 'rechazado',
+        'motivo': motivo,
+      });
+
+  @override
+  Future<void> cambiarRol(String id, String rol) =>
+      nube.pedirAdmin('PATCH', 'usuarios/$id/rol', {'rol': rol});
 
   @override
   Future<void> cambiarCuenta(String id, bool activo, String motivo) =>
@@ -116,6 +172,8 @@ class ApiAdminSimulada implements ApiAdmin {
       'rol': 'productor',
       'activo': true,
       'creado_en': '2026-11-20T10:00:00Z',
+      'estrellas': 4.8,
+      'opiniones': 12,
       'local': {
         'nombre_local': 'Finca simulada',
         'tipo': 'Finca',
@@ -132,6 +190,38 @@ class ApiAdminSimulada implements ApiAdmin {
       'creado_en': '2026-11-24T15:30:00Z',
       'local': null,
     },
+    {
+      'id': 'u5',
+      'nombre': 'Persona simulada 3',
+      'correo': 'persona3@ejemplo.test',
+      'rol': 'productor',
+      'activo': true,
+      'creado_en': '2026-11-21T10:00:00Z',
+      'estrellas': 4.5,
+      'opiniones': 6,
+      'local': {
+        'nombre_local': 'Granja simulada',
+        'tipo': 'Granja',
+        'origen': 'Vilcabamba',
+        'historia': 'Local inventado para la demostración.',
+      },
+    },
+    {
+      'id': 'u6',
+      'nombre': 'Persona simulada 4',
+      'correo': 'persona4@ejemplo.test',
+      'rol': 'productor',
+      'activo': true,
+      'creado_en': '2026-11-22T10:00:00Z',
+      'estrellas': 5.0,
+      'opiniones': 3,
+      'local': {
+        'nombre_local': 'Huerta simulada',
+        'tipo': 'Huerta',
+        'origen': 'Malacatos',
+        'historia': 'Local inventado para la demostración.',
+      },
+    },
     // Los mismos dos repartidores de ejemplo que cuenta el resumen.
     for (final (id, nombre, correo, creado) in [
       ('u3', repartidorEjemplo.nombre, 'repartidor1', '2026-11-18T09:00:00Z'),
@@ -142,6 +232,12 @@ class ApiAdminSimulada implements ApiAdmin {
         'nombre': nombre,
         'correo': '$correo@ejemplo.test',
         'rol': 'repartidor',
+        if (id == 'u3') ...{
+          'estrellas': double.parse(
+            repartidorEjemplo.calificacion.replaceAll(',', '.'),
+          ),
+          'opiniones': 18,
+        },
         'activo': true,
         'creado_en': creado,
         'local': null,
@@ -151,27 +247,73 @@ class ApiAdminSimulada implements ApiAdmin {
   final List<Fila> _productos = [
     {
       'id': 'p1',
+      'imagen': 'assets/images/productos/papa.jpg',
       'nombre': 'Papa chola (simulada)',
       'categoria': 'tuberculos',
       'precio_centavos': 45,
       'unidad': 'libra',
       'cantidad_disponible': 50,
       'productor': 'Finca simulada',
+      'productor_id': 'u1',
       'publicado': true,
       'bloqueado': false,
       'creado_en': '2026-11-25T09:00:00Z',
     },
     {
       'id': 'p2',
+      'imagen': 'assets/images/productos/mango.jpg',
       'nombre': 'Mango (simulado)',
       'categoria': 'frutas',
       'precio_centavos': 50,
       'unidad': 'unidad',
       'cantidad_disponible': 40,
       'productor': 'Finca simulada',
+      'productor_id': 'u1',
       'publicado': true,
       'bloqueado': false,
       'creado_en': '2026-11-28T09:00:00Z',
+    },
+    {
+      'id': 'p3',
+      'imagen': 'assets/images/productos/queso.jpg',
+      'nombre': 'Queso fresco (simulado)',
+      'categoria': 'lacteos',
+      'precio_centavos': 250,
+      'unidad': 'libra',
+      'cantidad_disponible': 20,
+      'productor': 'Granja simulada',
+      'productor_id': 'u5',
+      'publicado': true,
+      'bloqueado': false,
+      'creado_en': '2026-11-23T09:00:00Z',
+    },
+    {
+      'id': 'p4',
+      'imagen': '',
+      'nombre': 'Café de altura (simulado)',
+      'categoria': 'otros',
+      'precio_centavos': 600,
+      'unidad': 'libra',
+      'cantidad_disponible': 20,
+      'productor': 'Huerta simulada',
+      'productor_id': 'u6',
+      'publicado': true,
+      'bloqueado': false,
+      'creado_en': '2026-11-24T09:00:00Z',
+    },
+    {
+      'id': 'p5',
+      'imagen': 'assets/images/productos/huevos.jpg',
+      'nombre': 'Huevos de campo (simulados)',
+      'categoria': 'otros',
+      'precio_centavos': 450,
+      'unidad': 'cubeta',
+      'cantidad_disponible': 20,
+      'productor': 'Granja simulada',
+      'productor_id': 'u5',
+      'publicado': true,
+      'bloqueado': false,
+      'creado_en': '2026-11-25T09:00:00Z',
     },
   ];
 
@@ -225,6 +367,11 @@ class ApiAdminSimulada implements ApiAdmin {
               .toIso8601String(),
           'comprador': 'Persona simulada 2',
           'productor': productos[f.$2].$4,
+          'productor_id': switch (productos[f.$2].$4) {
+            'Granja simulada' => 'u5',
+            'Huerta simulada' => 'u6',
+            _ => 'u1',
+          },
         },
     ];
   }
@@ -301,6 +448,50 @@ class ApiAdminSimulada implements ApiAdmin {
     }
   }
 
+  // DATOS SIMULADOS: uno ya aprobado y otro esperando revisión, sin fotos.
+  final List<Fila> _repartidores = [
+    for (final (id, placa, revision) in const [
+      ('u3', 'ABC-1234', 'aprobado'),
+      ('u4', 'XYZ-9876', 'pendiente'),
+    ])
+      {
+        'id': id,
+        'telefono': '0900000000',
+        'sector': 'Loja, Loja',
+        'vehiculo': 'Moto',
+        'placa': placa,
+        'cedula': '0000000000',
+        'revision': revision,
+        'revision_motivo': '',
+      },
+  ];
+
+  @override
+  Future<List<Fila>> repartidores() => _tras([
+    for (final r in _repartidores)
+      {..._buscar(_usuarios, r['id'] as String), ...r},
+  ]);
+
+  @override
+  Future<Uint8List?> documento(String id, String documento) => _tras(null);
+
+  @override
+  Future<void> revisarRepartidor(
+    String id,
+    bool aprobado,
+    String motivo,
+  ) async {
+    await Future<void>.delayed(demora);
+    _buscar(_repartidores, id)
+      ..['revision'] = aprobado ? 'aprobado' : 'rechazado'
+      ..['revision_motivo'] = motivo;
+    _anotar(
+      aprobado ? 'aprobar_repartidor' : 'rechazar_repartidor',
+      _buscar(_usuarios, id)['nombre'] as String,
+      motivo,
+    );
+  }
+
   Future<T> _tras<T>(T valor) => Future.delayed(demora, () => valor);
 
   List<Fila> _copia(List<Fila> filas) => [for (final f in filas) Fila.of(f)];
@@ -312,7 +503,14 @@ class ApiAdminSimulada implements ApiAdmin {
     final repartidores = AlmacenDisponibilidad.simulados();
     return _tras({
       'repartidores': repartidores.total,
-      'repartidores_activos': repartidores.activos,
+      // Quien no está aprobado todavía no cuenta como activo.
+      'repartidores_activos':
+          repartidores.activos -
+          _repartidores.where((r) {
+            final nombre = _buscar(_usuarios, r['id'] as String)['nombre'];
+            return r['revision'] != 'aprobado' &&
+                AlmacenDisponibilidad.de(nombre as String);
+          }).length,
       'productores': contar(_usuarios, (u) => u['rol'] == 'productor'),
       'compradores': contar(_usuarios, (u) => u['rol'] == 'comprador'),
       'productos_publicados': contar(_productos, (p) => p['bloqueado'] != true),
@@ -366,6 +564,30 @@ class ApiAdminSimulada implements ApiAdmin {
     (f) => f['id'] == id,
     orElse: () => throw ApiException('No lo encontramos.'.tr),
   );
+
+  /// Estimaciones inventadas.
+  @override
+  Future<List<Fila>> estimaciones() => _tras([
+    for (final (semana, cantidad) in [('2027-01-03', 42), ('2027-01-10', 47)])
+      {
+        'producto_id': 'p1',
+        'producto': 'Producto simulado',
+        'productor': 'Finca simulada',
+        'unidad': 'kg',
+        'disponible': 60,
+        'precio_centavos': 150,
+        'semana_inicio': semana,
+        'cantidad': cantidad,
+        'es_simulado': true,
+      },
+  ]);
+
+  @override
+  Future<void> cambiarRol(String id, String rol) async {
+    await Future<void>.delayed(demora);
+    final cuenta = _buscar(_usuarios, id)..['rol'] = rol;
+    _anotar('cambiar_rol', cuenta['nombre'] as String, '');
+  }
 
   @override
   Future<void> cambiarCuenta(String id, bool activo, String motivo) async {

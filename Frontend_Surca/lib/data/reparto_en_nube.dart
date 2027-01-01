@@ -22,6 +22,14 @@ NubeConRepartidor? _servidor(String cuenta) {
       : null;
 }
 
+/// El servidor de entregas para [cuenta], o null si se usan datos de ejemplo.
+NubeConEntregas? entregasDe(String cuenta) {
+  final nube = _servidor(cuenta);
+  if (nube is! NubeConEntregas) return null;
+  final conEntregas = nube as NubeConEntregas;
+  return conEntregas.uid == null ? null : conEntregas;
+}
+
 /// Trae de la base el celular, el sector y el vehículo.
 Future<void> cargarFicha(String cuenta) async {
   final nube = _servidor(cuenta);
@@ -50,6 +58,16 @@ Future<void> cargarFicha(String cuenta) async {
     cilindraje: ficha.cilindraje,
     placa: ficha.placa,
   ));
+}
+
+/// Verdadero si la cuenta pasa por la revisión del administrador.
+bool conRevision(String cuenta) => _servidor(cuenta) is NubeConRevision;
+
+/// Cómo va esa revisión, o null si el servidor todavía no revisa.
+Future<RevisionRepartidor?> cargarRevision(String cuenta) async {
+  final nube = _servidor(cuenta);
+  if (nube is! NubeConRevision || nube.uid == null) return null;
+  return nube.leerRevision();
 }
 
 /// Guarda primero en la base y, si salió bien, en la app.

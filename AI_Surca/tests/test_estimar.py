@@ -85,3 +85,14 @@ def test_con_historia_propia_usa_los_pedidos_del_producto(entrenado):
     filas = calcular(productos(("a", "Queso", "unidad", True, None)), pedidos, datos, modelos, HOY)
     assert filas[0]["origen_datos"] == ORIGEN_PEDIDOS
     assert filas[0]["cantidad_estimada"] == pytest.approx(10, rel=0.15)
+
+
+def test_cuenta_las_ventas_de_la_otra_presentacion_en_libras(entrenado):
+    datos, modelos = entrenado
+    dos = productos(("a", "Queso", "libra", True, None), ("b", "Queso", "quintal", True, "a"))
+    fechas = pd.date_range("2026-10-07", periods=12, freq="7D", tz="UTC")
+    pedidos = pd.DataFrame({"producto_id": "b", "cantidad": 1, "creado_en": fechas})
+    filas = calcular(dos, pedidos, datos, modelos, HOY)
+    assert filas[0]["producto_id"] == "a"
+    # Un quintal son 100 libras.
+    assert filas[0]["cantidad_estimada"] == pytest.approx(100, rel=0.15)

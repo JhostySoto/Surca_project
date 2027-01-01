@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../data/fotos.dart';
 import '../data/almacen_pagos.dart';
 import '../data/carrito.dart';
 import '../data/entrega_ejemplo.dart';
+import '../data/entregas.dart';
+import '../data/servicio_cuentas.dart';
+import '../widgets/formulario_entrega.dart';
+import '../widgets/formulario_cuenta.dart';
 import '../widgets/ancho_maximo.dart';
 import '../widgets/aviso_flotante.dart';
 import '../widgets/boton_grande.dart';
@@ -61,13 +66,69 @@ class _ResumenCompraScreenState extends State<ResumenCompraScreen> {
   /// Captura del comprobante de cada productor.
   final Map<String, Uint8List> _comprobantes = {};
 
+  // Dónde se entrega; solo se pide si el servidor maneja entregas.
+  String _canton = '';
+  bool _propuesta = false;
+  final _direccion = TextEditingController();
+  final _telefono = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    Entregas.elegida = null;
+    _prepararEntrega();
+  }
+
+  /// Propone la última dirección usada o los datos del perfil.
+  Future<void> _prepararEntrega() async {
+    await Entregas.instancia.cargar();
+    if (!mounted || !Entregas.instancia.activo) return;
+    final ultima = Entregas.instancia.ultima;
+    final usuario = ServicioCuentas.instancia.usuarioActual;
+    setState(() {
+      _propuesta = true;
+      _canton = ultima?.canton ?? usuario?.sector ?? '';
+      _direccion.text = ultima?.direccion ?? '';
+      _telefono.text = ultima?.telefono ?? usuario?.telefono ?? '';
+    });
+  }
+
+  @override
+  void dispose() {
+    _direccion.dispose();
+    _telefono.dispose();
+    super.dispose();
+  }
+
+  /// Guarda lo elegido para los pedidos. Falso si falta algo.
+  bool _entregaLista() {
+    if (!Entregas.instancia.activo) return true;
+    final DatosEntrega datos = (
+      direccion: _direccion.text.trim(),
+      canton: _canton,
+      telefono: _telefono.text,
+      pago: _transfiere ? 'transferencia' : 'al_recibir',
+    );
+    final falta = faltaEnEntrega(datos);
+    if (falta != null) {
+      mostrarAvisoFlotante(context, falta.tr, tipo: TipoAviso.error);
+      return false;
+    }
+    Entregas.elegida = datos;
+    return true;
+  }
+
   int get _total => widget.subtotalCentavos + costoEnvioSimuladoCentavos;
   bool get _transfiere => _metodo == MetodoPago.transferencia;
 
   Future<void> _subir(String productor) async {
-    final foto = await AlmacenPagos.elegirComprobante(origenComprobante);
-    if (foto == null || !mounted) return;
-    setState(() => _comprobantes[productor] = foto);
+    try {
+      final foto = await AlmacenPagos.elegirComprobante(origenComprobante);
+      if (foto == null || !mounted) return;
+      setState(() => _comprobantes[productor] = foto);
+    } on FotoNoAdmitida catch (e) {
+      if (mounted) mostrarError(context, e.mensaje);
+    }
   }
 
   void _quitar(String productor) {
@@ -77,6 +138,7 @@ class _ResumenCompraScreenState extends State<ResumenCompraScreen> {
 
   void _confirmar() {
     if (!_transfiere) {
+      if (!_entregaLista()) return;
       Navigator.of(context)
           .pop<PagoElegido>((forma: FormaDePago.alRecibir, comprobantes: {}));
       return;
@@ -98,6 +160,7 @@ class _ResumenCompraScreenState extends State<ResumenCompraScreen> {
       );
       return;
     }
+    if (!_entregaLista()) return;
     Navigator.of(context).pop<PagoElegido>((
       forma: FormaDePago.transferencia,
       comprobantes: Map.of(_comprobantes),
@@ -113,6 +176,26 @@ class _ResumenCompraScreenState extends State<ResumenCompraScreen> {
       color: colores.secondary,
     );
     return [
+      if (Entregas.instancia.activo) ...[
+        Text(
+          '¿Dónde te lo entregamos?'.tr,
+          style: tema.headlineSmall!.copyWith(
+            fontSize: 24,
+            fontWeight: FontWeight.w700,
+            color: colores.onSurface,
+          ),
+        ),
+        const SizedBox(height: 14),
+        CamposEntrega(
+          // Al llegar la dirección guardada el selector se vuelve a armar.
+          key: ValueKey(_propuesta),
+          canton: _canton,
+          alElegirCanton: (v) => setState(() => _canton = v),
+          direccion: _direccion,
+          telefono: _telefono,
+        ),
+        const SizedBox(height: 22),
+      ],
       Text(
         '¿Cómo vas a pagar?'.tr,
         style: tema.headlineSmall!.copyWith(

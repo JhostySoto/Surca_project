@@ -6,6 +6,7 @@ import type { VerificarToken } from './auth/firebase.js';
 import { demandaRouter } from './routes/demanda.js';
 import { adminRouter } from './routes/admin.js';
 import { calificacionesRouter } from './routes/calificaciones.js';
+import { entregasRouter } from './routes/entregas.js';
 import { correosRouter } from './routes/correos.js';
 import type { CorreosDeCuenta } from './services/correos.js';
 import { fotosRouter } from './routes/fotos.js';
@@ -70,6 +71,7 @@ export function crearApp(opciones: OpcionesApp = {}) {
     app.use('/api', pedidosRouter(opciones.pool, opciones.verificar));
     app.use('/api', localesRouter(opciones.pool, opciones.verificar));
     app.use('/api', calificacionesRouter(opciones.pool, opciones.verificar));
+    app.use('/api', entregasRouter(opciones.pool, opciones.verificar));
     app.use('/api', repartidoresRouter(opciones.pool, opciones.verificar));
     app.use('/api', fotosRouter(opciones.pool, opciones.verificar, opciones.revisarFoto));
     app.use('/api', adminRouter(opciones.pool, opciones.verificar));

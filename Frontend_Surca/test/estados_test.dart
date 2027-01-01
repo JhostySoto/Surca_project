@@ -28,7 +28,7 @@ final casos = <String, (Widget Function(ApiSimulada), String, String, String)>{
   'demanda': (
     (api) => DemandaScreen(api: api),
     'Calculando la demanda…',
-    'Semana del 30 nov',
+    'Hoy tienes',
     'Todavía no hay estimación',
   ),
 };

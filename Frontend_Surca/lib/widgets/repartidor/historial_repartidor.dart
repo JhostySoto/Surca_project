@@ -18,7 +18,10 @@ const _meses = [
 /// Las entregas terminadas hoy: el resumen arriba, un buscador, una tarjeta por
 /// pedido y el total del día. Los datos son simulados.
 class HistorialRepartidor extends StatefulWidget {
-  const HistorialRepartidor({super.key, required this.hoy});
+  const HistorialRepartidor({super.key, required this.hoy, this.real = false});
+
+  /// Con pedidos de la base no hay meses ni kilómetros de ejemplo.
+  final bool real;
 
   final List<EntregaHecha> hoy;
 
@@ -117,7 +120,12 @@ class _HistorialRepartidorState extends State<HistorialRepartidor> {
                   dinero(ganado),
                   'Ganado hoy',
                 ),
-                (Icons.route_outlined, kilometros(recorrido), 'Recorrido hoy'),
+                if (!widget.real)
+                  (
+                    Icons.route_outlined,
+                    kilometros(recorrido),
+                    'Recorrido hoy',
+                  ),
               ].indexed) ...[
                 if (i > 0) const SizedBox(width: 10),
                 Expanded(
@@ -146,7 +154,7 @@ class _HistorialRepartidorState extends State<HistorialRepartidor> {
               ),
             ),
             const SizedBox(width: 8),
-            periodo,
+            if (!widget.real) periodo,
           ],
         ),
         const SizedBox(height: 4),
@@ -596,7 +604,7 @@ class _Entrega extends StatelessWidget {
                 ('Destino', e.destino),
                 ('Productos', e.productos),
                 ('Hora de entrega', e.hora),
-                ('Distancia', kilometros(e.km)),
+                if (e.km > 0) ('Distancia', kilometros(e.km)),
                 ('Ganancia', dinero(e.envioCentavos)),
               ])
                 Padding(
@@ -637,7 +645,7 @@ class _Entrega extends StatelessWidget {
     );
     final cuando = _Pastilla(
       icono: Icons.schedule_rounded,
-      texto: '${e.hora} • ${kilometros(e.km)}',
+      texto: e.km == 0 ? e.hora : '${e.hora} • ${kilometros(e.km)}',
       fondo: colores.surfaceContainerHighest.withValues(alpha: 0.6),
       letra: colores.onSurfaceVariant,
     );

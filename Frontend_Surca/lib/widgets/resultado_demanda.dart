@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../data/unidades.dart';
 import '../models/demanda.dart';
 import '../l10n/traductor.dart';
 
@@ -19,28 +20,39 @@ class ResultadoDemanda extends StatelessWidget {
   /// Unidades que el productor tiene hoy.
   final int disponibles;
 
+  // Pensada para leerse sin esfuerzo: primero la respuesta, con letra grande,
+  // y después el detalle.
   @override
   Widget build(BuildContext context) {
+    final colores = Theme.of(context).colorScheme;
     return ListView(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(20),
       children: [
         if (demanda.aviso.isNotEmpty) ...[
-          Text(
-            demanda.aviso.tr,
-            style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-              fontWeight: FontWeight.w600,
-              color: Theme.of(context).colorScheme.secondary,
-            ),
+          Row(
+            children: [
+              Icon(Icons.info_outline_rounded, color: colores.secondary),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  demanda.aviso.tr,
+                  style: TextStyle(fontSize: 15, color: colores.secondary),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
         ],
         _Resumen(demanda: demanda, disponibles: disponibles),
-        const SizedBox(height: 12),
+        const SizedBox(height: 22),
+        const _Titulo('Semana por semana'),
         for (final semana in demanda.semanas) ...[
           _Semana(demanda: demanda, semana: semana),
           const SizedBox(height: 12),
         ],
         if (demanda.anteriores.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          const _Titulo('Antes y lo que viene'),
           _Grafica(demanda: demanda),
           const SizedBox(height: 16),
         ],
@@ -49,14 +61,30 @@ class ResultadoDemanda extends StatelessWidget {
                   ? 'Es una guía para planificar, no una venta segura.\nCalculado el {0}'
                   : 'Es una guía para planificar, no una venta segura. Una semana es alta o baja cuando cambia 15 % o más frente a tu promedio.\nCalculado el {0}')
               .trCon([fechaCorta(demanda.generadoEn)]),
-          style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-            fontSize: 14,
-            color: Theme.of(context).colorScheme.secondary,
-          ),
+          style: TextStyle(fontSize: 15, height: 1.4, color: colores.secondary),
         ),
       ],
     );
   }
+}
+
+class _Titulo extends StatelessWidget {
+  const _Titulo(this.texto);
+
+  final String texto;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Text(
+      texto.tr,
+      style: TextStyle(
+        fontSize: 21,
+        fontWeight: FontWeight.w700,
+        color: Theme.of(context).colorScheme.primary,
+      ),
+    ),
+  );
 }
 
 class _Tarjeta extends StatelessWidget {
@@ -102,71 +130,110 @@ class _Resumen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colores = Theme.of(context).colorScheme;
+    final noche = colores.brightness == Brightness.dark;
     final alcanza = demanda.total <= disponibles;
+    // Verde si alcanza, naranja tierra si falta: se distingue de lejos.
     final color = alcanza
-        ? Theme.of(context).colorScheme.primary
-        : Theme.of(context).colorScheme.secondary;
-    return _Tarjeta(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'En 2 semanas podrían pedirte'.tr,
-            style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-              fontSize: 17,
-              color: Theme.of(context).colorScheme.secondary,
-            ),
-          ),
-          Text(
-            '${demanda.total}',
-            style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-              fontSize: 52,
-              height: 1.2,
-              fontWeight: FontWeight.w700,
-              color: Theme.of(context).colorScheme.primary,
-            ),
-          ),
-          Text(
-            'Unidad de venta: {0}. Hoy tienes {1}.'.trCon([
-              demanda.unidad.tr,
-              disponibles,
-            ]),
-            style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-              fontSize: 15,
-              color: Theme.of(context).colorScheme.secondary,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  alcanza
-                      ? Icons.check_circle_rounded
-                      : Icons.warning_amber_rounded,
-                  color: color,
+        ? colores.primary
+        : Color(noche ? 0xFFFFB68A : 0xFFA4420F);
+    Widget cifra(IconData icono, String titulo, String numero, int cantidad) =>
+        _Tarjeta(
+          child: Column(
+            children: [
+              Icon(icono, size: 30, color: colores.primary),
+              const SizedBox(height: 6),
+              Text(
+                titulo,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    _mensaje,
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w600,
-                      color: color,
-                    ),
+              ),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  numero,
+                  style: TextStyle(
+                    fontSize: 48,
+                    height: 1.2,
+                    fontWeight: FontWeight.w700,
+                    color: colores.primary,
                   ),
                 ),
-              ],
-            ),
+              ),
+              Text(
+                nombreUnidad(demanda.unidad, cantidad),
+                style: TextStyle(fontSize: 16, color: colores.secondary),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: color, width: 2),
+          ),
+          child: Column(
+            children: [
+              Icon(
+                alcanza
+                    ? Icons.check_circle_rounded
+                    : Icons.warning_amber_rounded,
+                size: 64,
+                color: color,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                alcanza ? '¡Sí te alcanza!'.tr : 'Te puede faltar'.tr,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.w700,
+                  color: color,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                _mensaje,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 18, height: 1.35),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: cifra(
+                  Icons.inventory_2_outlined,
+                  'Hoy tienes'.tr,
+                  '$disponibles',
+                  disponibles,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: cifra(
+                  Icons.shopping_basket_outlined,
+                  'Podrían pedirte en 2 semanas'.tr,
+                  '${demanda.total}',
+                  demanda.total,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
@@ -202,8 +269,8 @@ class _Semana extends StatelessWidget {
                 Text(
                   'Semana del {0}'.trCon([fechaCorta(semana.inicio)]),
                   style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 19,
+                    fontWeight: FontWeight.w700,
                     color: Theme.of(context).colorScheme.primary,
                   ),
                 ),
@@ -214,14 +281,14 @@ class _Semana extends StatelessWidget {
                     children: [
                       Icon(
                         icono,
-                        size: 20,
+                        size: 24,
                         color: Theme.of(context).colorScheme.secondary,
                       ),
                       const SizedBox(width: 6),
                       Text(
                         nivel.etiqueta,
                         style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                          fontSize: 16,
+                          fontSize: 17,
                           color: Theme.of(context).colorScheme.secondary,
                         ),
                       ),
@@ -231,20 +298,32 @@ class _Semana extends StatelessWidget {
                   Text(
                     comparacion,
                     style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                      fontSize: 14,
+                      fontSize: 15,
                       color: Theme.of(context).colorScheme.secondary,
                     ),
                   ),
               ],
             ),
           ),
-          Text(
-            '${semana.cantidad.round()}',
-            style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-              fontSize: 40,
-              fontWeight: FontWeight.w700,
-              color: Theme.of(context).colorScheme.primary,
-            ),
+          Column(
+            children: [
+              Text(
+                '${semana.cantidad.round()}',
+                style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                  fontSize: 40,
+                  height: 1.1,
+                  fontWeight: FontWeight.w700,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+              ),
+              Text(
+                nombreUnidad(demanda.unidad, semana.cantidad.round()),
+                style: TextStyle(
+                  fontSize: 15,
+                  color: Theme.of(context).colorScheme.secondary,
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -265,20 +344,11 @@ class _Grafica extends StatelessWidget {
     final todas = [...demanda.anteriores, ...demanda.semanas];
     final mayor = todas.map((s) => s.cantidad).reduce(max);
     final texto = Theme.of(context).textTheme.bodyMedium!
-        .copyWith(fontSize: 12, color: Theme.of(context).colorScheme.secondary);
+        .copyWith(fontSize: 14, color: Theme.of(context).colorScheme.secondary);
     return _Tarjeta(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Antes y lo que viene'.tr,
-            style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-              fontSize: 17,
-              fontWeight: FontWeight.w600,
-              color: Theme.of(context).colorScheme.primary,
-            ),
-          ),
-          const SizedBox(height: 12),
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [

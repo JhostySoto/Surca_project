@@ -18,3 +18,6 @@ CLAUDE.md
 .idea/
 .coverage
 htmlcov/
+
+# Registro de la tarea diaria
+registro_estimaciones.log

@@ -344,8 +344,8 @@ const _privacidadEs = DocumentoLegal(
         ),
         (
           'Compradores',
-          'Tus pedidos y, si pagas por transferencia, la foto del '
-              'comprobante.',
+          'Tus pedidos; si pides envío, tu dirección, cantón y celular; y, si '
+              'pagas por transferencia, la foto del comprobante.',
         ),
         (
           'Productores',
@@ -387,6 +387,9 @@ const _privacidadEs = DocumentoLegal(
         'Con el productor se comparte tu nombre y lo que pediste para que '
             'pueda atenderte. A ti se te muestra el nombre y el teléfono del '
             'local.',
+        'Si pides envío, los repartidores aprobados de tu cantón ven la '
+            'dirección y los productos. Solo quien toma tu pedido ve además '
+            'tu nombre y tu celular.',
         'Usamos servicios técnicos de Google (Firebase) para el acceso y el '
             'almacenamiento, y un servidor propio para la API. Esos '
             'proveedores pueden tener sus servidores fuera del Ecuador.',
@@ -519,8 +522,8 @@ const _privacidadEn = DocumentoLegal(
         ),
         (
           'Buyers',
-          'Your orders and, if you pay by transfer, the photo of the '
-              'receipt.',
+          'Your orders; if you ask for delivery, your address, canton and '
+              'mobile; and, if you pay by transfer, the photo of the receipt.',
         ),
         (
           'Producers',
@@ -559,6 +562,9 @@ const _privacidadEn = DocumentoLegal(
     SeccionLegal(
       '4. Who we share it with',
       parrafos: [
+        'If you ask for delivery, approved couriers in your canton see the '
+            'address and the products. Only the one who takes your order also '
+            'sees your name and mobile.',
         'The producer gets your name and what you ordered so they can serve '
             'you. You see the shop\'s name and phone.',
         'We use Google technical services (Firebase) for sign-in and '

@@ -79,6 +79,8 @@ flutter:
 
   assets:
     - assets/images/logo_surca.png
+    - assets/images/mascota_quieta.webp
+    - assets/images/mascota_saluda.webp
     - assets/images/campo_tierra.webp
     - assets/images/campo_nubes.webp
     - assets/images/campo_gente.webp

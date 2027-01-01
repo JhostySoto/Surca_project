@@ -619,7 +619,7 @@
   "@accesoActivaCuenta": {
     "description": "Texto de bienvenida, ingreso o registro."
   },
-  "accesoRevisaCorreo": "Revisa tu correo",
+  "accesoRevisaCorreo": "Revisa tu correo electrónico",
   "@accesoRevisaCorreo": {
     "description": "Texto de bienvenida, ingreso o registro."
   },
@@ -824,7 +824,7 @@
   "@accesoCreaLaTuya": {
     "description": "Texto de bienvenida, ingreso o registro."
   },
-  "accesoAbreCorreo": "Ábrelo para activar tu cuenta: Surca entra sola en unos segundos. Si no lo ves, mira en la carpeta de spam.",
+  "accesoAbreCorreo": "Ábrelo para activar tu cuenta: Surca entra sola en unos segundos. Si no lo encuentras, revisa la carpeta de spam.",
   "@accesoAbreCorreo": {
     "description": "Texto de bienvenida, ingreso o registro."
   },
@@ -840,7 +840,7 @@
   "@accesoConecta": {
     "description": "Texto de bienvenida, ingreso o registro."
   },
-  "accesoReenviarEn": "Reenviar el correo en {segundos} s",
+  "accesoReenviarEn": "Reenviar en {segundos} s",
   "@accesoReenviarEn": {
     "description": "Botón mientras se espera para reenviar el correo.",
     "placeholders": {

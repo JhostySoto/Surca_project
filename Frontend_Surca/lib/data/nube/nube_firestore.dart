@@ -38,9 +38,7 @@ class NubeFirestore implements Nube {
       throw _sinConexion;
     } on FirebaseAuthException catch (e) {
       throw switch (e.code) {
-        'email-already-in-use' => ApiException(
-          'Ese correo ya está registrado. Inicia sesión.'.tr,
-        ),
+        'email-already-in-use' => const CorreoEnUso(),
         'weak-password' => ApiException(
           'La contraseña es muy débil. Usa al menos 8 caracteres.'.tr,
         ),

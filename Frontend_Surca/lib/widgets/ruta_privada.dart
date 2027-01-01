@@ -26,7 +26,9 @@ class _RutaPrivadaState extends State<RutaPrivada> {
     final servicio = ServicioCuentas.instancia;
     final usuario = servicio.usuarioActual;
     if (usuario == null || servicio.correoPendiente) return false;
-    return widget.rol == null || usuario.rol == widget.rol;
+    return widget.rol == null ||
+        usuario.rol == widget.rol ||
+        (widget.rol == Rol.admin && usuario.rol == Rol.superadmin);
   }
 
   @override

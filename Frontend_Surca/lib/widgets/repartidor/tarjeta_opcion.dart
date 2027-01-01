@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../theme/app_theme.dart';
+import 'colores_registro.dart';
 
 /// Tarjeta que se elige tocándola: un vehículo o un turno.
 class TarjetaOpcion extends StatelessWidget {
@@ -15,7 +15,6 @@ class TarjetaOpcion extends StatelessWidget {
   final VoidCallback alTocar;
   final Widget child;
 
-  static const borde = Color(0xFFDDD6C4);
   static const _fondoElegida = Color(0xFFE8F0E2);
 
   @override
@@ -23,7 +22,7 @@ class TarjetaOpcion extends StatelessWidget {
     final forma = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(12),
       side: BorderSide(
-        color: elegida ? SurcaFijos.verdeOscuro : borde,
+        color: elegida ? ColoresRegistro.verde : ColoresRegistro.borde,
         width: elegida ? 2 : 1.2,
       ),
     );
@@ -31,7 +30,7 @@ class TarjetaOpcion extends StatelessWidget {
       button: true,
       selected: elegida,
       child: Material(
-        color: elegida ? _fondoElegida : Colors.white,
+        color: elegida ? _fondoElegida : ColoresRegistro.campo,
         shape: forma,
         child: InkWell(
           onTap: alTocar,

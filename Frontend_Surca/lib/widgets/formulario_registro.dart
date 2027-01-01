@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../data/control_repartidor.dart';
+
 import '../data/api_simulada.dart';
 import '../data/servicio_cuentas.dart';
 import '../legal/documentos.dart';
@@ -161,46 +163,41 @@ class _FormularioRegistroState extends State<FormularioRegistro> {
           const SizedBox(height: 8),
           _entra(
             1,
-            conEtiqueta(
-              context,
-              context.textos.accesoNombre,
-              TextFormField(
-                key: const Key('campo_nombre'),
-                controller: _nombre,
-                textCapitalization: TextCapitalization.words,
-                textInputAction: TextInputAction.next,
-                validator: (v) => (v?.trim() ?? '').isEmpty
-                    ? context.textos.accesoEscribeNombre
-                    : null,
-                decoration: decoracionCampo(
-                  context,
-                  siempreClaro: true,
-                  context.textos.accesoNombre,
-                  pista: context.textos.accesoTuNombre,
-                  icono: Icons.person_outline_rounded,
-                ),
+            TextFormField(
+              key: const Key('campo_nombre'),
+              controller: _nombre,
+              textCapitalization: TextCapitalization.words,
+              textInputAction: TextInputAction.next,
+              inputFormatters: filtrosNombre(),
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+              validator: (v) => (v?.trim() ?? '').isEmpty
+                  ? context.textos.accesoEscribeNombre
+                  : controlarNombre(v),
+              decoration: decoracionCampo(
+                context,
+                siempreClaro: true,
+                context.textos.accesoNombre,
+                pista: context.textos.accesoTuNombre,
+                icono: Icons.person_outline_rounded,
               ),
             ),
           ),
           const SizedBox(height: 8),
           _entra(
             2,
-            conEtiqueta(
-              context,
-              context.textos.accesoCorreoElectronico,
-              TextFormField(
-                key: const Key('campo_correo'),
-                controller: _correo,
-                keyboardType: TextInputType.emailAddress,
-                textInputAction: TextInputAction.next,
-                validator: (v) => validarCorreo(context, v),
-                decoration: decoracionCampo(
-                  context,
-                  siempreClaro: true,
-                  context.textos.accesoCorreo,
-                  pista: context.textos.accesoCorreoEjemplo,
-                  icono: Icons.mail_outline_rounded,
-                ),
+            TextFormField(
+              key: const Key('campo_correo'),
+              controller: _correo,
+              keyboardType: TextInputType.emailAddress,
+              textInputAction: TextInputAction.next,
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+              validator: (v) => validarCorreo(context, v),
+              decoration: decoracionCampo(
+                context,
+                siempreClaro: true,
+                context.textos.accesoCorreo,
+                pista: context.textos.accesoCorreoEjemplo,
+                icono: Icons.mail_outline_rounded,
               ),
             ),
           ),

@@ -130,6 +130,29 @@ Salidas: `data/raw/pedidos_simulados.csv` (no se sube a Git), `reports/resultado
 
 Los errores medidos aquí solo prueban que el proceso funciona: el modelo aprende patrones que pusimos nosotros.
 
+## Probar la IA (para la app)
+
+> **Datos simulados.**
+
+```powershell
+$env:PYTHONPATH="src"
+python -m surca_ai.prueba_app
+```
+
+Escribe `Frontend_Surca/lib/data/prueba_ia_simulada.dart`, que usa el apartado «Probar la IA» del panel. Hay que volver a compilar la app.
+
+## Lo que más se consume (para la app)
+
+> **Datos simulados.**
+
+```powershell
+$env:PYTHONPATH="src"
+python -m surca_ai.evaluar_simulado
+python -m surca_ai.tendencias
+```
+
+El segundo comando escribe `Frontend_Surca/lib/data/consumo_loja_simulado.dart`: los productos de Loja ordenados por lo que se estima en 2 semanas. La app se actualiza al volver a compilarla; no usa la base.
+
 ## Guardar las estimaciones en la base
 
 > **El modelo se entrena con datos simulados.** Las cifras son de referencia.
@@ -144,3 +167,5 @@ python -m surca_ai.estimar
 ```
 
 `--ver` solo muestra; sin él, guarda. Se corre una vez al día. Cada producto publicado usa sus propios pedidos confirmados o entregados si lleva 8 semanas vendiendo; si no, la serie simulada de Loja del mismo nombre, convertida a su unidad (kg, libra, arroba o quintal) y repartida entre quienes lo publican. Con otro nombre o unidad no se estima.
+
+En Windows la ejecuta cada día la tarea programada `Surca - estimacion de demanda` (12:00), con `estimar_diario.ps1`. El resultado queda en `registro_estimaciones.log`. Cada persona crea la tarea en su computadora.

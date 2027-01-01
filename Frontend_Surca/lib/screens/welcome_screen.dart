@@ -36,7 +36,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 2400),
+    duration: const Duration(milliseconds: 1300),
   );
 
   // El movimiento del fondo. Se pausa cuando esta pantalla no se ve.
@@ -134,7 +134,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
 
   void _adelantar() {
     if (_controller.value < 0.9) {
-      _controller.animateTo(1, duration: const Duration(milliseconds: 700));
+      _controller.animateTo(1, duration: const Duration(milliseconds: 400));
     }
   }
 
@@ -163,7 +163,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     // Con la sesión guardada se entra directo, sin escribir otra vez.
     final usuario = cuentas.usuarioActual;
     if (usuario != null) {
-      entrarSegunRol(context, usuario.rol);
+      entrarSegunRol(context, usuario.rol, saludar: false);
       return;
     }
     await navegador.pushNamed(LoginScreen.ruta);

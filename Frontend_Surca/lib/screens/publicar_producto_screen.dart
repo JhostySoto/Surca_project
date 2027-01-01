@@ -192,6 +192,8 @@ class _PublicarProductoScreenState extends State<PublicarProductoScreen>
       final bytes = await widget.elegirFoto(origen);
       if (bytes == null || !mounted) return;
       setState(() => _imagen = _fotoPropia = fotoComoTexto(bytes));
+    } on FotoNoAdmitida catch (e) {
+      if (mounted) mostrarError(context, e.mensaje);
     } on PlatformException {
       // Pasa si no se dio permiso o el equipo no tiene cámara.
       if (!mounted) return;

@@ -2,8 +2,10 @@ import { Router } from 'express';
 import type { Pool } from 'pg';
 import { z } from 'zod';
 import type { VerificarToken } from '../auth/firebase.js';
+import { ErrorApi } from '../errores.js';
 import { limiteEstricto } from '../middleware/limites.js';
 import { requierePerfil, requiereSesion, usuarioDe } from '../middleware/sesion.js';
+import { sinCambio015 } from './entregas.js';
 import { cambiarEstado, columnaProductor, crearPedido, type Pedido } from '../services/pedidos.js';
 
 const nuevoPedido = z.object({
@@ -33,6 +35,21 @@ export function pedidosRouter(pool: Pool, verificar: VerificarToken) {
   // El carrito manda un pedido por producto, todos a la vez.
   const frenoPedidos = limiteEstricto(40);
   const frenoEstados = limiteEstricto(30);
+
+  const loLlevaUnRepartidor = async (pedidoId: string, productorId: string) => {
+    try {
+      const { rowCount } = await pool.query(
+        `SELECT 1 FROM pedidos p JOIN productos pr ON pr.id = p.producto_id
+          WHERE p.id::text = $1 AND pr.productor_id = $2
+            AND p.repartidor_id IS NOT NULL AND p.estado = 'confirmado'`,
+        [pedidoId, productorId],
+      );
+      return Boolean(rowCount);
+    } catch (error) {
+      if (!sinCambio015(error)) throw error;
+      return false;
+    }
+  };
 
   // Quien compra sale de la sesión. Repetir la misma clave devuelve el pedido ya guardado.
   router.post('/pedidos', sesion, comprador, frenoPedidos, async (req, res) => {
@@ -71,6 +88,10 @@ export function pedidosRouter(pool: Pool, verificar: VerificarToken) {
 
   router.patch('/pedidos/:id/estado', sesion, productor, frenoEstados, async (req, res) => {
     const { estado } = nuevoEstado.parse(req.body);
+    // Si ya lo tomó un repartidor, la entrega la confirma él.
+    if (estado === 'entregado' && (await loLlevaUnRepartidor(String(req.params.id), usuarioDe(req).id))) {
+      throw new ErrorApi(409, 'Este pedido lo lleva un repartidor; él confirma la entrega.');
+    }
     const pedido = await cambiarEstado(pool, {
       pedidoId: String(req.params.id),
       productorId: usuarioDe(req).id,

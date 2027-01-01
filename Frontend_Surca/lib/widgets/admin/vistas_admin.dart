@@ -2,11 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../data/api_admin.dart';
+import '../../data/compartir/compartidor.dart';
+import '../../data/descargar.dart';
+import '../../data/fotos.dart';
 import '../../l10n/traductor.dart';
 import '../../models/producto.dart';
 import '../aviso_flotante.dart';
 import '../icono_alimento.dart';
 import 'datos_admin.dart';
+import 'estrellas_admin.dart';
 import 'piezas_admin.dart';
 
 // Usuarios, Productos, Pedidos y Registro del panel del administrador.
@@ -21,6 +25,7 @@ Map<String, String> get _roles => {
   'comprador': 'Consumidor'.tr,
   'repartidor': 'Repartidor'.tr,
   'admin': 'Administrador'.tr,
+  'superadmin': 'Superadministrador'.tr,
 };
 
 String nombreAccion(Object? accion) => switch (accion) {
@@ -30,6 +35,9 @@ String nombreAccion(Object? accion) => switch (accion) {
   'mostrar_producto' => 'Producto mostrado'.tr,
   'aprobar_producto' => 'Foto aprobada'.tr,
   'rechazar_producto' => 'Foto rechazada'.tr,
+  'aprobar_repartidor' => 'Repartidor aprobado'.tr,
+  'rechazar_repartidor' => 'Repartidor rechazado'.tr,
+  'cambiar_rol' => 'Rol cambiado'.tr,
   _ => '$accion',
 };
 
@@ -264,7 +272,11 @@ class _Ficha extends StatelessWidget {
     required this.etiquetas,
     required this.datos,
     this.boton,
+    this.imagen = '',
   });
+
+  /// Foto del producto; sin ella la tarjeta queda solo con el ícono.
+  final String imagen;
 
   final String titulo;
   final Widget icono;
@@ -279,6 +291,19 @@ class _Ficha extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (imagen.isNotEmpty) ...[
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: Image(
+                image: imagenDeProducto(imagen),
+                width: double.infinity,
+                height: 160,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
           Row(
             children: [
               CircleAvatar(
@@ -376,15 +401,28 @@ const _tipos = <(String, String)>[
   ('Consumidores', 'comprador'),
   ('Productores', 'productor'),
   ('Repartidores', 'repartidor'),
+  ('Administradores', 'admin'),
 ];
+
+/// El superadministrador se lista junto a los administradores.
+bool _esDeTipo(Fila u, String rol) =>
+    u['rol'] == rol || (rol == 'admin' && u['rol'] == 'superadmin');
 
 class VistaUsuarios extends StatelessWidget {
   const VistaUsuarios({
     super.key,
     required this.usuarios,
     required this.alCambiar,
+    this.alRevisar,
+    this.alCambiarRol,
     this.cabeza,
   });
+
+  /// Solo lo tiene el superadministrador.
+  final ValueChanged<Fila>? alCambiarRol;
+
+  /// Abre los datos de un repartidor para aprobarlo o rechazarlo.
+  final ValueChanged<Fila>? alRevisar;
 
   final List<Fila> usuarios;
   final ValueChanged<Fila> alCambiar;
@@ -397,7 +435,7 @@ class VistaUsuarios extends StatelessWidget {
     vacio: 'No hay usuarios'.tr,
     filtros: [
       ('Todos'.tr, (_) => true),
-      for (final (nombre, rol) in _tipos) (nombre.tr, (u) => u['rol'] == rol),
+      for (final (nombre, rol) in _tipos) (nombre.tr, (u) => _esDeTipo(u, rol)),
       ('Desactivadas'.tr, (u) => u['activo'] != true),
     ],
     estilos: [
@@ -410,21 +448,30 @@ class VistaUsuarios extends StatelessWidget {
     ],
     grupos: [
       for (final (nombre, rol) in _tipos)
-        (nombre.tr, _estiloRol(context, rol), (u) => u['rol'] == rol),
+        (nombre.tr, _estiloRol(context, rol), (u) => _esDeTipo(u, rol)),
     ],
     ordenes: [
       ('Más recientes'.tr, _masReciente),
       ('Más antiguos'.tr, (a, b) => _masReciente(b, a)),
       ('Por nombre'.tr, _porNombre),
     ],
-    tarjeta: (context, u) => _FichaUsuario(u, alCambiar),
+    tarjeta: (context, u) =>
+        _FichaUsuario(u, alCambiar, alRevisar, alCambiarRol),
   );
 }
 
 /// Un usuario en poco espacio: quién es arriba, sus datos con ícono y, abajo,
 /// su tipo y el botón.
 class _FichaUsuario extends StatelessWidget {
-  const _FichaUsuario(this.usuario, this.alCambiar);
+  const _FichaUsuario(
+    this.usuario,
+    this.alCambiar,
+    this.alRevisar,
+    this.alCambiarRol,
+  );
+
+  final ValueChanged<Fila>? alRevisar;
+  final ValueChanged<Fila>? alCambiarRol;
 
   final Fila usuario;
   final ValueChanged<Fila> alCambiar;
@@ -471,9 +518,16 @@ class _FichaUsuario extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              activo
-                  ? _pastillaVerde(context, 'Activa'.tr)
-                  : _pastillaRoja(context, 'Desactivada'.tr),
+              switch ((u['reparto'] as Map?)?['revision']) {
+                _ when !activo => _pastillaRoja(context, 'Desactivada'.tr),
+                'rechazado' => _pastillaRoja(context, 'Rechazado'.tr),
+                'pendiente' => Pastilla(
+                  'En revisión'.tr,
+                  fondo: estilo.color.withValues(alpha: 0.2),
+                  letra: estilo.color,
+                ),
+                _ => _pastillaVerde(context, 'Activa'.tr),
+              },
             ],
           ),
           const SizedBox(height: 4),
@@ -490,6 +544,21 @@ class _FichaUsuario extends StatelessWidget {
             if ('${local['historia'] ?? ''}'.isNotEmpty)
               dato(Icons.notes_rounded, '${local['historia']}'),
           ],
+          if (u['rol'] == 'repartidor') ...[
+            const SizedBox(height: 6),
+            EstrellasAdmin(u),
+          ],
+          if (u['reparto'] != null) ...[
+            const SizedBox(height: 8),
+            BotonBorde(
+              key: Key('revisar_${u['id']}'),
+              compacto: true,
+              texto: 'Revisar datos'.tr,
+              icono: Icons.fact_check_outlined,
+              color: colores.primary,
+              alPulsar: () => alRevisar?.call(u),
+            ),
+          ],
           const SizedBox(height: 8),
           // Si no caben lado a lado, el botón baja.
           SizedBox(
@@ -505,7 +574,17 @@ class _FichaUsuario extends StatelessWidget {
                   fondo: estilo.color.withValues(alpha: 0.14),
                   letra: estilo.color,
                 ),
-                if (u['rol'] != 'admin')
+                if (alCambiarRol != null && u['rol'] != 'superadmin')
+                  BotonBorde(
+                    key: Key('rol_${u['id']}'),
+                    compacto: true,
+                    texto: 'Cambiar rol'.tr,
+                    icono: Icons.manage_accounts_outlined,
+                    color: colores.primary,
+                    alPulsar: () => alCambiarRol!(u),
+                  ),
+                if (u['rol'] != 'superadmin' &&
+                    (u['rol'] != 'admin' || alCambiarRol != null))
                   BotonBorde(
                     compacto: true,
                     texto: activo ? 'Desactivar'.tr : 'Reactivar'.tr,
@@ -569,6 +648,7 @@ class VistaProductos extends StatelessWidget {
           Categoria.values.asNameMap()[p['categoria']] ?? Categoria.otros;
       return _Ficha(
         titulo: '${p['nombre']}',
+        imagen: '${p['imagen'] ?? ''}',
         icono: IconoAlimento(iconoCategoria(categoria), color: colores.primary),
         etiquetas: [
           if (bloqueado)
@@ -772,8 +852,57 @@ class _FichaPedido extends StatelessWidget {
   }
 }
 
-/// Lo que ha hecho la administración: tabla en la computadora y tarjetas en
-/// el teléfono.
+String _claveModulo(Fila a) =>
+    '${a['accion']}'.endsWith('_producto') ? 'productos' : 'usuarios';
+
+String _nombreModulo(Fila a) =>
+    _claveModulo(a) == 'productos' ? 'Productos'.tr : 'Usuarios'.tr;
+
+DateTime? _cuando(Fila a) => DateTime.tryParse('${a['creado_en']}')?.toLocal();
+
+String _dosCifras(int n) => '$n'.padLeft(2, '0');
+
+String _fecha(DateTime? f) =>
+    f == null ? '' : '${_dosCifras(f.day)}/${_dosCifras(f.month)}/${f.year}';
+
+String _hora(DateTime? f) =>
+    f == null ? '' : '${_dosCifras(f.hour)}:${_dosCifras(f.minute)}';
+
+/// El registro como tabla de texto. Con [separador] ';' Excel en español abre
+/// cada dato en su columna.
+String tablaRegistro(List<Fila> filas, {String separador = ';'}) {
+  String celda(Object? valor) {
+    var texto = '${valor ?? ''}';
+    // Que una hoja de cálculo no lo tome como fórmula.
+    if (RegExp(r'^[=+\-@\t\r]').hasMatch(texto)) texto = "'$texto";
+    return '"${texto.replaceAll('"', '""')}"';
+  }
+
+  final lineas = [
+    [
+      'Fecha'.tr,
+      'Hora'.tr,
+      'Módulo'.tr,
+      'Usuario'.tr,
+      'Acción realizada'.tr,
+      'Afectado'.tr,
+      'Motivo'.tr,
+    ],
+    for (final a in filas)
+      [
+        _fecha(_cuando(a)),
+        _hora(_cuando(a)),
+        _nombreModulo(a),
+        a['admin'],
+        nombreAccion(a['accion']),
+        a['objetivo'],
+        a['motivo'],
+      ],
+  ];
+  return lineas.map((l) => l.map(celda).join(separador)).join('\r\n');
+}
+
+/// Lo que ha hecho la administración, agrupado por día.
 class VistaRegistro extends StatefulWidget {
   const VistaRegistro({
     super.key,
@@ -794,50 +923,40 @@ class _VistaRegistroState extends State<VistaRegistro> {
   int? _dias;
   String? _modulo;
 
-  static String _clave(Fila a) =>
-      '${a['accion']}'.endsWith('_producto') ? 'productos' : 'usuarios';
-
-  static String _nombreModulo(Fila a) =>
-      _clave(a) == 'productos' ? 'Productos'.tr : 'Usuarios'.tr;
-
-  static String _motivo(Fila a) =>
-      '${a['motivo'] ?? ''}'.isEmpty ? '' : 'Motivo: {0}'.trCon([a['motivo']]);
-
-  /// Copia lo que se ve como tabla (CSV), lista para pegar en una hoja.
-  Future<void> _copiar(List<Fila> filas) async {
-    String celda(Object? valor) {
-      var texto = '${valor ?? ''}';
-      // Que una hoja de cálculo no lo tome como fórmula.
-      if (RegExp(r'^[=+\-@]').hasMatch(texto)) texto = "'$texto";
-      return '"${texto.replaceAll('"', '""')}"';
-    }
-
-    final lineas = [
-      [
-        'Fecha y hora'.tr,
-        'Módulo'.tr,
-        'Usuario'.tr,
-        'Acción realizada'.tr,
-        'Motivo'.tr,
-      ],
-      for (final a in filas)
-        [
-          fechaConHora(a['creado_en']),
-          _nombreModulo(a),
-          a['admin'],
-          '${nombreAccion(a['accion'])}: ${a['objetivo']}',
-          a['motivo'],
-        ],
-    ];
+  Future<void> _copiar(List<Fila> filas, String aviso) async {
     final capa = Overlay.of(context, rootOverlay: true);
     await Clipboard.setData(
-      ClipboardData(text: lineas.map((l) => l.map(celda).join(',')).join('\n')),
+      ClipboardData(text: tablaRegistro(filas, separador: '\t')),
     );
     if (!mounted) return;
-    mostrarAvisoEn(
-      capa,
+    mostrarAvisoEn(capa, aviso, tipo: TipoAviso.exito);
+  }
+
+  Future<void> _exportar(List<Fila> filas) async {
+    final capa = Overlay.of(context, rootOverlay: true);
+    final hoy = DateTime.now();
+    final nombre =
+        'surca_registro_${hoy.year}-${_dosCifras(hoy.month)}-'
+        '${_dosCifras(hoy.day)}.csv';
+    // La marca inicial hace que Excel lea bien las tildes.
+    if (descargarCsv(nombre, '\uFEFF${tablaRegistro(filas)}')) {
+      mostrarAvisoEn(
+        capa,
+        'Descargado: {0}'.trCon([nombre]),
+        tipo: TipoAviso.exito,
+      );
+      return;
+    }
+    // En el teléfono se comparte como texto.
+    final compartidor = Compartidor.instancia;
+    if (compartidor.hayMenu &&
+        await compartidor.abrirMenu(tablaRegistro(filas))) {
+      return;
+    }
+    if (!mounted) return;
+    await _copiar(
+      filas,
       'Historial copiado. Pégalo en una hoja de cálculo.'.tr,
-      tipo: TipoAviso.exito,
     );
   }
 
@@ -846,7 +965,7 @@ class _VistaRegistroState extends State<VistaRegistro> {
     final filas = [
       for (final a in widget.acciones)
         if (enLosUltimos(_dias, a['creado_en']) &&
-            (_modulo == null || _clave(a) == _modulo) &&
+            (_modulo == null || _claveModulo(a) == _modulo) &&
             _coincide(widget.busqueda, [
               nombreAccion(a['accion']),
               a['objetivo'],
@@ -858,15 +977,23 @@ class _VistaRegistroState extends State<VistaRegistro> {
     ];
     return LayoutBuilder(
       builder: (context, medidas) {
-        final tabla = medidas.maxWidth >= 760;
+        final ancho = medidas.maxWidth >= 760;
+        // En pantallas grandes el contenido no se estira: queda al centro.
+        final margen = medidas.maxWidth > 932
+            ? (medidas.maxWidth - 900) / 2
+            : 16.0;
         return ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.symmetric(horizontal: margen, vertical: 16),
           children: [
             ?widget.cabeza,
+            ...FilaPareja.repartir(ancho ? 4 : 2, _resumen(context)),
+            const SizedBox(height: 4),
             Wrap(
+              alignment: WrapAlignment.center,
               spacing: 10,
               runSpacing: 10,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Desplegable<int?>(
                   valor: _dias,
@@ -888,118 +1015,214 @@ class _VistaRegistroState extends State<VistaRegistro> {
                   ],
                   alElegir: (m) => setState(() => _modulo = m),
                 ),
-                BotonBorde(
-                  texto: 'Copiar historial'.tr,
-                  icono: Icons.copy_rounded,
-                  alPulsar: filas.isEmpty ? null : () => _copiar(filas),
+                FilledButton.icon(
+                  key: const ValueKey('exportar_csv'),
+                  onPressed: filas.isEmpty ? null : () => _exportar(filas),
+                  icon: const Icon(Icons.download_rounded, size: 15),
+                  label: Text('Exportar CSV'.tr),
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(48, 36),
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    textStyle: const TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             if (filas.isEmpty)
               _SinNada(
                 widget.acciones.isEmpty
                     ? 'Todavía no hay acciones'.tr
                     : 'Nada coincide.'.tr,
               )
-            else if (tabla)
-              _tabla(context, filas)
-            else
-              for (final a in filas) _tarjeta(context, a),
+            else ...[
+              TarjetaAdmin(
+                relleno: EdgeInsets.zero,
+                child: Column(
+                  children: [
+                    if (ancho) _encabezado(context),
+                    for (final (i, a) in filas.indexed) ...[
+                      if (ancho || i > 0)
+                        Divider(
+                          height: 1,
+                          color: Theme.of(context).colorScheme.outlineVariant,
+                        ),
+                      _renglon(context, a, ancho),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                '{0} registros'.trCon([filas.length]),
+                textAlign: TextAlign.center,
+                style: letraTenue(context, 11),
+              ),
+            ],
           ],
         );
       },
     );
   }
 
-  Widget _accion(BuildContext context, Fila a) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(
-        '${nombreAccion(a['accion'])}: ${a['objetivo']}',
-        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-      ),
-      if (_motivo(a).isNotEmpty) Text(_motivo(a), style: letraTenue(context)),
-    ],
-  );
+  static String _dia(DateTime? f) {
+    if (f == null) return '';
+    final hoy = DateTime.now();
+    final atras = DateTime.utc(
+      hoy.year,
+      hoy.month,
+      hoy.day,
+    ).difference(DateTime.utc(f.year, f.month, f.day)).inDays;
+    return switch (atras) {
+      0 => 'Hoy'.tr,
+      1 => 'Ayer'.tr,
+      _ => _fecha(f),
+    };
+  }
 
-  Widget _tarjeta(BuildContext context, Fila a) => Padding(
-    padding: const EdgeInsets.only(bottom: 10),
-    child: TarjetaAdmin(
-      relleno: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Pastilla.neutra(context, _nombreModulo(a)),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  fechaConHora(a['creado_en']),
-                  textAlign: TextAlign.end,
-                  style: letraTenue(context),
+  List<Widget> _resumen(BuildContext context) {
+    final todas = widget.acciones;
+    final productos = todas.where((a) => _claveModulo(a) == 'productos').length;
+    Widget cifra(IconData icono, String titulo, int valor) => Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: TarjetaAdmin(
+        relleno: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+        child: Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  icono,
+                  size: 16,
+                  color: Theme.of(context).colorScheme.primary,
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          _accion(context, a),
-          const SizedBox(height: 2),
-          Text('${a['admin']}', style: letraTenue(context)),
-        ],
+                const SizedBox(width: 6),
+                Text('$valor', style: letraTitulo(context, 17)),
+              ],
+            ),
+            Text(
+              titulo,
+              textAlign: TextAlign.center,
+              style: letraTenue(context, 11),
+            ),
+          ],
+        ),
       ),
+    );
+    return [
+      cifra(Icons.history_rounded, 'Acciones'.tr, todas.length),
+      cifra(
+        Icons.today_rounded,
+        'Hoy'.tr,
+        todas.where((a) => enLosUltimos(1, a['creado_en'])).length,
+      ),
+      cifra(Icons.people_alt_outlined, 'Usuarios'.tr, todas.length - productos),
+      cifra(Icons.storefront_outlined, 'Productos'.tr, productos),
+    ];
+  }
+
+  /// Las cuatro columnas de la computadora, con el texto al centro.
+  Widget _columnas(List<Widget> celdas) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+    child: Row(
+      children: [
+        for (final (i, celda) in celdas.indexed)
+          Expanded(
+            flex: const [3, 6, 2, 3][i],
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Center(child: celda),
+            ),
+          ),
+      ],
     ),
   );
 
-  Widget _tabla(BuildContext context, List<Fila> filas) {
+  Widget _encabezado(BuildContext context) => _columnas([
+    for (final titulo in [
+      'Fecha y hora'.tr,
+      'Acción realizada'.tr,
+      'Módulo'.tr,
+      'Usuario'.tr,
+    ])
+      Text(
+        titulo,
+        textAlign: TextAlign.center,
+        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+      ),
+  ]);
+
+  Widget _renglon(BuildContext context, Fila a, bool ancho) {
     final colores = Theme.of(context).colorScheme;
-    Widget renglon(List<Widget> celdas) => Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Row(
-        children: [
-          for (final (i, celda) in celdas.indexed)
-            Expanded(
-              flex: const [3, 2, 4, 7, 2][i],
-              child: Padding(
-                padding: const EdgeInsets.only(right: 10),
-                child: Align(alignment: Alignment.centerLeft, child: celda),
+    final (icono, color) = switch ('${a['accion']}') {
+      'desactivar_cuenta' => (Icons.person_off_outlined, colores.error),
+      'activar_cuenta' => (Icons.person_add_alt_rounded, colores.primary),
+      'ocultar_producto' => (Icons.visibility_off_outlined, colores.secondary),
+      'mostrar_producto' => (Icons.visibility_outlined, colores.primary),
+      final String x when x.startsWith('rechazar') => (
+        Icons.cancel_outlined,
+        colores.error,
+      ),
+      _ => (Icons.check_circle_outline_rounded, colores.primary),
+    };
+    final accion = Column(
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icono, size: 14, color: color),
+            const SizedBox(width: 5),
+            Flexible(
+              child: Text(
+                '${nombreAccion(a['accion'])}: ${a['objetivo']}',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
-        ],
-      ),
-    );
-    Widget texto(String t, {bool fuerte = false}) => Text(
-      t,
-      style: TextStyle(
-        fontSize: 13,
-        fontWeight: fuerte ? FontWeight.w600 : FontWeight.w400,
-      ),
-    );
-    return TarjetaAdmin(
-      relleno: EdgeInsets.zero,
-      child: Column(
-        children: [
-          renglon([
-            texto('Fecha y hora'.tr, fuerte: true),
-            texto('Módulo'.tr, fuerte: true),
-            texto('Usuario'.tr, fuerte: true),
-            texto('Acción realizada'.tr, fuerte: true),
-            texto('Estado'.tr, fuerte: true),
-          ]),
-          for (final a in filas) ...[
-            Divider(height: 1, color: colores.outlineVariant),
-            renglon([
-              texto(fechaConHora(a['creado_en'])),
-              texto(_nombreModulo(a)),
-              texto('${a['admin']}'),
-              _accion(context, a),
-              // Solo se anota lo que sí se hizo: el servidor guarda el cambio
-              // y su registro juntos, o ninguno.
-              _pastillaVerde(context, 'Hecho'.tr),
-            ]),
           ],
-        ],
+        ),
+        if ('${a['motivo'] ?? ''}'.isNotEmpty)
+          Text(
+            'Motivo: {0}'.trCon([a['motivo']]),
+            textAlign: TextAlign.center,
+            style: letraTenue(context, 11),
+          ),
+      ],
+    );
+    final cuando = '${_dia(_cuando(a))} · ${_hora(_cuando(a))}';
+    Widget tenue(String texto) => Text(
+      texto,
+      textAlign: TextAlign.center,
+      style: letraTenue(context, 11),
+    );
+    if (ancho) {
+      return _columnas([
+        tenue(cuando),
+        accion,
+        tenue(_nombreModulo(a)),
+        tenue('${a['admin']}'),
+      ]);
+    }
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      child: SizedBox(
+        width: double.infinity,
+        child: Column(
+          children: [
+            accion,
+            const SizedBox(height: 2),
+            tenue('$cuando · ${_nombreModulo(a)}'),
+            tenue('${a['admin']}'),
+          ],
+        ),
       ),
     );
   }
@@ -1035,7 +1258,7 @@ class VistaBusqueda extends StatelessWidget {
       ),
       (
         2,
-        'Productos'.tr,
+        'Productores'.tr,
         [
           for (final p in datos.productos)
             if (productoCoincide(p, busqueda))
@@ -1043,7 +1266,7 @@ class VistaBusqueda extends StatelessWidget {
         ],
       ),
       (
-        3,
+        2,
         'Pedidos'.tr,
         [
           for (final p in datos.pedidos)

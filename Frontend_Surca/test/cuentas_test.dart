@@ -41,17 +41,18 @@ void main() {
     expect(ServicioCuentas.instancia.usuarioActual, isNull);
   });
 
-  testWidgets('un correo repetido avisa y no crea otra cuenta', (tester) async {
+  testWidgets('un correo repetido no crea otra cuenta ni dice que existe', (tester) async {
     await abrirIngreso(tester);
     await registrar(tester);
     await cerrarSesion(tester);
     await tester.tap(find.text('Iniciar sesión').first);
     await tester.pumpAndSettle();
     await registrar(tester);
-    expect(
-      find.text('Ese correo ya está registrado. Inicia sesión.'),
-      findsOneWidget,
-    );
+    // Sin ningún aviso, y sigue en el formulario.
+    expect(find.textContaining('registrado'), findsNothing);
+    expect(find.textContaining('No pudimos'), findsNothing);
+    expect(find.byKey(const Key('campo_correo')), findsOneWidget);
+    expect(ServicioCuentas.instancia.usuarioActual, isNull);
   });
 
   testWidgets('iniciar sesión funciona y una clave mala no entra', (
